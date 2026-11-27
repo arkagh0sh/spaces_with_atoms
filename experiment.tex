@@ -105,6 +105,7 @@
 % NOTATION
 \newcommand{\A}{\mathbb{A}}
 \DeclareMathOperator{\arity}{arity}
+\DeclareMathOperator{\Aut}{Aut}
 \newcommand{\Eq}{\mathsf{Eq}}                    % (N, =)
 \newcommand{\Ord}{\mathsf{Ord}}                  % (Q, <)
 \newcommand{\Nord}{\mathsf{N}_{\mathsf{ord}}}    % (N, <)
@@ -135,6 +136,31 @@
     the equality relation.
   \end{enumerate}
   In each structure, the relation has arity $2$.
+\end{eg}
+
+\begin{defn}\label{defn:automorphism}
+  Let $\A = (A, R_1, \dots, R_n)$ be a relational structure. An
+  \emph{automorphism} of $\A$ is a bijection $\pi \colon A \to A$ such
+  that
+  \[
+    (a_1, \dots, a_k) \in R_i \iff (\pi(a_1), \dots, \pi(a_k)) \in R_i
+  \]
+  for every $i \in \{1, \dots, n\}$ and all $a_1, \dots, a_k \in A$,
+  where $k = \arity(R_i)$. The set of all automorphisms of $\A$ is
+  denoted by $\Aut(\A)$.
+\end{defn}
+
+\begin{eg}\label{eg:automorphisms}
+  The structures of \cref{eg:structures} have the following
+  automorphisms:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the only automorphism of $\Nord$ is the identity;
+  \item the automorphisms of $\Ord$ are the bijections
+    $\pi \colon \mathbb Q \to \mathbb Q$ such that $a < b$ implies
+    $\pi(a) < \pi(b)$, e.g., the map $a \mapsto a + 1$;
+  \item the automorphisms of $\Eq$ are all bijections
+    $\pi \colon \mathbb N \to \mathbb N$.
+  \end{enumerate}
 \end{eg}
 
 \end{document}
