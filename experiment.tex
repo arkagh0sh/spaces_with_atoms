@@ -123,6 +123,7 @@
 \DeclareMathOperator{\Aut}{Aut}
 \DeclareMathOperator{\Age}{Age}
 \DeclareMathOperator{\Lin}{Lin}
+\DeclareMathOperator{\Inj}{Inj}
 \newcommand{\F}{\mathbb{F}}                       % a field
 \newcommand{\Eq}{\mathsf{Eq}}                    % (N, =)
 \newcommand{\Ord}{\mathsf{Ord}}                  % (Q, <)
@@ -708,13 +709,16 @@
 \end{conv}
 
 \begin{defn}[{\cite[Definition~4.1 and Remark~8.13]{YBK26}}]\label{defn:lin}
-  Let $X$ be a set, and let $n \in \{1, 2, \dots\}$. We denote by
-  $\Lin_{\F^n} X$ the set of all functions
-  \mbox{$v \colon X \to \F^n$} such that $v(x) \neq 0$ for only finitely many $x \in X$. With pointwise
-  addition and pointwise multiplication by elements of $\F$, the set
-  $\Lin_{\F^n} X$ is a vector space over $\F$. We write $\Lin_\F X$
-  for $\Lin_{\F^1} X$. For $v \in \Lin_\F X$ and $x \in X$, the
-  element $v(x) \in \F$ is the \emph{coefficient} of $x$ in $v$.
+  Let $X$ be a set, and let $I$ be a finite set. We denote by $\F^I$
+  the vector space of all functions from $I$ to $\F$. We denote by
+  $\Lin_{\F^I} X$ the set of all functions
+  \mbox{$v \colon X \to \F^I$} such that $v(x) \neq 0$ for only
+  finitely many $x \in X$. With pointwise addition and pointwise
+  multiplication by elements of $\F$, the set $\Lin_{\F^I} X$ is a
+  vector space over $\F$. In the same way, we define the vector space
+  $\Lin_\F X$ of functions from $X$ to $\F$. For $v \in \Lin_\F X$ and
+  $x \in X$, the element $v(x) \in \F$ is the \emph{coefficient} of
+  $x$ in $v$.
 \end{defn}
 
 \begin{conv}\label{conv:formal-sums}
@@ -737,25 +741,25 @@
   Let $d \in \{0, 1, \dots\}$. A set $X \subseteq \A^d$ is
   \emph{equivariant} if $\pi(\tuple{a}) \in X$ for every
   $\pi \in \Aut(\A)$ and every $\tuple{a} \in X$. Let
-  $X \subseteq \A^d$ be an equivariant set, and let
-  $n \in \{1, 2, \dots\}$. For $\pi \in \Aut(\A)$ and
-  $v \in \Lin_{\F^n} X$, we define $\pi(v) \in \Lin_{\F^n} X$ by
+  $X \subseteq \A^d$ be an equivariant set, and let $V$ be
+  $\Lin_\F X$ or $\Lin_{\F^I} X$ for a finite set $I$. For
+  $\pi \in \Aut(\A)$ and $v \in V$, we define $\pi(v) \in V$ by
   \[
     \pi(v)(\tuple{a}) = v(\pi^{-1}(\tuple{a}))
     \quad \text{for every } \tuple{a} \in X.
   \]
-  For $n = 1$, this means that
+  For $V = \Lin_\F X$, this means that
   $\pi(\sum_i \lambda_i \cdot \tuple{a}_i) =
   \sum_i \lambda_i \cdot \pi(\tuple{a}_i)$.
   \begin{enumerate}[label=(\arabic*)]
-  \item An \emph{equivariant subspace} of $\Lin_{\F^n} X$ is a linear
-    subspace $W \subseteq \Lin_{\F^n} X$ such that $\pi(w) \in W$ for
-    every $\pi \in \Aut(\A)$ and every $w \in W$.
-  \item Let $Y \subseteq \A^{d'}$ be an equivariant set, and let
-    $m \in \{1, 2, \dots\}$. An \emph{equivariant linear map} from
-    $\Lin_{\F^n} X$ to $\Lin_{\F^m} Y$ is a linear map $f$ such that
-    $f(\pi(v)) = \pi(f(v))$ for every $\pi \in \Aut(\A)$ and every
-    \mbox{$v \in \Lin_{\F^n} X$}.
+  \item An \emph{equivariant subspace} of $V$ is a linear subspace
+    $W \subseteq V$ such that $\pi(w) \in W$ for every
+    $\pi \in \Aut(\A)$ and every $w \in W$.
+  \item Let $Y \subseteq \A^{d'}$ be an equivariant set, and let $V'$
+    be $\Lin_\F Y$ or $\Lin_{\F^J} Y$ for a finite set $J$. An
+    \emph{equivariant linear map} from $V$ to $V'$ is a linear map $f$
+    such that $f(\pi(v)) = \pi(f(v))$ for every $\pi \in \Aut(\A)$ and
+    every $v \in V$.
   \end{enumerate}
 \end{defn}
 
@@ -773,58 +777,132 @@
   \end{enumerate}
 \end{eg}
 
+\begin{conv}\label{conv:linear-order}
+  From now on, one of the relations of $\A$ is a linear order on $\A$
+  (cf.\ \cref{defn:binary-relations}). We denote this relation by $<$.
+\end{conv}
+
+\begin{defn}\label{defn:increasing-tuples}
+  Let $m, d \in \{0, 1, \dots\}$ with $m \leq d$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item We denote by $\binom{\A}{d}$ the set of all tuples
+    $\tuple{a} = (a_1, \dots, a_d) \in \A^d$ such that
+    $a_1 < a_2 < \dots < a_d$.
+  \item We denote by $\Inj(m, d)$ the set of all functions
+    \[
+      \iota \colon \{1, \dots, m\} \to \{1, \dots, d\}
+    \]
+    such that $\iota(i) < \iota(j)$ for all $i < j$.
+  \item For $\tuple{a} \in \binom{\A}{d}$ and $\iota \in \Inj(m, d)$,
+    we write
+    \[
+      \tuple{a} \circ \iota = (a_{\iota(1)}, \dots, a_{\iota(m)})
+      \in \tbinom{\A}{m}.
+    \]
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}\label{eg:increasing-tuples}
+  The set $\binom{\A}{d}$ is equivariant, since every automorphism of
+  $\A$ preserves the relation $<$. The tuples in $\binom{\A}{d}$
+  correspond to the subsets of $\A$ with $d$ elements. The set
+  $\Inj(2, 3)$ has three elements. Let $\iota \in \Inj(2, 3)$ be the
+  function with $\iota(1) = 1$ and $\iota(2) = 3$. Then
+  $(a_1, a_2, a_3) \circ \iota = (a_1, a_3)$ for every
+  $(a_1, a_2, a_3) \in \binom{\A}{3}$.
+\end{eg}
+
+\begin{defn}[cf.\ {\cite[Definition~F.1]{YBK26}}]\label{defn:local-coefficients}
+  Let $m, d \in \{0, 1, \dots\}$ with $m \leq d$, and let
+  $v \in \Lin_\F \binom{\A}{d}$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $O$ be the orbit of a tuple in $\binom{\A}{d}$, and let
+    $\iota \in \Inj(m, d)$. For
+    \mbox{$\tuple{b} \in \binom{\A}{m}$}, we define
+    \[
+      v_{O, \iota}(\tuple{b}) =
+      \sum_{\tuple{a} \in O,\ \tuple{a} \circ \iota = \tuple{b}}
+      v(\tuple{a}).
+    \]
+    This sum is finite, since $v(\tuple{a}) \neq 0$ for only finitely
+    many $\tuple{a}$.
+  \item Let $Q$ be the orbit of a tuple in $\binom{\A}{m}$. We denote
+    by $I_d(Q)$ the set of all pairs $(O, \iota)$ as in~(1) such that
+    $\tuple{a} \circ \iota \in Q$ for every $\tuple{a} \in O$. This
+    set is finite by \cref{thm:homogeneous-oligomorphic}. The
+    \emph{local coefficient} of $v$ at a tuple $\tuple{b} \in Q$ is
+    \[
+      v{\restriction_Q}(\tuple{b}) =
+      \bigl(v_{O, \iota}(\tuple{b})\bigr)_{(O, \iota) \in I_d(Q)}
+      \in \F^{I_d(Q)}.
+    \]
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}\label{eg:local-coefficients}
+  Let $\A = \Ord$ (cf.\ \cref{eg:structures}) and $d = 2$. The set
+  $O = \binom{\A}{2}$ is the orbit of each of its tuples. The set
+  $\Inj(1, 2)$ consists of the functions $\iota_1$ and $\iota_2$ with
+  $\iota_1(1) = 1$ and $\iota_2(1) = 2$. Let $a < b < c$ be elements
+  of $\A$, and let $v = (a, b) - (a, c)$. For $Q = \binom{\A}{1}$, the
+  set $I_2(Q)$ consists of the pairs $(O, \iota_1)$ and
+  $(O, \iota_2)$, and the local coefficients of $v$ are
+  \[
+    v{\restriction_Q}(a) = (0, 0), \quad
+    v{\restriction_Q}(b) = (0, 1), \quad
+    v{\restriction_Q}(c) = (0, -1).
+  \]
+  For example, $v_{O, \iota_1}(a) = 1 - 1 = 0$, since $(a, b)$ and
+  $(a, c)$ are the tuples $\tuple{a}$ with
+  $\tuple{a} \circ \iota_1 = a$ and $v(\tuple{a}) \neq 0$.
+\end{eg}
+
 \begin{conj}[cf.\ {\cite[Theorem~8.14]{YBK26}}]\label{conj:local-coefficients}
-  Let $d \in \{1, 2, \dots\}$. Then there are finitely many
-  equivariant linear maps
+  Suppose that $\A$ has no algebraicity. Let $d \in \{0, 1, \dots\}$,
+  and let $W \subseteq \Lin_\F \binom{\A}{d}$ be an equivariant
+  subspace. Then $W$ is the set of all $v \in \Lin_\F \binom{\A}{d}$
+  such that
   \[
-    {\restriction_i} \colon \Lin_\F \A^d \to \Lin_{\F^{n_i}} O_i
-    \quad \text{for } i \in \{1, \dots, m\},
+    v{\restriction_Q}(\tuple{b}) \in E_Q
   \]
-  where each $O_i$ is the orbit of a tuple in $\A^{d_i}$ with
-  $d_i \leq d$, such that the following holds. We write
-  $v{\restriction_i}$ for the image of $v$ under $\restriction_i$.
-  Every equivariant subspace $W \subseteq \Lin_\F \A^d$ is equal to
+  for every $m \in \{0, \dots, d\}$, every orbit $Q$ of a tuple in
+  $\binom{\A}{m}$ and every \mbox{$\tuple{b} \in Q$}, where
   \[
-    \{\, v \in \Lin_\F \A^d \mid
-    v{\restriction_i}(\tuple{a}) \in E_i
-    \text{ for every } i \in \{1, \dots, m\}
-    \text{ and every } \tuple{a} \in O_i \,\},
-  \]
-  where $E_i \subseteq \F^{n_i}$ is the set
-  \[
-    E_i = \{\, w{\restriction_i}(\tuple{b}) \mid
-    w \in W,\ \tuple{b} \in O_i \,\}.
+    E_Q = \{\, w{\restriction_Q}(\tuple{c}) \mid
+    w \in W,\ \tuple{c} \in Q \,\} \subseteq \F^{I_d(Q)}.
   \]
 \end{conj}
 
 \begin{rmk}\label{rmk:conj-known}
-  By \cite[Theorem~8.14]{YBK26}, \cref{conj:local-coefficients} holds
-  for the structures $\A$ of \cite[Theorem~7.3]{YBK26}. These are the
-  Fra\"iss\'e limits of the classes of all linear orderings of the
-  structures in a free amalgamation class of finite structures with
-  relations of arity at most $2$. Examples are $\Ord$, the random
-  ordered graph and the random $K_n$-free ordered graph (entries
+  \Cref{conj:local-coefficients} holds for the structures $\A$ of
+  \cite[Theorem~7.3]{YBK26}. This is \cite[Theorem~8.14]{YBK26}. Its
+  proof in \cite[Appendix~F]{YBK26} treats subspaces of $\Lin_\F O$
+  for one orbit $O$, and the authors state that the general case is
+  similar. Examples of these structures are $\Ord$, the random ordered
+  graph and the random $K_n$-free ordered graph (entries
   \ref{row:ord}, \ref{row:ordered-graph} and \ref{row:ordered-henson}
   of \cref{tab:list}).
 \end{rmk}
 
 \begin{eg}[{\cite[Example~8.15]{YBK26}}]\label{eg:conj-ord}
-  Let $\A = \Ord$ (cf.\ \cref{eg:structures}) and $d = 1$. By
-  \cref{rmk:conj-known}, \cref{conj:local-coefficients} holds in this
-  case. We can take the two maps
-  ${\restriction_1} \colon \Lin_\F \A \to \Lin_\F \A$ and
-  ${\restriction_2} \colon \Lin_\F \A \to \Lin_\F \A^0$ given by
+  Let $\A = \Ord$ and $d = 1$. Then the set
+  \mbox{$O = \binom{\A}{1}$} is the orbit of each of its tuples, and the orbits in
+  \cref{conj:local-coefficients} are $Q_1 = \binom{\A}{1}$ and
+  $Q_0 = \binom{\A}{0}$. The sets $I_1(Q_1)$ and $I_1(Q_0)$ have one
+  element each, and
   \[
-    v{\restriction_1}(a) = v(a), \qquad
-    v{\restriction_2}() = \sum_{a \in \A} v(a).
+    v{\restriction_{Q_1}}(a) = v(a), \qquad
+    v{\restriction_{Q_0}}() = \sum_{a \in \A} v(a).
   \]
-  Let $W \subseteq \Lin_\F \A$ be an equivariant subspace. Then the
-  sets $E_1$ and $E_2$ are linear subspaces of $\F$, and:
+  Let $W \subseteq \Lin_\F \A$ be an equivariant subspace. Then
+  $E_{Q_1}$ and $E_{Q_0}$ are linear subspaces of $\F$. By
+  \cref{rmk:conj-known}:
   \begin{enumerate}[label=(\arabic*)]
-  \item if $E_1 = \{0\}$, then $W$ is the zero subspace;
-  \item if $E_1 = \F$ and $E_2 = \{0\}$, then $W$ is the subspace of
-    all vectors whose coefficients sum to $0$;
-  \item if $E_1 = \F$ and $E_2 = \F$, then $W = \Lin_\F \A$.
+  \item if $E_{Q_1} = \{0\}$, then $W$ is the zero subspace;
+  \item if $E_{Q_1} = \F$ and $E_{Q_0} = \{0\}$, then $W$ is the
+    subspace of all vectors whose coefficients sum to $0$;
+  \item if $E_{Q_1} = \F$ and $E_{Q_0} = \F$, then
+    $W = \Lin_\F \A$.
   \end{enumerate}
 \end{eg}
 
