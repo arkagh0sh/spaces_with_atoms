@@ -473,20 +473,147 @@
 \section[Structures with no algebraicity]{List of homogeneous
   relational structures with no algebraicity}\label{sec:list}
 
-\begin{eg}\label{eg:list-no-algebraicity}
-  The following relational structures are homogeneous and have no
-  algebraicity:
+\begin{rmk}\label{rmk:list-sources}
+  The structures in this section are from the literature. We do not
+  define them here yet; the cited references contain the definitions.
+  By \cref{thm:fraisse-uniqueness}, each structure is determined up to
+  isomorphism by its finite substructures. In~\cite{AFP16},
+  homogeneous structures are called ultrahomogeneous. A structure has
+  no algebraicity if and only if it has trivial algebraic closure in
+  the sense of \cite[Definition~2.8]{AFP16}. By
+  \cite[Theorem~1.1 and Section~2.4]{AFP16}, this holds if and only if
+  the structure admits an invariant measure.
+\end{rmk}
+
+\begin{eg}[Equality and order]\label{eg:list-basic}
+  The structures $\Ord = (\mathbb Q, <)$ and $\Eq = (\mathbb N, =)$ of
+  \cref{eg:structures} are homogeneous and have no algebraicity (cf.\
+  \cref{eg:homogeneous,eg:no-algebraicity}).
+\end{eg}
+
+\begin{eg}[Partial orders]\label{eg:list-partial-orders}
+  Schmerl~\cite{Sch79} classified the homogeneous partial orders. The
+  following ones have no algebraicity \cite[Section~5.2.1]{AFP16}:
   \begin{enumerate}[label=(\arabic*)]
-  \item the structure $\Ord = (\mathbb Q, <)$ (cf.\
-    \cref{eg:homogeneous,eg:no-algebraicity});
-  \item the structure $\Eq = (\mathbb N, =)$ (cf.\
-    \cref{eg:homogeneous,eg:no-algebraicity}).
+  \item the rationals $\Ord = (\mathbb Q, <)$;
+  \item the countable universal homogeneous partial order;
+  \item the countable infinite antichain;
+  \item the antichain of $n$ copies of $\mathbb Q$, for
+    \mbox{$n \in \{2, 3, \dots\}$} and for \mbox{$n = \omega$};
+  \item the $\mathbb Q$-chain of antichains of size $\omega$.
   \end{enumerate}
 \end{eg}
 
+\begin{eg}[Tournaments]\label{eg:list-tournaments}
+  Lachlan~\cite{Lac84} classified the homogeneous tournaments. All of
+  them have no algebraicity \cite[Section~5.2.3]{AFP16}:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the rationals $\Ord = (\mathbb Q, <)$;
+  \item the countable universal homogeneous tournament $T^\infty$;
+  \item the circular tournament $S(2)$, also called the local order.
+  \end{enumerate}
+\end{eg}
+
+\begin{eg}[Directed graphs]\label{eg:list-digraphs}
+  Cherlin~\cite{Che98} classified the homogeneous directed graphs. The
+  following ones have no algebraicity \cite[Section~5.2.4]{AFP16}:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the partial orders of \cref{eg:list-partial-orders} and the
+    tournaments of \cref{eg:list-tournaments};
+  \item the directed graphs of Henson~\cite{Hen72} with forbidden sets
+    of tournaments;
+  \item the homogeneous directed graph that omits $I_n$, the edgeless
+    directed graph on $n$ vertices, for $n \in \{2, 3, \dots\}$;
+  \item the directed graph $I_n[T]$, for an infinite homogeneous
+    tournament $T$ and $n \in \{2, 3, \dots\}$;
+  \item the directed graph $n \ast I_\infty$, for
+    \mbox{$n \in \{2, 3, \dots\}$} and for \mbox{$n = \omega$};
+  \item the semigeneric variant of $\omega \ast I_\infty$ with a
+    parity constraint;
+  \item the directed graphs $S(3)$ and $P(3)$.
+  \end{enumerate}
+\end{eg}
+
+\begin{eg}[Graphs]\label{eg:list-graphs}
+  Lachlan and Woodrow~\cite{LW80} classified the homogeneous graphs.
+  The following ones have no algebraicity
+  \cite[Section~5.2.5]{AFP16} (see also \cite[Section~6]{KPT05}):
+  \begin{enumerate}[label=(\arabic*)]
+  \item the Rado graph $R$;
+  \item the Henson graph $H_n$~\cite{Hen71}, i.e., the countable
+    universal homogeneous $K_n$-free graph, for
+    $n \in \{3, 4, \dots\}$, and its complement;
+  \item the disjoint union of $n$ copies of the complete graph
+    $K_\omega$, for \mbox{$n \in \{1, 2, \dots\}$} and for
+    \mbox{$n = \omega$}, and its complement.
+  \end{enumerate}
+\end{eg}
+
+\begin{eg}[Permutations]\label{eg:list-permutations}
+  Cameron~\cite{Cam03} classified the homogeneous permutations, i.e.,
+  the homogeneous structures with two linear orders. All of them have
+  no algebraicity \cite[Section~5.2.2]{AFP16}:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the rationals, where both linear orders are the usual order of
+    $\mathbb Q$;
+  \item the reversed rationals, where the second linear order is the
+    reverse of the first one;
+  \item the rational blocks of reversed rationals;
+  \item the reversed rational blocks of rationals;
+  \item the countable universal homogeneous permutation.
+  \end{enumerate}
+\end{eg}
+
+\begin{eg}[Hypergraphs]\label{eg:list-hypergraphs}
+  Let $L_0$ be a finite relational signature with relations of arity
+  at least $2$, as in \cite[Section~6]{KPT05}. The following
+  structures are homogeneous. They have no algebraicity, since the
+  corresponding classes of finite hypergraphs have strong amalgamation
+  \cite[Proposition~5.3 and Section~6]{KPT05} (see
+  \cite[Corollary~1.3]{AFP16}):
+  \begin{enumerate}[label=(\arabic*)]
+  \item the random hypergraph of type $L_0$;
+  \item the random $\mathcal A$-free hypergraph of type $L_0$, for a
+    class $\mathcal A$ of finite irreducible hypergraphs of type
+    $L_0$.
+  \end{enumerate}
+\end{eg}
+
+\begin{eg}[Ordered structures]\label{eg:list-ordered}
+  The following structures are homogeneous. They have no algebraicity,
+  since the corresponding classes of finite ordered structures have
+  strong amalgamation \cite[Proposition~5.3 and Section~6]{KPT05} (see
+  also \cite[Section~7]{YBK26}):
+  \begin{enumerate}[label=(\arabic*)]
+  \item the random ordered graph;
+  \item the random $K_n$-free ordered graph, for
+    $n \in \{3, 4, \dots\}$;
+  \item the structure $(\mathbb Q, E, <)$, where $<$ is the usual
+    order and $E$ is an equivalence relation with $n$ classes such
+    that every class is dense, for $n \in \{2, 3, \dots\}$ and for
+    $n = \omega$;
+  \item the random ordered hypergraph of type $L_0$ and the random
+    $\mathcal A$-free ordered hypergraph of type $L_0$, with $L_0$ and
+    $\mathcal A$ as in \cref{eg:list-hypergraphs}.
+  \end{enumerate}
+\end{eg}
+
+\begin{rmk}\label{rmk:list-complete}
+  By \cite[Section~5.2]{AFP16},
+  \cref{eg:list-partial-orders,eg:list-tournaments,eg:list-graphs,eg:list-permutations}
+  are complete: every homogeneous partial order, tournament, graph or
+  permutation with no algebraicity is isomorphic to a structure in the
+  corresponding list.
+\end{rmk}
+
 \chapter{Vector spaces}
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
+
+\bibitem{AFP16}
+  N.~Ackerman, C.~Freer, and R.~Patel.
+  \newblock Invariant measures concentrated on countable structures.
+  \newblock \emph{Forum of Mathematics, Sigma}, 4:e17, 2016.
 
 \bibitem{Bod12}
   M.~Bodirsky.
@@ -500,10 +627,23 @@
   \newblock \emph{Logical Methods in Computer Science}, 10(3:4):1--44,
   2014.
 
+\bibitem{Cam03}
+  P.~J. Cameron.
+  \newblock Homogeneous permutations.
+  \newblock \emph{Electronic Journal of Combinatorics}, 9(2):Research
+  paper~2, 2002/03.
+
 \bibitem{Cam13}
   P.~J. Cameron.
   \newblock The random graph.
   \newblock arXiv:1301.7544, 2013.
+
+\bibitem{Che98}
+  G.~Cherlin.
+  \newblock The classification of countable homogeneous directed
+  graphs and countable homogeneous $n$-tournaments.
+  \newblock \emph{Memoirs of the American Mathematical Society},
+  131(621), 1998.
 
 \bibitem{Fra53}
   R.~Fra\"iss\'e.
@@ -512,12 +652,40 @@
   \newblock \emph{Comptes Rendus de l'Acad\'emie des Sciences de
   Paris}, 237:540--542, 1953.
 
+\bibitem{Hen71}
+  C.~W. Henson.
+  \newblock A family of countable homogeneous graphs.
+  \newblock \emph{Pacific Journal of Mathematics}, 38:69--83, 1971.
+
+\bibitem{Hen72}
+  C.~W. Henson.
+  \newblock Countable homogeneous relational structures and
+  $\aleph_0$-categorical theories.
+  \newblock \emph{Journal of Symbolic Logic}, 37:494--500, 1972.
+
 \bibitem{KPT05}
   A.~S. Kechris, V.~G. Pestov, and S.~Todorcevic.
   \newblock Fra\"iss\'e limits, Ramsey theory, and topological
   dynamics of automorphism groups.
   \newblock \emph{Geometric and Functional Analysis}, 15:106--189,
   2005.
+
+\bibitem{Lac84}
+  A.~H. Lachlan.
+  \newblock Countable homogeneous tournaments.
+  \newblock \emph{Transactions of the American Mathematical Society},
+  284:431--461, 1984.
+
+\bibitem{LW80}
+  A.~H. Lachlan and R.~E. Woodrow.
+  \newblock Countable ultrahomogeneous undirected graphs.
+  \newblock \emph{Transactions of the American Mathematical Society},
+  262:51--94, 1980.
+
+\bibitem{Sch79}
+  J.~H. Schmerl.
+  \newblock Countable homogeneous partially ordered sets.
+  \newblock \emph{Algebra Universalis}, 9:317--321, 1979.
 
 \bibitem{YBK26}
   J.~Yang, M.~Boja\'nczyk, and B.~Klin.
