@@ -335,6 +335,6 @@ auto/*
 #*Notes.bib
 
 # Rust
-/target/
+target/
 **/*.rs.bk
 *.pdb
