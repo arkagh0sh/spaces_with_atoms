@@ -106,6 +106,7 @@
 \newcommand{\A}{\mathbb{A}}
 \DeclareMathOperator{\arity}{arity}
 \DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Age}{Age}
 \newcommand{\Eq}{\mathsf{Eq}}                    % (N, =)
 \newcommand{\Ord}{\mathsf{Ord}}                  % (Q, <)
 \newcommand{\Nord}{\mathsf{N}_{\mathsf{ord}}}    % (N, <)
@@ -160,6 +161,53 @@
     $\pi(a) < \pi(b)$, e.g., the map $a \mapsto a + 1$;
   \item the automorphisms of $\Eq$ are all bijections
     $\pi \colon \mathbb N \to \mathbb N$.
+  \end{enumerate}
+\end{eg}
+
+\begin{defn}\label{defn:substructure}
+  Let $\A = (A, R_1, \dots, R_n)$ be a relational structure, and let
+  $B \subseteq A$. The \emph{substructure} of $\A$ induced by $B$ is
+  the tuple
+  \[
+    \A|_B = \bigl(B,\ R_1 \cap B^{\arity(R_1)},\ \dots,\
+    R_n \cap B^{\arity(R_n)}\bigr).
+  \]
+  The substructure $\A|_B$ is \emph{finite} if the set $B$ is finite.
+\end{defn}
+
+\begin{eg}\label{eg:substructures}
+  The following are substructures of $\Ord$ (cf.\
+  \cref{eg:structures}):
+  \begin{enumerate}[label=(\arabic*)]
+  \item the substructure $\Ord|_{\mathbb N} = \Nord$ induced by
+    $\mathbb N$;
+  \item the finite substructure induced by $\{0, 1, 2\}$, i.e.,
+    \[
+      \Ord|_{\{0, 1, 2\}} =
+      \bigl(\{0, 1, 2\},\ \{(0, 1), (0, 2), (1, 2)\}\bigr).
+    \]
+  \end{enumerate}
+\end{eg}
+
+\begin{defn}\label{defn:age}
+  The \emph{age} of a relational structure
+  $\A = (A, R_1, \dots, R_n)$ is the set of all finite substructures
+  of $\A$, i.e.,
+  \[
+    \Age(\A) = \{\, \A|_S \mid S \subseteq A \text{ is finite} \,\}.
+  \]
+\end{defn}
+
+\begin{eg}\label{eg:ages}
+  The structures of \cref{eg:structures} have the following ages:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the age of $\Eq$ is
+    \[
+      \Age(\Eq) = \bigl\{\, \bigl(S,\ \{(a, a) \mid a \in S\}\bigr)
+      \bigm| S \subseteq \mathbb N \text{ is finite} \,\bigr\};
+    \]
+  \item the age of $\Nord$ is a subset of the age of $\Ord$, since
+    $\Nord|_S = \Ord|_S$ for every finite set $S \subseteq \mathbb N$.
   \end{enumerate}
 \end{eg}
 
