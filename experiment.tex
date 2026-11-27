@@ -128,6 +128,12 @@
   i.e., $R_i \subseteq A^{\arity(R_i)}$.
 \end{defn}
 
+\begin{rmk}\label{rmk:finitely-many-relations}
+  By \cref{defn:relational-structure}, a relational structure has only
+  finitely many relations. We do not consider structures with
+  infinitely many relations.
+\end{rmk}
+
 \begin{conv}\label{conv:underlying-set}
   We sometimes use $\A$ to denote the underlying set $A$ of a
   relational structure $\A$. For example, we write
@@ -276,10 +282,66 @@
     automorphism is the identity (cf.\ \cref{eg:automorphisms}), which
     does not extend the isomorphism \mbox{$1 \mapsto 2$} of
     \cref{eg:isomorphisms};
-  \item the structure $\Ord$ is homogeneous (see
-    \cite[Example~10.4]{BKL14} and \cite[Example~2.4]{YBK26});
+  \item the structure $\Ord$ is homogeneous (Fra\"iss\'e~\cite{Fra53};
+    see \cite[Section~2]{KPT05} and \cite[Section~1.5]{Cam13});
   \item the structure $\Eq$ is homogeneous (see
-    \cite[Example~10.4]{BKL14} and \cite[Example~2.3]{YBK26}).
+    \cite[Example~10.4]{BKL14} and \cite[Introduction]{KPT05}).
+  \end{enumerate}
+\end{eg}
+
+\begin{conv}\label{conv:function-on-tuples}
+  We apply a function $f \colon A \to B$ to tuples coordinatewise,
+  i.e., for $\tuple{a} = (a_1, \dots, a_n) \in A^n$ we write
+  \[
+    f(\tuple{a}) = (f(a_1), \dots, f(a_n)).
+  \]
+\end{conv}
+
+\begin{defn}\label{defn:orbit}
+  Let $\A$ be a relational structure, and let $n \in \{0, 1, \dots\}$.
+  The \emph{orbit} of a tuple $\tuple{a} \in \A^n$ is the set
+  \[
+    \{\, \pi(\tuple{a}) \mid \pi \in \Aut(\A) \,\} \subseteq \A^n.
+  \]
+\end{defn}
+
+\begin{eg}\label{eg:orbits}
+  The structures of \cref{eg:structures} have the following orbits of
+  pairs:
+  \begin{enumerate}[label=(\arabic*)]
+  \item in $\Nord$, the orbit of $(1, 2)$ is $\{(1, 2)\}$, since the
+    only automorphism is the identity (cf.\ \cref{eg:automorphisms});
+  \item in $\Ord$, the orbit of $(0, 1)$ is
+    $\{(a, b) \in \mathbb Q^2 \mid a < b\}$;
+  \item in $\Eq$, the orbit of $(1, 2)$ is
+    $\{(a, b) \in \mathbb N^2 \mid a \neq b\}$.
+  \end{enumerate}
+\end{eg}
+
+\begin{defn}\label{defn:oligomorphic}
+  A relational structure $\A$ is \emph{oligomorphic} if the set of
+  orbits of tuples in $\A^n$ is finite for every
+  \mbox{$n \in \{0, 1, \dots\}$}.
+\end{defn}
+
+\begin{thm}[see {\cite[Theorem~4 and Section~1.10]{Cam13}} and
+  {\cite[Section~2]{YBK26}}]\label{thm:homogeneous-oligomorphic}
+  Every homogeneous relational structure is oligomorphic.
+\end{thm}
+
+\begin{eg}\label{eg:oligomorphic}
+  For the structures of \cref{eg:structures}:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the structure $\Nord$ is not oligomorphic: each tuple
+    \mbox{$(a) \in \Nord^1$} has the orbit $\{(a)\}$ (cf.\
+    \cref{eg:automorphisms}), so the set of orbits of tuples in
+    $\Nord^1$ is infinite;
+  \item the structure $\Ord$ is oligomorphic by
+    \cref{thm:homogeneous-oligomorphic}, since it is homogeneous (cf.\
+    \cref{eg:homogeneous});
+  \item the structure $\Eq$ is oligomorphic by
+    \cref{thm:homogeneous-oligomorphic}, since it is homogeneous (cf.\
+    \cref{eg:homogeneous}).
   \end{enumerate}
 \end{eg}
 
@@ -290,6 +352,25 @@
   \newblock Automata theory in nominal sets.
   \newblock \emph{Logical Methods in Computer Science}, 10(3:4):1--44,
   2014.
+
+\bibitem{Cam13}
+  P.~J. Cameron.
+  \newblock The random graph.
+  \newblock arXiv:1301.7544, 2013.
+
+\bibitem{Fra53}
+  R.~Fra\"iss\'e.
+  \newblock Sur certaines relations qui g\'en\'eralisent l'ordre des
+  nombres rationnels.
+  \newblock \emph{Comptes Rendus de l'Acad\'emie des Sciences de
+  Paris}, 237:540--542, 1953.
+
+\bibitem{KPT05}
+  A.~S. Kechris, V.~G. Pestov, and S.~Todorcevic.
+  \newblock Fra\"iss\'e limits, Ramsey theory, and topological
+  dynamics of automorphism groups.
+  \newblock \emph{Geometric and Functional Analysis}, 15:106--189,
+  2005.
 
 \bibitem{YBK26}
   J.~Yang, M.~Boja\'nczyk, and B.~Klin.
