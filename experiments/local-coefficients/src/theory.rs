@@ -173,6 +173,13 @@ pub fn for_each_joint_type(theory : &dyn Theory, s : &Structure, b : &Structure,
 /// (for most theories: no relation) if its tuples contain a point of the copy
 /// of `s` outside the copy of `b`, and no point of both copies.
 pub fn search_joint_types(theory : &dyn Theory, s : &Structure, b : &Structure, j : usize, sparse : bool, f : &mut dyn FnMut(&JointType) -> bool) -> bool {
+    search_joint_types_where(theory, s, b, j, sparse, &|_, _| true, f)
+}
+
+/// As `search_joint_types`, for the joint types whose points satisfy a
+/// condition. The arguments of `accept` are the points of the copy of `s` and
+/// the points of the copy of `b`, both in increasing order.
+pub fn search_joint_types_where(theory : &dyn Theory, s : &Structure, b : &Structure, j : usize, sparse : bool, accept : &dyn Fn(&[usize], &[usize]) -> bool, f : &mut dyn FnMut(&JointType) -> bool) -> bool {
     let (ns, nb) = (s.size(), b.size());
     if j > nb || nb - j > ns {
         return true;
@@ -187,6 +194,9 @@ pub fn search_joint_types(theory : &dyn Theory, s : &Structure, b : &Structure, 
             let shared_points : Vec<usize> = points_of(shared).iter().map(|&i| s_points[i]).collect();
             let b_mask = new_mask | mask_of(&shared_points);
             let b_points = points_of(b_mask);
+            if !accept(&s_points, &b_points) {
+                continue;
+            }
             // The copy of b restricted to the shared points must agree with s.
             let shared_in_b : Vec<usize> = shared_points.iter().map(|p| b_points.iter().position(|q| q == p).unwrap()).collect();
             if s.induced(&points_of(shared)) != b.induced(&shared_in_b) {

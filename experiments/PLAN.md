@@ -2,7 +2,8 @@
 
 Status: phases 1 to 5 and 7 are done. The code and the results are in
 `local-coefficients/`; see its `README.md`. Phase 6 (the lattice) was not
-done.
+done. The experiment showed that the conjecture needs one more hypothesis
+(primitivity on tuples). The conjecture is now Conjecture 2.14 of the note.
 
 ## 1. Goal
 

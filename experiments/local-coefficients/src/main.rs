@@ -3,6 +3,7 @@
 use local_coefficients::field::{Field, Rng, F2, F3, F5, Q};
 use local_coefficients::instance::{all_generators, random_generator, run, sample, Settings, Summary};
 use local_coefficients::local::Generator;
+use local_coefficients::primitive::primitive_on_tuples;
 use local_coefficients::structure::Structure;
 use local_coefficients::theories::{by_name, NAMES};
 use local_coefficients::theory::{check_hereditary, check_one_point_amalgamation, types, Theory};
@@ -15,6 +16,8 @@ usage:
       test the axioms of every theory on small structures
   local_coefficients run THEORY [options]
       test the conjecture on one structure
+  local_coefficients primitive THEORY M
+      test whether the structure is primitive on tuples of length 1, ..., M
   local_coefficients controls [--quick]
       the structures where the conjecture is known, and the negative controls
   local_coefficients suite [--quick]
@@ -229,6 +232,27 @@ fn check() -> bool {
     good
 }
 
+/// Tests whether a structure is primitive on tuples of length 1, ..., `max`,
+/// and prints one line for each length. It returns whether it is.
+fn primitive(theory : &dyn Theory, max : usize) -> bool {
+    println!("| structure | length of the tuples | orbits | orbitals | primitive | seconds |\n|---|---|---|---|---|---|");
+    let mut good = true;
+    for m in 1..=max {
+        let start = std::time::Instant::now();
+        let result = primitive_on_tuples(theory, m);
+        println!("| {} | {} | {} | {} | {} | {:.1} |", theory.name(), m, result.orbits, result.orbitals, result.exotic.is_none(), start.elapsed().as_secs_f64());
+        if let Some((orbit, relation)) = result.exotic {
+            good = false;
+            println!("\nan invariant equivalence relation that is not equality on coordinates:\n  orbit of {orbit:?}\n  {} orbitals of pairs of tuples (the structure, the points of the first tuple, the points of the second tuple):", relation.len());
+            for (u, first, second) in relation.iter().take(8) {
+                println!("    {u:?}; {first:#b}; {second:#b}");
+            }
+            println!();
+        }
+    }
+    good
+}
+
 /// A run of the suite: the theory, the options, and whether a counterexample
 /// is expected.
 struct Planned {
@@ -400,6 +424,15 @@ fn main() -> ExitCode {
                     return ExitCode::from(2);
                 }
             }
+        }
+        Some("primitive") => {
+            let theory = arguments.get(1).and_then(|name| by_name(name));
+            let max = arguments.get(2).and_then(|x| x.parse::<usize>().ok());
+            let (Some(theory), Some(max)) = (theory, max) else {
+                eprint!("{USAGE}");
+                return ExitCode::from(2);
+            };
+            primitive(theory.as_ref(), max)
         }
         Some("controls") => execute_all(&control_runs(arguments.iter().any(|a| a == "--quick")), &mut Vec::new()),
         Some("suite") => {

@@ -925,11 +925,57 @@
   $\tuple{a} \circ \iota_1 = a$ and $v(\tuple{a}) \neq 0$.
 \end{eg}
 
+\begin{defn}\label{defn:primitive-on-tuples}
+  Let $m \in \{0, 1, \dots\}$, and let $O$ be the orbit of a tuple in
+  $\binom{\A}{m}$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $J \subseteq \{1, \dots, m\}$. Two tuples
+    $\tuple{a}, \tuple{b} \in O$ are \emph{$J$-equal} if $a_j = b_j$
+    for every $j \in J$.
+  \item An equivalence relation $\sim$ on $O$ is \emph{invariant} if
+    $\pi(\tuple{a}) \sim \pi(\tuple{b})$ for every $\pi \in \Aut(\A)$
+    and all $\tuple{a}, \tuple{b} \in O$ with
+    $\tuple{a} \sim \tuple{b}$.
+  \end{enumerate}
+  Let $d \in \{0, 1, \dots\}$. The structure $\A$ is \emph{primitive on
+  tuples up to length $d$} if the following holds for every
+  $m \in \{0, \dots, d\}$ and every orbit $O$ of a tuple in
+  $\binom{\A}{m}$: for every invariant equivalence relation $\sim$ on
+  $O$, there is a set $J \subseteq \{1, \dots, m\}$ such that two
+  tuples in $O$ are equivalent with respect to $\sim$ if and only if
+  they are $J$-equal.
+\end{defn}
+
+\begin{eg}\label{eg:primitive-on-tuples}
+  Let $O$ be the orbit of a tuple in $\binom{\A}{m}$, and let
+  $J \subseteq \{1, \dots, m\}$. The relation ``$J$-equal'' is an
+  invariant equivalence relation on $O$. For \mbox{$J = \emptyset$},
+  all tuples in $O$ are $J$-equal. For
+  \mbox{$J = \{1, \dots, m\}$}, two tuples in $O$ are $J$-equal only
+  if they are equal.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The structure $\Ord$ (cf.\ \cref{eg:structures}) is primitive
+    on tuples up to length $1$. To see this, let $\sim$ be an invariant
+    equivalence relation on $\mathbb Q$ that is not equality. Then
+    there are $a < b$ in $\mathbb Q$ with $a \sim b$. For all
+    $a' < b'$ in $\mathbb Q$, some automorphism maps $a$ to $a'$ and
+    $b$ to $b'$ (cf.\ \cref{eg:orbits}). So $a' \sim b'$. Hence all
+    elements of $\mathbb Q$ are equivalent.
+  \item The structure $(\mathbb Q, E, <)$ of
+    entry~\ref{row:ordered-equivalence} of \cref{tab:list} is not
+    primitive on tuples up to length $1$. The relation $E$ is an
+    invariant equivalence relation on $\binom{\A}{1}$. It has at least
+    two classes, and its classes are infinite. So it is not the
+    relation ``$J$-equal'' for $J = \emptyset$ or $J = \{1\}$.
+  \end{enumerate}
+\end{eg}
+
 \begin{conj}[cf.\ {\cite[Theorem~8.14]{YBK26}}]\label{conj:local-coefficients}
-  Suppose that $\A$ has no algebraicity. Let $d \in \{0, 1, \dots\}$,
-  and let $W \subseteq \Lin_\F \binom{\A}{d}$ be an equivariant
-  subspace. Then $W$ is the set of all $v \in \Lin_\F \binom{\A}{d}$
-  such that
+  Let $d \in \{0, 1, \dots\}$. Suppose that $\A$ has no algebraicity
+  and that $\A$ is primitive on tuples up to length $d$ (cf.\
+  \cref{defn:primitive-on-tuples}). Let
+  $W \subseteq \Lin_\F \binom{\A}{d}$ be an equivariant subspace. Then
+  $W$ is the set of all $v \in \Lin_\F \binom{\A}{d}$ such that
   \[
     v{\restriction_Q}(\tuple{b}) \in E_Q
   \]
@@ -942,8 +988,9 @@
 \end{conj}
 
 \begin{rmk}\label{rmk:conj-known}
-  \Cref{conj:local-coefficients} holds for the structures $\A$ of
-  \cite[Theorem~7.3]{YBK26}. This is \cite[Theorem~8.14]{YBK26}. Its
+  The conclusion of \cref{conj:local-coefficients} holds for every $d$
+  and for the structures $\A$ of \cite[Theorem~7.3]{YBK26}. This is
+  \cite[Theorem~8.14]{YBK26}. Its
   proof in \cite[Appendix~F]{YBK26} treats subspaces of $\Lin_\F O$
   for one orbit $O$, and the authors state that the general case is
   similar. Examples of these structures are $\Ord$, the random ordered
@@ -975,11 +1022,14 @@
 \end{eg}
 
 \begin{eg}\label{eg:counterexample}
-  We show that \cref{conj:local-coefficients} fails for $d = 1$ and
-  for the structure $\A = (\mathbb Q, E, <)$ of
+  We show that the conclusion of \cref{conj:local-coefficients} fails
+  for $d = 1$ and for the structure $\A = (\mathbb Q, E, <)$ of
   entry~\ref{row:ordered-equivalence} of \cref{tab:list}, for every
-  $n$ with \mbox{$2 \leq n \leq \omega$}. Let $W \subseteq \Lin_\F \A$
-  be the set of all vectors $v$ such that
+  $n$ with \mbox{$2 \leq n \leq \omega$}. This structure has no
+  algebraicity, and it is not primitive on tuples up to length $1$
+  (cf.\ \cref{eg:primitive-on-tuples}). So the conjecture needs the
+  hypothesis on primitivity. Let $W \subseteq \Lin_\F \A$ be the set
+  of all vectors $v$ such that
   \[
     \sum_{a \in C} v(a) = 0
     \quad \text{for every class $C$ of $E$.}
@@ -1031,8 +1081,10 @@
   and~\ref{row:reversed-blocks} of \cref{tab:list} have these
   properties, with $<_1$ as the linear order of
   \cref{conv:linear-order} and with the equivalence relations in the
-  right column of the table. So \cref{conj:local-coefficients} also
-  fails for these two structures and $d = 1$.
+  right column of the table. So the conclusion of
+  \cref{conj:local-coefficients} also fails for these two structures
+  and $d = 1$. By property~(2), a structure with these properties is
+  not primitive on tuples up to length $1$.
 \end{rmk}
 
 \begin{defn}\label{defn:instance}
@@ -1052,15 +1104,13 @@
     that $v(\tuple{a}) = 0$ for every tuple $\tuple{a}$ with an entry
     outside $S$.
   \end{enumerate}
-  The instance \emph{agrees with} \cref{conj:local-coefficients} if
-  $W \cap V_S = \widehat W \cap V_S$. Otherwise, the instance
-  \emph{refutes} \cref{conj:local-coefficients}.
+  The instance is \emph{exact} if
+  $W \cap V_S = \widehat W \cap V_S$.
 \end{defn}
 
 \begin{eg}\label{eg:instance}
   In \cref{eg:counterexample}, let $T = \{a - b\}$ and
-  $S = \{a, c\}$. We show that the instance $(T, S)$ refutes
-  \cref{conj:local-coefficients}.
+  $S = \{a, c\}$. We show that the instance $(T, S)$ is not exact.
 
   We first show that the set $W$ of \cref{defn:instance} is the set
   $W$ of \cref{eg:counterexample}. Let $a', b' \in \A$ be distinct
@@ -1095,18 +1145,16 @@
   \item \emph{Certificate}: the program proved by linear algebra that
     every vector in $\widehat W \cap V_S$ is a linear combination of
     vectors $\pi(t)$ with $\pi \in \Aut(\A)$ and $t \in T$. Then the
-    instance agrees with \cref{conj:local-coefficients}, since
-    $W \subseteq \widehat W$.
+    instance is exact, since $W \subseteq \widehat W$.
   \item \emph{Evans}: the program proved that
     $\widehat W \cap V_S \subseteq W$ with the criterion of
-    \cite[Theorem~2.8]{Eva26}. Then the instance agrees with
-    \cref{conj:local-coefficients}, if $\A$ satisfies the hypothesis
-    of this theorem.
-  \item \emph{Refuted}: the program proved that there are a vector
+    \cite[Theorem~2.8]{Eva26}. Then the instance is exact, if $\A$
+    satisfies the hypothesis of this theorem.
+  \item \emph{Not exact}: the program proved that there are a vector
     $v \in \widehat W \cap V_S$ and a linear function
     \mbox{$f \colon \Lin_\F \binom{\A}{d} \to \F$} with $f(w) = 0$
-    for every $w \in W$ and $f(v) \neq 0$. Then the instance refutes
-    \cref{conj:local-coefficients}.
+    for every $w \in W$ and $f(v) \neq 0$. Then the instance is not
+    exact.
   \item \emph{Undecided}: the program reached a limit of its search.
   \end{enumerate}
   The hypothesis of \cite[Theorem~2.8]{Eva26} holds for
@@ -1118,7 +1166,12 @@
   \cite[Section~2]{JLNW14}. It does not hold for
   entry~\ref{row:ordered-equivalence} with $n = \omega$, by
   \cite[Theorem~6.4]{KPT05}. \Cref{tab:experiment} gives the results
-  of the program.
+  of the program. The program also tests whether a structure is
+  primitive on tuples up to length $m$ (cf.\
+  \cref{defn:primitive-on-tuples}). This test is a finite
+  computation: an invariant equivalence relation on an orbit $O$ is a
+  union of orbits of pairs of tuples in $O$, and there are finitely
+  many such orbits by \cref{thm:homogeneous-oligomorphic}.
 \end{rmk}
 
 \begin{table}[tbp]
@@ -1133,8 +1186,8 @@
   \small\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{4pt}
   \begin{tabular}{|r|l|c|r|r|r|r|r|}
     \hline
-    No. & Structure & $d$ & Inst. & Cert. & Evans & Ref. & Und. \\ \hline
-    \multicolumn{8}{|l|}{\textbf{The conjecture holds}
+    No. & Structure & $d$ & Inst. & Cert. & Evans & Not ex. & Und. \\ \hline
+    \multicolumn{8}{|l|}{\textbf{The conclusion of the conjecture holds}
       (\cref{rmk:conj-known,rmk:ordered-tournament})} \\ \hline
     \ref{row:ord} & $\Ord$
     & 1 & 402 & 402 & 0 & 0 & 0 \\ \cline{3-8}
@@ -1158,8 +1211,8 @@
     & 1 & 4 & 4 & 0 & 0 & 0 \\ \cline{3-8}
     & hypergraph with one & 2 & 2224 & 1140 & 1084 & 0 & 0 \\ \cline{3-8}
     & relation of arity $3$ & 3 & 3680 & 2507 & 1164 & 0 & 9 \\ \hline
-    \multicolumn{8}{|l|}{\textbf{The conjecture fails}
-      (\cref{eg:counterexample})} \\ \hline
+    \multicolumn{8}{|l|}{\textbf{Not primitive on tuples up to
+      length $1$} (\cref{eg:counterexample})} \\ \hline
     \ref{row:ordered-equivalence} & the structure $(\mathbb Q, E, <)$
     & 1 & 40 & 32 & 0 & 8 & 0 \\ \cline{3-8}
     & with $n = \omega$ & 2 & 1110 & 785 & 0 & 92 & 233 \\ \hline
@@ -1172,20 +1225,22 @@
   is the field with two, three or five elements or the field of
   rational numbers. For every $t \in T$, there is a set
   $S' \subseteq \A$ with at most four elements such that
-  $t \in V_{S'}$ (cf.\ \cref{defn:instance}). The table shows the
-  following.
+  $t \in V_{S'}$ (cf.\ \cref{defn:instance}). The program gave the
+  following results.
   \begin{enumerate}[label=(\arabic*)]
-  \item No instance refutes \cref{conj:local-coefficients} for
-    entries~\ref{row:ord}, \ref{row:permutation},
-    \ref{row:ordered-graph}, \ref{row:ordered-henson},
-    \ref{row:ordered-hypergraph}, \ref{row:ordered-tournament}
-    and~\ref{row:poset-extension} of \cref{tab:list}.
+  \item The seven structures in the first two parts of
+    \cref{tab:experiment} are primitive on tuples up to length $2$.
+    The structures of entries~\ref{row:ord} and~\ref{row:permutation}
+    are primitive on tuples up to length $3$. For the other five
+    structures, the test for length $3$ has not been done.
+  \item For these seven structures, no instance has the result ``not
+    exact''.
   \item For entry~\ref{row:ordered-hypergraph} and $d = 3$, nine
     instances are undecided.
-  \item For entry~\ref{row:ordered-equivalence}, the program found
-    instances that refute \cref{conj:local-coefficients}, for $d = 1$
-    and for $d = 2$. One of them is the instance of
-    \cref{eg:instance}. The hypothesis of
+  \item The structure of entry~\ref{row:ordered-equivalence} is not
+    primitive on tuples up to length $1$. The program found instances
+    that are not exact, for $d = 1$ and for $d = 2$. One of them is
+    the instance of \cref{eg:instance}. The hypothesis of
     \cite[Theorem~2.8]{Eva26} does not hold for this entry (cf.\
     \cref{rmk:experiment}). So no instance has the result ``Evans'',
     and $233$ instances are undecided.
@@ -1193,9 +1248,10 @@
 \end{rmk}
 
 \begin{rmk}\label{rmk:ordered-tournament}
-  \Cref{conj:local-coefficients} holds for the structure
-  $(A, E, <)$ of entry~\ref{row:ordered-tournament} of
-  \cref{tab:list}. To see this, let $E'$ be the set of all pairs
+  The conclusion of \cref{conj:local-coefficients} holds for every $d$
+  and for the structure $(A, E, <)$ of
+  entry~\ref{row:ordered-tournament} of \cref{tab:list}. To see this,
+  let $E'$ be the set of all pairs
   $(a, b)$ of distinct elements of $A$ such that either $a < b$ and
   $(a, b) \in E$, or $b < a$ and $(b, a) \in E$. Then $(A, E')$ is a
   graph. For distinct $a, b \in A$ with $a < b$, we have
@@ -1210,7 +1266,7 @@
   isomorphism, the structures in the right column of
   entry~\ref{row:ordered-graph}. By \cref{thm:fraisse-uniqueness},
   the structure $(A, E', <)$ is isomorphic to the random ordered
-  graph. The statement of \cref{conj:local-coefficients} depends on
+  graph. The conclusion of \cref{conj:local-coefficients} depends on
   the structure only through its automorphisms and the relation $<$.
   So the claim follows from \cref{rmk:conj-known}.
 \end{rmk}
