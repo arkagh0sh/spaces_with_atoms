@@ -43,7 +43,7 @@
 % MATHEMATICS AND OTHER PACKAGES
 \usepackage{amssymb,amsmath,amsthm,stmaryrd,mathrsfs}
 \usepackage{enumitem,mathtools,xspace}
-\usepackage{booktabs,array}
+\usepackage{booktabs,array,longtable}
 \usepackage{aliascnt}
 \usepackage[capitalize]{cleveref}
 \usepackage{braket}
@@ -473,137 +473,202 @@
 \section[Structures with no algebraicity]{List of homogeneous
   relational structures with no algebraicity}\label{sec:list}
 
+\begin{defn}\label{defn:binary-relations}
+  Let $E$ be a binary relation on a set $S$. Two elements
+  $a, b \in S$ are \emph{adjacent} if $(a, b) \in E$ or
+  $(b, a) \in E$. The pair $(S, E)$ is
+  \begin{enumerate}[label=(\arabic*)]
+  \item a \emph{graph} if $E$ is irreflexive and symmetric;
+  \item a \emph{directed graph} if $E$ is irreflexive and there are no
+    $a, b \in S$ with $(a, b) \in E$ and $(b, a) \in E$;
+  \item a \emph{tournament} if it is a directed graph and every two
+    distinct elements are adjacent;
+  \item a \emph{partial order} if $E$ is irreflexive and transitive;
+  \item a \emph{linear order} if it is a partial order and every two
+    distinct elements are adjacent.
+  \end{enumerate}
+  In a partial order, adjacent elements are also called
+  \emph{comparable}.
+\end{defn}
+
+\begin{eg}\label{eg:list-table}
+  \Cref{tab:list} lists homogeneous relational structures with no
+  algebraicity. For each structure, the right column describes its
+  finite substructures up to isomorphism, in the terms of
+  \cref{defn:binary-relations}. By \cref{thm:fraisse-uniqueness},
+  this description determines the structure up to isomorphism.
+\end{eg}
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.39\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}@{}}
+  \caption{Homogeneous relational structures with no algebraicity and
+    their finite substructures up to isomorphism. In the table,
+    $n = \omega$ means that there are infinitely many copies or
+    classes.}\label{tab:list}\\
+  \toprule
+  Structure & Finite substructures \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Structure & Finite substructures \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \multicolumn{2}{@{}l}{\textbf{Equality and order}
+    (\cref{eg:homogeneous,eg:no-algebraicity})} \\*[2pt]
+  $\Eq = (\mathbb N, =)$
+  & the structures $(S, =)$, where $S$ is a finite set \\ \addlinespace[4pt]
+  $\Ord = (\mathbb Q, <)$
+  & all finite linear orders \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{Partial orders}
+    \cite{Sch79}, \cite[Section~5.2.1]{AFP16}} \\*[2pt]
+  the universal homogeneous partial order
+  & all finite partial orders \\ \addlinespace[4pt]
+  the infinite antichain $(\mathbb N, \emptyset)$
+  & the structures $(S, \emptyset)$, where $S$ is a finite set \\ \addlinespace[4pt]
+  the antichain of $n$ copies of $\mathbb Q$, for
+  \mbox{$2 \le n \le \omega$}
+  & the finite partial orders in which ``comparable or equal'' is an
+    equivalence relation with at most $n$ classes \\ \addlinespace[4pt]
+  the $\mathbb Q$-chain of antichains of size $\omega$
+  & the finite partial orders in which ``not comparable'' is an
+    equivalence relation \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{Tournaments}
+    \cite{Lac84}, \cite[Section~5.2.3]{AFP16}} \\*[2pt]
+  the universal homogeneous tournament $T^\infty$
+  & all finite tournaments \\ \addlinespace[4pt]
+  the circular tournament $S(2)$, also called the local order
+  & the tournaments $(S, E)$, where $S$ is a finite set of points of a
+    circle, no two points of $S$ are antipodal, and $(x, y) \in E$ if
+    and only if $x \neq y$ and the counterclockwise angle from $x$ to
+    $y$ is less than $\pi$ \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{Directed graphs}
+    \cite{Che98}, \cite[Section~5.2.4]{AFP16}, \cite{JLNW14}} \\*[2pt]
+  the $\mathcal T$-generic directed graph \cite{Hen72}, for a set
+  $\mathcal T$ of finite tournaments with at least two elements each
+  & the finite directed graphs that embed no tournament in
+    $\mathcal T$ (all finite directed graphs if
+    $\mathcal T = \emptyset$) \\ \addlinespace[4pt]
+  the generic directed graph that does not embed $I_n$, the directed
+  graph with $n$ elements and no edges, for \mbox{$3 \le n < \omega$}
+  & the finite directed graphs with no $n$ distinct pairwise
+    non-adjacent elements \\ \addlinespace[4pt]
+  the disjoint union $I_n[T]$ of $n$ copies of $T$, for
+  $T \in \{T^\infty, S(2)\}$ and \mbox{$2 \le n < \omega$}
+  & the finite directed graphs in which ``adjacent or equal'' is an
+    equivalence relation with at most $n$ classes, such that every
+    class is isomorphic to a finite substructure of $T$ \\ \addlinespace[4pt]
+  the complete $n$-partite directed graph $n \ast I_\infty$, for
+  \mbox{$2 \le n \le \omega$}
+  & the finite directed graphs in which ``not adjacent'' is an
+    equivalence relation with at most $n$ classes \\ \addlinespace[4pt]
+  the semigeneric directed graph
+  & the finite directed graphs $(S, E)$ in which ``not adjacent'' is
+    an equivalence relation, such that the set
+    $E \cap (\{u, v\} \times \{x, y\})$ has an even number of elements
+    for all distinct classes $P$ and $P'$, all distinct $u, v \in P$
+    and all distinct $x, y \in P'$ \\ \addlinespace[4pt]
+  the directed graph $S(3)$
+  & the directed graphs $(S, E)$, where $S$ is a finite set of points
+    of a circle, no two points of $S$ are at angle $2\pi/3$, and
+    $(x, y) \in E$ if and only if $x \neq y$ and the counterclockwise
+    angle from $x$ to $y$ is less than $2\pi/3$ \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{Graphs}
+    \cite{LW80}, \cite[Section~5.2.5]{AFP16}} \\*[2pt]
+  the Rado graph $R$
+  & all finite graphs \\ \addlinespace[4pt]
+  the Henson graph $H_n$ \cite{Hen71}, for \mbox{$3 \le n < \omega$}
+  & the finite graphs with no $n$ pairwise adjacent elements \\ \addlinespace[4pt]
+  the complement of $H_n$, for \mbox{$3 \le n < \omega$}
+  & the finite graphs with no $n$ distinct pairwise non-adjacent
+    elements \\ \addlinespace[4pt]
+  the disjoint union of $n$ copies of the complete graph $K_\omega$,
+  for \mbox{$1 \le n \le \omega$}
+  & the finite graphs in which ``adjacent or equal'' is an equivalence
+    relation with at most $n$ classes \\ \addlinespace[4pt]
+  the complement of the disjoint union of $n$ copies of $K_\omega$,
+  for \mbox{$2 \le n \le \omega$}
+  & the finite graphs in which ``not adjacent'' is an equivalence
+    relation with at most $n$ classes \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{Permutations}
+    \cite{Cam03}, \cite[Section~5.2.2]{AFP16}} \\*[2pt]
+  the rationals $(\mathbb Q, <, <)$
+  & the structures $(S, <_1, <_2)$, where $<_1$ is a linear order on a
+    finite set $S$ and $<_2$ is equal to $<_1$ \\ \addlinespace[4pt]
+  the reversed rationals $(\mathbb Q, <, >)$
+  & the structures $(S, <_1, <_2)$, where $<_1$ is a linear order on a
+    finite set $S$ and $<_2$ is the reverse of $<_1$ \\ \addlinespace[4pt]
+  the rational blocks of reversed rationals
+  & the structures $(S, <_1, <_2)$ with two linear orders on a finite
+    set $S$ such that ``equal, or ordered differently by $<_1$ and
+    $<_2$'' is an equivalence relation \\ \addlinespace[4pt]
+  the reversed rational blocks of rationals
+  & the structures $(S, <_1, <_2)$ with two linear orders on a finite
+    set $S$ such that ``equal, or ordered in the same way by $<_1$ and
+    $<_2$'' is an equivalence relation \\ \addlinespace[4pt]
+  the universal homogeneous permutation
+  & all structures $(S, <_1, <_2)$ with two linear orders on a finite
+    set $S$ \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{Hypergraphs}
+    (notation of \cite[Section~6]{KPT05})} \\*[2pt]
+  the random hypergraph of type $L_0$
+  & all finite hypergraphs of type $L_0$ \\ \addlinespace[4pt]
+  the random $\mathcal A$-free hypergraph of type $L_0$, for a class
+  $\mathcal A$ of finite irreducible hypergraphs of type $L_0$
+  & the finite hypergraphs of type $L_0$ that embed no member of
+    $\mathcal A$ \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{Ordered structures}
+    \cite[Proposition~5.3 and Section~6]{KPT05}} \\*[2pt]
+  the random ordered graph
+  & the structures $(S, E, <)$, where $(S, E)$ is a finite graph and
+    $<$ is a linear order on $S$ \\ \addlinespace[4pt]
+  the random $K_n$-free ordered graph, for \mbox{$3 \le n < \omega$}
+  & the structures $(S, E, <)$, where $(S, E)$ is a finite graph with
+    no $n$ pairwise adjacent elements and $<$ is a linear order on
+    $S$ \\ \addlinespace[4pt]
+  the structure $(\mathbb Q, E, <)$, where $E$ is an equivalence
+  relation with $n$ classes and every class is dense, for
+  \mbox{$2 \le n \le \omega$}
+  & the structures $(S, E, <)$, where $E$ is an equivalence relation
+    on a finite set $S$ with at most $n$ classes and $<$ is a linear
+    order on $S$ \\ \addlinespace[4pt]
+  the random ordered hypergraph of type $L_0$
+  & all finite hypergraphs of type $L_0$ with a linear order \\ \addlinespace[4pt]
+  the random $\mathcal A$-free ordered hypergraph of type $L_0$
+  & the finite hypergraphs of type $L_0$ that embed no member of
+    $\mathcal A$, with a linear order \\
+\end{longtable}
+}
+
 \begin{rmk}\label{rmk:list-sources}
-  The structures in this section are from the literature. We do not
-  define them here yet; the cited references contain the definitions.
-  By \cref{thm:fraisse-uniqueness}, each structure is determined up to
-  isomorphism by its finite substructures. In~\cite{AFP16},
-  homogeneous structures are called ultrahomogeneous. A structure has
-  no algebraicity if and only if it has trivial algebraic closure in
-  the sense of \cite[Definition~2.8]{AFP16}. By
+  The structures of \cref{tab:list} are from the cited references. The
+  descriptions in the right column follow from the definitions of the
+  structures in \cite[Section~5.2]{AFP16}, \cite{JLNW14} and
+  \cite[Section~6]{KPT05}. In~\cite{AFP16}, homogeneous structures are
+  called ultrahomogeneous. A structure has no algebraicity if and only
+  if it has trivial algebraic closure in the sense of
+  \cite[Definition~2.8]{AFP16}. By
   \cite[Theorem~1.1 and Section~2.4]{AFP16}, this holds if and only if
-  the structure admits an invariant measure.
+  the structure admits an invariant measure. For the hypergraphs and
+  the ordered structures, the classes in the right column have strong
+  amalgamation \cite[Proposition~5.3 and Section~6]{KPT05}, so the
+  structures have no algebraicity \cite[Corollary~1.3]{AFP16}.
 \end{rmk}
 
-\begin{eg}[Equality and order]\label{eg:list-basic}
-  The structures $\Ord = (\mathbb Q, <)$ and $\Eq = (\mathbb N, =)$ of
-  \cref{eg:structures} are homogeneous and have no algebraicity (cf.\
-  \cref{eg:homogeneous,eg:no-algebraicity}).
-\end{eg}
-
-\begin{eg}[Partial orders]\label{eg:list-partial-orders}
-  Schmerl~\cite{Sch79} classified the homogeneous partial orders. The
-  following ones have no algebraicity \cite[Section~5.2.1]{AFP16}:
-  \begin{enumerate}[label=(\arabic*)]
-  \item the rationals $\Ord = (\mathbb Q, <)$;
-  \item the countable universal homogeneous partial order;
-  \item the countable infinite antichain;
-  \item the antichain of $n$ copies of $\mathbb Q$, for
-    \mbox{$n \in \{2, 3, \dots\}$} and for \mbox{$n = \omega$};
-  \item the $\mathbb Q$-chain of antichains of size $\omega$.
-  \end{enumerate}
-\end{eg}
-
-\begin{eg}[Tournaments]\label{eg:list-tournaments}
-  Lachlan~\cite{Lac84} classified the homogeneous tournaments. All of
-  them have no algebraicity \cite[Section~5.2.3]{AFP16}:
-  \begin{enumerate}[label=(\arabic*)]
-  \item the rationals $\Ord = (\mathbb Q, <)$;
-  \item the countable universal homogeneous tournament $T^\infty$;
-  \item the circular tournament $S(2)$, also called the local order.
-  \end{enumerate}
-\end{eg}
-
-\begin{eg}[Directed graphs]\label{eg:list-digraphs}
-  Cherlin~\cite{Che98} classified the homogeneous directed graphs. The
-  following ones have no algebraicity \cite[Section~5.2.4]{AFP16}:
-  \begin{enumerate}[label=(\arabic*)]
-  \item the partial orders of \cref{eg:list-partial-orders} and the
-    tournaments of \cref{eg:list-tournaments};
-  \item the directed graphs of Henson~\cite{Hen72} with forbidden sets
-    of tournaments;
-  \item the homogeneous directed graph that omits $I_n$, the edgeless
-    directed graph on $n$ vertices, for $n \in \{2, 3, \dots\}$;
-  \item the directed graph $I_n[T]$, for an infinite homogeneous
-    tournament $T$ and $n \in \{2, 3, \dots\}$;
-  \item the directed graph $n \ast I_\infty$, for
-    \mbox{$n \in \{2, 3, \dots\}$} and for \mbox{$n = \omega$};
-  \item the semigeneric variant of $\omega \ast I_\infty$ with a
-    parity constraint;
-  \item the directed graphs $S(3)$ and $P(3)$.
-  \end{enumerate}
-\end{eg}
-
-\begin{eg}[Graphs]\label{eg:list-graphs}
-  Lachlan and Woodrow~\cite{LW80} classified the homogeneous graphs.
-  The following ones have no algebraicity
-  \cite[Section~5.2.5]{AFP16} (see also \cite[Section~6]{KPT05}):
-  \begin{enumerate}[label=(\arabic*)]
-  \item the Rado graph $R$;
-  \item the Henson graph $H_n$~\cite{Hen71}, i.e., the countable
-    universal homogeneous $K_n$-free graph, for
-    $n \in \{3, 4, \dots\}$, and its complement;
-  \item the disjoint union of $n$ copies of the complete graph
-    $K_\omega$, for \mbox{$n \in \{1, 2, \dots\}$} and for
-    \mbox{$n = \omega$}, and its complement.
-  \end{enumerate}
-\end{eg}
-
-\begin{eg}[Permutations]\label{eg:list-permutations}
-  Cameron~\cite{Cam03} classified the homogeneous permutations, i.e.,
-  the homogeneous structures with two linear orders. All of them have
-  no algebraicity \cite[Section~5.2.2]{AFP16}:
-  \begin{enumerate}[label=(\arabic*)]
-  \item the rationals, where both linear orders are the usual order of
-    $\mathbb Q$;
-  \item the reversed rationals, where the second linear order is the
-    reverse of the first one;
-  \item the rational blocks of reversed rationals;
-  \item the reversed rational blocks of rationals;
-  \item the countable universal homogeneous permutation.
-  \end{enumerate}
-\end{eg}
-
-\begin{eg}[Hypergraphs]\label{eg:list-hypergraphs}
-  Let $L_0$ be a finite relational signature with relations of arity
-  at least $2$, as in \cite[Section~6]{KPT05}. The following
-  structures are homogeneous. They have no algebraicity, since the
-  corresponding classes of finite hypergraphs have strong amalgamation
-  \cite[Proposition~5.3 and Section~6]{KPT05} (see
-  \cite[Corollary~1.3]{AFP16}):
-  \begin{enumerate}[label=(\arabic*)]
-  \item the random hypergraph of type $L_0$;
-  \item the random $\mathcal A$-free hypergraph of type $L_0$, for a
-    class $\mathcal A$ of finite irreducible hypergraphs of type
-    $L_0$.
-  \end{enumerate}
-\end{eg}
-
-\begin{eg}[Ordered structures]\label{eg:list-ordered}
-  The following structures are homogeneous. They have no algebraicity,
-  since the corresponding classes of finite ordered structures have
-  strong amalgamation \cite[Proposition~5.3 and Section~6]{KPT05} (see
-  also \cite[Section~7]{YBK26}):
-  \begin{enumerate}[label=(\arabic*)]
-  \item the random ordered graph;
-  \item the random $K_n$-free ordered graph, for
-    $n \in \{3, 4, \dots\}$;
-  \item the structure $(\mathbb Q, E, <)$, where $<$ is the usual
-    order and $E$ is an equivalence relation with $n$ classes such
-    that every class is dense, for $n \in \{2, 3, \dots\}$ and for
-    $n = \omega$;
-  \item the random ordered hypergraph of type $L_0$ and the random
-    $\mathcal A$-free ordered hypergraph of type $L_0$, with $L_0$ and
-    $\mathcal A$ as in \cref{eg:list-hypergraphs}.
-  \end{enumerate}
-\end{eg}
-
 \begin{rmk}\label{rmk:list-complete}
-  By \cite[Section~5.2]{AFP16},
-  \cref{eg:list-partial-orders,eg:list-tournaments,eg:list-graphs,eg:list-permutations}
-  are complete: every homogeneous partial order, tournament, graph or
-  permutation with no algebraicity is isomorphic to a structure in the
-  corresponding list.
+  By \cite[Section~5.2]{AFP16}, \cref{tab:list} contains, up to
+  isomorphism, every homogeneous partial order, tournament, graph and
+  permutation with no algebraicity. The table does not contain every
+  homogeneous directed graph with no algebraicity: for example, the
+  directed graph $P(3)$ is missing \cite[Section~5.2.4]{AFP16}.
 \end{rmk}
 
 \chapter{Vector spaces}
@@ -662,6 +727,12 @@
   \newblock Countable homogeneous relational structures and
   $\aleph_0$-categorical theories.
   \newblock \emph{Journal of Symbolic Logic}, 37:494--500, 1972.
+
+\bibitem{JLNW14}
+  J.~Jasi\'nski, C.~Laflamme, L.~Nguyen Van Th\'e, and R.~Woodrow.
+  \newblock Ramsey precompact expansions of homogeneous directed
+  graphs.
+  \newblock arXiv:1310.6466, 2014.
 
 \bibitem{KPT05}
   A.~S. Kechris, V.~G. Pestov, and S.~Todorcevic.
