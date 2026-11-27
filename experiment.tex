@@ -52,14 +52,15 @@
 \usepackage{fancyhdr}
 
 % THEOREM ENVIRONMENTS (macros.tex)
-% All theorem-like environments share one counter.
+% All theorem-like environments share one counter. The counter runs
+% within each chapter, so the numbers have the form chapter.statement.
 \def\defthm#1#2#3{%
   \newaliascnt{#1}{thm}
   \newtheorem{#1}[#1]{#2}
   \aliascntresetthe{#1}
   \crefname{#1}{#2}{#3}%
 }
-\newtheorem{thm}{Theorem}[section]
+\newtheorem{thm}{Theorem}[chapter]
 \crefname{thm}{Theorem}{Theorems}
 \defthm{cor}{Corollary}{Corollaries}
 \defthm{lem}{Lemma}{Lemmas}
@@ -71,8 +72,7 @@
 \defthm{eg}{Example}{Examples}
 \defthm{egs}{Examples}{Examples}
 \defthm{notes}{Notes}{Notes}
-\newtheorem{ex}{Exercise}[chapter]
-\crefname{ex}{Exercise}{Exercises}
+\defthm{ex}{Exercise}{Exercises}
 
 \crefformat{section}{\S#2#1#3}
 \Crefformat{section}{Section~#2#1#3}
