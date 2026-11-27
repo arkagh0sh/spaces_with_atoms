@@ -105,6 +105,9 @@
 % NOTATION
 \newcommand{\A}{\mathbb{A}}
 \DeclareMathOperator{\arity}{arity}
+\newcommand{\Eq}{\mathsf{Eq}}                    % (N, =)
+\newcommand{\Ord}{\mathsf{Ord}}                  % (Q, <)
+\newcommand{\Nord}{\mathsf{N}_{\mathsf{ord}}}    % (N, <)
 
 \title{Experiment}
 \author{}
@@ -123,19 +126,19 @@
 \end{defn}
 
 \begin{eg}\label{eg:naturals-order}
-  The structure $(\mathbb N, <)$ is a relational structure. Its set is
+  The structure $\Nord = (\mathbb N, <)$ is a relational structure. Its set is
   the set $\mathbb N$ of natural numbers, and its only relation is the
-  usual order $<$. The arity of $<$ is $2$.
+  usual order~$<$. The arity of $<$ is $2$.
 \end{eg}
 
 \begin{eg}\label{eg:rationals-order}
-  The structure $(\mathbb Q, <)$ is a relational structure. Its set is
+  The structure $\Ord = (\mathbb Q, <)$ is a relational structure. Its set is
   the set $\mathbb Q$ of rational numbers, and its only relation is
-  the usual order $<$. The arity of $<$ is $2$.
+  the usual order~$<$. The arity of $<$ is $2$.
 \end{eg}
 
 \begin{eg}\label{eg:naturals-equality}
-  The structure $(\mathbb N, =)$ is a relational structure. Its set is
+  The structure $\Eq = (\mathbb N, =)$ is a relational structure. Its set is
   $\mathbb N$, and its only relation is the equality relation
   $\{(a, a) \mid a \in \mathbb N\}$. The arity of $=$ is $2$.
 \end{eg}
