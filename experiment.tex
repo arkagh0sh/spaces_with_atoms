@@ -124,22 +124,17 @@
   i.e., $R_i \subseteq A^{\arity(R_i)}$.
 \end{defn}
 
-\begin{eg}\label{eg:naturals-order}
-  The structure $\Nord = (\mathbb N, <)$ is a relational structure. Its set is
-  the set $\mathbb N$ of natural numbers, and its only relation is the
-  usual order~$<$. The arity of $<$ is $2$.
-\end{eg}
-
-\begin{eg}\label{eg:rationals-order}
-  The structure $\Ord = (\mathbb Q, <)$ is a relational structure. Its set is
-  the set $\mathbb Q$ of rational numbers, and its only relation is
-  the usual order~$<$. The arity of $<$ is $2$.
-\end{eg}
-
-\begin{eg}\label{eg:naturals-equality}
-  The structure $\Eq = (\mathbb N, =)$ is a relational structure. Its set is
-  $\mathbb N$, and its only relation is the equality relation
-  $\{(a, a) \mid a \in \mathbb N\}$. The arity of $=$ is $2$.
+\begin{eg}\label{eg:structures}
+  The following are relational structures:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the structure $\Nord = (\mathbb N, <)$ of natural numbers with
+    the usual order;
+  \item the structure $\Ord = (\mathbb Q, <)$ of rational numbers with
+    the usual order;
+  \item the structure $\Eq = (\mathbb N, =)$ of natural numbers with
+    the equality relation.
+  \end{enumerate}
+  In each structure, the relation has arity $2$.
 \end{eg}
 
 \end{document}
