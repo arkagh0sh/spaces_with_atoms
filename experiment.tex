@@ -129,10 +129,12 @@ $n$-tuples.
   $R \in L$.
 \end{defn}
 
-The signature has no constant symbols and no function symbols. Thus
-every subset $B$ of an $L$-structure $A$ is the domain of a unique
-substructure of $A$. We denote this substructure also by $B$. The
-empty set is the domain of a substructure.
+\begin{rmk}\label{rmk:relational}
+  The signature has no constant symbols and no function symbols. Thus
+  every subset $B$ of an $L$-structure $A$ is the domain of a unique
+  substructure of $A$. We denote this substructure also by $B$. The
+  empty set is the domain of a substructure.
+\end{rmk}
 
 \begin{defn}\label{defn:embedding}
   Let $A$ and $B$ be $L$-structures. An \emph{embedding}
@@ -157,9 +159,11 @@ empty set is the domain of a substructure.
   $\mathrm{Age}(A)$ of all finite $L$-structures that embed into $A$.
 \end{defn}
 
-The class $\mathrm{Age}(A)$ is closed under isomorphism. It contains
-exactly the structures that are isomorphic to finite substructures of
-$A$.
+\begin{rmk}\label{rmk:age}
+  The class $\mathrm{Age}(A)$ is closed under isomorphism. It contains
+  exactly the structures that are isomorphic to finite substructures
+  of $A$.
+\end{rmk}
 
 \begin{defn}\label{defn:hp-jep-ap}
   Let $\mathcal K$ be a class of finite $L$-structures that is closed
@@ -278,10 +282,7 @@ $A$.
   $\sigma$ is an automorphism of $A$ that extends $h$.
 \end{proof}
 
-The following theorem is due to Fra\"iss\'e. For a proof, see
-Hodges, \emph{Model Theory}, Theorem~7.1.2.
-
-\begin{thm}[Fra\"iss\'e]\label{thm:fraisse}
+\begin{thm}[Fra\"iss\'e; see Hodges, \emph{Model Theory}, Theorem~7.1.2]\label{thm:fraisse}
   Let $\mathcal K$ be a nonempty class of finite $L$-structures that
   is closed under isomorphism and has HP, JEP and AP. Then there is a
   countable homogeneous $L$-structure $A$ with
@@ -289,13 +290,20 @@ Hodges, \emph{Model Theory}, Theorem~7.1.2.
   isomorphism.
 \end{thm}
 
-The structure $A$ in \cref{thm:fraisse} is the \emph{Fra\"iss\'e
-limit} of $\mathcal K$. Since $L$ is finite, there are only finitely
-many $L$-structures with domain $\{1, \dots, n\}$, for each $n$. Thus
-$\mathcal K$ has only countably many isomorphism types, so the theorem
-needs no hypothesis on their number. By
-\cref{lem:age-hp-jep,lem:homogeneous-ap}, the converse also holds:
-the age of a homogeneous structure has HP, JEP and AP.
+\begin{defn}\label{defn:fraisse-limit}
+  The structure $A$ in \cref{thm:fraisse} is the \emph{Fra\"iss\'e
+  limit} of $\mathcal K$.
+\end{defn}
+
+\begin{rmk}\label{rmk:fraisse}
+  Since $L$ is finite, there are only finitely many $L$-structures
+  with domain $\{1, \dots, n\}$, for each $n$. Thus $\mathcal K$ has
+  only countably many isomorphism types, so \cref{thm:fraisse} needs
+  no hypothesis on their number. By
+  \cref{lem:age-hp-jep,lem:homogeneous-ap}, the converse of
+  \cref{thm:fraisse} also holds: the age of a homogeneous structure
+  has HP, JEP and AP.
+\end{rmk}
 
 \begin{eg}\label{eg:rationals}
   The class of finite linear orders, in the language $\{<\}$, has HP,
@@ -374,15 +382,26 @@ the age of a homogeneous structure has HP, JEP and AP.
   bound.
 \end{proof}
 
-A permutation group with finitely many orbits on $A^n$ for every $n$
-is \emph{oligomorphic}. Thus, by \cref{lem:orbits}, the automorphism
-group of a homogeneous structure over a finite relational signature
-is oligomorphic.
+\begin{defn}\label{defn:oligomorphic}
+  A permutation group on a set $A$ is \emph{oligomorphic} if it has
+  finitely many orbits on $A^n$ for every $n \geq 0$.
+\end{defn}
+
+\begin{cor}\label{cor:oligomorphic}
+  Let $A$ be a homogeneous $L$-structure. Then $\mathrm{Aut}(A)$ is
+  oligomorphic.
+\end{cor}
+
+\begin{proof}
+  This follows from \cref{lem:orbits}.
+\end{proof}
 
 \section{Ages and covering}
 
-We use the notation of \cref{sec:homogeneous}. In particular, every
-language is relational.
+\begin{rmk}\label{rmk:covering-setting}
+  In this section, we use the notation of \cref{sec:homogeneous}. In
+  particular, every language is relational.
+\end{rmk}
 
 \begin{defn}\label{defn:reduct}
   Let $L \subseteq L'$ be languages, and let $C$ be an
@@ -398,14 +417,16 @@ language is relational.
   $C' \in \mathrm{Age}(A')$ such that $C'|_L \cong C$.
 \end{defn}
 
-In other words, $\mathrm{Age}(A')$ covers $\mathrm{Age}(A)$ if
-\[
-  \mathrm{Age}(A) \subseteq
-  \{\, D \mid D \cong C'|_L \text{ for some } C' \in \mathrm{Age}(A') \,\}.
-\]
-If $L = L'$, then $C'|_L = C'$. In this case,
-$\mathrm{Age}(A')$ covers $\mathrm{Age}(A)$ if and only if
-$\mathrm{Age}(A) \subseteq \mathrm{Age}(A')$.
+\begin{rmk}\label{rmk:covers-inclusion}
+  In other words, $\mathrm{Age}(A')$ covers $\mathrm{Age}(A)$ if
+  \[
+    \mathrm{Age}(A) \subseteq
+    \{\, D \mid D \cong C'|_L \text{ for some } C' \in \mathrm{Age}(A') \,\}.
+  \]
+  If $L = L'$, then $C'|_L = C'$. In this case, $\mathrm{Age}(A')$
+  covers $\mathrm{Age}(A)$ if and only if
+  $\mathrm{Age}(A) \subseteq \mathrm{Age}(A')$.
+\end{rmk}
 
 \begin{eg}\label{eg:ordered-rado}
   Let $R$ be the Rado graph in the language $\{E\}$. Let $R_<$ be the
