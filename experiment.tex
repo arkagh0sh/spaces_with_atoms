@@ -119,10 +119,9 @@
 
 \begin{defn}\label{defn:relational-structure}
   A \emph{relational structure} $\A = (A, R_1, \dots, R_n)$ is given
-  by a countably infinite set $A$ and relations $R_1, \dots, R_n$ on
-  $A$. Each relation $R_i$ has an \emph{arity} $\arity(R_i)$, which
-  is an integer with $\arity(R_i) \geq 1$. The relation $R_i$ is a
-  subset of $A^{\arity(R_i)}$.
+  by a countably infinite set $A$ and, for each $i \in \{1, \dots, n\}$,
+  a relation $R_i$ with \emph{arity} $\arity(R_i) \in \{1, 2, \dots\}$,
+  i.e., $R_i \subseteq A^{\arity(R_i)}$.
 \end{defn}
 
 \begin{eg}\label{eg:naturals-order}
