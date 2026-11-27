@@ -291,6 +291,12 @@
   \end{enumerate}
 \end{eg}
 
+\begin{conv}\label{conv:homogeneous}
+  From now on, we only consider homogeneous relational structures.
+  In particular, we do not consider the structure $\Nord$ anymore
+  (cf.\ \cref{eg:homogeneous}).
+\end{conv}
+
 \begin{conv}\label{conv:function-on-tuples}
   We apply a function $f \colon A \to B$ to tuples coordinatewise,
   i.e., for $\tuple{a} = (a_1, \dots, a_n) \in A^n$ we write
@@ -308,11 +314,9 @@
 \end{defn}
 
 \begin{eg}\label{eg:orbits}
-  The structures of \cref{eg:structures} have the following orbits of
-  pairs:
+  The structures $\Ord$ and $\Eq$ of \cref{eg:structures} have the
+  following orbits of pairs:
   \begin{enumerate}[label=(\arabic*)]
-  \item in $\Nord$, the orbit of $(1, 2)$ is $\{(1, 2)\}$, since the
-    only automorphism is the identity (cf.\ \cref{eg:automorphisms});
   \item in $\Ord$, the orbit of $(0, 1)$ is
     $\{(a, b) \in \mathbb Q^2 \mid a < b\}$;
   \item in $\Eq$, the orbit of $(1, 2)$ is
@@ -332,19 +336,9 @@
 \end{thm}
 
 \begin{eg}\label{eg:oligomorphic}
-  For the structures of \cref{eg:structures}:
-  \begin{enumerate}[label=(\arabic*)]
-  \item the structure $\Nord$ is not oligomorphic: each tuple
-    \mbox{$(a) \in \Nord^1$} has the orbit $\{(a)\}$ (cf.\
-    \cref{eg:automorphisms}), so the set of orbits of tuples in
-    $\Nord^1$ is infinite;
-  \item the structure $\Ord$ is oligomorphic by
-    \cref{thm:homogeneous-oligomorphic}, since it is homogeneous (cf.\
-    \cref{eg:homogeneous});
-  \item the structure $\Eq$ is oligomorphic by
-    \cref{thm:homogeneous-oligomorphic}, since it is homogeneous (cf.\
-    \cref{eg:homogeneous}).
-  \end{enumerate}
+  The structures $\Ord$ and $\Eq$ of \cref{eg:structures} are
+  oligomorphic by \cref{thm:homogeneous-oligomorphic}, since they are
+  homogeneous (cf.\ \cref{eg:homogeneous}).
 \end{eg}
 
 \begin{defn}\label{defn:embedding}
@@ -355,11 +349,9 @@
 \end{defn}
 
 \begin{eg}\label{eg:embeddings}
-  The structures of \cref{eg:structures} have the following
-  embeddings:
+  The structures $\Ord$ and $\Eq$ of \cref{eg:structures} have the
+  following embeddings:
   \begin{enumerate}[label=(\arabic*)]
-  \item in $\Nord$, the map \mbox{$1 \mapsto 2$} is an embedding of
-    $\Nord|_{\{1\}}$ into $\Nord|_{\{1, 2\}}$;
   \item in $\Ord$, the map \mbox{$a \mapsto a/2$} is an embedding of
     the substructure $\Ord|_{\{0, 1\}}$ into
     $\Ord|_{\{0, 1/2, 1\}}$;
@@ -419,18 +411,17 @@
 \end{defn}
 
 \begin{eg}\label{eg:no-algebraicity}
-  For the structures of \cref{eg:structures}, consider the set of
-  \cref{defn:no-algebraicity}:
+  The structures $\Ord$ and $\Eq$ of \cref{eg:structures} have no
+  algebraicity. For the set of \cref{defn:no-algebraicity}:
   \begin{enumerate}[label=(\arabic*)]
-  \item the structure $\Nord$ does not satisfy the condition: for
-    \mbox{$S = \emptyset$} and \mbox{$a = 1$}, the set is $\{1\}$, since the only
-    automorphism is the identity (cf.\ \cref{eg:automorphisms});
-  \item the structure $\Ord$ has no algebraicity; e.g., for
-    \mbox{$S = \{0, 1\}$} and \mbox{$a = 1/2$}, the set is
-    $\{b \in \mathbb Q \mid 0 < b < 1\}$;
-  \item the structure $\Eq$ has no algebraicity; for every finite set
-    $S \subseteq \mathbb N$ and every $a \in \mathbb N \setminus S$,
-    the set is $\mathbb N \setminus S$.
+  \item in $\Ord$, e.g., for \mbox{$S = \{0, 1\}$} and
+    \mbox{$a = 1/2$}, the set is
+    \[
+      \{b \in \mathbb Q \mid 0 < b < 1\};
+    \]
+  \item in $\Eq$, for every finite set $S \subseteq \mathbb N$ and
+    every $a \in \mathbb N \setminus S$, the set is
+    $\mathbb N \setminus S$.
   \end{enumerate}
 \end{eg}
 
@@ -451,15 +442,11 @@
 \end{defn}
 
 \begin{eg}\label{eg:isomorphic-structures}
-  For the structures $\Nord$ and $\Ord$ of \cref{eg:structures}:
-  \begin{enumerate}[label=(\arabic*)]
-  \item for every finite set $S \subseteq \mathbb N$, the map
-    \mbox{$a \mapsto a$} is an isomorphism from $\Nord|_S$ to
-    $\Ord|_S$;
-  \item for every finite set $S \subseteq \mathbb Q$ with elements
-    $a_1 < \dots < a_m$, the map \mbox{$a_j \mapsto j$} is an
-    isomorphism from $\Ord|_S$ to $\Nord|_{\{1, \dots, m\}}$.
-  \end{enumerate}
+  The structures $\Ord = (\mathbb Q, <)$ (cf.\ \cref{eg:structures})
+  and \mbox{$(\mathbb Q, >)$} are isomorphic. The map \mbox{$a \mapsto -a$}
+  is an isomorphism from $\Ord|_{\mathbb Q}$ to
+  \mbox{$(\mathbb Q, >)|_{\mathbb Q}$}, since \mbox{$a < b$} if and
+  only if \mbox{$-a > -b$}.
 \end{eg}
 
 \begin{thm}[Fra\"iss\'e; see {\cite[Theorem~2.2]{KPT05}} and
