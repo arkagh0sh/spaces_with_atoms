@@ -76,6 +76,7 @@
 \defthm{cor}{Corollary}{Corollaries}
 \defthm{lem}{Lemma}{Lemmas}
 \defthm{axiom}{Axiom}{Axioms}
+\defthm{conj}{Conjecture}{Conjectures}
 % All statements below have a bold heading and an upright body.
 \theoremstyle{definition}
 \defthm{defn}{Definition}{Definitions}
@@ -121,6 +122,8 @@
 \DeclareMathOperator{\arity}{arity}
 \DeclareMathOperator{\Aut}{Aut}
 \DeclareMathOperator{\Age}{Age}
+\DeclareMathOperator{\Lin}{Lin}
+\newcommand{\F}{\mathbb{F}}                       % a field
 \newcommand{\Eq}{\mathsf{Eq}}                    % (N, =)
 \newcommand{\Ord}{\mathsf{Ord}}                  % (Q, <)
 \newcommand{\Nord}{\mathsf{N}_{\mathsf{ord}}}    % (N, <)
@@ -527,7 +530,7 @@
   \listrownum &
   $\Eq = (\mathbb N, =)$
   & the structures $(S, =)$, where $S$ is a finite set \\ \hline
-  \listrownum &
+  \listrownum\label{row:ord} &
   $\Ord = (\mathbb Q, <)$
   & all finite linear orders \\ \hline
   \multicolumn{3}{|l|}{\textbf{Partial orders}
@@ -662,11 +665,11 @@
     $\mathcal A$ \\ \hline
   \multicolumn{3}{|l|}{\textbf{Ordered structures}
     \cite[Proposition~5.3 and Section~6]{KPT05}} \\* \nobreakhline
-  \listrownum &
+  \listrownum\label{row:ordered-graph} &
   the random ordered graph
   & the structures $(S, E, <)$, where $(S, E)$ is a finite graph and
     $<$ is a linear order on $S$ \\ \hline
-  \listrownum &
+  \listrownum\label{row:ordered-henson} &
   the random $K_n$-free ordered graph, for \mbox{$3 \le n < \omega$}
   & the structures $(S, E, <)$, where $(S, E)$ is a finite graph with
     no $n$ pairwise adjacent elements and $<$ is a linear order on
@@ -696,6 +699,134 @@
 \end{rmk}
 
 \chapter{Vector spaces}
+
+\begin{conv}\label{conv:vector-spaces}
+  In this chapter, $\F$ is a field and $\A$ is a relational structure.
+  By \cref{conv:homogeneous}, the structure $\A$ is homogeneous. We
+  identify a tuple $(a) \in \A^1$ with the element $a \in \A$. The
+  definitions of this chapter are from~\cite{YBK26}.
+\end{conv}
+
+\begin{defn}[{\cite[Definition~4.1 and Remark~8.13]{YBK26}}]\label{defn:lin}
+  Let $X$ be a set, and let $n \in \{1, 2, \dots\}$. We denote by
+  $\Lin_{\F^n} X$ the set of all functions
+  \mbox{$v \colon X \to \F^n$} such that $v(x) \neq 0$ for only finitely many $x \in X$. With pointwise
+  addition and pointwise multiplication by elements of $\F$, the set
+  $\Lin_{\F^n} X$ is a vector space over $\F$. We write $\Lin_\F X$
+  for $\Lin_{\F^1} X$. For $v \in \Lin_\F X$ and $x \in X$, the
+  element $v(x) \in \F$ is the \emph{coefficient} of $x$ in $v$.
+\end{defn}
+
+\begin{conv}\label{conv:formal-sums}
+  Let $X$ be a set. We identify an element $x \in X$ with the function
+  in $\Lin_\F X$ that is $1$ at $x$ and $0$ elsewhere. Thus every
+  $v \in \Lin_\F X$ is a finite linear combination of elements of $X$,
+  namely
+  \[
+    v = \sum_{x \in X,\ v(x) \neq 0} v(x) \cdot x.
+  \]
+\end{conv}
+
+\begin{eg}\label{eg:lin}
+  Let $a, b, c \in \A$ be distinct. Then $a - b$ and $a + b - 2c$ are
+  elements of $\Lin_\F \A$. The coefficient of $c$ in $a + b - 2c$ is
+  $-2$.
+\end{eg}
+
+\begin{defn}[{\cite[Sections~2 and~4]{YBK26}}]\label{defn:equivariant}
+  Let $d \in \{0, 1, \dots\}$. A set $X \subseteq \A^d$ is
+  \emph{equivariant} if $\pi(\tuple{a}) \in X$ for every
+  $\pi \in \Aut(\A)$ and every $\tuple{a} \in X$. Let
+  $X \subseteq \A^d$ be an equivariant set, and let
+  $n \in \{1, 2, \dots\}$. For $\pi \in \Aut(\A)$ and
+  $v \in \Lin_{\F^n} X$, we define $\pi(v) \in \Lin_{\F^n} X$ by
+  \[
+    \pi(v)(\tuple{a}) = v(\pi^{-1}(\tuple{a}))
+    \quad \text{for every } \tuple{a} \in X.
+  \]
+  For $n = 1$, this means that
+  $\pi(\sum_i \lambda_i \cdot \tuple{a}_i) =
+  \sum_i \lambda_i \cdot \pi(\tuple{a}_i)$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item An \emph{equivariant subspace} of $\Lin_{\F^n} X$ is a linear
+    subspace $W \subseteq \Lin_{\F^n} X$ such that $\pi(w) \in W$ for
+    every $\pi \in \Aut(\A)$ and every $w \in W$.
+  \item Let $Y \subseteq \A^{d'}$ be an equivariant set, and let
+    $m \in \{1, 2, \dots\}$. An \emph{equivariant linear map} from
+    $\Lin_{\F^n} X$ to $\Lin_{\F^m} Y$ is a linear map $f$ such that
+    $f(\pi(v)) = \pi(f(v))$ for every $\pi \in \Aut(\A)$ and every
+    \mbox{$v \in \Lin_{\F^n} X$}.
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}[{\cite[Example~4.2]{YBK26}}]\label{eg:eq-subspaces}
+  For every $d \in \{0, 1, \dots\}$, the set $\A^d$ and the orbit of
+  every tuple in $\A^d$ are equivariant sets. Let $\A = \Eq$ (cf.\
+  \cref{eg:structures}). The vector space $\Lin_\F \A$ has exactly
+  three equivariant subspaces:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the zero subspace;
+  \item the subspace of all vectors whose coefficients sum to $0$,
+    which contains the vectors $a - b$ and $a + b - 2c$ of
+    \cref{eg:lin};
+  \item the full space $\Lin_\F \A$.
+  \end{enumerate}
+\end{eg}
+
+\begin{conj}[cf.\ {\cite[Theorem~8.14]{YBK26}}]\label{conj:local-coefficients}
+  Let $d \in \{1, 2, \dots\}$. Then there are finitely many
+  equivariant linear maps
+  \[
+    {\restriction_i} \colon \Lin_\F \A^d \to \Lin_{\F^{n_i}} O_i
+    \quad \text{for } i \in \{1, \dots, m\},
+  \]
+  where each $O_i$ is the orbit of a tuple in $\A^{d_i}$ with
+  $d_i \leq d$, such that the following holds. We write
+  $v{\restriction_i}$ for the image of $v$ under $\restriction_i$.
+  Every equivariant subspace $W \subseteq \Lin_\F \A^d$ is equal to
+  \[
+    \{\, v \in \Lin_\F \A^d \mid
+    v{\restriction_i}(\tuple{a}) \in E_i
+    \text{ for every } i \in \{1, \dots, m\}
+    \text{ and every } \tuple{a} \in O_i \,\},
+  \]
+  where $E_i \subseteq \F^{n_i}$ is the set
+  \[
+    E_i = \{\, w{\restriction_i}(\tuple{b}) \mid
+    w \in W,\ \tuple{b} \in O_i \,\}.
+  \]
+\end{conj}
+
+\begin{rmk}\label{rmk:conj-known}
+  By \cite[Theorem~8.14]{YBK26}, \cref{conj:local-coefficients} holds
+  for the structures $\A$ of \cite[Theorem~7.3]{YBK26}. These are the
+  Fra\"iss\'e limits of the classes of all linear orderings of the
+  structures in a free amalgamation class of finite structures with
+  relations of arity at most $2$. Examples are $\Ord$, the random
+  ordered graph and the random $K_n$-free ordered graph (entries
+  \ref{row:ord}, \ref{row:ordered-graph} and \ref{row:ordered-henson}
+  of \cref{tab:list}).
+\end{rmk}
+
+\begin{eg}[{\cite[Example~8.15]{YBK26}}]\label{eg:conj-ord}
+  Let $\A = \Ord$ (cf.\ \cref{eg:structures}) and $d = 1$. By
+  \cref{rmk:conj-known}, \cref{conj:local-coefficients} holds in this
+  case. We can take the two maps
+  ${\restriction_1} \colon \Lin_\F \A \to \Lin_\F \A$ and
+  ${\restriction_2} \colon \Lin_\F \A \to \Lin_\F \A^0$ given by
+  \[
+    v{\restriction_1}(a) = v(a), \qquad
+    v{\restriction_2}() = \sum_{a \in \A} v(a).
+  \]
+  Let $W \subseteq \Lin_\F \A$ be an equivariant subspace. Then the
+  sets $E_1$ and $E_2$ are linear subspaces of $\F$, and:
+  \begin{enumerate}[label=(\arabic*)]
+  \item if $E_1 = \{0\}$, then $W$ is the zero subspace;
+  \item if $E_1 = \F$ and $E_2 = \{0\}$, then $W$ is the subspace of
+    all vectors whose coefficients sum to $0$;
+  \item if $E_1 = \F$ and $E_2 = \F$, then $W = \Lin_\F \A$.
+  \end{enumerate}
+\end{eg}
 
 \begin{thebibliography}{99}
 
