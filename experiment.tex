@@ -225,4 +225,51 @@
   \end{enumerate}
 \end{eg}
 
+\begin{defn}\label{defn:isomorphism}
+  Let $\A = (A, R_1, \dots, R_n)$ be a relational structure, and let
+  $B, C \subseteq A$. An \emph{isomorphism} from $\A|_B$ to $\A|_C$ is
+  a bijection $f \colon B \to C$ such that
+  \[
+    (a_1, \dots, a_k) \in R_i \iff (f(a_1), \dots, f(a_k)) \in R_i
+  \]
+  for every $i \in \{1, \dots, n\}$ and all $a_1, \dots, a_k \in B$,
+  where $k = \arity(R_i)$.
+\end{defn}
+
+\begin{eg}\label{eg:isomorphisms}
+  The structures of \cref{eg:structures} have the following
+  isomorphisms between finite substructures:
+  \begin{enumerate}[label=(\arabic*)]
+  \item in $\Nord$, the map \mbox{$1 \mapsto 2$} is an isomorphism from
+    $\Nord|_{\{1\}}$ to $\Nord|_{\{2\}}$;
+  \item in $\Ord$, the map \mbox{$a \mapsto a/2$} is an isomorphism
+    from the substructure $\Ord|_{\{0, 1, 2\}}$ to the substructure
+    $\Ord|_{\{0, 1/2, 1\}}$;
+  \item in $\Eq$, every bijection $f \colon S \to T$ between finite
+    sets $S, T \subseteq \mathbb N$ is an isomorphism from $\Eq|_S$ to
+    $\Eq|_T$.
+  \end{enumerate}
+\end{eg}
+
+\begin{defn}\label{defn:homogeneous}
+  A relational structure $\A = (A, R_1, \dots, R_n)$ is
+  \emph{homogeneous} if every isomorphism between finite substructures
+  of $\A$ extends to an automorphism of $\A$, i.e., for all finite sets
+  $S, T \subseteq A$ and every isomorphism $f$ from $\A|_S$ to
+  $\A|_T$, there is a $\pi \in \Aut(\A)$ such that $\pi(a) = f(a)$ for
+  every $a \in S$.
+\end{defn}
+
+\begin{eg}\label{eg:homogeneous}
+  For the structures of \cref{eg:structures}:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the structure $\Nord$ is not homogeneous: its only
+    automorphism is the identity (cf.\ \cref{eg:automorphisms}), which
+    does not extend the isomorphism \mbox{$1 \mapsto 2$} of
+    \cref{eg:isomorphisms};
+  \item the structure $\Ord$ is homogeneous;
+  \item the structure $\Eq$ is homogeneous.
+  \end{enumerate}
+\end{eg}
+
 \end{document}
