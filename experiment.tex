@@ -37,6 +37,7 @@
 \usepackage[scaled=0.95]{helvet}
 \usepackage{courier}
 \linespread{1.05} % Palatino looks better with this
+\setlength{\emergencystretch}{2em} % avoid overfull lines on the narrow page
 \delimiterfactor=800
 
 % MATHEMATICS AND OTHER PACKAGES
@@ -105,6 +106,7 @@
 
 % NOTATION
 \newcommand{\A}{\mathbb{A}}
+\newcommand{\B}{\mathbb{B}}
 \newcommand{\tuple}[1]{\bar{#1}}                  % a tuple
 \DeclareMathOperator{\arity}{arity}
 \DeclareMathOperator{\Aut}{Aut}
@@ -344,6 +346,130 @@
     \cref{eg:homogeneous}).
   \end{enumerate}
 \end{eg}
+
+\begin{defn}\label{defn:embedding}
+  Let $\A$ be a relational structure, and let $B, C \subseteq \A$. An
+  \emph{embedding} of $\A|_B$ into $\A|_C$ is a function
+  $f \colon B \to C$ that is an isomorphism from $\A|_B$ to
+  $\A|_{f(B)}$, where $f(B) = \{f(a) \mid a \in B\}$.
+\end{defn}
+
+\begin{eg}\label{eg:embeddings}
+  The structures of \cref{eg:structures} have the following
+  embeddings:
+  \begin{enumerate}[label=(\arabic*)]
+  \item in $\Nord$, the map \mbox{$1 \mapsto 2$} is an embedding of
+    $\Nord|_{\{1\}}$ into $\Nord|_{\{1, 2\}}$;
+  \item in $\Ord$, the map \mbox{$a \mapsto a/2$} is an embedding of
+    the substructure $\Ord|_{\{0, 1\}}$ into
+    $\Ord|_{\{0, 1/2, 1\}}$;
+  \item in $\Eq$, every injective function $f \colon S \to T$ between
+    finite sets \mbox{$S, T \subseteq \mathbb N$} is an embedding of
+    $\Eq|_S$ into $\Eq|_T$.
+  \end{enumerate}
+\end{eg}
+
+\begin{defn}\label{defn:amalgamation}
+  A relational structure $\A$ has \emph{amalgamation} if the following
+  holds. Let $S, T_1, T_2 \subseteq \A$ be finite sets, let $f_1$ be an
+  embedding of $\A|_S$ into $\A|_{T_1}$, and let $f_2$ be an embedding
+  of $\A|_S$ into $\A|_{T_2}$. Then there are a finite set
+  $T \subseteq \A$, an embedding $g_1$ of $\A|_{T_1}$ into $\A|_T$,
+  and an embedding $g_2$ of $\A|_{T_2}$ into $\A|_T$ such that
+  \[
+    g_1(f_1(a)) = g_2(f_2(a)) \quad \text{for every } a \in S.
+  \]
+  The structure $\A$ has \emph{strong amalgamation} if, in addition,
+  $T$, $g_1$ and $g_2$ can be chosen such that
+  \[
+    g_1(T_1) \cap g_2(T_2) = g_1(f_1(S)).
+  \]
+\end{defn}
+
+\begin{eg}\label{eg:amalgamation}
+  In $\Eq$ (cf.\ \cref{eg:structures}), let $S = \{1\}$ and
+  $T_1 = T_2 = \{1, 2\}$, and let $f_1(1) = f_2(1) = 1$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The set $T = \{1, 2\}$ and the embeddings $g_1, g_2$ with
+    \[
+      g_1(1) = 1, \quad g_1(2) = 2, \quad g_2(1) = 1, \quad g_2(2) = 2
+    \]
+    satisfy the first condition of \cref{defn:amalgamation}. They do
+    not satisfy the second condition, since
+    \[
+      g_1(T_1) \cap g_2(T_2) = \{1, 2\} \neq \{1\} = g_1(f_1(S)).
+    \]
+  \item The set $T = \{1, 2, 3\}$ and the embeddings $g_1, g_2$ with
+    \[
+      g_1(1) = 1, \quad g_1(2) = 2, \quad g_2(1) = 1, \quad g_2(2) = 3
+    \]
+    satisfy both conditions, since
+    $g_1(T_1) \cap g_2(T_2) = \{1\}$.
+  \end{enumerate}
+\end{eg}
+
+\begin{defn}\label{defn:no-algebraicity}
+  A relational structure $\A$ has \emph{no algebraicity} if, for every
+  finite set $S \subseteq \A$ and every $a \in \A \setminus S$, the set
+  \[
+    \{\, \pi(a) \mid \pi \in \Aut(\A) \text{ and } \pi(b) = b
+    \text{ for every } b \in S \,\}
+  \]
+  is infinite.
+\end{defn}
+
+\begin{eg}\label{eg:no-algebraicity}
+  For the structures of \cref{eg:structures}, consider the set of
+  \cref{defn:no-algebraicity}:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the structure $\Nord$ does not satisfy the condition: for
+    \mbox{$S = \emptyset$} and \mbox{$a = 1$}, the set is $\{1\}$, since the only
+    automorphism is the identity (cf.\ \cref{eg:automorphisms});
+  \item the structure $\Ord$ has no algebraicity; e.g., for
+    \mbox{$S = \{0, 1\}$} and \mbox{$a = 1/2$}, the set is
+    $\{b \in \mathbb Q \mid 0 < b < 1\}$;
+  \item the structure $\Eq$ has no algebraicity; for every finite set
+    $S \subseteq \mathbb N$ and every $a \in \mathbb N \setminus S$,
+    the set is $\mathbb N \setminus S$.
+  \end{enumerate}
+\end{eg}
+
+\begin{defn}\label{defn:isomorphic-structures}
+  Let $\A = (A, R_1, \dots, R_n)$ and $\B = (B, R'_1, \dots, R'_n)$ be
+  relational structures such that $\arity(R_i) = \arity(R'_i)$ for
+  every $i \in \{1, \dots, n\}$. Let $S \subseteq A$ and
+  $T \subseteq B$. An \emph{isomorphism} from $\A|_S$ to $\B|_T$ is a
+  bijection $f \colon S \to T$ such that
+  \[
+    (a_1, \dots, a_k) \in R_i \iff (f(a_1), \dots, f(a_k)) \in R'_i
+  \]
+  for every $i \in \{1, \dots, n\}$ and all $a_1, \dots, a_k \in S$,
+  where $k = \arity(R_i)$. The substructures $\A|_S$ and $\B|_T$ are
+  \emph{isomorphic} if there is an isomorphism from $\A|_S$ to
+  $\B|_T$. The structures $\A$ and $\B$ are \emph{isomorphic} if
+  $\A|_A$ and $\B|_B$ are isomorphic.
+\end{defn}
+
+\begin{eg}\label{eg:isomorphic-structures}
+  For the structures $\Nord$ and $\Ord$ of \cref{eg:structures}:
+  \begin{enumerate}[label=(\arabic*)]
+  \item for every finite set $S \subseteq \mathbb N$, the map
+    \mbox{$a \mapsto a$} is an isomorphism from $\Nord|_S$ to
+    $\Ord|_S$;
+  \item for every finite set $S \subseteq \mathbb Q$ with elements
+    $a_1 < \dots < a_m$, the map \mbox{$a_j \mapsto j$} is an
+    isomorphism from $\Ord|_S$ to $\Nord|_{\{1, \dots, m\}}$.
+  \end{enumerate}
+\end{eg}
+
+\begin{thm}[Fra\"iss\'e; see {\cite[Theorem~2.2]{KPT05}} and
+  {\cite[Theorem~3]{Cam13}}]\label{thm:fraisse-uniqueness}
+  Let $\A$ and $\B$ be homogeneous relational structures as in
+  \cref{defn:isomorphic-structures}. Suppose that every finite
+  substructure of $\A$ is isomorphic to a finite substructure of $\B$,
+  and that every finite substructure of $\B$ is isomorphic to a finite
+  substructure of $\A$. Then $\A$ and $\B$ are isomorphic.
+\end{thm}
 
 \begin{thebibliography}{9}
 
