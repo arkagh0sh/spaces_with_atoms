@@ -640,17 +640,17 @@
   the reversed rationals $(\mathbb Q, <, >)$
   & the structures $(S, <_1, <_2)$, where $<_1$ is a linear order on a
     finite set $S$ and $<_2$ is the reverse of $<_1$ \\ \hline
-  \listrownum &
+  \listrownum\label{row:blocks-reversed} &
   the rational blocks of reversed rationals
   & the structures $(S, <_1, <_2)$ with two linear orders on a finite
     set $S$ such that ``equal, or ordered differently by $<_1$ and
     $<_2$'' is an equivalence relation \\ \hline
-  \listrownum &
+  \listrownum\label{row:reversed-blocks} &
   the reversed rational blocks of rationals
   & the structures $(S, <_1, <_2)$ with two linear orders on a finite
     set $S$ such that ``equal, or ordered in the same way by $<_1$ and
     $<_2$'' is an equivalence relation \\ \hline
-  \listrownum &
+  \listrownum\label{row:permutation} &
   the universal homogeneous permutation
   & all structures $(S, <_1, <_2)$ with two linear orders on a finite
     set $S$ \\ \hline
@@ -675,20 +675,30 @@
   & the structures $(S, E, <)$, where $(S, E)$ is a finite graph with
     no $n$ pairwise adjacent elements and $<$ is a linear order on
     $S$ \\ \hline
-  \listrownum &
+  \listrownum\label{row:ordered-equivalence} &
   the structure $(\mathbb Q, E, <)$, where $E$ is an equivalence
   relation with $n$ classes and every class is dense, for
   \mbox{$2 \le n \le \omega$}
   & the structures $(S, E, <)$, where $E$ is an equivalence relation
     on a finite set $S$ with at most $n$ classes and $<$ is a linear
     order on $S$ \\ \hline
-  \listrownum &
+  \listrownum\label{row:ordered-hypergraph} &
   the random ordered hypergraph of type $L_0$
   & all finite hypergraphs of type $L_0$ with a linear order \\ \hline
   \listrownum &
   the random $\mathcal A$-free ordered hypergraph of type $L_0$
   & the finite hypergraphs of type $L_0$ that embed no member of
     $\mathcal A$, with a linear order \\ \hline
+  \listrownum\label{row:ordered-tournament} &
+  the generic ordered tournament \cite[Section~2]{JLNW14}
+  & the structures $(S, E, <)$, where $(S, E)$ is a finite tournament
+    and $<$ is a linear order on $S$ \\ \hline
+  \listrownum\label{row:poset-extension} &
+  the generic partial order with a linear extension
+  \cite[Section~2]{JLNW14}
+  & the structures $(S, E, <)$, where $(S, E)$ is a finite partial
+    order and $<$ is a linear order on $S$ such that $a < b$ for all
+    $(a, b) \in E$ \\ \hline
 \end{longtable}
 }
 
@@ -698,6 +708,64 @@
   permutation with no algebraicity. We do not claim that the table
   contains every homogeneous directed graph with no algebraicity.
 \end{rmk}
+
+\begin{lem}\label{lem:poset-extension}
+  The structure of entry~\ref{row:poset-extension} of \cref{tab:list}
+  has no algebraicity.
+\end{lem}
+
+\begin{proof}
+  Let $\A = (A, E, <)$ be this structure. Let $S \subseteq \A$ be a
+  finite set, let $a \in \A \setminus S$, and let
+  $k \in \{1, 2, \dots\}$. We show that the set of
+  \cref{defn:no-algebraicity} for $S$ and $a$ has at least $k$
+  elements.
+
+  We first define two relations on a finite set $D$. Let
+  \mbox{$D = S \cup \{a_1, \dots, a_k\}$} for new elements
+  $a_1, \dots, a_k$. Let \mbox{$p \colon D \to S \cup \{a\}$} be the
+  function with \mbox{$p(b) = b$} for every $b \in S$ and
+  \mbox{$p(a_i) = a$} for every $i$. For $x, y \in D$, we put
+  \mbox{$(x, y) \in E'$} if \mbox{$(p(x), p(y)) \in E$}. We put
+  \mbox{$x <' y$} if \mbox{$p(x) < p(y)$}, or if \mbox{$x = a_i$} and
+  \mbox{$y = a_j$} for some $i < j$. The relation $E'$ is irreflexive
+  and transitive, since $E$ is irreflexive and transitive. The
+  relation $<'$ is a linear order on $D$. If \mbox{$(x, y) \in E'$},
+  then \mbox{$p(x) < p(y)$}, and so \mbox{$x <' y$}. So
+  $(D, E', <')$ is a structure as in the right column of
+  entry~\ref{row:poset-extension}. Hence there are a finite set
+  $T \subseteq \A$ and a bijection $h \colon D \to T$ such that, for
+  all $x, y \in D$,
+  \[
+    (x, y) \in E' \iff (h(x), h(y)) \in E
+    \quad \text{and} \quad
+    x <' y \iff h(x) < h(y).
+  \]
+
+  We now find $k$ elements of the set of
+  \cref{defn:no-algebraicity}. Let $x$ and $y$ be elements of
+  \mbox{$S \cup \{a_1\}$}. Then \mbox{$(x, y) \in E'$} if and only if
+  \mbox{$(p(x), p(y)) \in E$}, and \mbox{$x <' y$} if and only if
+  \mbox{$p(x) < p(y)$}. So the function
+  \mbox{$h(x) \mapsto p(x)$} is an isomorphism from
+  $\A|_{h(S \cup \{a_1\})}$ to $\A|_{S \cup \{a\}}$. Since $\A$ is
+  homogeneous, there is a \mbox{$\pi \in \Aut(\A)$} with
+  \mbox{$\pi(h(x)) = p(x)$} for every
+  \mbox{$x \in S \cup \{a_1\}$}. Let \mbox{$c_i = \pi(h(a_i))$} for
+  \mbox{$i \in \{1, \dots, k\}$}. The elements $c_1, \dots, c_k$ are
+  distinct and are not in $S$, since $\pi$ and $h$ are injective and
+  \mbox{$\pi(h(b)) = b$} for every $b \in S$. Let
+  \mbox{$i \in \{1, \dots, k\}$}. Since $\pi$ is an automorphism, the
+  same argument shows that the function
+  \mbox{$\pi(h(x)) \mapsto p(x)$}, for
+  \mbox{$x \in S \cup \{a_i\}$}, is an isomorphism from
+  $\A|_{S \cup \{c_i\}}$ to $\A|_{S \cup \{a\}}$. It
+  fixes every element of $S$ and maps $c_i$ to $a$. Since $\A$ is
+  homogeneous, some automorphism of $\A$ fixes every element of $S$
+  and maps $a$ to $c_i$. So $c_1, \dots, c_k$ are $k$ elements of the
+  set of \cref{defn:no-algebraicity}. Since $k$ is arbitrary, this set
+  is infinite.
+\end{proof}
 
 \chapter{Vector spaces}
 
@@ -906,6 +974,247 @@
   \end{enumerate}
 \end{eg}
 
+\begin{eg}\label{eg:counterexample}
+  We show that \cref{conj:local-coefficients} fails for $d = 1$ and
+  for the structure $\A = (\mathbb Q, E, <)$ of
+  entry~\ref{row:ordered-equivalence} of \cref{tab:list}, for every
+  $n$ with \mbox{$2 \leq n \leq \omega$}. Let $W \subseteq \Lin_\F \A$
+  be the set of all vectors $v$ such that
+  \[
+    \sum_{a \in C} v(a) = 0
+    \quad \text{for every class $C$ of $E$.}
+  \]
+
+  We first show that $W$ is an equivariant subspace. The set $W$ is a
+  linear subspace. Let $\pi \in \Aut(\A)$, let $w \in W$, and let $C$
+  be a class of $E$. The set $\pi^{-1}(C)$ is a class of $E$, since
+  $\pi$ is an automorphism. By \cref{defn:equivariant},
+  \[
+    \sum_{a \in C} \pi(w)(a) = \sum_{a \in C} w(\pi^{-1}(a))
+    = \sum_{b \in \pi^{-1}(C)} w(b) = 0.
+  \]
+  So $\pi(w) \in W$.
+
+  We now determine the set of \cref{conj:local-coefficients}. For all
+  $a, b \in \A$, the map \mbox{$a \mapsto b$} is an isomorphism from
+  $\A|_{\{a\}}$ to $\A|_{\{b\}}$. Since $\A$ is homogeneous, the set
+  $\binom{\A}{1}$ is the orbit of each of its tuples. So the orbits
+  $Q_1$ and $Q_0$ and the local coefficients are as in
+  \cref{eg:conj-ord}. Let $a, b \in \A$ be distinct elements of one
+  class of $E$. For every $\lambda \in \F$, the vector
+  $\lambda \cdot a - \lambda \cdot b$ is in $W$, and the coefficient
+  of $a$ in this vector is $\lambda$. So $E_{Q_1} = \F$. The classes
+  of $E$ form a partition of $\A$. So the coefficients of every vector
+  in $W$ sum to $0$, and $E_{Q_0} = \{0\}$. Hence the set of
+  \cref{conj:local-coefficients} is the set of all vectors whose
+  coefficients sum to $0$.
+
+  We now show that this set is not $W$. Let $c \in \A$ be an element
+  outside the class of $a$. The coefficients of $a - c$ sum to $0$.
+  The sum of the coefficients of $a - c$ over the class of $a$ is $1$.
+  So $a - c \notin W$. Hence $W$ is not the set of
+  \cref{conj:local-coefficients}.
+\end{eg}
+
+\begin{rmk}\label{rmk:counterexample-general}
+  The argument of \cref{eg:counterexample} uses only the following
+  properties of $\A$ and $E$:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the set $\binom{\A}{1}$ is the orbit of each of its tuples;
+  \item the relation $E$ is an equivalence relation on $\A$ with at
+    least two classes, and some class of $E$ has at least two
+    elements;
+  \item every automorphism of $\A$ maps every class of $E$ onto a
+    class of $E$.
+  \end{enumerate}
+  The structures of entries~\ref{row:blocks-reversed}
+  and~\ref{row:reversed-blocks} of \cref{tab:list} have these
+  properties, with $<_1$ as the linear order of
+  \cref{conv:linear-order} and with the equivalence relations in the
+  right column of the table. So \cref{conj:local-coefficients} also
+  fails for these two structures and $d = 1$.
+\end{rmk}
+
+\begin{defn}\label{defn:instance}
+  Let $d \in \{0, 1, \dots\}$. An \emph{instance} is a pair $(T, S)$,
+  where $T \subseteq \Lin_\F \binom{\A}{d}$ is a finite set and
+  $S \subseteq \A$ is a finite set. For an instance $(T, S)$, we
+  define three sets:
+  \begin{enumerate}[label=(\arabic*)]
+  \item $W$ is the smallest equivariant subspace of
+    $\Lin_\F \binom{\A}{d}$ that contains $T$, i.e., the intersection
+    of all equivariant subspaces that contain $T$;
+  \item $\widehat W$ is the set of all
+    $v \in \Lin_\F \binom{\A}{d}$ such that
+    $v{\restriction_Q}(\tuple{b}) \in E_Q$ for all $m$, $Q$ and
+    $\tuple{b}$ as in \cref{conj:local-coefficients};
+  \item $V_S$ is the set of all $v \in \Lin_\F \binom{\A}{d}$ such
+    that $v(\tuple{a}) = 0$ for every tuple $\tuple{a}$ with an entry
+    outside $S$.
+  \end{enumerate}
+  The instance \emph{agrees with} \cref{conj:local-coefficients} if
+  $W \cap V_S = \widehat W \cap V_S$. Otherwise, the instance
+  \emph{refutes} \cref{conj:local-coefficients}.
+\end{defn}
+
+\begin{eg}\label{eg:instance}
+  In \cref{eg:counterexample}, let $T = \{a - b\}$ and
+  $S = \{a, c\}$. We show that the instance $(T, S)$ refutes
+  \cref{conj:local-coefficients}.
+
+  We first show that the set $W$ of \cref{defn:instance} is the set
+  $W$ of \cref{eg:counterexample}. Let $a', b' \in \A$ be distinct
+  elements of one class of $E$. If $a < b$ and $a' < b'$, or if
+  $b < a$ and $b' < a'$, then the map with \mbox{$a \mapsto a'$} and
+  \mbox{$b \mapsto b'$} is an isomorphism from $\A|_{\{a, b\}}$ to
+  $\A|_{\{a', b'\}}$. Since $\A$ is homogeneous, there is a
+  $\pi \in \Aut(\A)$ with $\pi(a - b) = a' - b'$. Otherwise, there is
+  a $\pi \in \Aut(\A)$ with $\pi(a - b) = b' - a'$. Every vector in
+  the set $W$ of \cref{eg:counterexample} is a linear combination of
+  such vectors $a' - b'$. This set is an equivariant subspace that
+  contains $T$. So the two sets are equal.
+
+  We now compare the two sides. The set $V_S$ consists of the vectors
+  $\lambda \cdot a + \mu \cdot c$ with $\lambda, \mu \in \F$. Such a
+  vector is in $W$ only if $\lambda = \mu = 0$, since $a$ and $c$ are
+  in different classes of $E$. So $W \cap V_S = \{0\}$. By
+  \cref{eg:counterexample}, the set $\widehat W$ is the set of all
+  vectors whose coefficients sum to $0$. So $\widehat W \cap V_S$
+  contains the vector $a - c$. Hence
+  $W \cap V_S \neq \widehat W \cap V_S$.
+\end{eg}
+
+\begin{rmk}\label{rmk:experiment}
+  The directory \texttt{experiments/local-coefficients} of the
+  repository of this note contains a program that tests instances
+  (cf.\ \cref{defn:instance}). The file \texttt{README.md} in this
+  directory describes the program. For an instance $(T, S)$, the
+  program computes $\widehat W \cap V_S$ and reports one of four
+  results.
+  \begin{enumerate}[label=(\arabic*)]
+  \item \emph{Certificate}: the program proved by linear algebra that
+    every vector in $\widehat W \cap V_S$ is a linear combination of
+    vectors $\pi(t)$ with $\pi \in \Aut(\A)$ and $t \in T$. Then the
+    instance agrees with \cref{conj:local-coefficients}, since
+    $W \subseteq \widehat W$.
+  \item \emph{Evans}: the program proved that
+    $\widehat W \cap V_S \subseteq W$ with the criterion of
+    \cite[Theorem~2.8]{Eva26}. Then the instance agrees with
+    \cref{conj:local-coefficients}, if $\A$ satisfies the hypothesis
+    of this theorem.
+  \item \emph{Refuted}: the program proved that there are a vector
+    $v \in \widehat W \cap V_S$ and a linear function
+    \mbox{$f \colon \Lin_\F \binom{\A}{d} \to \F$} with $f(w) = 0$
+    for every $w \in W$ and $f(v) \neq 0$. Then the instance refutes
+    \cref{conj:local-coefficients}.
+  \item \emph{Undecided}: the program reached a limit of its search.
+  \end{enumerate}
+  The hypothesis of \cite[Theorem~2.8]{Eva26} holds for
+  entries~\ref{row:ord}, \ref{row:permutation},
+  \ref{row:ordered-graph}, \ref{row:ordered-henson},
+  \ref{row:ordered-hypergraph}, \ref{row:ordered-tournament}
+  and~\ref{row:poset-extension} of \cref{tab:list}, by
+  \cite[Theorems~6.2, 6.3, 6.5 and~6.9]{KPT05}, \cite{BF13} and
+  \cite[Section~2]{JLNW14}. It does not hold for
+  entry~\ref{row:ordered-equivalence} with $n = \omega$, by
+  \cite[Theorem~6.4]{KPT05}. \Cref{tab:experiment} gives the results
+  of the program.
+\end{rmk}
+
+\begin{table}[tbp]
+  \centering
+  \caption{Results of the program of \cref{rmk:experiment}. The column
+    ``No.'' gives the entry of the structure $\A$ in \cref{tab:list}.
+    The column ``Inst.'' gives the number of instances that the
+    program tested for $\A$ and $d$. The last four columns give the
+    numbers of instances with the results (1) to (4) of
+    \cref{rmk:experiment}.}\label{tab:experiment}
+  \medskip
+  \small\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|r|l|c|r|r|r|r|r|}
+    \hline
+    No. & Structure & $d$ & Inst. & Cert. & Evans & Ref. & Und. \\ \hline
+    \multicolumn{8}{|l|}{\textbf{The conjecture holds}
+      (\cref{rmk:conj-known,rmk:ordered-tournament})} \\ \hline
+    \ref{row:ord} & $\Ord$
+    & 1 & 402 & 402 & 0 & 0 & 0 \\ \cline{3-8}
+    & & 2 & 1354 & 1344 & 10 & 0 & 0 \\ \hline
+    \ref{row:ordered-graph} & the random ordered graph
+    & 2 & 11008 & 5672 & 5336 & 0 & 0 \\ \hline
+    \ref{row:ordered-henson} & the random $K_3$-free
+    & 2 & 10332 & 2791 & 7541 & 0 & 0 \\
+    & ordered graph & & & & & & \\ \hline
+    \ref{row:ordered-tournament} & the generic ordered
+    & 1 & 64 & 64 & 0 & 0 & 0 \\ \cline{3-8}
+    & tournament & 2 & 10248 & 5645 & 4603 & 0 & 0 \\ \hline
+    \multicolumn{8}{|l|}{\textbf{Other structures}} \\ \hline
+    \ref{row:permutation} & the universal homogeneous
+    & 1 & 48 & 48 & 0 & 0 & 0 \\ \cline{3-8}
+    & permutation & 2 & 4840 & 2839 & 2001 & 0 & 0 \\ \hline
+    \ref{row:poset-extension} & the generic partial order
+    & 1 & 56 & 56 & 0 & 0 & 0 \\ \cline{3-8}
+    & with a linear extension & 2 & 6856 & 3831 & 3025 & 0 & 0 \\ \hline
+    \ref{row:ordered-hypergraph} & the random ordered
+    & 1 & 4 & 4 & 0 & 0 & 0 \\ \cline{3-8}
+    & hypergraph with one & 2 & 2224 & 1140 & 1084 & 0 & 0 \\ \cline{3-8}
+    & relation of arity $3$ & 3 & 3680 & 2507 & 1164 & 0 & 9 \\ \hline
+    \multicolumn{8}{|l|}{\textbf{The conjecture fails}
+      (\cref{eg:counterexample})} \\ \hline
+    \ref{row:ordered-equivalence} & the structure $(\mathbb Q, E, <)$
+    & 1 & 40 & 32 & 0 & 8 & 0 \\ \cline{3-8}
+    & with $n = \omega$ & 2 & 1110 & 785 & 0 & 92 & 233 \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{rmk}\label{rmk:experiment-results}
+  In every instance $(T, S)$ of \cref{tab:experiment}, the set $T$ has
+  one or two vectors, the set $S$ has at most five elements, and $\F$
+  is the field with two, three or five elements or the field of
+  rational numbers. For every $t \in T$, there is a set
+  $S' \subseteq \A$ with at most four elements such that
+  $t \in V_{S'}$ (cf.\ \cref{defn:instance}). The table shows the
+  following.
+  \begin{enumerate}[label=(\arabic*)]
+  \item No instance refutes \cref{conj:local-coefficients} for
+    entries~\ref{row:ord}, \ref{row:permutation},
+    \ref{row:ordered-graph}, \ref{row:ordered-henson},
+    \ref{row:ordered-hypergraph}, \ref{row:ordered-tournament}
+    and~\ref{row:poset-extension} of \cref{tab:list}.
+  \item For entry~\ref{row:ordered-hypergraph} and $d = 3$, nine
+    instances are undecided.
+  \item For entry~\ref{row:ordered-equivalence}, the program found
+    instances that refute \cref{conj:local-coefficients}, for $d = 1$
+    and for $d = 2$. One of them is the instance of
+    \cref{eg:instance}. The hypothesis of
+    \cite[Theorem~2.8]{Eva26} does not hold for this entry (cf.\
+    \cref{rmk:experiment}). So no instance has the result ``Evans'',
+    and $233$ instances are undecided.
+  \end{enumerate}
+\end{rmk}
+
+\begin{rmk}\label{rmk:ordered-tournament}
+  \Cref{conj:local-coefficients} holds for the structure
+  $(A, E, <)$ of entry~\ref{row:ordered-tournament} of
+  \cref{tab:list}. To see this, let $E'$ be the set of all pairs
+  $(a, b)$ of distinct elements of $A$ such that either $a < b$ and
+  $(a, b) \in E$, or $b < a$ and $(b, a) \in E$. Then $(A, E')$ is a
+  graph. For distinct $a, b \in A$ with $a < b$, we have
+  $(a, b) \in E$ if and only if $(a, b) \in E'$, and $(b, a) \in E$ if
+  and only if $(a, b) \notin E'$. So a bijection between two subsets
+  of $A$ is an isomorphism between substructures of $(A, E, <)$ if and
+  only if it is an isomorphism between substructures of
+  $(A, E', <)$. Hence the two structures have the same automorphisms,
+  and $(A, E', <)$ is homogeneous. In the same way, every finite graph
+  with a linear order comes from a finite tournament with a linear
+  order. So the finite substructures of $(A, E', <)$ are, up to
+  isomorphism, the structures in the right column of
+  entry~\ref{row:ordered-graph}. By \cref{thm:fraisse-uniqueness},
+  the structure $(A, E', <)$ is isomorphic to the random ordered
+  graph. The statement of \cref{conj:local-coefficients} depends on
+  the structure only through its automorphisms and the relation $<$.
+  So the claim follows from \cref{rmk:conj-known}.
+\end{rmk}
+
 \begin{thebibliography}{99}
 
 \bibitem{AFP16}
@@ -918,6 +1227,12 @@
   \newblock Complexity classification in infinite-domain constraint
   satisfaction.
   \newblock arXiv:1201.0856, 2012.
+
+\bibitem{BF13}
+  J.~B\"ottcher and J.~Foniok.
+  \newblock Ramsey properties of permutations.
+  \newblock \emph{Electronic Journal of Combinatorics}, 20(1):Paper~2,
+  2013.
 
 \bibitem{BKL14}
   M.~Boja\'nczyk, B.~Klin, and S.~Lasota.
@@ -942,6 +1257,11 @@
   graphs and countable homogeneous $n$-tournaments.
   \newblock \emph{Memoirs of the American Mathematical Society},
   131(621), 1998.
+
+\bibitem{Eva26}
+  D.~M. Evans.
+  \newblock Permutation modules for Ramsey structures.
+  \newblock arXiv:2603.29606, 2026.
 
 \bibitem{Fra53}
   R.~Fra\"iss\'e.

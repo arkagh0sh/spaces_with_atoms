@@ -152,9 +152,10 @@ impl<'a, F : Field> OmegaSpan<'a, F> {
     /// increasing number of new points.
     ///
     /// The search stops when the dimension of `basis` reaches `stop_at`, or
-    /// when more than `limit` translates were added. The result is whether
-    /// all joint types were visited.
-    pub fn add_joint_types(&mut self, generators : &[Generator<F>], stop_at : Option<usize>, limit : usize) -> bool {
+    /// when more than `limit` translates were added in this call. The result
+    /// is whether all joint types were visited. If `sparse` is true, only
+    /// the part of the joint types of `search_joint_types` is visited.
+    pub fn add_joint_types(&mut self, generators : &[Generator<F>], sparse : bool, stop_at : Option<usize>, limit : usize) -> bool {
         let reached = |span : &Self| stop_at.is_some_and(|target| span.dimension() >= target);
         if reached(self) {
             return false;
@@ -164,14 +165,15 @@ impl<'a, F : Field> OmegaSpan<'a, F> {
         // The dimension is computed again when the span has grown and
         // enough rows were added since the last time.
         let (mut since_check, mut grown) = (0, false);
+        let start = self.translates;
         for j in 0..=largest {
             for g in generators {
-                let complete = search_joint_types(theory, s, &g.support, j, &mut |joint| {
+                let complete = search_joint_types(theory, s, &g.support, j, sparse, &mut |joint| {
                     let row = self.omega.row(g, &joint.u, &joint.s_points, &joint.b_points);
                     self.translates += 1;
                     since_check += 1;
                     grown |= self.quotient.insert(&row);
-                    if self.translates > limit {
+                    if self.translates - start > limit {
                         return false;
                     }
                     if grown && since_check >= CHECK_EVERY {
@@ -217,7 +219,7 @@ impl<'a, F : Field> OmegaSpan<'a, F> {
         let mut vanishes = true;
         for g in generators {
             for j in 0..=g.support.size() {
-                search_joint_types(theory, s, &g.support, j, &mut |joint| {
+                search_joint_types(theory, s, &g.support, j, false, &mut |joint| {
                     let row = self.omega.row(g, &joint.u, &joint.s_points, &joint.b_points);
                     vanishes = sparse_dot(f, &row).is_zero();
                     vanishes
@@ -252,7 +254,7 @@ pub struct OmegaTrace<F : Field> {
 /// or when more than `limit` joint types were visited.
 pub fn omega_trace<F : Field>(theory : &dyn Theory, generators : &[Generator<F>], s : &Structure, d : usize, stop_at : Option<usize>, limit : usize) -> OmegaTrace<F> {
     let mut span = OmegaSpan::new(theory, s, d);
-    let complete = span.add_joint_types(generators, stop_at, limit);
+    let complete = span.add_joint_types(generators, false, stop_at, limit);
     OmegaTrace { basis : span.basis(), complete, joint_types : span.translates, orbits : span.orbits() }
 }
 
@@ -268,7 +270,7 @@ pub fn omega_trace<F : Field>(theory : &dyn Theory, generators : &[Generator<F>]
 /// types.
 pub fn separation<F : Field>(theory : &dyn Theory, generators : &[Generator<F>], s : &Structure, d : usize, u : &[F]) -> Option<SparseRow<F>> {
     let mut span = OmegaSpan::new(theory, s, d);
-    let complete = span.add_joint_types(generators, None, usize::MAX);
+    let complete = span.add_joint_types(generators, false, None, usize::MAX);
     assert!(complete);
     let f = span.separating_function(u)?;
     assert!(sparse_dot(&f, &span.omega.inside_vector(u)) == F::one(), "the function does not separate");

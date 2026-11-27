@@ -11,13 +11,13 @@ use std::process::ExitCode;
 
 const USAGE : &str = "\
 usage:
-  local-coefficients check
+  local_coefficients check
       test the axioms of every theory on small structures
-  local-coefficients run THEORY [options]
+  local_coefficients run THEORY [options]
       test the conjecture on one structure
-  local-coefficients controls
+  local_coefficients controls [--quick]
       the structures where the conjecture is known, and the negative controls
-  local-coefficients suite [--quick]
+  local_coefficients suite [--quick]
       all runs of the report, as a table
 
 theories: ord, graph, triangle-free, permutation, tournament, partial-order,
@@ -32,6 +32,8 @@ options of `run`:
   --set-size R          the number of generators in a random set (default 2)
   --max-generators N    use at most N single generators for each size (default 2000)
   --max-tests N         use at most N test structures (default 200)
+  --limit N             the largest number of joint types in one search (default 300000)
+  --window-limit N      the largest number of translates from sparse windows (default 600000)
   --no-orbits           index the local coefficients by the injection alone
   --seed X              the seed of the random choices (default 1)
 ";
@@ -47,13 +49,15 @@ struct Options {
     set_size : usize,
     max_generators : usize,
     max_tests : usize,
+    limit : usize,
+    window_limit : usize,
     with_orbits : bool,
     seed : u64,
 }
 
 impl Options {
     fn new(d : usize, field : &str) -> Self {
-        Options { d, field : field.to_string(), gen_size : 2 * d, test_size : 2 * d, sets : None, set_size : 2, max_generators : 2000, max_tests : 200, with_orbits : true, seed : 1 }
+        Options { d, field : field.to_string(), gen_size : 2 * d, test_size : 2 * d, sets : None, set_size : 2, max_generators : 2000, max_tests : 200, limit : 300_000, window_limit : 600_000, with_orbits : true, seed : 1 }
     }
 }
 
@@ -90,9 +94,11 @@ fn parse(arguments : &[String]) -> Result<Options, String> {
     options.set_size = number("--set-size", 2)?;
     options.max_generators = number("--max-generators", 2000)?;
     options.max_tests = number("--max-tests", 200)?;
+    options.limit = number("--limit", 300_000)?;
+    options.window_limit = number("--window-limit", 600_000)?;
     options.seed = number("--seed", 1)? as u64;
     options.with_orbits = flags.is_empty();
-    let known = ["--d", "--field", "--gen", "--test", "--sets", "--set-size", "--max-generators", "--max-tests", "--seed"];
+    let known = ["--d", "--field", "--gen", "--test", "--sets", "--set-size", "--max-generators", "--max-tests", "--limit", "--window-limit", "--seed"];
     if let Some(unknown) = values.keys().find(|k| !known.contains(&k.as_str())) {
         return Err(format!("unknown option {unknown}"));
     }
@@ -129,6 +135,8 @@ fn run_field<F : Field>(theory : &dyn Theory, options : &Options) -> Summary<F> 
     let tests : Vec<Structure> = sample(&types(theory, options.test_size), options.max_tests, &mut rng);
     let mut settings = Settings::new(options.d);
     settings.with_orbits = options.with_orbits;
+    settings.limit = options.limit;
+    settings.window_limit = options.window_limit;
     run(theory, &sets, &tests, &settings, options.seed)
 }
 
@@ -172,13 +180,31 @@ fn describe<F : Field>(summary : &Summary<F>) -> Option<String> {
     Some(text)
 }
 
-/// Runs one line of the table for the field named in the options. It returns
-/// the line, the description of a counterexample, and the numbers of
-/// counterexamples and of undecided instances.
-fn execute(theory : &dyn Theory, options : &Options) -> Result<(String, Option<String>, usize, usize), String> {
-    fn finish<F : Field>(theory : &dyn Theory, options : &Options) -> (String, Option<String>, usize, usize) {
+/// The result of one run: the line of the table, the description of a
+/// counterexample, and the numbers of instances with each result.
+struct Outcome {
+    text : String,
+    description : Option<String>,
+    instances : usize,
+    certificate : usize,
+    evans : usize,
+    counterexamples : usize,
+    undecided : usize,
+}
+
+/// Runs one line of the table for the field named in the options.
+fn execute(theory : &dyn Theory, options : &Options) -> Result<Outcome, String> {
+    fn finish<F : Field>(theory : &dyn Theory, options : &Options) -> Outcome {
         let summary = run_field::<F>(theory, options);
-        (line(theory, options, &summary), describe(&summary), summary.counterexamples, summary.undecided)
+        Outcome {
+            text : line(theory, options, &summary),
+            description : describe(&summary),
+            instances : summary.instances,
+            certificate : summary.certificate,
+            evans : summary.evans,
+            counterexamples : summary.counterexamples,
+            undecided : summary.undecided,
+        }
     }
     match options.field.as_str() {
         "2" => Ok(finish::<F2>(theory, options)),
@@ -230,6 +256,12 @@ fn limited(mut p : Planned, max_generators : usize, max_tests : usize) -> Planne
     p
 }
 
+fn searches(mut p : Planned, limit : usize, window_limit : usize) -> Planned {
+    p.options.limit = limit;
+    p.options.window_limit = window_limit;
+    p
+}
+
 fn negative(mut p : Planned, with_orbits : bool) -> Planned {
     p.options.with_orbits = with_orbits;
     p.expect_counterexample = true;
@@ -275,34 +307,52 @@ fn open_runs(quick : bool) -> Vec<Planned> {
         runs.push(with_sets(limited(planned(theory, 2, "5", 4, 4), 2000, 8 * scale), 25 * scale, 2));
         runs.push(with_sets(limited(planned(theory, 2, "q", 4, 4), 2000, 8 * scale), 25 * scale, 2));
     }
-    // The hypergraph: tuples of length 2 and 3.
+    // The hypergraph: tuples of length 2 and 3. There are too many joint
+    // types for a complete search, so the searches are short and the sparse
+    // windows do most of the work.
     runs.push(planned("hypergraph", 1, "2", 2, 3));
     runs.push(limited(planned("hypergraph", 2, "2", 3, 4), 2000, 16));
     runs.push(limited(planned("hypergraph", 2, "3", 3, 4), 2000, 16));
     runs.push(limited(planned("hypergraph", 2, "2", 4, 4), 100 * scale, 16));
-    runs.push(limited(planned("hypergraph", 3, "2", 4, 4), 2000, 16));
-    runs.push(limited(planned("hypergraph", 3, "3", 4, 4), 2000, 16));
-    runs.push(with_sets(limited(planned("hypergraph", 3, "q", 4, 4), 2000, 16), 25 * scale, 2));
-    // The equivalence relation is not Ramsey: only certificates count.
-    runs.push(planned("equivalence", 1, "2", 2, 3));
-    runs.push(limited(planned("equivalence", 2, "2", 3, 4), 2000, 15));
-    runs.push(limited(planned("equivalence", 2, "3", 3, 4), 2000, 15));
-    runs.push(limited(planned("equivalence", 2, "2", 4, 4), 100 * scale, 15));
-    runs.push(with_sets(limited(planned("equivalence", 2, "q", 4, 4), 2000, 15), 25 * scale, 2));
+    runs.push(searches(limited(planned("hypergraph", 3, "2", 4, 4), 2000, 16), 30_000, 1_500_000));
+    runs.push(searches(limited(planned("hypergraph", 3, "3", 4, 4), 40 * scale, 16), 30_000, 1_500_000));
+    runs.push(searches(with_sets(limited(planned("hypergraph", 3, "q", 4, 4), 2000, 16), 10 * scale, 2), 30_000, 600_000));
     runs
 }
 
-/// Runs the planned runs and prints the table. It returns whether every run
-/// had the expected result.
-fn execute_all(runs : &[Planned]) -> bool {
+/// The runs on the structure (Q, E, <), where the conjecture fails. The
+/// structure is not a Ramsey structure, so an instance without a certificate
+/// and without a separating function is undecided.
+fn refuted_runs() -> Vec<Planned> {
+    vec![
+        negative(planned("equivalence", 1, "2", 2, 3), true),
+        negative(planned("equivalence", 1, "3", 2, 3), true),
+        negative(limited(planned("equivalence", 2, "2", 3, 4), 2000, 15), true),
+        negative(limited(planned("equivalence", 2, "3", 3, 4), 2000, 15), true),
+    ]
+}
+
+/// The numbers of a group of runs with the same structure and the same d:
+/// instances, certificate, Evans, counterexamples, undecided.
+type Totals = Vec<(String, usize, [usize; 5])>;
+
+/// Runs the planned runs and prints the table. It adds the numbers to
+/// `totals`, and returns whether every run had the expected result.
+fn execute_all(runs : &[Planned], totals : &mut Totals) -> bool {
     println!("{}", heading());
     let mut good = true;
     let mut notes = Vec::new();
     for p in runs {
         let theory = by_name(p.theory).unwrap();
         match execute(theory.as_ref(), &p.options) {
-            Ok((text, description, counterexamples, undecided)) => {
+            Ok(Outcome { text, description, instances, certificate, evans, counterexamples, undecided }) => {
                 println!("{text}");
+                let name = if p.options.with_orbits { theory.name().to_string() } else { format!("{} (without orbits)", theory.name()) };
+                let numbers = [instances, certificate, evans, counterexamples, undecided];
+                match totals.iter_mut().find(|(n, d, _)| *n == name && *d == p.options.d) {
+                    Some((_, _, sums)) => sums.iter_mut().zip(numbers).for_each(|(sum, x)| *sum += x),
+                    None => totals.push((name, p.options.d, numbers)),
+                }
                 let expected = if p.expect_counterexample { counterexamples > 0 } else { counterexamples == 0 };
                 if !expected {
                     good = false;
@@ -338,12 +388,12 @@ fn main() -> ExitCode {
                 return ExitCode::from(2);
             };
             match parse(&arguments[2..]).and_then(|options| execute(theory.as_ref(), &options)) {
-                Ok((text, description, counterexamples, _)) => {
-                    println!("{}\n{text}", heading());
-                    if let Some(description) = description {
+                Ok(outcome) => {
+                    println!("{}\n{}", heading(), outcome.text);
+                    if let Some(description) = outcome.description {
                         println!("\n{description}");
                     }
-                    counterexamples == 0
+                    outcome.counterexamples == 0
                 }
                 Err(message) => {
                     eprintln!("{message}\n{USAGE}");
@@ -351,13 +401,20 @@ fn main() -> ExitCode {
                 }
             }
         }
-        Some("controls") => execute_all(&control_runs(arguments.iter().any(|a| a == "--quick"))),
+        Some("controls") => execute_all(&control_runs(arguments.iter().any(|a| a == "--quick")), &mut Vec::new()),
         Some("suite") => {
             let quick = arguments.iter().any(|a| a == "--quick");
-            let controls = execute_all(&control_runs(quick));
+            let mut totals = Vec::new();
+            let controls = execute_all(&control_runs(quick), &mut totals);
             println!();
-            let open = execute_all(&open_runs(quick));
-            controls && open
+            let open = execute_all(&open_runs(quick), &mut totals);
+            println!();
+            let refuted = execute_all(&refuted_runs(), &mut totals);
+            println!("\n| structure | d | instances | certificate | Evans | counterexamples | undecided |\n|---|---|---|---|---|---|---|");
+            for (name, d, [instances, certificate, evans, counterexamples, undecided]) in &totals {
+                println!("| {name} | {d} | {instances} | {certificate} | {evans} | {counterexamples} | {undecided} |");
+            }
+            controls && open && refuted
         }
         _ => {
             eprint!("{USAGE}");

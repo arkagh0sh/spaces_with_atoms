@@ -42,8 +42,24 @@ pub trait Theory : Send + Sync {
     /// All structures of the age that extend `s` by one new point at the
     /// position `pos`. Each one appears once, by the condition on `slots`.
     fn extensions(&self, s : &Structure, pos : usize) -> Vec<Structure> {
+        self.restricted_extensions(s, pos, &|_| false)
+    }
+
+    /// The extensions of `s` by one new point at the position `pos` in which
+    /// some slots have their first choice: the slots for which `first_only`
+    /// is true. The argument of `first_only` is the set of the old points in
+    /// the tuples of the slot, as numbers of the extension.
+    fn restricted_extensions(&self, s : &Structure, pos : usize, first_only : &dyn Fn(&[usize]) -> bool) -> Vec<Structure> {
         let base = s.with_new_point(pos);
-        let slots = self.slots(&base, pos);
+        let mut slots = self.slots(&base, pos);
+        for slot in slots.iter_mut() {
+            let mut points : Vec<usize> = slot.iter().flatten().flat_map(|(_, tuple)| tuple.iter().copied()).filter(|&q| q != pos).collect();
+            points.sort();
+            points.dedup();
+            if first_only(&points) {
+                slot.truncate(1);
+            }
+        }
         let mut out = Vec::new();
         let mut choice = vec![0usize; slots.len()];
         if slots.iter().any(|slot| slot.is_empty()) {
@@ -145,15 +161,18 @@ pub struct JointType {
 /// soon as the points of the copy of `b` that are present do not induce the
 /// right substructure of `b`; this is sound for the same reason.
 pub fn for_each_joint_type(theory : &dyn Theory, s : &Structure, b : &Structure, j : usize, f : &mut dyn FnMut(&JointType)) {
-    search_joint_types(theory, s, b, j, &mut |joint| {
+    search_joint_types(theory, s, b, j, false, &mut |joint| {
         f(joint);
         true
     });
 }
 
-/// As `for_each_joint_type`, but the search stops when `f` returns false;
-/// then the result is false.
-pub fn search_joint_types(theory : &dyn Theory, s : &Structure, b : &Structure, j : usize, f : &mut dyn FnMut(&JointType) -> bool) -> bool {
+/// As `for_each_joint_type`, with two additions. The search stops when `f`
+/// returns false; then the result is false. If `sparse` is true, only a part
+/// of the joint types is visited: a slot of a new point has its first choice
+/// (for most theories: no relation) if its tuples contain a point of the copy
+/// of `s` outside the copy of `b`, and no point of both copies.
+pub fn search_joint_types(theory : &dyn Theory, s : &Structure, b : &Structure, j : usize, sparse : bool, f : &mut dyn FnMut(&JointType) -> bool) -> bool {
     let (ns, nb) = (s.size(), b.size());
     if j > nb || nb - j > ns {
         return true;
@@ -173,7 +192,7 @@ pub fn search_joint_types(theory : &dyn Theory, s : &Structure, b : &Structure, 
             if s.induced(&points_of(shared)) != b.induced(&shared_in_b) {
                 continue;
             }
-            let mut search = JointSearch { theory, b, s_points : &s_points, b_points : &b_points, new_points : &new_points, f };
+            let mut search = JointSearch { theory, b, s_points : &s_points, b_points : &b_points, new_points : &new_points, sparse, f };
             if !search.add(s.clone(), 0) {
                 return false;
             }
@@ -189,6 +208,7 @@ struct JointSearch<'a> {
     s_points : &'a [usize],
     b_points : &'a [usize],
     new_points : &'a [usize],
+    sparse : bool,
     f : &'a mut dyn FnMut(&JointType) -> bool,
 }
 
@@ -210,7 +230,12 @@ impl JointSearch<'_> {
         let b_present : Vec<usize> = (0..self.b_points.len()).filter(|&i| present(self.b_points[i])).collect();
         let b_current : Vec<usize> = b_present.iter().map(|&i| rank(self.b_points[i])).collect();
         let expected = self.b.induced(&b_present);
-        for extension in self.theory.extensions(&current, position) {
+        // The points of both copies, and the points of the copy of s outside
+        // the copy of b, in the current numbering.
+        let shared : Vec<usize> = self.s_points.iter().filter(|p| self.b_points.contains(p)).map(|&p| rank(p)).collect();
+        let outside : Vec<usize> = self.s_points.iter().filter(|p| !self.b_points.contains(p)).map(|&p| rank(p)).collect();
+        let first_only = |points : &[usize]| self.sparse && points.iter().any(|q| outside.contains(q)) && !points.iter().any(|q| shared.contains(q));
+        for extension in self.theory.restricted_extensions(&current, position, &first_only) {
             if extension.induced(&b_current) != expected {
                 continue;
             }
@@ -315,6 +340,60 @@ fn two_positions(px : usize, py : usize) -> Vec<(usize, usize)> {
     } else {
         vec![(px, px + 1), (px + 1, px)]
     }
+}
+
+/// A random structure of the age that extends `s` by one new point at the
+/// position `pos`. Each slot has its preferred choice with probability
+/// 1 - 1 / `rarity`, and a random other choice otherwise. The preferred choice
+/// is the first choice (for most theories: no relation), or the last choice
+/// if `dense` is true. So the structures have few relations, or few missing
+/// relations, and the same small structures occur often.
+pub fn sparse_extension(theory : &dyn Theory, s : &Structure, pos : usize, rarity : usize, dense : bool, rng : &mut Rng) -> Option<Structure> {
+    let base = s.with_new_point(pos);
+    let slots = theory.slots(&base, pos);
+    if slots.iter().any(|slot| slot.is_empty()) {
+        return None;
+    }
+    for _ in 0..50 {
+        let mut candidate = base.clone();
+        for slot in &slots {
+            let preferred = if dense { slot.len() - 1 } else { 0 };
+            // A random choice that is not the preferred one.
+            let other = |rng : &mut Rng| (preferred + 1 + rng.below(slot.len() - 1)) % slot.len();
+            let choice = if slot.len() == 1 || rng.below(rarity) != 0 { preferred } else { other(rng) };
+            for (r, tuple) in &slot[choice] {
+                candidate.set(*r, tuple, true);
+            }
+        }
+        if theory.admits(&candidate) {
+            return Some(candidate);
+        }
+    }
+    theory.random_extension(s, pos, rng)
+}
+
+/// As `random_window`, with the extensions of `sparse_extension`.
+pub fn sparse_window(theory : &dyn Theory, s : &Structure, extra : usize, rarity : usize, dense : bool, rng : &mut Rng) -> (Structure, Vec<usize>) {
+    let mut current = s.clone();
+    let mut s_points : Vec<usize> = (0..s.size()).collect();
+    let mut added = 0;
+    let mut failures = 0;
+    while added < extra && failures < 50 {
+        let pos = rng.below(current.size() + 1);
+        match sparse_extension(theory, &current, pos, rarity, dense, rng) {
+            Some(next) => {
+                for p in s_points.iter_mut() {
+                    if *p >= pos {
+                        *p += 1;
+                    }
+                }
+                current = next;
+                added += 1;
+            }
+            None => failures += 1,
+        }
+    }
+    (current, s_points)
 }
 
 /// A random structure of the age that contains `s`, with `extra` more points

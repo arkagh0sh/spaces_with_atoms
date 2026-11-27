@@ -1,6 +1,8 @@
 # Plan: an experiment to test Conjecture 2.12
 
-This is a plan only. No code is written yet.
+Status: phases 1 to 5 and 7 are done. The code and the results are in
+`local-coefficients/`; see its `README.md`. Phase 6 (the lattice) was not
+done.
 
 ## 1. Goal
 

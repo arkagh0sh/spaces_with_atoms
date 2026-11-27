@@ -25,7 +25,7 @@ use crate::field::{Field, Rng};
 use crate::linalg::{span, Echelon};
 use crate::local::{local_data, local_side, Generator, LocalData, PointSet};
 use crate::structure::{subsets, Structure};
-use crate::theory::{random_window, types, Theory};
+use crate::theory::{random_window, sparse_window, types, Theory};
 use crate::window::window_trace;
 use rayon::prelude::*;
 use std::time::Instant;
@@ -41,15 +41,27 @@ pub struct Settings {
     pub with_orbits : bool,
     /// The numbers of extra points of the windows, in the order of the tries.
     pub extras : Vec<usize>,
-    /// The number of random windows for each number of extra points.
+    /// The number of random windows for each number of extra points. The
+    /// windows are alternately uniform and sparse.
     pub tries : usize,
-    /// The largest number of joint types that method C may visit.
+    /// For a Ramsey structure: the largest number of further sparse random
+    /// windows whose translates are used by method C, the largest number of
+    /// these translates, and the smallest number of extra points.
+    pub omega_windows : usize,
+    pub window_limit : usize,
+    pub omega_extra : usize,
+    /// In a sparse window, a slot of a new point has its first choice with
+    /// probability 1 - 1 / rarity.
+    pub rarity : usize,
+    /// The largest number of joint types that method C may visit in its
+    /// first, short search and in each later search.
+    pub short_limit : usize,
     pub limit : usize,
 }
 
 impl Settings {
     pub fn new(d : usize) -> Self {
-        Settings { d, with_orbits : true, extras : vec![4, 8, 12], tries : 2, limit : 3_000_000 }
+        Settings { d, with_orbits : true, extras : vec![4, 8, 12], tries : 2, omega_windows : 4000, window_limit : 600_000, omega_extra : 12, rarity : 8, short_limit : 20_000, limit : 300_000 }
     }
 }
 
@@ -108,14 +120,16 @@ pub fn run_instance<F : Field>(theory : &dyn Theory, generators : &[Generator<F>
     let all : Vec<usize> = (0..s.size()).collect();
     certify(window_trace(s, &all, generators, d), &mut certified);
     let mut extra_points = 0;
+    let mut windows : Vec<(Structure, Vec<usize>)> = Vec::new();
     'windows : for &extra in &settings.extras {
-        for _ in 0..settings.tries {
+        for attempt in 0..settings.tries {
             if certified.rank() == local.len() {
                 break 'windows;
             }
-            let (u, s_points) = random_window(theory, s, extra, rng);
+            let (u, s_points) = if attempt % 2 == 0 { random_window(theory, s, extra, rng) } else { sparse_window(theory, s, extra, settings.rarity, false, rng) };
             certify(window_trace(&u, &s_points, generators, d), &mut certified);
             extra_points = extra;
+            windows.push((u, s_points));
         }
     }
     if certified.rank() == local.len() {
@@ -127,7 +141,40 @@ pub fn run_instance<F : Field>(theory : &dyn Theory, generators : &[Generator<F>
     // the upper bound.
     let ramsey = theory.is_ramsey();
     let mut omega = OmegaSpan::new(theory, s, d);
-    let complete = omega.add_joint_types(generators, ramsey.then_some(local.len()), settings.limit);
+    let stop_at = ramsey.then_some(local.len());
+    let mut complete = false;
+    if ramsey {
+        // The translates inside the windows from above.
+        for (u, s_points) in &windows {
+            omega.add_window(u, s_points, generators);
+        }
+        // A short search over the joint types. It is complete if there are
+        // few joint types.
+        complete = omega.add_joint_types(generators, false, stop_at, settings.short_limit);
+        // The translates inside sparse random windows. These have few
+        // relations, so the same orbits over S occur in many windows, and the
+        // translates of different windows combine.
+        // The best size and rarity depend on the generators, so they vary.
+        // Every third window is dense instead of sparse.
+        let (sizes, rarities) = ([0, 4, 8, 8], [8, 6, 4, 6, 3]);
+        let start = omega.translates;
+        for w in 0..settings.omega_windows {
+            if complete || omega.dimension() == local.len() || omega.translates - start > settings.window_limit {
+                break;
+            }
+            let (extra, rarity) = (settings.omega_extra + sizes[w % sizes.len()], rarities[w % rarities.len()]);
+            let (u, s_points) = sparse_window(theory, s, extra, rarity, w % 3 == 2, rng);
+            omega.add_window(&u, &s_points, generators);
+        }
+        // A part of the joint types, in which the new points have few
+        // relations with the points of S.
+        if !complete {
+            omega.add_joint_types(generators, true, stop_at, settings.limit);
+        }
+    }
+    if !complete {
+        complete = omega.add_joint_types(generators, false, stop_at, settings.limit);
+    }
     let basis = omega.basis();
     let exact_span = span(&basis, width);
     for v in &basis {
@@ -320,7 +367,7 @@ pub fn run<F : Field>(theory : &dyn Theory, sets : &[Vec<Generator<F>>], tests :
 mod tests {
     use super::*;
     use crate::field::{F2, F3, Q};
-    use crate::theories::{Ord, OrderedGraph, PairedOrder};
+    use crate::theories::{Ord, OrderedEquivalence, OrderedGraph, OrderedHypergraph, PairedOrder};
 
     /// The number of generators for (Q, <), d = 2 and four points over F_2:
     /// 63 non-zero vectors on the six pairs, minus the 22 vectors that miss
@@ -373,5 +420,44 @@ mod tests {
         assert!(first.separated);
         // The witness is a multiple of x - y'.
         assert!(first.witness[0].add(&first.witness[1]).is_zero());
+    }
+
+    /// The conjecture fails for (Q, E, <) and d = 1: the subspace generated
+    /// by x - y, for two equivalent points, does not contain x - z for a
+    /// point z of another class. But x - z is in the local side.
+    #[test]
+    fn equivalence_refutes() {
+        let pairs = types(&OrderedEquivalence, 2);
+        let equivalent = pairs.iter().find(|s| s.holds(0, &[0, 1])).unwrap();
+        let different = pairs.iter().find(|s| !s.holds(0, &[0, 1])).unwrap();
+        let g = Generator::new(equivalent, &[(0b01, Q::one()), (0b10, Q::from_int(-1))]);
+        let settings = Settings::new(1);
+        let summary = run(&OrderedEquivalence, &[vec![g.clone()]], &[different.clone()], &settings, 1);
+        assert_eq!(summary.counterexamples, 1, "{summary:?}");
+        let first = summary.first.unwrap();
+        assert!(first.separated);
+        assert!(first.witness[0].add(&first.witness[1]).is_zero());
+        // Inside one class, the instance agrees with the conjecture.
+        let summary = run(&OrderedEquivalence, &[vec![g]], &[equivalent.clone()], &settings, 1);
+        assert_eq!(summary.certificate, 1, "{summary:?}");
+    }
+
+    /// An instance of the hypergraph with tuples of length 3 that needs
+    /// sparse windows: the generator abc + abd + bcd on four points a < b <
+    /// c < d, where only abd is in the relation, and the same vector on four
+    /// points where only abc is in the relation.
+    #[test]
+    fn sparse_windows_decide_a_hypergraph_instance() {
+        let four = types(&OrderedHypergraph, 4);
+        let only = |triple : [usize; 3]| four.iter().find(|s| s.tuples(0).len() == 6 && s.holds(0, &triple)).unwrap();
+        let coefficients = [(0b0111, F2::one()), (0b1011, F2::one()), (0b1110, F2::one())];
+        let g = Generator::new(only([0, 1, 3]), &coefficients);
+        let mut settings = Settings::new(3);
+        settings.limit = 20_000;
+        let data = local_data(&[g.clone()], 3, true);
+        let mut rng = Rng::new(1);
+        let report = run_instance(&OrderedHypergraph, &[g], &data, only([0, 1, 2]), &settings, &mut rng);
+        assert_eq!(report.local, 1);
+        assert_eq!(report.status, Status::Evans, "{report:?}");
     }
 }

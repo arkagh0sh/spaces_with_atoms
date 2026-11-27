@@ -196,8 +196,9 @@ impl Theory for TwoOrders {
         old_points(s, p).map(|q| direction_slot(0, p, q)).collect()
     }
 
-    /// The class of finite sets with two linear orders is a Ramsey class
-    /// (Bottcher and Foniok; see Cameron, The random graph, Section 1.10).
+    /// The class of finite sets with two linear orders is a Ramsey class:
+    /// J. Bottcher and J. Foniok, Ramsey properties of permutations,
+    /// Electronic Journal of Combinatorics 20(1), 2013.
     fn is_ramsey(&self) -> bool {
         true
     }
@@ -536,7 +537,7 @@ pub const NAMES : [&str; 9] =
 mod tests {
     use super::*;
     use crate::structure::for_each_tuple;
-    use crate::theory::{check_hereditary, check_one_point_amalgamation, joint_types, random_window, types, Amalgamation};
+    use crate::theory::{check_hereditary, check_one_point_amalgamation, joint_types, random_window, search_joint_types, sparse_window, types, Amalgamation};
 
     fn binomial(n : usize, k : usize) -> usize {
         if k > n {
@@ -705,7 +706,69 @@ mod tests {
                 assert!(theory.admits(&u), "{name}");
                 assert_eq!(u.induced(&s_points), s, "{name}");
                 assert!(u.size() > s.size(), "{name}");
+                // The same for sparse and for dense windows.
+                for dense in [false, true] {
+                    let (u, s_points) = sparse_window(theory.as_ref(), &s, extra, 4, dense, &mut rng);
+                    assert!(theory.admits(&u), "{name}");
+                    assert_eq!(u.induced(&s_points), s, "{name}");
+                    assert!(u.size() > s.size(), "{name}");
+                }
             }
         }
+    }
+
+    /// Sparse windows of graphs have few edges, and dense windows have many.
+    #[test]
+    fn sparse_windows_are_sparse() {
+        let mut rng = Rng::new(2);
+        let s = &types(&OrderedGraph, 1)[0];
+        let edges = |dense : bool, rng : &mut Rng| -> usize { (0..20).map(|_| sparse_window(&OrderedGraph, s, 11, 8, dense, rng).0.tuples(0).len() / 2).sum() };
+        // 20 windows with 12 points have 20 * 66 pairs; about one pair in
+        // eight is an edge in a sparse window.
+        let (few, many) = (edges(false, &mut rng), edges(true, &mut rng));
+        assert!(few < 20 * 66 / 4, "{few}");
+        assert!(many > 20 * 66 * 3 / 4, "{many}");
+    }
+
+    /// The sparse search visits a part of the joint types, and it visits
+    /// each joint type at most once.
+    #[test]
+    fn sparse_search_visits_a_part() {
+        let theories : [&dyn Theory; 3] = [&OrderedGraph, &OrderedHypergraph, &PartialOrderWithExtension];
+        for theory in theories {
+            let s = &types(theory, 3)[1];
+            for b in types(theory, 3) {
+                for j in 0..=3 {
+                    let mut all = Vec::new();
+                    search_joint_types(theory, s, &b, j, false, &mut |joint| {
+                        all.push(joint.clone());
+                        true
+                    });
+                    let mut part = Vec::new();
+                    search_joint_types(theory, s, &b, j, true, &mut |joint| {
+                        part.push(joint.clone());
+                        true
+                    });
+                    assert!(part.iter().all(|joint| all.contains(joint)));
+                    assert!(part.iter().enumerate().all(|(i, joint)| !part[..i].contains(joint)));
+                    // With no new point, or with all points new and no point
+                    // in both copies, nothing changes or everything is fixed.
+                    if j == 0 {
+                        assert_eq!(part.len(), all.len());
+                    }
+                    assert!(part.len() <= all.len());
+                }
+            }
+        }
+        // The search stops when the function returns false.
+        let s = &types(&OrderedGraph, 3)[0];
+        let b = &types(&OrderedGraph, 2)[0];
+        let mut visited = 0;
+        let complete = search_joint_types(&OrderedGraph, s, b, 2, false, &mut |_| {
+            visited += 1;
+            visited < 5
+        });
+        assert!(!complete);
+        assert_eq!(visited, 5);
     }
 }
