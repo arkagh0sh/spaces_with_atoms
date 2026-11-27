@@ -104,6 +104,7 @@
 
 % NOTATION
 \newcommand{\A}{\mathbb{A}}
+\DeclareMathOperator{\arity}{arity}
 
 \title{Experiment}
 \author{}
@@ -116,8 +117,9 @@
 \begin{defn}\label{defn:relational-structure}
   A \emph{relational structure} $\A = (A, R_1, \dots, R_n)$ is given
   by a countably infinite set $A$ and relations $R_1, \dots, R_n$ on
-  $A$. Each relation $R_i$ is a subset of $A^{k_i}$ for an integer
-  $k_i \geq 1$. The integer $k_i$ is the \emph{arity} of $R_i$.
+  $A$. Each relation $R_i$ has an \emph{arity} $\arity(R_i)$, which
+  is an integer with $\arity(R_i) \geq 1$. The relation $R_i$ is a
+  subset of $A^{\arity(R_i)}$.
 \end{defn}
 
 \begin{eg}\label{eg:naturals-order}
