@@ -110,18 +110,96 @@
 
 \chapter{Experiment}
 
-\section{First section}
+\section{Ages and covering}
 
-\begin{defn}\label{defn:example}
-  An example definition.
+In this section, every language is relational. Thus every subset of a
+structure is the domain of a unique substructure.
+
+\begin{defn}\label{defn:age}
+  Let $A$ be a structure in a language $L$. The \emph{age} of $A$ is
+  the class $\mathrm{Age}(A)$ of all finite $L$-structures that embed
+  into $A$.
 \end{defn}
 
-\begin{thm}\label{thm:example}
-  An example theorem, using \cref{defn:example}.
-\end{thm}
+The class $\mathrm{Age}(A)$ is closed under isomorphism. It contains
+exactly the structures that are isomorphic to finite substructures of
+$A$.
+
+\begin{defn}\label{defn:reduct}
+  Let $L \subseteq L'$ be languages, and let $C$ be an
+  $L'$-structure. The \emph{$L$-reduct} $C|_L$ of $C$ is the
+  $L$-structure with the same domain as $C$, in which each symbol of
+  $L$ has the same interpretation as in $C$.
+\end{defn}
+
+\begin{defn}\label{defn:covers}
+  Let $L \subseteq L'$ be languages. Let $A'$ be an $L'$-structure,
+  and let $A$ be an $L$-structure. The age of $A'$ \emph{covers} the
+  age of $A$ if for every $C \in \mathrm{Age}(A)$ there is a
+  $C' \in \mathrm{Age}(A')$ such that $C'|_L \cong C$.
+\end{defn}
+
+In other words, $\mathrm{Age}(A')$ covers $\mathrm{Age}(A)$ if
+\[
+  \mathrm{Age}(A) \subseteq
+  \{\, D \mid D \cong C'|_L \text{ for some } C' \in \mathrm{Age}(A') \,\}.
+\]
+If $L = L'$, then $C'|_L = C'$. In this case,
+$\mathrm{Age}(A')$ covers $\mathrm{Age}(A)$ if and only if
+$\mathrm{Age}(A) \subseteq \mathrm{Age}(A')$.
+
+\begin{eg}\label{eg:ordered-rado}
+  Let $R$ be the Rado graph in the language $\{E\}$. Let $R_<$ be the
+  ordered Rado graph, that is, the Fra\"iss\'e limit of all finite
+  linearly ordered graphs, in the language $\{E,<\}$. Then
+  $\mathrm{Age}(R_<)$ covers $\mathrm{Age}(R)$. Indeed, let $C$ be a
+  finite graph. Choose a linear order $<$ on the domain of $C$. The
+  ordered graph $(C,<)$ is in $\mathrm{Age}(R_<)$, and its
+  $\{E\}$-reduct is $C$.
+\end{eg}
+
+\begin{eg}\label{eg:henson}
+  Let $H_3$ be the Henson graph, that is, the Fra\"iss\'e limit of all
+  finite graphs with no triangle. Then $\mathrm{Age}(H_3)$ does not
+  cover $\mathrm{Age}(R)$. Indeed, the triangle $K_3$ is in
+  $\mathrm{Age}(R)$, but it does not embed into $H_3$.
+\end{eg}
+
+\begin{lem}\label{lem:reduct-iso}
+  Let $L \subseteq L'$ be languages, and let $C$ and $D$ be
+  $L'$-structures. If $C \cong D$, then $C|_L \cong D|_L$.
+\end{lem}
 
 \begin{proof}
-  An example proof.
+  Let $f \colon C \to D$ be an isomorphism of $L'$-structures. The
+  map $f$ preserves every symbol of $L'$. Thus $f$ preserves every
+  symbol of $L$. So $f$ is an isomorphism from $C|_L$ to $D|_L$.
 \end{proof}
+
+\begin{lem}\label{lem:covers-transitive}
+  Let $L \subseteq L' \subseteq L''$ be languages. Let $A$ be an
+  $L$-structure, let $A'$ be an $L'$-structure, and let $A''$ be an
+  $L''$-structure. Suppose that $\mathrm{Age}(A')$ covers
+  $\mathrm{Age}(A)$, and that $\mathrm{Age}(A'')$ covers
+  $\mathrm{Age}(A')$. Then $\mathrm{Age}(A'')$ covers
+  $\mathrm{Age}(A)$.
+\end{lem}
+
+\begin{proof}
+  Let $C \in \mathrm{Age}(A)$. Since $\mathrm{Age}(A')$ covers
+  $\mathrm{Age}(A)$, there is a $C' \in \mathrm{Age}(A')$ with
+  $C'|_L \cong C$. Since $\mathrm{Age}(A'')$ covers
+  $\mathrm{Age}(A')$, there is a $C'' \in \mathrm{Age}(A'')$ with
+  $C''|_{L'} \cong C'$. By \cref{lem:reduct-iso},
+  $(C''|_{L'})|_L \cong C'|_L$. The structure $(C''|_{L'})|_L$ is
+  equal to $C''|_L$. Thus $C''|_L \cong C'|_L \cong C$.
+\end{proof}
+
+\begin{rmk}\label{rmk:equal-cover}
+  \Cref{defn:covers} only asks for an inclusion. A stronger notion
+  asks for equality: every $L$-reduct of a structure in
+  $\mathrm{Age}(A')$ is also in $\mathrm{Age}(A)$. For example, the
+  age of $R_<$ covers the age of $R$ in this stronger sense.
+\end{rmk}
 
 \end{document}
