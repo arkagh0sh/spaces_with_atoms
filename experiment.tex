@@ -37,12 +37,23 @@
 \usepackage[scaled=0.95]{helvet}
 \usepackage{courier}
 \linespread{1.05} % Palatino looks better with this
+\setlength{\emergencystretch}{2em} % avoid overfull lines on the narrow page
 \delimiterfactor=800
 
 % MATHEMATICS AND OTHER PACKAGES
 \usepackage{amssymb,amsmath,amsthm,stmaryrd,mathrsfs}
 \usepackage{enumitem,mathtools,xspace}
-\usepackage{booktabs,array}
+\usepackage{booktabs,array,longtable}
+% Number of an entry of the table of structures.
+\newcounter{listrow}
+\newcommand{\listrownum}{\refstepcounter{listrow}\thelistrow}
+% A horizontal line in a longtable after which the page cannot break.
+\makeatletter
+\newcommand{\nobreakhline}{%
+  \noalign{\penalty\@M}%
+  \multispan\LT@cols\unskip\leaders\hrule\@height\arrayrulewidth\hfill\cr
+  \noalign{\penalty\@M}}
+\makeatother
 \usepackage{aliascnt}
 \usepackage[capitalize]{cleveref}
 \usepackage{braket}
@@ -52,27 +63,29 @@
 \usepackage{fancyhdr}
 
 % THEOREM ENVIRONMENTS (macros.tex)
-% All theorem-like environments share one counter.
+% All theorem-like environments share one counter. The counter runs
+% within each chapter, so the numbers have the form chapter.statement.
 \def\defthm#1#2#3{%
   \newaliascnt{#1}{thm}
   \newtheorem{#1}[#1]{#2}
   \aliascntresetthe{#1}
   \crefname{#1}{#2}{#3}%
 }
-\newtheorem{thm}{Theorem}[section]
+\newtheorem{thm}{Theorem}[chapter]
 \crefname{thm}{Theorem}{Theorems}
 \defthm{cor}{Corollary}{Corollaries}
 \defthm{lem}{Lemma}{Lemmas}
 \defthm{axiom}{Axiom}{Axioms}
+\defthm{conj}{Conjecture}{Conjectures}
+% All statements below have a bold heading and an upright body.
 \theoremstyle{definition}
 \defthm{defn}{Definition}{Definitions}
-\theoremstyle{remark}
 \defthm{rmk}{Remark}{Remarks}
 \defthm{eg}{Example}{Examples}
 \defthm{egs}{Examples}{Examples}
 \defthm{notes}{Notes}{Notes}
-\newtheorem{ex}{Exercise}[chapter]
-\crefname{ex}{Exercise}{Exercises}
+\defthm{ex}{Exercise}{Exercises}
+\defthm{conv}{Convention}{Conventions}
 
 \crefformat{section}{\S#2#1#3}
 \Crefformat{section}{Section~#2#1#3}
@@ -102,26 +115,1263 @@
   {\chaptertitlename\ \thechapter}{14pt}
   {\fontsize{24}{24}\fontseries{b}\fontshape{n}\selectfont}
 
+% NOTATION
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\B}{\mathbb{B}}
+\newcommand{\tuple}[1]{\bar{#1}}                  % a tuple
+\DeclareMathOperator{\arity}{arity}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Age}{Age}
+\DeclareMathOperator{\Lin}{Lin}
+\DeclareMathOperator{\Inj}{Inj}
+\newcommand{\F}{\mathbb{F}}                       % a field
+\newcommand{\Eq}{\mathsf{Eq}}                    % (N, =)
+\newcommand{\Ord}{\mathsf{Ord}}                  % (Q, <)
+\newcommand{\Nord}{\mathsf{N}_{\mathsf{ord}}}    % (N, <)
+
 \title{Experiment}
 \author{}
 \date{}
 
 \begin{document}
 
-\chapter{Experiment}
+\chapter{Relational structures}
 
-\section{First section}
-
-\begin{defn}\label{defn:example}
-  An example definition.
+\begin{defn}\label{defn:relational-structure}
+  A \emph{relational structure} $\A = (A, R_1, \dots, R_n)$ is given
+  by a countably infinite set $A$ and, for each $i \in \{1, \dots, n\}$,
+  a relation $R_i$ with \emph{arity} $\arity(R_i) \in \{1, 2, \dots\}$,
+  i.e., $R_i \subseteq A^{\arity(R_i)}$.
 \end{defn}
 
-\begin{thm}\label{thm:example}
-  An example theorem, using \cref{defn:example}.
+\begin{rmk}\label{rmk:finitely-many-relations}
+  By \cref{defn:relational-structure}, a relational structure has only
+  finitely many relations. We do not consider structures with
+  infinitely many relations.
+\end{rmk}
+
+\begin{conv}\label{conv:underlying-set}
+  We sometimes use $\A$ to denote the underlying set $A$ of a
+  relational structure $\A$. For example, we write
+  $\tuple{a} \in \A^n$ to mean that $\tuple{a} \in A^n$, i.e.,
+  $\tuple{a} = (a_1, \dots, a_n)$ with $a_1, \dots, a_n \in A$.
+\end{conv}
+
+\begin{eg}\label{eg:structures}
+  The following are relational structures:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the structure $\Nord = (\mathbb N, <)$ of natural numbers with
+    the usual order;
+  \item the structure $\Ord = (\mathbb Q, <)$ of rational numbers with
+    the usual order;
+  \item the structure $\Eq = (\mathbb N, =)$ of natural numbers with
+    the equality relation.
+  \end{enumerate}
+  In each structure, the relation has arity $2$.
+\end{eg}
+
+\begin{defn}\label{defn:automorphism}
+  Let $\A = (A, R_1, \dots, R_n)$ be a relational structure. An
+  \emph{automorphism} of $\A$ is a bijection $\pi \colon A \to A$ such
+  that
+  \[
+    (a_1, \dots, a_k) \in R_i \iff (\pi(a_1), \dots, \pi(a_k)) \in R_i
+  \]
+  for every $i \in \{1, \dots, n\}$ and all $a_1, \dots, a_k \in A$,
+  where $k = \arity(R_i)$. The set of all automorphisms of $\A$ is
+  denoted by $\Aut(\A)$.
+\end{defn}
+
+\begin{eg}\label{eg:automorphisms}
+  The structures of \cref{eg:structures} have the following
+  automorphisms:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the only automorphism of $\Nord$ is the identity;
+  \item the automorphisms of $\Ord$ are the bijections
+    $\pi \colon \mathbb Q \to \mathbb Q$ such that $a < b$ implies
+    $\pi(a) < \pi(b)$, e.g., the map $a \mapsto a + 1$;
+  \item the automorphisms of $\Eq$ are all bijections
+    $\pi \colon \mathbb N \to \mathbb N$.
+  \end{enumerate}
+\end{eg}
+
+\begin{defn}\label{defn:substructure}
+  Let $\A = (A, R_1, \dots, R_n)$ be a relational structure, and let
+  $B \subseteq A$. The \emph{substructure} of $\A$ induced by $B$ is
+  the tuple
+  \[
+    \A|_B = \bigl(B,\ R_1 \cap B^{\arity(R_1)},\ \dots,\
+    R_n \cap B^{\arity(R_n)}\bigr).
+  \]
+  The substructure $\A|_B$ is \emph{finite} if the set $B$ is finite.
+\end{defn}
+
+\begin{eg}\label{eg:substructures}
+  The structures of \cref{eg:structures} have the following finite
+  substructures:
+  \begin{enumerate}[label=(\arabic*)]
+  \item in $\Nord$, the set $\{1, 2, 3\}$ induces
+    \[
+      \Nord|_{\{1, 2, 3\}} =
+      \bigl(\{1, 2, 3\},\ \{(1, 2), (1, 3), (2, 3)\}\bigr);
+    \]
+  \item in $\Ord$, the set $\{0, 1/2\}$ induces
+    \[
+      \Ord|_{\{0, 1/2\}} = \bigl(\{0, 1/2\},\ \{(0, 1/2)\}\bigr);
+    \]
+  \item in $\Eq$, the set $\{1, 2\}$ induces
+    \[
+      \Eq|_{\{1, 2\}} = \bigl(\{1, 2\},\ \{(1, 1), (2, 2)\}\bigr).
+    \]
+  \end{enumerate}
+\end{eg}
+
+\begin{defn}\label{defn:age}
+  The \emph{age} of a relational structure
+  $\A = (A, R_1, \dots, R_n)$ is the set of all finite substructures
+  of $\A$, i.e.,
+  \[
+    \Age(\A) = \{\, \A|_S \mid S \subseteq A \text{ is finite} \,\}.
+  \]
+\end{defn}
+
+\begin{eg}\label{eg:ages}
+  The structures of \cref{eg:structures} have the following ages:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the age of $\Nord$ is
+    \[
+      \Age(\Nord) = \bigl\{\, \bigl(S,\ \{(a, b) \in S^2 \mid a < b\}\bigr)
+      \bigm| S \subseteq \mathbb N \text{ is finite} \,\bigr\};
+    \]
+  \item the age of $\Ord$ is
+    \[
+      \Age(\Ord) = \bigl\{\, \bigl(S,\ \{(a, b) \in S^2 \mid a < b\}\bigr)
+      \bigm| S \subseteq \mathbb Q \text{ is finite} \,\bigr\};
+    \]
+  \item the age of $\Eq$ is
+    \[
+      \Age(\Eq) = \bigl\{\, \bigl(S,\ \{(a, a) \mid a \in S\}\bigr)
+      \bigm| S \subseteq \mathbb N \text{ is finite} \,\bigr\}.
+    \]
+  \end{enumerate}
+\end{eg}
+
+\begin{defn}\label{defn:isomorphism}
+  Let $\A = (A, R_1, \dots, R_n)$ be a relational structure, and let
+  $B, C \subseteq A$. An \emph{isomorphism} from $\A|_B$ to $\A|_C$ is
+  a bijection $f \colon B \to C$ such that
+  \[
+    (a_1, \dots, a_k) \in R_i \iff (f(a_1), \dots, f(a_k)) \in R_i
+  \]
+  for every $i \in \{1, \dots, n\}$ and all $a_1, \dots, a_k \in B$,
+  where $k = \arity(R_i)$.
+\end{defn}
+
+\begin{eg}\label{eg:isomorphisms}
+  The structures of \cref{eg:structures} have the following
+  isomorphisms between finite substructures:
+  \begin{enumerate}[label=(\arabic*)]
+  \item in $\Nord$, the map \mbox{$1 \mapsto 2$} is an isomorphism from
+    $\Nord|_{\{1\}}$ to $\Nord|_{\{2\}}$;
+  \item in $\Ord$, the map \mbox{$a \mapsto a/2$} is an isomorphism
+    from the substructure $\Ord|_{\{0, 1, 2\}}$ to the substructure
+    $\Ord|_{\{0, 1/2, 1\}}$;
+  \item in $\Eq$, every bijection $f \colon S \to T$ between finite
+    sets $S, T \subseteq \mathbb N$ is an isomorphism from $\Eq|_S$ to
+    $\Eq|_T$.
+  \end{enumerate}
+\end{eg}
+
+\begin{defn}\label{defn:homogeneous}
+  A relational structure $\A = (A, R_1, \dots, R_n)$ is
+  \emph{homogeneous} if every isomorphism between finite substructures
+  of $\A$ extends to an automorphism of $\A$, i.e., for all finite sets
+  $S, T \subseteq A$ and every isomorphism $f$ from $\A|_S$ to
+  $\A|_T$, there is a $\pi \in \Aut(\A)$ such that $\pi(a) = f(a)$ for
+  every $a \in S$.
+\end{defn}
+
+\begin{eg}\label{eg:homogeneous}
+  For the structures of \cref{eg:structures}:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the structure $\Nord$ is not homogeneous: its only
+    automorphism is the identity (cf.\ \cref{eg:automorphisms}), which
+    does not extend the isomorphism \mbox{$1 \mapsto 2$} of
+    \cref{eg:isomorphisms};
+  \item the structure $\Ord$ is homogeneous (Fra\"iss\'e~\cite{Fra53};
+    see \cite[Section~2]{KPT05} and \cite[Section~1.5]{Cam13});
+  \item the structure $\Eq$ is homogeneous (see
+    \cite[Example~10.4]{BKL14} and \cite[Introduction]{KPT05}).
+  \end{enumerate}
+\end{eg}
+
+\begin{conv}\label{conv:homogeneous}
+  From now on, we only consider homogeneous relational structures.
+  In particular, we do not consider the structure $\Nord$ anymore
+  (cf.\ \cref{eg:homogeneous}).
+\end{conv}
+
+\begin{conv}\label{conv:function-on-tuples}
+  We apply a function $f \colon A \to B$ to tuples coordinatewise,
+  i.e., for $\tuple{a} = (a_1, \dots, a_n) \in A^n$ we write
+  \[
+    f(\tuple{a}) = (f(a_1), \dots, f(a_n)).
+  \]
+\end{conv}
+
+\begin{defn}\label{defn:orbit}
+  Let $\A$ be a relational structure, and let $n \in \{0, 1, \dots\}$.
+  The \emph{orbit} of a tuple $\tuple{a} \in \A^n$ is the set
+  \[
+    \{\, \pi(\tuple{a}) \mid \pi \in \Aut(\A) \,\} \subseteq \A^n.
+  \]
+\end{defn}
+
+\begin{eg}\label{eg:orbits}
+  The structures $\Ord$ and $\Eq$ of \cref{eg:structures} have the
+  following orbits of pairs:
+  \begin{enumerate}[label=(\arabic*)]
+  \item in $\Ord$, the orbit of $(0, 1)$ is
+    $\{(a, b) \in \mathbb Q^2 \mid a < b\}$;
+  \item in $\Eq$, the orbit of $(1, 2)$ is
+    $\{(a, b) \in \mathbb N^2 \mid a \neq b\}$.
+  \end{enumerate}
+\end{eg}
+
+\begin{defn}\label{defn:oligomorphic}
+  A relational structure $\A$ is \emph{oligomorphic} if the set of
+  orbits of tuples in $\A^n$ is finite for every
+  \mbox{$n \in \{0, 1, \dots\}$}.
+\end{defn}
+
+\begin{thm}[see {\cite[Theorem~4 and Section~1.10]{Cam13}} and
+  {\cite[Section~2]{YBK26}}]\label{thm:homogeneous-oligomorphic}
+  Every homogeneous relational structure is oligomorphic.
 \end{thm}
 
+\begin{eg}\label{eg:oligomorphic}
+  The structures $\Ord$ and $\Eq$ of \cref{eg:structures} are
+  oligomorphic by \cref{thm:homogeneous-oligomorphic}, since they are
+  homogeneous (cf.\ \cref{eg:homogeneous}).
+\end{eg}
+
+\begin{defn}\label{defn:embedding}
+  Let $\A$ be a relational structure, and let $B, C \subseteq \A$. An
+  \emph{embedding} of $\A|_B$ into $\A|_C$ is a function
+  $f \colon B \to C$ that is an isomorphism from $\A|_B$ to
+  $\A|_{f(B)}$, where $f(B) = \{f(a) \mid a \in B\}$.
+\end{defn}
+
+\begin{eg}\label{eg:embeddings}
+  The structures $\Ord$ and $\Eq$ of \cref{eg:structures} have the
+  following embeddings:
+  \begin{enumerate}[label=(\arabic*)]
+  \item in $\Ord$, the map \mbox{$a \mapsto a/2$} is an embedding of
+    the substructure $\Ord|_{\{0, 1\}}$ into
+    $\Ord|_{\{0, 1/2, 1\}}$;
+  \item in $\Eq$, every injective function $f \colon S \to T$ between
+    finite sets \mbox{$S, T \subseteq \mathbb N$} is an embedding of
+    $\Eq|_S$ into $\Eq|_T$.
+  \end{enumerate}
+\end{eg}
+
+\begin{defn}\label{defn:amalgamation}
+  A relational structure $\A$ has \emph{amalgamation} if the following
+  holds. Let $S, T_1, T_2 \subseteq \A$ be finite sets, let $f_1$ be an
+  embedding of $\A|_S$ into $\A|_{T_1}$, and let $f_2$ be an embedding
+  of $\A|_S$ into $\A|_{T_2}$. Then there are a finite set
+  $T \subseteq \A$, an embedding $g_1$ of $\A|_{T_1}$ into $\A|_T$,
+  and an embedding $g_2$ of $\A|_{T_2}$ into $\A|_T$ such that
+  \[
+    g_1(f_1(a)) = g_2(f_2(a)) \quad \text{for every } a \in S.
+  \]
+  The structure $\A$ has \emph{strong amalgamation} if, in addition,
+  $T$, $g_1$ and $g_2$ can be chosen such that
+  \[
+    g_1(T_1) \cap g_2(T_2) = g_1(f_1(S)).
+  \]
+\end{defn}
+
+\begin{eg}\label{eg:amalgamation}
+  In $\Eq$ (cf.\ \cref{eg:structures}), let $S = \{1\}$ and
+  $T_1 = T_2 = \{1, 2\}$, and let $f_1(1) = f_2(1) = 1$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The set $T = \{1, 2\}$ and the embeddings $g_1, g_2$ with
+    \[
+      g_1(1) = 1, \quad g_1(2) = 2, \quad g_2(1) = 1, \quad g_2(2) = 2
+    \]
+    satisfy the first condition of \cref{defn:amalgamation}. They do
+    not satisfy the second condition, since
+    \[
+      g_1(T_1) \cap g_2(T_2) = \{1, 2\} \neq \{1\} = g_1(f_1(S)).
+    \]
+  \item The set $T = \{1, 2, 3\}$ and the embeddings $g_1, g_2$ with
+    \[
+      g_1(1) = 1, \quad g_1(2) = 2, \quad g_2(1) = 1, \quad g_2(2) = 3
+    \]
+    satisfy both conditions, since
+    $g_1(T_1) \cap g_2(T_2) = \{1\}$.
+  \end{enumerate}
+\end{eg}
+
+\begin{defn}\label{defn:no-algebraicity}
+  A relational structure $\A$ has \emph{no algebraicity} if, for every
+  finite set $S \subseteq \A$ and every $a \in \A \setminus S$, the set
+  \[
+    \{\, \pi(a) \mid \pi \in \Aut(\A) \text{ and } \pi(b) = b
+    \text{ for every } b \in S \,\}
+  \]
+  is infinite.
+\end{defn}
+
+\begin{eg}\label{eg:no-algebraicity}
+  The structures $\Ord$ and $\Eq$ of \cref{eg:structures} have no
+  algebraicity. For the set of \cref{defn:no-algebraicity}:
+  \begin{enumerate}[label=(\arabic*)]
+  \item in $\Ord$, e.g., for \mbox{$S = \{0, 1\}$} and
+    \mbox{$a = 1/2$}, the set is
+    \[
+      \{b \in \mathbb Q \mid 0 < b < 1\};
+    \]
+  \item in $\Eq$, for every finite set $S \subseteq \mathbb N$ and
+    every $a \in \mathbb N \setminus S$, the set is
+    $\mathbb N \setminus S$.
+  \end{enumerate}
+\end{eg}
+
+\begin{thm}[see {\cite[Theorem~3.2.3]{Bod12}} and
+  {\cite[Proposition~10]{Cam13}}]\label{thm:no-algebraicity-strong-amalgamation}
+  A homogeneous relational structure has no algebraicity if and only
+  if it has strong amalgamation.
+\end{thm}
+
+\begin{eg}\label{eg:strong-amalgamation}
+  The structures $\Ord$ and $\Eq$ of \cref{eg:structures} have strong
+  amalgamation by \cref{thm:no-algebraicity-strong-amalgamation},
+  since they have no algebraicity (cf.\ \cref{eg:no-algebraicity}).
+\end{eg}
+
+\begin{defn}\label{defn:isomorphic-structures}
+  Let $\A = (A, R_1, \dots, R_n)$ and $\B = (B, R'_1, \dots, R'_n)$ be
+  relational structures such that $\arity(R_i) = \arity(R'_i)$ for
+  every $i \in \{1, \dots, n\}$. Let $S \subseteq A$ and
+  $T \subseteq B$. An \emph{isomorphism} from $\A|_S$ to $\B|_T$ is a
+  bijection $f \colon S \to T$ such that
+  \[
+    (a_1, \dots, a_k) \in R_i \iff (f(a_1), \dots, f(a_k)) \in R'_i
+  \]
+  for every $i \in \{1, \dots, n\}$ and all $a_1, \dots, a_k \in S$,
+  where $k = \arity(R_i)$. The substructures $\A|_S$ and $\B|_T$ are
+  \emph{isomorphic} if there is an isomorphism from $\A|_S$ to
+  $\B|_T$. The structures $\A$ and $\B$ are \emph{isomorphic} if
+  $\A|_A$ and $\B|_B$ are isomorphic.
+\end{defn}
+
+\begin{eg}\label{eg:isomorphic-structures}
+  The structures $\Ord = (\mathbb Q, <)$ (cf.\ \cref{eg:structures})
+  and \mbox{$\Ord^{-1} = (\mathbb Q, >)$} are isomorphic. The map
+  \mbox{$a \mapsto -a$} is an isomorphism from $\Ord|_{\mathbb Q}$ to
+  $\Ord^{-1}|_{\mathbb Q}$, since \mbox{$a < b$} if and only if
+  \mbox{$-a > -b$}.
+\end{eg}
+
+\begin{thm}[Fra\"iss\'e; see {\cite[Theorem~2.2]{KPT05}} and
+  {\cite[Theorem~3]{Cam13}}]\label{thm:fraisse-uniqueness}
+  Let $\A$ and $\B$ be homogeneous relational structures as in
+  \cref{defn:isomorphic-structures}. Suppose that every finite
+  substructure of $\A$ is isomorphic to a finite substructure of $\B$,
+  and that every finite substructure of $\B$ is isomorphic to a finite
+  substructure of $\A$. Then $\A$ and $\B$ are isomorphic.
+\end{thm}
+
+\section[Structures with no algebraicity]{List of homogeneous
+  relational structures with no algebraicity}\label{sec:list}
+
+\begin{defn}\label{defn:binary-relations}
+  Let $E$ be a binary relation on a set $S$. Two elements
+  $a, b \in S$ are \emph{adjacent} if $(a, b) \in E$ or
+  $(b, a) \in E$. The pair $(S, E)$ is
+  \begin{enumerate}[label=(\arabic*)]
+  \item a \emph{graph} if $E$ is irreflexive and symmetric;
+  \item a \emph{directed graph} if $E$ is irreflexive and there are no
+    $a, b \in S$ with $(a, b) \in E$ and $(b, a) \in E$;
+  \item a \emph{tournament} if it is a directed graph and every two
+    distinct elements are adjacent;
+  \item a \emph{partial order} if $E$ is irreflexive and transitive;
+  \item a \emph{linear order} if it is a partial order and every two
+    distinct elements are adjacent.
+  \end{enumerate}
+  In a partial order, adjacent elements are also called
+  \emph{comparable}.
+\end{defn}
+
+\begin{eg}\label{eg:list-table}
+  \Cref{tab:list} lists homogeneous relational structures with no
+  algebraicity. For each structure, the right column describes its
+  finite substructures up to isomorphism, in the terms of
+  \cref{defn:binary-relations}. By \cref{thm:fraisse-uniqueness},
+  this description determines the structure up to isomorphism.
+\end{eg}
+
+{\small\renewcommand{\arraystretch}{1.3}\setlength{\tabcolsep}{4pt}\setcounter{listrow}{0}
+\begin{longtable}{|r|>{\raggedright\arraybackslash}p{0.335\textwidth}|>{\raggedright\arraybackslash}p{0.525\textwidth}|}
+  \caption{Homogeneous relational structures with no algebraicity and
+    their finite substructures up to isomorphism. In the table,
+    $n = \omega$ means that there are infinitely many copies or
+    classes.}\label{tab:list}\\
+  \hline
+  No. & Structure & Finite substructures \\ \hline
+  \endfirsthead
+  \hline
+  No. & Structure & Finite substructures \\ \hline
+  \endhead
+  \endfoot
+  \multicolumn{3}{|l|}{\textbf{Equality and order}
+    (\cref{eg:homogeneous,eg:no-algebraicity})} \\* \nobreakhline
+  \listrownum &
+  $\Eq = (\mathbb N, =)$
+  & the structures $(S, =)$, where $S$ is a finite set \\ \hline
+  \listrownum\label{row:ord} &
+  $\Ord = (\mathbb Q, <)$
+  & all finite linear orders \\ \hline
+  \multicolumn{3}{|l|}{\textbf{Partial orders}
+    \cite{Sch79}, \cite[Section~5.2.1]{AFP16}} \\* \nobreakhline
+  \listrownum &
+  the universal homogeneous partial order
+  & all finite partial orders \\ \hline
+  \listrownum &
+  the infinite antichain $(\mathbb N, \emptyset)$
+  & the structures $(S, \emptyset)$, where $S$ is a finite set \\ \hline
+  \listrownum &
+  the antichain of $n$ copies of $\mathbb Q$, for
+  \mbox{$2 \le n \le \omega$}
+  & the finite partial orders in which ``comparable or equal'' is an
+    equivalence relation with at most $n$ classes \\ \hline
+  \listrownum &
+  the $\mathbb Q$-chain of antichains of size $\omega$
+  & the finite partial orders in which ``not comparable'' is an
+    equivalence relation \\ \hline
+  \multicolumn{3}{|l|}{\textbf{Tournaments}
+    \cite{Lac84}, \cite[Section~5.2.3]{AFP16}} \\* \nobreakhline
+  \listrownum &
+  the universal homogeneous tournament $T^\infty$
+  & all finite tournaments \\ \hline
+  \listrownum &
+  the circular tournament $S(2)$, also called the local order
+  & the tournaments $(S, E)$, where $S$ is a finite set of points of a
+    circle, no two points of $S$ are antipodal, and $(x, y) \in E$ if
+    and only if $x \neq y$ and the counterclockwise angle from $x$ to
+    $y$ is less than $\pi$ \\ \hline
+  \multicolumn{3}{|l|}{\textbf{Directed graphs}
+    \cite{Che98}, \cite[Section~5.2.4]{AFP16}, \cite{JLNW14}} \\* \nobreakhline
+  \listrownum &
+  the $\mathcal T$-generic directed graph \cite{Hen72}, for a set
+  $\mathcal T$ of finite tournaments with at least two elements each
+  & the finite directed graphs that embed no tournament in
+    $\mathcal T$ (all finite directed graphs if
+    $\mathcal T = \emptyset$) \\ \hline
+  \listrownum &
+  the generic directed graph that does not embed $I_n$, the directed
+  graph with $n$ elements and no edges, for \mbox{$3 \le n < \omega$}
+  & the finite directed graphs with no $n$ distinct pairwise
+    non-adjacent elements \\ \hline
+  \listrownum &
+  the disjoint union $I_n[T]$ of $n$ copies of $T$, for
+  $T \in \{T^\infty, S(2)\}$ and \mbox{$2 \le n < \omega$}
+  & the finite directed graphs in which ``adjacent or equal'' is an
+    equivalence relation with at most $n$ classes, such that every
+    class is isomorphic to a finite substructure of $T$ \\ \hline
+  \listrownum &
+  the complete $n$-partite directed graph $n \ast I_\infty$, for
+  \mbox{$2 \le n \le \omega$}
+  & the finite directed graphs in which ``not adjacent'' is an
+    equivalence relation with at most $n$ classes \\ \hline
+  \listrownum &
+  the semigeneric directed graph
+  & the finite directed graphs $(S, E)$ in which ``not adjacent'' is
+    an equivalence relation, such that the set
+    $E \cap (\{u, v\} \times \{x, y\})$ has an even number of elements
+    for all distinct classes $P$ and $P'$, all distinct $u, v \in P$
+    and all distinct $x, y \in P'$ \\ \hline
+  \listrownum &
+  the directed graph $S(3)$
+  & the directed graphs $(S, E)$, where $S$ is a finite set of points
+    of a circle, no two points of $S$ are at angle $2\pi/3$, and
+    $(x, y) \in E$ if and only if $x \neq y$ and the counterclockwise
+    angle from $x$ to $y$ is less than $2\pi/3$ \\ \hline
+  \listrownum &
+  the directed graph $P(3)$
+  & the directed graphs $(S, E)$ for which there are a partial order
+    $\prec$ on the finite set $S$ and a map
+    $c \colon S \to \{0, 1, 2\}$ such that $(x, y) \in E$ if and only
+    if $x \neq y$ and
+    \mbox{$\kappa(x, y) + c(x) - c(y) \equiv 1 \pmod 3$}; here
+    $\kappa(x, y)$ is $1$ if $x \prec y$, it is $-1$ if $y \prec x$,
+    and it is $0$ otherwise \\ \hline
+  \multicolumn{3}{|l|}{\textbf{Graphs}
+    \cite{LW80}, \cite[Section~5.2.5]{AFP16}} \\* \nobreakhline
+  \listrownum &
+  the Rado graph $R$
+  & all finite graphs \\ \hline
+  \listrownum &
+  the Henson graph $H_n$ \cite{Hen71}, for \mbox{$3 \le n < \omega$}
+  & the finite graphs with no $n$ pairwise adjacent elements \\ \hline
+  \listrownum &
+  the complement of $H_n$, for \mbox{$3 \le n < \omega$}
+  & the finite graphs with no $n$ distinct pairwise non-adjacent
+    elements \\ \hline
+  \listrownum &
+  the disjoint union of $n$ copies of the complete graph $K_\omega$,
+  for \mbox{$1 \le n \le \omega$}
+  & the finite graphs in which ``adjacent or equal'' is an equivalence
+    relation with at most $n$ classes \\ \hline
+  \listrownum &
+  the complement of the disjoint union of $n$ copies of $K_\omega$,
+  for \mbox{$2 \le n \le \omega$}
+  & the finite graphs in which ``not adjacent'' is an equivalence
+    relation with at most $n$ classes \\ \hline
+  \multicolumn{3}{|l|}{\textbf{Permutations}
+    \cite{Cam03}, \cite[Section~5.2.2]{AFP16}} \\* \nobreakhline
+  \listrownum &
+  the rationals $(\mathbb Q, <, <)$
+  & the structures $(S, <_1, <_2)$, where $<_1$ is a linear order on a
+    finite set $S$ and $<_2$ is equal to $<_1$ \\ \hline
+  \listrownum &
+  the reversed rationals $(\mathbb Q, <, >)$
+  & the structures $(S, <_1, <_2)$, where $<_1$ is a linear order on a
+    finite set $S$ and $<_2$ is the reverse of $<_1$ \\ \hline
+  \listrownum\label{row:blocks-reversed} &
+  the rational blocks of reversed rationals
+  & the structures $(S, <_1, <_2)$ with two linear orders on a finite
+    set $S$ such that ``equal, or ordered differently by $<_1$ and
+    $<_2$'' is an equivalence relation \\ \hline
+  \listrownum\label{row:reversed-blocks} &
+  the reversed rational blocks of rationals
+  & the structures $(S, <_1, <_2)$ with two linear orders on a finite
+    set $S$ such that ``equal, or ordered in the same way by $<_1$ and
+    $<_2$'' is an equivalence relation \\ \hline
+  \listrownum\label{row:permutation} &
+  the universal homogeneous permutation
+  & all structures $(S, <_1, <_2)$ with two linear orders on a finite
+    set $S$ \\ \hline
+  \multicolumn{3}{|l|}{\textbf{Hypergraphs}
+    (notation of \cite[Section~6]{KPT05})} \\* \nobreakhline
+  \listrownum &
+  the random hypergraph of type $L_0$
+  & all finite hypergraphs of type $L_0$ \\ \hline
+  \listrownum &
+  the random $\mathcal A$-free hypergraph of type $L_0$, for a class
+  $\mathcal A$ of finite irreducible hypergraphs of type $L_0$
+  & the finite hypergraphs of type $L_0$ that embed no member of
+    $\mathcal A$ \\ \hline
+  \multicolumn{3}{|l|}{\textbf{Ordered structures}
+    \cite[Proposition~5.3 and Section~6]{KPT05}} \\* \nobreakhline
+  \listrownum\label{row:ordered-graph} &
+  the random ordered graph
+  & the structures $(S, E, <)$, where $(S, E)$ is a finite graph and
+    $<$ is a linear order on $S$ \\ \hline
+  \listrownum\label{row:ordered-henson} &
+  the random $K_n$-free ordered graph, for \mbox{$3 \le n < \omega$}
+  & the structures $(S, E, <)$, where $(S, E)$ is a finite graph with
+    no $n$ pairwise adjacent elements and $<$ is a linear order on
+    $S$ \\ \hline
+  \listrownum\label{row:ordered-equivalence} &
+  the structure $(\mathbb Q, E, <)$, where $E$ is an equivalence
+  relation with $n$ classes and every class is dense, for
+  \mbox{$2 \le n \le \omega$}
+  & the structures $(S, E, <)$, where $E$ is an equivalence relation
+    on a finite set $S$ with at most $n$ classes and $<$ is a linear
+    order on $S$ \\ \hline
+  \listrownum\label{row:ordered-hypergraph} &
+  the random ordered hypergraph of type $L_0$
+  & all finite hypergraphs of type $L_0$ with a linear order \\ \hline
+  \listrownum &
+  the random $\mathcal A$-free ordered hypergraph of type $L_0$
+  & the finite hypergraphs of type $L_0$ that embed no member of
+    $\mathcal A$, with a linear order \\ \hline
+  \listrownum\label{row:ordered-tournament} &
+  the generic ordered tournament \cite[Section~2]{JLNW14}
+  & the structures $(S, E, <)$, where $(S, E)$ is a finite tournament
+    and $<$ is a linear order on $S$ \\ \hline
+  \listrownum\label{row:poset-extension} &
+  the generic partial order with a linear extension
+  \cite[Section~2]{JLNW14}
+  & the structures $(S, E, <)$, where $(S, E)$ is a finite partial
+    order and $<$ is a linear order on $S$ such that $a < b$ for all
+    $(a, b) \in E$ \\ \hline
+\end{longtable}
+}
+
+\begin{rmk}\label{rmk:list-complete}
+  By \cite[Section~5.2]{AFP16}, \cref{tab:list} contains, up to
+  isomorphism, every homogeneous partial order, tournament, graph and
+  permutation with no algebraicity. We do not claim that the table
+  contains every homogeneous directed graph with no algebraicity.
+\end{rmk}
+
+\begin{lem}\label{lem:poset-extension}
+  The structure of entry~\ref{row:poset-extension} of \cref{tab:list}
+  has no algebraicity.
+\end{lem}
+
 \begin{proof}
-  An example proof.
+  Let $\A = (A, E, <)$ be this structure. Let $S \subseteq \A$ be a
+  finite set, let $a \in \A \setminus S$, and let
+  $k \in \{1, 2, \dots\}$. We show that the set of
+  \cref{defn:no-algebraicity} for $S$ and $a$ has at least $k$
+  elements.
+
+  We first define two relations on a finite set $D$. Let
+  \mbox{$D = S \cup \{a_1, \dots, a_k\}$} for new elements
+  $a_1, \dots, a_k$. Let \mbox{$p \colon D \to S \cup \{a\}$} be the
+  function with \mbox{$p(b) = b$} for every $b \in S$ and
+  \mbox{$p(a_i) = a$} for every $i$. For $x, y \in D$, we put
+  \mbox{$(x, y) \in E'$} if \mbox{$(p(x), p(y)) \in E$}. We put
+  \mbox{$x <' y$} if \mbox{$p(x) < p(y)$}, or if \mbox{$x = a_i$} and
+  \mbox{$y = a_j$} for some $i < j$. The relation $E'$ is irreflexive
+  and transitive, since $E$ is irreflexive and transitive. The
+  relation $<'$ is a linear order on $D$. If \mbox{$(x, y) \in E'$},
+  then \mbox{$p(x) < p(y)$}, and so \mbox{$x <' y$}. So
+  $(D, E', <')$ is a structure as in the right column of
+  entry~\ref{row:poset-extension}. Hence there are a finite set
+  $T \subseteq \A$ and a bijection $h \colon D \to T$ such that, for
+  all $x, y \in D$,
+  \[
+    (x, y) \in E' \iff (h(x), h(y)) \in E
+    \quad \text{and} \quad
+    x <' y \iff h(x) < h(y).
+  \]
+
+  We now find $k$ elements of the set of
+  \cref{defn:no-algebraicity}. Let $x$ and $y$ be elements of
+  \mbox{$S \cup \{a_1\}$}. Then \mbox{$(x, y) \in E'$} if and only if
+  \mbox{$(p(x), p(y)) \in E$}, and \mbox{$x <' y$} if and only if
+  \mbox{$p(x) < p(y)$}. So the function
+  \mbox{$h(x) \mapsto p(x)$} is an isomorphism from
+  $\A|_{h(S \cup \{a_1\})}$ to $\A|_{S \cup \{a\}}$. Since $\A$ is
+  homogeneous, there is a \mbox{$\pi \in \Aut(\A)$} with
+  \mbox{$\pi(h(x)) = p(x)$} for every
+  \mbox{$x \in S \cup \{a_1\}$}. Let \mbox{$c_i = \pi(h(a_i))$} for
+  \mbox{$i \in \{1, \dots, k\}$}. The elements $c_1, \dots, c_k$ are
+  distinct and are not in $S$, since $\pi$ and $h$ are injective and
+  \mbox{$\pi(h(b)) = b$} for every $b \in S$. Let
+  \mbox{$i \in \{1, \dots, k\}$}. Since $\pi$ is an automorphism, the
+  same argument shows that the function
+  \mbox{$\pi(h(x)) \mapsto p(x)$}, for
+  \mbox{$x \in S \cup \{a_i\}$}, is an isomorphism from
+  $\A|_{S \cup \{c_i\}}$ to $\A|_{S \cup \{a\}}$. It
+  fixes every element of $S$ and maps $c_i$ to $a$. Since $\A$ is
+  homogeneous, some automorphism of $\A$ fixes every element of $S$
+  and maps $a$ to $c_i$. So $c_1, \dots, c_k$ are $k$ elements of the
+  set of \cref{defn:no-algebraicity}. Since $k$ is arbitrary, this set
+  is infinite.
 \end{proof}
+
+\chapter{Vector spaces}
+
+\begin{conv}\label{conv:vector-spaces}
+  In this chapter, $\F$ is a field and $\A$ is a relational structure.
+  By \cref{conv:homogeneous}, the structure $\A$ is homogeneous. We
+  identify a tuple $(a) \in \A^1$ with the element $a \in \A$. The
+  definitions of this chapter are from~\cite{YBK26}.
+\end{conv}
+
+\begin{defn}[{\cite[Definition~4.1 and Remark~8.13]{YBK26}}]\label{defn:lin}
+  Let $X$ be a set, and let $I$ be a finite set. We denote by $\F^I$
+  the vector space of all functions from $I$ to $\F$. We denote by
+  $\Lin_{\F^I} X$ the set of all functions
+  \mbox{$v \colon X \to \F^I$} such that $v(x) \neq 0$ for only
+  finitely many $x \in X$. With pointwise addition and pointwise
+  multiplication by elements of $\F$, the set $\Lin_{\F^I} X$ is a
+  vector space over $\F$. In the same way, we define the vector space
+  $\Lin_\F X$ of functions from $X$ to $\F$. For $v \in \Lin_\F X$ and
+  $x \in X$, the element $v(x) \in \F$ is the \emph{coefficient} of
+  $x$ in $v$.
+\end{defn}
+
+\begin{conv}\label{conv:formal-sums}
+  Let $X$ be a set. We identify an element $x \in X$ with the function
+  in $\Lin_\F X$ that is $1$ at $x$ and $0$ elsewhere. Thus every
+  $v \in \Lin_\F X$ is a finite linear combination of elements of $X$,
+  namely
+  \[
+    v = \sum_{x \in X,\ v(x) \neq 0} v(x) \cdot x.
+  \]
+\end{conv}
+
+\begin{eg}\label{eg:lin}
+  Let $a, b, c \in \A$ be distinct. Then $a - b$ and $a + b - 2c$ are
+  elements of $\Lin_\F \A$. The coefficient of $c$ in $a + b - 2c$ is
+  $-2$.
+\end{eg}
+
+\begin{defn}[{\cite[Sections~2 and~4]{YBK26}}]\label{defn:equivariant}
+  Let $d \in \{0, 1, \dots\}$. A set $X \subseteq \A^d$ is
+  \emph{equivariant} if $\pi(\tuple{a}) \in X$ for every
+  $\pi \in \Aut(\A)$ and every $\tuple{a} \in X$. Let
+  $X \subseteq \A^d$ be an equivariant set, and let $V$ be
+  $\Lin_\F X$ or $\Lin_{\F^I} X$ for a finite set $I$. For
+  $\pi \in \Aut(\A)$ and $v \in V$, we define $\pi(v) \in V$ by
+  \[
+    \pi(v)(\tuple{a}) = v(\pi^{-1}(\tuple{a}))
+    \quad \text{for every } \tuple{a} \in X.
+  \]
+  For $V = \Lin_\F X$, this means that
+  $\pi(\sum_i \lambda_i \cdot \tuple{a}_i) =
+  \sum_i \lambda_i \cdot \pi(\tuple{a}_i)$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item An \emph{equivariant subspace} of $V$ is a linear subspace
+    $W \subseteq V$ such that $\pi(w) \in W$ for every
+    $\pi \in \Aut(\A)$ and every $w \in W$.
+  \item Let $Y \subseteq \A^{d'}$ be an equivariant set, and let $V'$
+    be $\Lin_\F Y$ or $\Lin_{\F^J} Y$ for a finite set $J$. An
+    \emph{equivariant linear map} from $V$ to $V'$ is a linear map $f$
+    such that $f(\pi(v)) = \pi(f(v))$ for every $\pi \in \Aut(\A)$ and
+    every $v \in V$.
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}[{\cite[Example~4.2]{YBK26}}]\label{eg:eq-subspaces}
+  For every $d \in \{0, 1, \dots\}$, the set $\A^d$ and the orbit of
+  every tuple in $\A^d$ are equivariant sets. Let $\A = \Eq$ (cf.\
+  \cref{eg:structures}). The vector space $\Lin_\F \A$ has exactly
+  three equivariant subspaces:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the zero subspace;
+  \item the subspace of all vectors whose coefficients sum to $0$,
+    which contains the vectors $a - b$ and $a + b - 2c$ of
+    \cref{eg:lin};
+  \item the full space $\Lin_\F \A$.
+  \end{enumerate}
+\end{eg}
+
+\begin{conv}\label{conv:linear-order}
+  From now on, one of the relations of $\A$ is a linear order on $\A$
+  (cf.\ \cref{defn:binary-relations}). We denote this relation by $<$.
+\end{conv}
+
+\begin{defn}\label{defn:increasing-tuples}
+  Let $m, d \in \{0, 1, \dots\}$ with $m \leq d$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item We denote by $\binom{\A}{d}$ the set of all tuples
+    $\tuple{a} = (a_1, \dots, a_d) \in \A^d$ such that
+    $a_1 < a_2 < \dots < a_d$.
+  \item We denote by $\Inj(m, d)$ the set of all functions
+    \[
+      \iota \colon \{1, \dots, m\} \to \{1, \dots, d\}
+    \]
+    such that $\iota(i) < \iota(j)$ for all $i < j$.
+  \item For $\tuple{a} \in \binom{\A}{d}$ and $\iota \in \Inj(m, d)$,
+    we write
+    \[
+      \tuple{a} \circ \iota = (a_{\iota(1)}, \dots, a_{\iota(m)})
+      \in \tbinom{\A}{m}.
+    \]
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}\label{eg:increasing-tuples}
+  The set $\binom{\A}{d}$ is equivariant, since every automorphism of
+  $\A$ preserves the relation $<$. The tuples in $\binom{\A}{d}$
+  correspond to the subsets of $\A$ with $d$ elements. The set
+  $\Inj(2, 3)$ has three elements. Let $\iota \in \Inj(2, 3)$ be the
+  function with $\iota(1) = 1$ and $\iota(2) = 3$. Then
+  $(a_1, a_2, a_3) \circ \iota = (a_1, a_3)$ for every
+  $(a_1, a_2, a_3) \in \binom{\A}{3}$.
+\end{eg}
+
+\begin{defn}[cf.\ {\cite[Definition~F.1]{YBK26}}]\label{defn:local-coefficients}
+  Let $m, d \in \{0, 1, \dots\}$ with $m \leq d$, and let
+  $v \in \Lin_\F \binom{\A}{d}$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $O$ be the orbit of a tuple in $\binom{\A}{d}$, and let
+    $\iota \in \Inj(m, d)$. For
+    \mbox{$\tuple{b} \in \binom{\A}{m}$}, we define
+    \[
+      v_{O, \iota}(\tuple{b}) =
+      \sum_{\tuple{a} \in O,\ \tuple{a} \circ \iota = \tuple{b}}
+      v(\tuple{a}).
+    \]
+    This sum is finite, since $v(\tuple{a}) \neq 0$ for only finitely
+    many $\tuple{a}$.
+  \item Let $Q$ be the orbit of a tuple in $\binom{\A}{m}$. We denote
+    by $I_d(Q)$ the set of all pairs $(O, \iota)$ as in~(1) such that
+    $\tuple{a} \circ \iota \in Q$ for every $\tuple{a} \in O$. This
+    set is finite by \cref{thm:homogeneous-oligomorphic}. The
+    \emph{local coefficient} of $v$ at a tuple $\tuple{b} \in Q$ is
+    \[
+      v{\restriction_Q}(\tuple{b}) =
+      \bigl(v_{O, \iota}(\tuple{b})\bigr)_{(O, \iota) \in I_d(Q)}
+      \in \F^{I_d(Q)}.
+    \]
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}\label{eg:local-coefficients}
+  Let $\A = \Ord$ (cf.\ \cref{eg:structures}) and $d = 2$. The set
+  $O = \binom{\A}{2}$ is the orbit of each of its tuples. The set
+  $\Inj(1, 2)$ consists of the functions $\iota_1$ and $\iota_2$ with
+  $\iota_1(1) = 1$ and $\iota_2(1) = 2$. Let $a < b < c$ be elements
+  of $\A$, and let $v = (a, b) - (a, c)$. For $Q = \binom{\A}{1}$, the
+  set $I_2(Q)$ consists of the pairs $(O, \iota_1)$ and
+  $(O, \iota_2)$, and the local coefficients of $v$ are
+  \[
+    v{\restriction_Q}(a) = (0, 0), \quad
+    v{\restriction_Q}(b) = (0, 1), \quad
+    v{\restriction_Q}(c) = (0, -1).
+  \]
+  For example, $v_{O, \iota_1}(a) = 1 - 1 = 0$, since $(a, b)$ and
+  $(a, c)$ are the tuples $\tuple{a}$ with
+  $\tuple{a} \circ \iota_1 = a$ and $v(\tuple{a}) \neq 0$.
+\end{eg}
+
+\begin{defn}\label{defn:primitive-on-tuples}
+  Let $m \in \{0, 1, \dots\}$, and let $O$ be the orbit of a tuple in
+  $\binom{\A}{m}$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $J \subseteq \{1, \dots, m\}$. Two tuples
+    $\tuple{a}, \tuple{b} \in O$ are \emph{$J$-equal} if $a_j = b_j$
+    for every $j \in J$.
+  \item An equivalence relation $\sim$ on $O$ is \emph{invariant} if
+    $\pi(\tuple{a}) \sim \pi(\tuple{b})$ for every $\pi \in \Aut(\A)$
+    and all $\tuple{a}, \tuple{b} \in O$ with
+    $\tuple{a} \sim \tuple{b}$.
+  \end{enumerate}
+  Let $d \in \{0, 1, \dots\}$. The structure $\A$ is \emph{primitive on
+  tuples up to length $d$} if the following holds for every
+  $m \in \{0, \dots, d\}$ and every orbit $O$ of a tuple in
+  $\binom{\A}{m}$: for every invariant equivalence relation $\sim$ on
+  $O$, there is a set $J \subseteq \{1, \dots, m\}$ such that two
+  tuples in $O$ are equivalent with respect to $\sim$ if and only if
+  they are $J$-equal.
+\end{defn}
+
+\begin{eg}\label{eg:primitive-on-tuples}
+  Let $O$ be the orbit of a tuple in $\binom{\A}{m}$, and let
+  $J \subseteq \{1, \dots, m\}$. The relation ``$J$-equal'' is an
+  invariant equivalence relation on $O$. For \mbox{$J = \emptyset$},
+  all tuples in $O$ are $J$-equal. For
+  \mbox{$J = \{1, \dots, m\}$}, two tuples in $O$ are $J$-equal only
+  if they are equal.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The structure $\Ord$ (cf.\ \cref{eg:structures}) is primitive
+    on tuples up to length $1$. To see this, let $\sim$ be an invariant
+    equivalence relation on $\mathbb Q$ that is not equality. Then
+    there are $a < b$ in $\mathbb Q$ with $a \sim b$. For all
+    $a' < b'$ in $\mathbb Q$, some automorphism maps $a$ to $a'$ and
+    $b$ to $b'$ (cf.\ \cref{eg:orbits}). So $a' \sim b'$. Hence all
+    elements of $\mathbb Q$ are equivalent.
+  \item The structure $(\mathbb Q, E, <)$ of
+    entry~\ref{row:ordered-equivalence} of \cref{tab:list} is not
+    primitive on tuples up to length $1$. The relation $E$ is an
+    invariant equivalence relation on $\binom{\A}{1}$. It has at least
+    two classes, and its classes are infinite. So it is not the
+    relation ``$J$-equal'' for $J = \emptyset$ or $J = \{1\}$.
+  \end{enumerate}
+\end{eg}
+
+\begin{conj}[cf.\ {\cite[Theorem~8.14]{YBK26}}]\label{conj:local-coefficients}
+  Let $d \in \{0, 1, \dots\}$. Suppose that $\A$ has no algebraicity
+  and that $\A$ is primitive on tuples up to length $d$ (cf.\
+  \cref{defn:primitive-on-tuples}). Let
+  $W \subseteq \Lin_\F \binom{\A}{d}$ be an equivariant subspace. Then
+  $W$ is the set of all $v \in \Lin_\F \binom{\A}{d}$ such that
+  \[
+    v{\restriction_Q}(\tuple{b}) \in E_Q
+  \]
+  for every $m \in \{0, \dots, d\}$, every orbit $Q$ of a tuple in
+  $\binom{\A}{m}$ and every \mbox{$\tuple{b} \in Q$}, where
+  \[
+    E_Q = \{\, w{\restriction_Q}(\tuple{c}) \mid
+    w \in W,\ \tuple{c} \in Q \,\} \subseteq \F^{I_d(Q)}.
+  \]
+\end{conj}
+
+\begin{rmk}\label{rmk:conj-known}
+  The conclusion of \cref{conj:local-coefficients} holds for every $d$
+  and for the structures $\A$ of \cite[Theorem~7.3]{YBK26}. This is
+  \cite[Theorem~8.14]{YBK26}. Its
+  proof in \cite[Appendix~F]{YBK26} treats subspaces of $\Lin_\F O$
+  for one orbit $O$, and the authors state that the general case is
+  similar. Examples of these structures are $\Ord$, the random ordered
+  graph and the random $K_n$-free ordered graph (entries
+  \ref{row:ord}, \ref{row:ordered-graph} and \ref{row:ordered-henson}
+  of \cref{tab:list}).
+\end{rmk}
+
+\begin{eg}[{\cite[Example~8.15]{YBK26}}]\label{eg:conj-ord}
+  Let $\A = \Ord$ and $d = 1$. Then the set
+  \mbox{$O = \binom{\A}{1}$} is the orbit of each of its tuples, and the orbits in
+  \cref{conj:local-coefficients} are $Q_1 = \binom{\A}{1}$ and
+  $Q_0 = \binom{\A}{0}$. The sets $I_1(Q_1)$ and $I_1(Q_0)$ have one
+  element each, and
+  \[
+    v{\restriction_{Q_1}}(a) = v(a), \qquad
+    v{\restriction_{Q_0}}() = \sum_{a \in \A} v(a).
+  \]
+  Let $W \subseteq \Lin_\F \A$ be an equivariant subspace. Then
+  $E_{Q_1}$ and $E_{Q_0}$ are linear subspaces of $\F$. By
+  \cref{rmk:conj-known}:
+  \begin{enumerate}[label=(\arabic*)]
+  \item if $E_{Q_1} = \{0\}$, then $W$ is the zero subspace;
+  \item if $E_{Q_1} = \F$ and $E_{Q_0} = \{0\}$, then $W$ is the
+    subspace of all vectors whose coefficients sum to $0$;
+  \item if $E_{Q_1} = \F$ and $E_{Q_0} = \F$, then
+    $W = \Lin_\F \A$.
+  \end{enumerate}
+\end{eg}
+
+\begin{eg}\label{eg:counterexample}
+  We show that the conclusion of \cref{conj:local-coefficients} fails
+  for $d = 1$ and for the structure $\A = (\mathbb Q, E, <)$ of
+  entry~\ref{row:ordered-equivalence} of \cref{tab:list}, for every
+  $n$ with \mbox{$2 \leq n \leq \omega$}. This structure has no
+  algebraicity, and it is not primitive on tuples up to length $1$
+  (cf.\ \cref{eg:primitive-on-tuples}). So the conjecture needs the
+  hypothesis on primitivity. Let $W \subseteq \Lin_\F \A$ be the set
+  of all vectors $v$ such that
+  \[
+    \sum_{a \in C} v(a) = 0
+    \quad \text{for every class $C$ of $E$.}
+  \]
+
+  We first show that $W$ is an equivariant subspace. The set $W$ is a
+  linear subspace. Let $\pi \in \Aut(\A)$, let $w \in W$, and let $C$
+  be a class of $E$. The set $\pi^{-1}(C)$ is a class of $E$, since
+  $\pi$ is an automorphism. By \cref{defn:equivariant},
+  \[
+    \sum_{a \in C} \pi(w)(a) = \sum_{a \in C} w(\pi^{-1}(a))
+    = \sum_{b \in \pi^{-1}(C)} w(b) = 0.
+  \]
+  So $\pi(w) \in W$.
+
+  We now determine the set of \cref{conj:local-coefficients}. For all
+  $a, b \in \A$, the map \mbox{$a \mapsto b$} is an isomorphism from
+  $\A|_{\{a\}}$ to $\A|_{\{b\}}$. Since $\A$ is homogeneous, the set
+  $\binom{\A}{1}$ is the orbit of each of its tuples. So the orbits
+  $Q_1$ and $Q_0$ and the local coefficients are as in
+  \cref{eg:conj-ord}. Let $a, b \in \A$ be distinct elements of one
+  class of $E$. For every $\lambda \in \F$, the vector
+  $\lambda \cdot a - \lambda \cdot b$ is in $W$, and the coefficient
+  of $a$ in this vector is $\lambda$. So $E_{Q_1} = \F$. The classes
+  of $E$ form a partition of $\A$. So the coefficients of every vector
+  in $W$ sum to $0$, and $E_{Q_0} = \{0\}$. Hence the set of
+  \cref{conj:local-coefficients} is the set of all vectors whose
+  coefficients sum to $0$.
+
+  We now show that this set is not $W$. Let $c \in \A$ be an element
+  outside the class of $a$. The coefficients of $a - c$ sum to $0$.
+  The sum of the coefficients of $a - c$ over the class of $a$ is $1$.
+  So $a - c \notin W$. Hence $W$ is not the set of
+  \cref{conj:local-coefficients}.
+\end{eg}
+
+\begin{rmk}\label{rmk:counterexample-general}
+  The argument of \cref{eg:counterexample} uses only the following
+  properties of $\A$ and $E$:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the set $\binom{\A}{1}$ is the orbit of each of its tuples;
+  \item the relation $E$ is an equivalence relation on $\A$ with at
+    least two classes, and some class of $E$ has at least two
+    elements;
+  \item every automorphism of $\A$ maps every class of $E$ onto a
+    class of $E$.
+  \end{enumerate}
+  The structures of entries~\ref{row:blocks-reversed}
+  and~\ref{row:reversed-blocks} of \cref{tab:list} have these
+  properties, with $<_1$ as the linear order of
+  \cref{conv:linear-order} and with the equivalence relations in the
+  right column of the table. So the conclusion of
+  \cref{conj:local-coefficients} also fails for these two structures
+  and $d = 1$. By property~(2), a structure with these properties is
+  not primitive on tuples up to length $1$.
+\end{rmk}
+
+\begin{defn}\label{defn:instance}
+  Let $d \in \{0, 1, \dots\}$. An \emph{instance} is a pair $(T, S)$,
+  where $T \subseteq \Lin_\F \binom{\A}{d}$ is a finite set and
+  $S \subseteq \A$ is a finite set. For an instance $(T, S)$, we
+  define three sets:
+  \begin{enumerate}[label=(\arabic*)]
+  \item $W$ is the smallest equivariant subspace of
+    $\Lin_\F \binom{\A}{d}$ that contains $T$, i.e., the intersection
+    of all equivariant subspaces that contain $T$;
+  \item $\widehat W$ is the set of all
+    $v \in \Lin_\F \binom{\A}{d}$ such that
+    $v{\restriction_Q}(\tuple{b}) \in E_Q$ for all $m$, $Q$ and
+    $\tuple{b}$ as in \cref{conj:local-coefficients};
+  \item $V_S$ is the set of all $v \in \Lin_\F \binom{\A}{d}$ such
+    that $v(\tuple{a}) = 0$ for every tuple $\tuple{a}$ with an entry
+    outside $S$.
+  \end{enumerate}
+  The instance is \emph{exact} if
+  $W \cap V_S = \widehat W \cap V_S$.
+\end{defn}
+
+\begin{eg}\label{eg:instance}
+  In \cref{eg:counterexample}, let $T = \{a - b\}$ and
+  $S = \{a, c\}$. We show that the instance $(T, S)$ is not exact.
+
+  We first show that the set $W$ of \cref{defn:instance} is the set
+  $W$ of \cref{eg:counterexample}. Let $a', b' \in \A$ be distinct
+  elements of one class of $E$. If $a < b$ and $a' < b'$, or if
+  $b < a$ and $b' < a'$, then the map with \mbox{$a \mapsto a'$} and
+  \mbox{$b \mapsto b'$} is an isomorphism from $\A|_{\{a, b\}}$ to
+  $\A|_{\{a', b'\}}$. Since $\A$ is homogeneous, there is a
+  $\pi \in \Aut(\A)$ with $\pi(a - b) = a' - b'$. Otherwise, there is
+  a $\pi \in \Aut(\A)$ with $\pi(a - b) = b' - a'$. Every vector in
+  the set $W$ of \cref{eg:counterexample} is a linear combination of
+  such vectors $a' - b'$. This set is an equivariant subspace that
+  contains $T$. So the two sets are equal.
+
+  We now compare the two sides. The set $V_S$ consists of the vectors
+  $\lambda \cdot a + \mu \cdot c$ with $\lambda, \mu \in \F$. Such a
+  vector is in $W$ only if $\lambda = \mu = 0$, since $a$ and $c$ are
+  in different classes of $E$. So $W \cap V_S = \{0\}$. By
+  \cref{eg:counterexample}, the set $\widehat W$ is the set of all
+  vectors whose coefficients sum to $0$. So $\widehat W \cap V_S$
+  contains the vector $a - c$. Hence
+  $W \cap V_S \neq \widehat W \cap V_S$.
+\end{eg}
+
+\begin{rmk}\label{rmk:experiment}
+  The directory \texttt{experiments/local-coefficients} of the
+  repository of this note contains a program that tests instances
+  (cf.\ \cref{defn:instance}). The file \texttt{README.md} in this
+  directory describes the program. For an instance $(T, S)$, the
+  program computes $\widehat W \cap V_S$ and reports one of four
+  results.
+  \begin{enumerate}[label=(\arabic*)]
+  \item \emph{Certificate}: the program proved by linear algebra that
+    every vector in $\widehat W \cap V_S$ is a linear combination of
+    vectors $\pi(t)$ with $\pi \in \Aut(\A)$ and $t \in T$. Then the
+    instance is exact, since $W \subseteq \widehat W$.
+  \item \emph{Evans}: the program proved that
+    $\widehat W \cap V_S \subseteq W$ with the criterion of
+    \cite[Theorem~2.8]{Eva26}. Then the instance is exact, if $\A$
+    satisfies the hypothesis of this theorem.
+  \item \emph{Not exact}: the program proved that there are a vector
+    $v \in \widehat W \cap V_S$ and a linear function
+    \mbox{$f \colon \Lin_\F \binom{\A}{d} \to \F$} with $f(w) = 0$
+    for every $w \in W$ and $f(v) \neq 0$. Then the instance is not
+    exact.
+  \item \emph{Undecided}: the program reached a limit of its search.
+  \end{enumerate}
+  The hypothesis of \cite[Theorem~2.8]{Eva26} holds for
+  entries~\ref{row:ord}, \ref{row:permutation},
+  \ref{row:ordered-graph}, \ref{row:ordered-henson},
+  \ref{row:ordered-hypergraph}, \ref{row:ordered-tournament}
+  and~\ref{row:poset-extension} of \cref{tab:list}, by
+  \cite[Theorems~6.2, 6.3, 6.5 and~6.9]{KPT05}, \cite{BF13} and
+  \cite[Section~2]{JLNW14}. It does not hold for
+  entry~\ref{row:ordered-equivalence} with $n = \omega$, by
+  \cite[Theorem~6.4]{KPT05}. \Cref{tab:experiment} gives the results
+  of the program. The program also tests whether a structure is
+  primitive on tuples up to length $m$ (cf.\
+  \cref{defn:primitive-on-tuples}). This test is a finite
+  computation: an invariant equivalence relation on an orbit $O$ is a
+  union of orbits of pairs of tuples in $O$, and there are finitely
+  many such orbits by \cref{thm:homogeneous-oligomorphic}.
+\end{rmk}
+
+\begin{table}[tbp]
+  \centering
+  \caption{Results of the program of \cref{rmk:experiment}. The column
+    ``No.'' gives the entry of the structure $\A$ in \cref{tab:list}.
+    The column ``Inst.'' gives the number of instances that the
+    program tested for $\A$ and $d$. The last four columns give the
+    numbers of instances with the results (1) to (4) of
+    \cref{rmk:experiment}.}\label{tab:experiment}
+  \medskip
+  \small\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|r|l|c|r|r|r|r|r|}
+    \hline
+    No. & Structure & $d$ & Inst. & Cert. & Evans & Not ex. & Und. \\ \hline
+    \multicolumn{8}{|l|}{\textbf{The conclusion of the conjecture holds}
+      (\cref{rmk:conj-known,rmk:ordered-tournament})} \\ \hline
+    \ref{row:ord} & $\Ord$
+    & 1 & 402 & 402 & 0 & 0 & 0 \\ \cline{3-8}
+    & & 2 & 1354 & 1344 & 10 & 0 & 0 \\ \hline
+    \ref{row:ordered-graph} & the random ordered graph
+    & 2 & 11008 & 5672 & 5336 & 0 & 0 \\ \hline
+    \ref{row:ordered-henson} & the random $K_3$-free
+    & 2 & 10332 & 2791 & 7541 & 0 & 0 \\
+    & ordered graph & & & & & & \\ \hline
+    \ref{row:ordered-tournament} & the generic ordered
+    & 1 & 64 & 64 & 0 & 0 & 0 \\ \cline{3-8}
+    & tournament & 2 & 10248 & 5645 & 4603 & 0 & 0 \\ \hline
+    \multicolumn{8}{|l|}{\textbf{Other structures}} \\ \hline
+    \ref{row:permutation} & the universal homogeneous
+    & 1 & 48 & 48 & 0 & 0 & 0 \\ \cline{3-8}
+    & permutation & 2 & 4840 & 2839 & 2001 & 0 & 0 \\ \hline
+    \ref{row:poset-extension} & the generic partial order
+    & 1 & 56 & 56 & 0 & 0 & 0 \\ \cline{3-8}
+    & with a linear extension & 2 & 6856 & 3831 & 3025 & 0 & 0 \\ \hline
+    \ref{row:ordered-hypergraph} & the random ordered
+    & 1 & 4 & 4 & 0 & 0 & 0 \\ \cline{3-8}
+    & hypergraph with one & 2 & 2224 & 1140 & 1084 & 0 & 0 \\ \cline{3-8}
+    & relation of arity $3$ & 3 & 3680 & 2507 & 1164 & 0 & 9 \\ \hline
+    \multicolumn{8}{|l|}{\textbf{Not primitive on tuples up to
+      length $1$} (\cref{eg:counterexample})} \\ \hline
+    \ref{row:ordered-equivalence} & the structure $(\mathbb Q, E, <)$
+    & 1 & 40 & 32 & 0 & 8 & 0 \\ \cline{3-8}
+    & with $n = \omega$ & 2 & 1110 & 785 & 0 & 92 & 233 \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{rmk}\label{rmk:experiment-results}
+  In every instance $(T, S)$ of \cref{tab:experiment}, the set $T$ has
+  one or two vectors, the set $S$ has at most five elements, and $\F$
+  is the field with two, three or five elements or the field of
+  rational numbers. For every $t \in T$, there is a set
+  $S' \subseteq \A$ with at most four elements such that
+  $t \in V_{S'}$ (cf.\ \cref{defn:instance}). The program gave the
+  following results.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The seven structures in the first two parts of
+    \cref{tab:experiment} are primitive on tuples up to length $2$.
+    The structures of entries~\ref{row:ord} and~\ref{row:permutation}
+    are primitive on tuples up to length $3$. For the other five
+    structures, the test for length $3$ has not been done.
+  \item For these seven structures, no instance has the result ``not
+    exact''.
+  \item For entry~\ref{row:ordered-hypergraph} and $d = 3$, nine
+    instances are undecided.
+  \item The structure of entry~\ref{row:ordered-equivalence} is not
+    primitive on tuples up to length $1$. The program found instances
+    that are not exact, for $d = 1$ and for $d = 2$. One of them is
+    the instance of \cref{eg:instance}. The hypothesis of
+    \cite[Theorem~2.8]{Eva26} does not hold for this entry (cf.\
+    \cref{rmk:experiment}). So no instance has the result ``Evans'',
+    and $233$ instances are undecided.
+  \end{enumerate}
+\end{rmk}
+
+\begin{rmk}\label{rmk:ordered-tournament}
+  The conclusion of \cref{conj:local-coefficients} holds for every $d$
+  and for the structure $(A, E, <)$ of
+  entry~\ref{row:ordered-tournament} of \cref{tab:list}. To see this,
+  let $E'$ be the set of all pairs
+  $(a, b)$ of distinct elements of $A$ such that either $a < b$ and
+  $(a, b) \in E$, or $b < a$ and $(b, a) \in E$. Then $(A, E')$ is a
+  graph. For distinct $a, b \in A$ with $a < b$, we have
+  $(a, b) \in E$ if and only if $(a, b) \in E'$, and $(b, a) \in E$ if
+  and only if $(a, b) \notin E'$. So a bijection between two subsets
+  of $A$ is an isomorphism between substructures of $(A, E, <)$ if and
+  only if it is an isomorphism between substructures of
+  $(A, E', <)$. Hence the two structures have the same automorphisms,
+  and $(A, E', <)$ is homogeneous. In the same way, every finite graph
+  with a linear order comes from a finite tournament with a linear
+  order. So the finite substructures of $(A, E', <)$ are, up to
+  isomorphism, the structures in the right column of
+  entry~\ref{row:ordered-graph}. By \cref{thm:fraisse-uniqueness},
+  the structure $(A, E', <)$ is isomorphic to the random ordered
+  graph. The conclusion of \cref{conj:local-coefficients} depends on
+  the structure only through its automorphisms and the relation $<$.
+  So the claim follows from \cref{rmk:conj-known}.
+\end{rmk}
+
+\begin{thebibliography}{99}
+
+\bibitem{AFP16}
+  N.~Ackerman, C.~Freer, and R.~Patel.
+  \newblock Invariant measures concentrated on countable structures.
+  \newblock \emph{Forum of Mathematics, Sigma}, 4:e17, 2016.
+
+\bibitem{Bod12}
+  M.~Bodirsky.
+  \newblock Complexity classification in infinite-domain constraint
+  satisfaction.
+  \newblock arXiv:1201.0856, 2012.
+
+\bibitem{BF13}
+  J.~B\"ottcher and J.~Foniok.
+  \newblock Ramsey properties of permutations.
+  \newblock \emph{Electronic Journal of Combinatorics}, 20(1):Paper~2,
+  2013.
+
+\bibitem{BKL14}
+  M.~Boja\'nczyk, B.~Klin, and S.~Lasota.
+  \newblock Automata theory in nominal sets.
+  \newblock \emph{Logical Methods in Computer Science}, 10(3:4):1--44,
+  2014.
+
+\bibitem{Cam03}
+  P.~J. Cameron.
+  \newblock Homogeneous permutations.
+  \newblock \emph{Electronic Journal of Combinatorics}, 9(2):Research
+  paper~2, 2002/03.
+
+\bibitem{Cam13}
+  P.~J. Cameron.
+  \newblock The random graph.
+  \newblock arXiv:1301.7544, 2013.
+
+\bibitem{Che98}
+  G.~Cherlin.
+  \newblock The classification of countable homogeneous directed
+  graphs and countable homogeneous $n$-tournaments.
+  \newblock \emph{Memoirs of the American Mathematical Society},
+  131(621), 1998.
+
+\bibitem{Eva26}
+  D.~M. Evans.
+  \newblock Permutation modules for Ramsey structures.
+  \newblock arXiv:2603.29606, 2026.
+
+\bibitem{Fra53}
+  R.~Fra\"iss\'e.
+  \newblock Sur certaines relations qui g\'en\'eralisent l'ordre des
+  nombres rationnels.
+  \newblock \emph{Comptes Rendus de l'Acad\'emie des Sciences de
+  Paris}, 237:540--542, 1953.
+
+\bibitem{Hen71}
+  C.~W. Henson.
+  \newblock A family of countable homogeneous graphs.
+  \newblock \emph{Pacific Journal of Mathematics}, 38:69--83, 1971.
+
+\bibitem{Hen72}
+  C.~W. Henson.
+  \newblock Countable homogeneous relational structures and
+  $\aleph_0$-categorical theories.
+  \newblock \emph{Journal of Symbolic Logic}, 37:494--500, 1972.
+
+\bibitem{JLNW14}
+  J.~Jasi\'nski, C.~Laflamme, L.~Nguyen Van Th\'e, and R.~Woodrow.
+  \newblock Ramsey precompact expansions of homogeneous directed
+  graphs.
+  \newblock arXiv:1310.6466, 2014.
+
+\bibitem{KPT05}
+  A.~S. Kechris, V.~G. Pestov, and S.~Todorcevic.
+  \newblock Fra\"iss\'e limits, Ramsey theory, and topological
+  dynamics of automorphism groups.
+  \newblock \emph{Geometric and Functional Analysis}, 15:106--189,
+  2005.
+
+\bibitem{Lac84}
+  A.~H. Lachlan.
+  \newblock Countable homogeneous tournaments.
+  \newblock \emph{Transactions of the American Mathematical Society},
+  284:431--461, 1984.
+
+\bibitem{LW80}
+  A.~H. Lachlan and R.~E. Woodrow.
+  \newblock Countable ultrahomogeneous undirected graphs.
+  \newblock \emph{Transactions of the American Mathematical Society},
+  262:51--94, 1980.
+
+\bibitem{Sch79}
+  J.~H. Schmerl.
+  \newblock Countable homogeneous partially ordered sets.
+  \newblock \emph{Algebra Universalis}, 9:317--321, 1979.
+
+\bibitem{YBK26}
+  J.~Yang, M.~Boja\'nczyk, and B.~Klin.
+  \newblock The finite length property of the Rado graph and friends.
+  \newblock arXiv:2605.21681, 2026.
+
+\end{thebibliography}
 
 \end{document}
