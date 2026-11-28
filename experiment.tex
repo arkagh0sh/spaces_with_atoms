@@ -711,61 +711,426 @@
 
 \begin{lem}\label{lem:poset-extension}
   The structure of entry~\ref{row:poset-extension} of \cref{tab:list}
-  has no algebraicity.
+  has strong amalgamation. So it has no algebraicity, by
+  \cref{thm:no-algebraicity-strong-amalgamation}.
 \end{lem}
 
 \begin{proof}
-  Let $\A = (A, E, <)$ be this structure. Let $S \subseteq \A$ be a
-  finite set, let $a \in \A \setminus S$, and let
-  $k \in \{1, 2, \dots\}$. We show that the set of
-  \cref{defn:no-algebraicity} for $S$ and $a$ has at least $k$
-  elements.
+  Let $\A = (A, E, <)$ be this structure. By the right column of
+  entry~\ref{row:poset-extension}, we have $a < b$ for all
+  $(a, b) \in E$. Let $S$, $T_1$, $T_2$, $f_1$ and $f_2$ be as in
+  \cref{defn:amalgamation}.
 
-  We first define two relations on a finite set $D$. Let
-  \mbox{$D = S \cup \{a_1, \dots, a_k\}$} for new elements
-  $a_1, \dots, a_k$. Let \mbox{$p \colon D \to S \cup \{a\}$} be the
-  function with \mbox{$p(b) = b$} for every $b \in S$ and
-  \mbox{$p(a_i) = a$} for every $i$. For $x, y \in D$, we put
-  \mbox{$(x, y) \in E'$} if \mbox{$(p(x), p(y)) \in E$}. We put
-  \mbox{$x <' y$} if \mbox{$p(x) < p(y)$}, or if \mbox{$x = a_i$} and
-  \mbox{$y = a_j$} for some $i < j$. The relation $E'$ is irreflexive
-  and transitive, since $E$ is irreflexive and transitive. The
-  relation $<'$ is a linear order on $D$. If \mbox{$(x, y) \in E'$},
-  then \mbox{$p(x) < p(y)$}, and so \mbox{$x <' y$}. So
-  $(D, E', <')$ is a structure as in the right column of
+  We first glue $T_1$ and $T_2$ along $S$. Let $N$ be a set with
+  $|T_2| - |S|$ elements that is disjoint from $T_1$, and let
+  \mbox{$D = T_1 \cup N$}. Since $f_1$ and $f_2$ are injective, there
+  is a bijection \mbox{$u \colon T_2 \to f_1(S) \cup N$} with
+  \mbox{$u(f_2(a)) = f_1(a)$} for every $a \in S$. Let
+  \mbox{$U = u(T_2)$}. Then \mbox{$T_1 \cap U = f_1(S)$}.
+
+  We now define four relations on $D$. For $x, y \in D$, we put
+  \begin{enumerate}[label=(\alph*)]
+  \item $(x, y) \in E_1$ if $x, y \in T_1$ and $(x, y) \in E$;
+  \item $(x, y) \in E_2$ if $x, y \in U$ and
+    $(u^{-1}(x), u^{-1}(y)) \in E$;
+  \item $(x, y) \in L_1$ if $x, y \in T_1$ and $x < y$;
+  \item $(x, y) \in L_2$ if $x, y \in U$ and
+    $u^{-1}(x) < u^{-1}(y)$.
+  \end{enumerate}
+  These four relations are transitive, since $E$ and $<$ are
+  transitive. Let $a, b \in S$. Since $f_1$ and $f_2$ are embeddings,
+  $(f_1(a), f_1(b)) \in E$ if and only if
+  $(f_2(a), f_2(b)) \in E$. So $(f_1(a), f_1(b)) \in E_1$ if and only
+  if $(f_1(a), f_1(b)) \in E_2$. In the same way,
+  $(f_1(a), f_1(b)) \in L_1$ if and only if
+  $(f_1(a), f_1(b)) \in L_2$.
+
+  We use the following claim twice. Let $R_1$ be a transitive
+  relation on $T_1$, and let $R_2$ be a transitive relation on $U$.
+  Suppose that $(x, y) \in R_1$ if and only if $(x, y) \in R_2$, for
+  all $x, y \in f_1(S)$. Let $R$ be the transitive closure of
+  $R_1 \cup R_2$. Then, for all $x, y \in T_1$, we have
+  $(x, y) \in R$ if and only if $(x, y) \in R_1$. The same holds for
+  $U$ and $R_2$.
+
+  We prove the claim for $T_1$. The proof for $U$ is the same. Since
+  $R_1 \subseteq R$, it is enough to show one direction. Let
+  $x, y \in T_1$ with $(x, y) \in R$. Then there is a sequence
+  \mbox{$x = z_0, z_1, \dots, z_k = y$} such that
+  $(z_{i-1}, z_i) \in R_1 \cup R_2$ for every
+  $i \in \{1, \dots, k\}$. A step $(z_{i-1}, z_i)$ is an
+  \emph{$R_1$-step} if it is in $R_1$, and an \emph{$R_2$-step}
+  otherwise. Let $(z_{i-1}, z_i), \dots, (z_{j-1}, z_j)$ be a maximal
+  run of $R_2$-steps. The element $z_{i-1}$ is $x$, or it is the end
+  of an $R_1$-step. In both cases, $z_{i-1} \in T_1$. In the same way,
+  $z_j \in T_1$. The elements $z_{i-1}$ and $z_j$ are also in $U$,
+  since $R_2$ is a relation on $U$. So $z_{i-1}, z_j \in f_1(S)$.
+  Since $R_2$ is transitive, $(z_{i-1}, z_j) \in R_2$. So
+  $(z_{i-1}, z_j) \in R_1$. We replace the run by this $R_1$-step.
+  After we replace every run, all steps are $R_1$-steps. Since $R_1$
+  is transitive, $(x, y) \in R_1$.
+
+  We now define the amalgam. Let $E_D$ be the transitive closure of
+  $E_1 \cup E_2$, and let $P$ be the transitive closure of
+  $L_1 \cup L_2$. By the claim, for all $x, y \in T_1$,
+  \[
+    (x, y) \in E_D \iff (x, y) \in E_1
+    \quad \text{and} \quad
+    (x, y) \in P \iff (x, y) \in L_1.
+  \]
+  By the claim, the same holds for $U$, $E_2$ and $L_2$. Every element
+  of $D$ is in $T_1$ or in $U$, and the relations $E$ and $<$ are
+  irreflexive. So the relations $E_D$ and $P$ are irreflexive. They
+  are transitive by definition. So $(D, E_D)$ and $(D, P)$ are partial
+  orders. Since $E_1 \subseteq L_1$ and $E_2 \subseteq L_2$, we have
+  $E_D \subseteq P$.
+
+  We extend $P$ to a linear order. The set $D$ is finite, and $P$ is a
+  partial order. So every nonempty subset of $D$ has an element $x$
+  such that no element $y$ of the subset satisfies $(y, x) \in P$. So
+  we can number the elements of $D$ as $x_1, \dots, x_n$ such that
+  $(x_j, x_i) \notin P$ for all $i < j$. We put $(x_i, x_j) \in L$ if
+  $i < j$. Then $L$ is a linear order on $D$. Let
+  $(x_i, x_j) \in P$. Then $i \neq j$, since $P$ is irreflexive, and
+  $j < i$ is false by the choice of the numbering. So $i < j$, and
+  $P \subseteq L$. Let $x, y \in T_1$. If $x < y$, then
+  $(x, y) \in L_1 \subseteq P \subseteq L$. If $(x, y) \in L$, then
+  $x \neq y$ and $(y, x) \notin L$. So $y < x$ is false, and thus
+  $x < y$. So $(x, y) \in L$ if and only if $x < y$. In the same way,
+  for all $x, y \in U$, we have $(x, y) \in L$ if and only if
+  $u^{-1}(x) < u^{-1}(y)$.
+
+  Since $E_D \subseteq P \subseteq L$, the structure $(D, E_D, L)$ is
+  a structure as in the right column of
   entry~\ref{row:poset-extension}. Hence there are a finite set
   $T \subseteq \A$ and a bijection $h \colon D \to T$ such that, for
   all $x, y \in D$,
   \[
-    (x, y) \in E' \iff (h(x), h(y)) \in E
+    (x, y) \in E_D \iff (h(x), h(y)) \in E
     \quad \text{and} \quad
-    x <' y \iff h(x) < h(y).
+    (x, y) \in L \iff h(x) < h(y).
   \]
 
-  We now find $k$ elements of the set of
-  \cref{defn:no-algebraicity}. Let $x$ and $y$ be elements of
-  \mbox{$S \cup \{a_1\}$}. Then \mbox{$(x, y) \in E'$} if and only if
-  \mbox{$(p(x), p(y)) \in E$}, and \mbox{$x <' y$} if and only if
-  \mbox{$p(x) < p(y)$}. So the function
-  \mbox{$h(x) \mapsto p(x)$} is an isomorphism from
-  $\A|_{h(S \cup \{a_1\})}$ to $\A|_{S \cup \{a\}}$. Since $\A$ is
-  homogeneous, there is a \mbox{$\pi \in \Aut(\A)$} with
-  \mbox{$\pi(h(x)) = p(x)$} for every
-  \mbox{$x \in S \cup \{a_1\}$}. Let \mbox{$c_i = \pi(h(a_i))$} for
-  \mbox{$i \in \{1, \dots, k\}$}. The elements $c_1, \dots, c_k$ are
-  distinct and are not in $S$, since $\pi$ and $h$ are injective and
-  \mbox{$\pi(h(b)) = b$} for every $b \in S$. Let
-  \mbox{$i \in \{1, \dots, k\}$}. Since $\pi$ is an automorphism, the
-  same argument shows that the function
-  \mbox{$\pi(h(x)) \mapsto p(x)$}, for
-  \mbox{$x \in S \cup \{a_i\}$}, is an isomorphism from
-  $\A|_{S \cup \{c_i\}}$ to $\A|_{S \cup \{a\}}$. It
-  fixes every element of $S$ and maps $c_i$ to $a$. Since $\A$ is
-  homogeneous, some automorphism of $\A$ fixes every element of $S$
-  and maps $a$ to $c_i$. So $c_1, \dots, c_k$ are $k$ elements of the
-  set of \cref{defn:no-algebraicity}. Since $k$ is arbitrary, this set
-  is infinite.
+  Finally, we define the embeddings. Let $g_1(x) = h(x)$ for every
+  $x \in T_1$, and let $g_2(x) = h(u(x))$ for every $x \in T_2$. Let
+  $x, y \in T_1$. Then $(x, y) \in E$ if and only if
+  $(x, y) \in E_D$, and this holds if and only if
+  $(g_1(x), g_1(y)) \in E$. Also, $x < y$ if and only if
+  $(x, y) \in L$, and this holds if and only if $g_1(x) < g_1(y)$. So
+  $g_1$ is an embedding of $\A|_{T_1}$ into $\A|_T$. In the same way,
+  $g_2$ is an embedding of $\A|_{T_2}$ into $\A|_T$. For every
+  $a \in S$,
+  \[
+    g_1(f_1(a)) = h(f_1(a)) = h(u(f_2(a))) = g_2(f_2(a)).
+  \]
+  Since $h$ is injective,
+  \[
+    g_1(T_1) \cap g_2(T_2) = h(T_1 \cap U) = h(f_1(S))
+    = g_1(f_1(S)).
+  \]
+  So $\A$ has strong amalgamation.
 \end{proof}
+
+\section{Least supports}\label{sec:least-supports}
+
+\begin{defn}[cf.\ {\cite[Definitions~4.3 and~4.11]{BKL14}}]\label{defn:least-supports}
+  Let $\A$ be a relational structure, let $m \in \{0, 1, \dots\}$,
+  and let $O$ be the orbit of a tuple in $\A^m$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item An equivalence relation $\sim$ on $O$ is \emph{invariant} if
+    $\pi(\tuple{a}) \sim \pi(\tuple{b})$ for every $\pi \in \Aut(\A)$
+    and all $\tuple{a}, \tuple{b} \in O$ with
+    $\tuple{a} \sim \tuple{b}$.
+  \item Let $\sim$ be an invariant equivalence relation on $O$, and
+    let $C$ be an equivalence class of $\sim$. For
+    $\pi \in \Aut(\A)$, we write
+    $\pi(C) = \{\pi(\tuple{c}) \mid \tuple{c} \in C\}$. A finite set
+    $S \subseteq \A$ \emph{supports} $C$ if $\pi(C) = C$ for every
+    $\pi \in \Aut(\A)$ with $\pi(b) = b$ for every $b \in S$.
+  \item A finite set $S$ that supports $C$ is a \emph{least support}
+    of $C$ if $S \subseteq T$ for every finite set $T$ that supports
+    $C$.
+  \end{enumerate}
+  Let $d \in \{0, 1, \dots\}$. The structure $\A$ has \emph{least
+  supports up to length $d$} if, for every $m \in \{0, \dots, d\}$,
+  every orbit $O$ of a tuple in $\A^m$ and every invariant
+  equivalence relation $\sim$ on $O$, every equivalence class of
+  $\sim$ has a least support. The structure $\A$ has \emph{least
+  supports} if it has least supports up to length $d$ for every
+  $d \in \{0, 1, \dots\}$.
+\end{defn}
+
+\begin{rmk}\label{rmk:supports}
+  Let $\sim$ be an invariant equivalence relation on an orbit $O$, let
+  $\tuple{c} \in O$, and let $C$ be the class of $\tuple{c}$. Let
+  $\pi \in \Aut(\A)$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The set $\pi(C)$ is the class of $\pi(\tuple{c})$. To see
+    this, let $\tuple{b} \in C$. Then
+    $\pi(\tuple{b}) \sim \pi(\tuple{c})$. Conversely, let
+    $\tuple{b}' \sim \pi(\tuple{c})$. Then
+    $\pi^{-1}(\tuple{b}') \sim \tuple{c}$, since $\sim$ is invariant.
+    So $\pi^{-1}(\tuple{b}') \in C$, and
+    $\tuple{b}' \in \pi(C)$.
+  \item The set of the entries of $\tuple{c}$ supports $C$. Indeed,
+    an automorphism that fixes these entries fixes $\tuple{c}$. By~(1),
+    it maps $C$ to the class of $\tuple{c}$, which is $C$.
+  \item If a finite set $S$ supports $C$, then $\pi(S)$ supports
+    $\pi(C)$. To see this, let $\sigma \in \Aut(\A)$ fix every
+    element of $\pi(S)$. Then $\pi^{-1} \sigma \pi$ fixes every
+    element of $S$. So $\pi^{-1}(\sigma(\pi(C))) = C$, and
+    $\sigma(\pi(C)) = \pi(C)$.
+  \item The class $C$ has at most one least support. If $S$ and $S'$
+    are least supports of $C$, then $S \subseteq S'$ and
+    $S' \subseteq S$.
+  \end{enumerate}
+\end{rmk}
+
+\begin{eg}\label{eg:least-supports}
+  We identify a tuple $(a) \in \A^1$ with the element $a \in \A$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The structure $\Ord$ (cf.\ \cref{eg:structures}) has least
+    supports up to length $1$. For $m = 0$, the set $\A^0$ has one
+    element, the empty tuple. The empty set supports its only class.
+    For $m = 1$, the set $\mathbb Q$ is the orbit of each of its
+    elements, since $\Ord$ is homogeneous. Let $\sim$ be an invariant
+    equivalence relation on $\mathbb Q$ that is not equality. Then
+    there are $a < b$ in $\mathbb Q$ with $a \sim b$. For all
+    $a' < b'$ in $\mathbb Q$, some automorphism maps $a$ to $a'$ and
+    $b$ to $b'$ (cf.\ \cref{eg:orbits}). So $a' \sim b'$. Hence
+    $\sim$ has one class $\mathbb Q$, and the empty set is its least
+    support. If $\sim$ is equality, then its classes are the sets
+    $\{a\}$ with $a \in \mathbb Q$. The set $\{a\}$ supports
+    $\{a\}$. Let $T$ be a finite set that supports $\{a\}$. If
+    $a \notin T$, then some automorphism fixes every element of $T$
+    and does not fix $a$, since $\Ord$ has no algebraicity (cf.\
+    \cref{eg:no-algebraicity}). This is not possible. So
+    $a \in T$, and $\{a\}$ is the least support of $\{a\}$. In fact,
+    $\Ord$ and $\Eq$ have least supports \cite[Example~4.12]{BKL14}
+    (cf.\ \cref{notes:least-supports}).
+  \item The structure $\A = (\mathbb Q, E, <)$ of
+    entry~\ref{row:ordered-equivalence} of \cref{tab:list} does not
+    have least supports up to length $1$. For all $a, b \in \A$, the
+    map \mbox{$a \mapsto b$} is an isomorphism from $\A|_{\{a\}}$ to
+    $\A|_{\{b\}}$. Since $\A$ is homogeneous, the set $\A$ is the
+    orbit of each of its elements. The relation $E$ is an invariant
+    equivalence relation on $\A$. Let $C$ be a class of $E$. The class
+    $C$ is dense, so it has two distinct elements $a$ and $b$. Let
+    $\pi \in \Aut(\A)$ with $\pi(a) = a$. By
+    \cref{rmk:supports}, $\pi(C)$ is the class of $a$, i.e.,
+    $\pi(C) = C$. So $\{a\}$ supports $C$. In the same way, $\{b\}$
+    supports $C$. So a least support of $C$ is a subset of
+    $\{a\} \cap \{b\} = \emptyset$. But the empty set does not support
+    $C$. Indeed, let $c$ be an element of another class of $E$. Some
+    $\pi \in \Aut(\A)$ maps $a$ to $c$, and then $\pi(C)$ is the class
+    of $c$. So $C$ has no least support.
+  \end{enumerate}
+\end{eg}
+
+\begin{defn}\label{defn:coordinate-equivalences}
+  Suppose that one of the relations of $\A$ is a linear order $<$
+  (cf.\ \cref{defn:binary-relations}). Let $m \in \{0, 1, \dots\}$,
+  and let $O$ be the orbit of a tuple $(a_1, \dots, a_m) \in \A^m$
+  with $a_1 < \dots < a_m$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $J \subseteq \{1, \dots, m\}$. Two tuples
+    $\tuple{a}, \tuple{b} \in O$ are \emph{$J$-equal} if $a_j = b_j$
+    for every $j \in J$. The relation ``$J$-equal'' is an invariant
+    equivalence relation on $O$. For \mbox{$J = \emptyset$}, all
+    tuples in $O$ are $J$-equal. For
+    \mbox{$J = \{1, \dots, m\}$}, two tuples in $O$ are $J$-equal only
+    if they are equal.
+  \item Let $d \in \{0, 1, \dots\}$. The structure $\A$ has
+    \emph{only coordinate equivalences up to length $d$} if the
+    following holds for every $m \in \{0, \dots, d\}$ and every orbit
+    $O$ as above: for every invariant equivalence relation $\sim$ on
+    $O$, there is a set $J \subseteq \{1, \dots, m\}$ such that two
+    tuples in $O$ are equivalent with respect to $\sim$ if and only if
+    they are $J$-equal.
+  \end{enumerate}
+\end{defn}
+
+\begin{lem}\label{lem:least-supports-coordinates}
+  Suppose that one of the relations of $\A$ is a linear order $<$,
+  and that $\A$ has no algebraicity. Let $d \in \{0, 1, \dots\}$. Then
+  $\A$ has least supports up to length $d$ if and only if $\A$ has
+  only coordinate equivalences up to length $d$.
+\end{lem}
+
+\begin{proof}
+  We first reduce to tuples with increasing entries. Let
+  $m \in \{0, \dots, d\}$, let $\tuple{c} \in \A^m$, and let $O$ be the
+  orbit of $\tuple{c}$. Let $\tuple{b}$ be the tuple of the distinct
+  entries of $\tuple{c}$ in increasing order, and let $O'$ be the
+  orbit of $\tuple{b}$. The tuple $\tuple{b}$ has at most $m$
+  entries. Let $\pi, \pi' \in \Aut(\A)$. Then
+  $\pi(\tuple{c}) = \pi'(\tuple{c})$ if and only if $\pi$ and $\pi'$
+  agree on the entries of $\tuple{c}$. This holds if and only if
+  $\pi(\tuple{b}) = \pi'(\tuple{b})$. So there is a bijection
+  $p \colon O \to O'$ with $p(\pi(\tuple{c})) = \pi(\tuple{b})$ for
+  every $\pi \in \Aut(\A)$. It satisfies
+  $p(\pi(\tuple{a})) = \pi(p(\tuple{a}))$ for every
+  $\pi \in \Aut(\A)$ and every $\tuple{a} \in O$. So $p$ gives a
+  bijection between the invariant equivalence relations on $O$ and
+  the invariant equivalence relations on $O'$, and it maps classes to
+  classes. A finite set supports a class $C$ if and only if it
+  supports $p(C)$. So $\A$ has least supports up to length $d$ if and
+  only if the following holds: for every orbit $O'$ of a tuple
+  $(a_1, \dots, a_k)$ with $k \leq d$ and $a_1 < \dots < a_k$, every
+  class of every invariant equivalence relation on $O'$ has a least
+  support.
+
+  Now let $m \in \{0, \dots, d\}$, let
+  $\tuple{c} = (c_1, \dots, c_m)$ with $c_1 < \dots < c_m$, and let
+  $O$ be the orbit of $\tuple{c}$. Every tuple in $O$ has increasing
+  entries, since automorphisms preserve $<$. Let $\sim$ be an
+  invariant equivalence relation on $O$, and let $C$ be the class of
+  $\tuple{c}$.
+
+  Suppose that $\A$ has only coordinate equivalences up to length
+  $d$. Then $\sim$ is the relation ``$J$-equal'' for some set $J$. Let
+  $X = \{c_j \mid j \in J\}$. Let $\pi \in \Aut(\A)$ fix every element
+  of $X$. Then $\pi(\tuple{c})$ is $J$-equal to $\tuple{c}$. By
+  \cref{rmk:supports}, $\pi(C)$ is the class of $\pi(\tuple{c})$,
+  i.e., $\pi(C) = C$. So $X$ supports $C$. Let $T$ be a finite set
+  that supports $C$. Suppose that $c_j \notin T$ for some $j \in J$.
+  Since $\A$ has no algebraicity, there is a $\pi \in \Aut(\A)$ that
+  fixes every element of $T$ and satisfies $\pi(c_j) \neq c_j$. Then
+  $\pi(C) = C$. So $\pi(\tuple{c})$ is $J$-equal to $\tuple{c}$, and
+  $\pi(c_j) = c_j$. This is a contradiction. So $X \subseteq T$, and
+  $X$ is a least support of $C$. The tuple $\tuple{c}$ is an arbitrary
+  tuple in $O$. So every class of $\sim$ has a least support. By the
+  reduction above, $\A$ has least supports up to length $d$.
+
+  Conversely, suppose that $\A$ has least supports up to length $d$.
+  Let $X$ be the least support of $C$. By \cref{rmk:supports}, the set
+  $\{c_1, \dots, c_m\}$ supports $C$. So
+  $X \subseteq \{c_1, \dots, c_m\}$. Let
+  $J = \{j \mid c_j \in X\}$. Let $\tuple{a} \in O$, and let
+  $\pi \in \Aut(\A)$ with $\pi(\tuple{c}) = \tuple{a}$. We show that
+  $\tuple{a} \sim \tuple{c}$ if and only if $\tuple{a}$ is $J$-equal
+  to $\tuple{c}$.
+  \begin{enumerate}[label=(\alph*)]
+  \item Suppose that $\tuple{a}$ is $J$-equal to $\tuple{c}$. Then
+    $\pi$ fixes every element of $X$. So $\pi(C) = C$, and
+    $\tuple{a} = \pi(\tuple{c}) \in C$.
+  \item Suppose that $\tuple{a} \sim \tuple{c}$. By
+    \cref{rmk:supports}, $\pi(C)$ is the class of $\tuple{a}$, i.e.,
+    $\pi(C) = C$. By \cref{rmk:supports}, $\pi(X)$ supports
+    $\pi(C) = C$. So $X \subseteq \pi(X)$. The sets $X$ and $\pi(X)$
+    have the same number of elements. So $X = \pi(X)$. The map $\pi$
+    preserves $<$. So it maps the $k$-th smallest element of $X$ to
+    the $k$-th smallest element of $\pi(X) = X$, for every $k$. So
+    $\pi$ fixes every element of $X$, and $\tuple{a}$ is $J$-equal
+    to $\tuple{c}$.
+  \end{enumerate}
+  Let $\tuple{a}, \tuple{a}' \in O$, and let $\sigma \in \Aut(\A)$
+  with $\sigma(\tuple{c}) = \tuple{a}$. Since $\sim$ is invariant,
+  $\tuple{a} \sim \tuple{a}'$ if and only if
+  $\tuple{c} \sim \sigma^{-1}(\tuple{a}')$. By the above, this holds
+  if and only if $\tuple{c}$ is $J$-equal to
+  $\sigma^{-1}(\tuple{a}')$. This holds if and only if $\tuple{a}$ is
+  $J$-equal to $\tuple{a}'$. So $\sim$ is the relation
+  ``$J$-equal''.
+\end{proof}
+
+\begin{notes}\label{notes:least-supports}
+  We relate least supports to two other notions: weak elimination of
+  imaginaries and the condition of
+  \cref{defn:coordinate-equivalences}.
+  \begin{enumerate}[label=(\arabic*)]
+  \item \emph{Least supports.} Supports come from the theory of
+    nominal sets~\cite{GP02, Pit13}. Let $X$ be a set with an action
+    of $\Aut(\A)$. A finite set $S \subseteq \A$ supports an element
+    $x \in X$ if $\pi(x) = x$ for every $\pi \in \Aut(\A)$ that fixes
+    every element of $S$ \cite[Definition~4.3]{BKL14}. The structure
+    $\A$ \emph{admits least supports} if every element of every such
+    set $X$ that has a finite support has a least finite support
+    \cite[Definition~4.11]{BKL14}. For $\Eq$, this is a result of
+    Gabbay and Pitts~\cite{GP02}; see also
+    \cite[Chapter~2]{Pit13}. The structures $\Eq$ and $\Ord$ admit
+    least supports \cite[Example~4.12]{BKL14}. Section~9.1
+    of~\cite{BKL14} gives a criterion for least supports and an
+    example of a group action without least supports.
+
+    \Cref{defn:least-supports} is a special case of this notion: the
+    classes of $\sim$ form a set with an action of $\Aut(\A)$. The
+    two notions are in fact the same. Let $x \in X$ have a finite
+    support $S$, let $\tuple{c}$ be a tuple of the elements of $S$,
+    and let $O$ be the orbit of $\tuple{c}$. Put
+    $\pi(\tuple{c}) \sim \pi'(\tuple{c})$ if $\pi(x) = \pi'(x)$. This
+    defines an invariant equivalence relation on $O$, and the class of
+    $\tuple{c}$ has the same supports as $x$. So $\A$ has least
+    supports if and only if $\A$ admits least supports. Also, $\A$ has
+    least supports up to length $d$ if and only if every element that
+    has a support with at most $d$ elements has a least support.
+  \item \emph{Weak elimination of imaginaries.} This notion is from
+    model theory. Elimination of imaginaries is due to
+    Poizat~\cite{Poi83}. A structure has \emph{weak elimination of
+    imaginaries} if every imaginary element $e$ is definable from a
+    finite tuple of elements that is algebraic over $e$. For an
+    oligomorphic structure $\A$, this property has a form in terms of
+    automorphisms (see \cite[Section~5]{Tsa12}): every class $C$ as
+    in \cref{defn:least-supports} has a finite support $S$ such that
+    $\pi(S) = S$ for every $\pi \in \Aut(\A)$ with $\pi(C) = C$. In
+    this form, we have the following implications.
+    \begin{enumerate}[label=(\alph*)]
+    \item Least supports imply weak elimination of imaginaries. Let
+      $S$ be the least support of $C$, and let $\pi(C) = C$. By
+      \cref{rmk:supports}, $\pi(S)$ supports $\pi(C) = C$. So
+      $S \subseteq \pi(S)$, and thus $\pi(S) = S$.
+    \item Weak elimination of imaginaries and no algebraicity imply
+      least supports. Let $S$ be as above, and let $T$ be a finite set
+      that supports $C$. Every $\pi \in \Aut(\A)$ that fixes every
+      element of $T$ satisfies $\pi(C) = C$, and so $\pi(S) = S$. So
+      every element of $S$ has only finitely many images under these
+      automorphisms. Since $\A$ has no algebraicity, $S \subseteq T$.
+      So $S$ is the least support of $C$.
+    \end{enumerate}
+    So, for a homogeneous structure with no algebraicity, least
+    supports and weak elimination of imaginaries are the same
+    property. Least supports alone do not imply no algebraicity. For
+    example, let $\A$ be the expansion of $\Ord$ by the unary relations
+    $\{a \mid a < 0\}$, $\{0\}$ and $\{a \mid a > 0\}$. Then $\A$ is
+    homogeneous, and its automorphisms are the automorphisms of $\Ord$
+    that fix $0$. So $\A$ has algebraicity. But $\A$ admits least
+    supports: the criterion of \cite[Fact~9.2]{BKL14} for $\A$ follows
+    from the same criterion for $\Ord$, applied to sets that contain
+    $0$.
+  \item \emph{Coordinate equivalences and primitivity.} Suppose that
+    one of the relations of $\A$ is a linear order and that $\A$ has
+    no algebraicity. By \cref{lem:least-supports-coordinates}, $\A$
+    has least supports up to length $d$ if and only if $\A$ has only
+    coordinate equivalences up to length $d$. By~(2), $\A$ has only
+    coordinate equivalences up to every length if and only if $\A$
+    has weak elimination of imaginaries.
+
+    For $d = 1$, the condition of
+    \cref{defn:coordinate-equivalences} says that every invariant
+    equivalence relation on an orbit of elements is equality or has
+    one class. So $\Aut(\A)$ acts primitively on each orbit of
+    elements (cf.\ \cite{Cam99}). If $\A$ is the orbit of each of its
+    elements, then this is primitivity in the usual sense. In general
+    it is weaker. For example, let $U \subseteq \mathbb Q$ be a set
+    such that $U$ and $\mathbb Q \setminus U$ are dense, and let
+    $\A = (\mathbb Q, <, U)$. Then $\A$ is homogeneous, and its
+    orbits of elements are $U$ and
+    $\mathbb Q \setminus U$. On each orbit, the argument of
+    \cref{eg:least-supports} shows that every invariant equivalence
+    relation is equality or has one class. But $\Aut(\A)$ is not
+    transitive on $\mathbb Q$, so it is not primitive. For
+    $m \geq 2$, the group $\Aut(\A)$ is never primitive on an orbit
+    $O$ of tuples with $m$ increasing entries: the relation
+    ``$\{1\}$-equal'' is an invariant equivalence relation on $O$ that
+    is not equality and has more than one class.
+
+    \Cref{lem:least-supports-coordinates} needs the linear order. The
+    structure $\Eq$ has least supports. But on the orbit of $(1, 2)$
+    in $\Eq$, the relation ``$\{a_1, a_2\} = \{b_1, b_2\}$'' is an
+    invariant equivalence relation that is not ``$J$-equal'' for any
+    $J$.
+  \end{enumerate}
+\end{notes}
 
 \chapter{Vector spaces}
 
@@ -776,17 +1141,16 @@
   definitions of this chapter are from~\cite{YBK26}.
 \end{conv}
 
-\begin{defn}[{\cite[Definition~4.1 and Remark~8.13]{YBK26}}]\label{defn:lin}
-  Let $X$ be a set, and let $I$ be a finite set. We denote by $\F^I$
-  the vector space of all functions from $I$ to $\F$. We denote by
-  $\Lin_{\F^I} X$ the set of all functions
-  \mbox{$v \colon X \to \F^I$} such that $v(x) \neq 0$ for only
-  finitely many $x \in X$. With pointwise addition and pointwise
-  multiplication by elements of $\F$, the set $\Lin_{\F^I} X$ is a
-  vector space over $\F$. In the same way, we define the vector space
-  $\Lin_\F X$ of functions from $X$ to $\F$. For $v \in \Lin_\F X$ and
-  $x \in X$, the element $v(x) \in \F$ is the \emph{coefficient} of
-  $x$ in $v$.
+\begin{defn}[{\cite[Definition~4.1]{YBK26}; cf.\ \cite[Section~6.2]{Pon26}}]\label{defn:lin}
+  Let $X$ be a set. We denote by $\Lin_\F X$ the set of all functions
+  \mbox{$v \colon X \to \F$} such that $v(x) \neq 0$ for only finitely
+  many $x \in X$. With pointwise addition and pointwise multiplication
+  by elements of $\F$, the set $\Lin_\F X$ is a vector space over
+  $\F$. For $v \in \Lin_\F X$ and $x \in X$, the element
+  $v(x) \in \F$ is the \emph{coefficient} of $x$ in $v$. Let $I$ be a
+  finite set. We denote by $\F^I$ the vector space of all functions
+  from $I$ to $\F$, and by $\F^I \otimes \Lin_\F X$ the tensor product
+  of $\F^I$ and $\Lin_\F X$ over $\F$.
 \end{defn}
 
 \begin{conv}\label{conv:formal-sums}
@@ -805,26 +1169,49 @@
   $-2$.
 \end{eg}
 
+\begin{rmk}\label{rmk:tensor}
+  Let $X$ be a set, and let $I$ be a finite set. By
+  \cref{conv:formal-sums}, the elements of $X$ form a basis of
+  $\Lin_\F X$. So every element of $\F^I \otimes \Lin_\F X$ is equal
+  to $\sum_{x \in X} \lambda_x \otimes x$ for unique elements
+  $\lambda_x \in \F^I$, and only finitely many of them are not $0$.
+  Hence we can view an element of $\F^I \otimes \Lin_\F X$ as a
+  function from $X$ to $\F^I$ that is $0$ at all but finitely many
+  elements of $X$. This is the space $\Lin_{\F^I} X$
+  of~\cite[Remark~8.13]{YBK26}. In \cite[Section~6.2]{Pon26}, such a
+  space is written as $E_O \otimes_\F \F[O]$, for an orbit $O$ and a
+  finite-dimensional vector space $E_O$.
+\end{rmk}
+
 \begin{defn}[{\cite[Sections~2 and~4]{YBK26}}]\label{defn:equivariant}
   Let $d \in \{0, 1, \dots\}$. A set $X \subseteq \A^d$ is
   \emph{equivariant} if $\pi(\tuple{a}) \in X$ for every
   $\pi \in \Aut(\A)$ and every $\tuple{a} \in X$. Let
   $X \subseteq \A^d$ be an equivariant set, and let $V$ be
-  $\Lin_\F X$ or $\Lin_{\F^I} X$ for a finite set $I$. For
-  $\pi \in \Aut(\A)$ and $v \in V$, we define $\pi(v) \in V$ by
+  $\Lin_\F X$ or $\F^I \otimes \Lin_\F X$ for a finite set $I$. For
+  $\pi \in \Aut(\A)$ and $v \in \Lin_\F X$, we define
+  $\pi(v) \in \Lin_\F X$ by
   \[
     \pi(v)(\tuple{a}) = v(\pi^{-1}(\tuple{a}))
     \quad \text{for every } \tuple{a} \in X.
   \]
-  For $V = \Lin_\F X$, this means that
+  This means that
   $\pi(\sum_i \lambda_i \cdot \tuple{a}_i) =
-  \sum_i \lambda_i \cdot \pi(\tuple{a}_i)$.
+  \sum_i \lambda_i \cdot \pi(\tuple{a}_i)$. The map
+  $v \mapsto \pi(v)$ is linear. For $v \in \F^I \otimes \Lin_\F X$, we
+  define $\pi(v)$ by the linear map $\mathrm{id} \otimes \pi$, i.e.,
+  \[
+    \pi\Bigl(\sum_i \mu_i \otimes v_i\Bigr) =
+    \sum_i \mu_i \otimes \pi(v_i)
+    \quad \text{for } \mu_i \in \F^I \text{ and }
+    v_i \in \Lin_\F X.
+  \]
   \begin{enumerate}[label=(\arabic*)]
   \item An \emph{equivariant subspace} of $V$ is a linear subspace
     $W \subseteq V$ such that $\pi(w) \in W$ for every
     $\pi \in \Aut(\A)$ and every $w \in W$.
   \item Let $Y \subseteq \A^{d'}$ be an equivariant set, and let $V'$
-    be $\Lin_\F Y$ or $\Lin_{\F^J} Y$ for a finite set $J$. An
+    be $\Lin_\F Y$ or $\F^J \otimes \Lin_\F Y$ for a finite set $J$. An
     \emph{equivariant linear map} from $V$ to $V'$ is a linear map $f$
     such that $f(\pi(v)) = \pi(f(v))$ for every $\pi \in \Aut(\A)$ and
     every $v \in V$.
@@ -925,55 +1312,10 @@
   $\tuple{a} \circ \iota_1 = a$ and $v(\tuple{a}) \neq 0$.
 \end{eg}
 
-\begin{defn}\label{defn:primitive-on-tuples}
-  Let $m \in \{0, 1, \dots\}$, and let $O$ be the orbit of a tuple in
-  $\binom{\A}{m}$.
-  \begin{enumerate}[label=(\arabic*)]
-  \item Let $J \subseteq \{1, \dots, m\}$. Two tuples
-    $\tuple{a}, \tuple{b} \in O$ are \emph{$J$-equal} if $a_j = b_j$
-    for every $j \in J$.
-  \item An equivalence relation $\sim$ on $O$ is \emph{invariant} if
-    $\pi(\tuple{a}) \sim \pi(\tuple{b})$ for every $\pi \in \Aut(\A)$
-    and all $\tuple{a}, \tuple{b} \in O$ with
-    $\tuple{a} \sim \tuple{b}$.
-  \end{enumerate}
-  Let $d \in \{0, 1, \dots\}$. The structure $\A$ is \emph{primitive on
-  tuples up to length $d$} if the following holds for every
-  $m \in \{0, \dots, d\}$ and every orbit $O$ of a tuple in
-  $\binom{\A}{m}$: for every invariant equivalence relation $\sim$ on
-  $O$, there is a set $J \subseteq \{1, \dots, m\}$ such that two
-  tuples in $O$ are equivalent with respect to $\sim$ if and only if
-  they are $J$-equal.
-\end{defn}
-
-\begin{eg}\label{eg:primitive-on-tuples}
-  Let $O$ be the orbit of a tuple in $\binom{\A}{m}$, and let
-  $J \subseteq \{1, \dots, m\}$. The relation ``$J$-equal'' is an
-  invariant equivalence relation on $O$. For \mbox{$J = \emptyset$},
-  all tuples in $O$ are $J$-equal. For
-  \mbox{$J = \{1, \dots, m\}$}, two tuples in $O$ are $J$-equal only
-  if they are equal.
-  \begin{enumerate}[label=(\arabic*)]
-  \item The structure $\Ord$ (cf.\ \cref{eg:structures}) is primitive
-    on tuples up to length $1$. To see this, let $\sim$ be an invariant
-    equivalence relation on $\mathbb Q$ that is not equality. Then
-    there are $a < b$ in $\mathbb Q$ with $a \sim b$. For all
-    $a' < b'$ in $\mathbb Q$, some automorphism maps $a$ to $a'$ and
-    $b$ to $b'$ (cf.\ \cref{eg:orbits}). So $a' \sim b'$. Hence all
-    elements of $\mathbb Q$ are equivalent.
-  \item The structure $(\mathbb Q, E, <)$ of
-    entry~\ref{row:ordered-equivalence} of \cref{tab:list} is not
-    primitive on tuples up to length $1$. The relation $E$ is an
-    invariant equivalence relation on $\binom{\A}{1}$. It has at least
-    two classes, and its classes are infinite. So it is not the
-    relation ``$J$-equal'' for $J = \emptyset$ or $J = \{1\}$.
-  \end{enumerate}
-\end{eg}
-
 \begin{conj}[cf.\ {\cite[Theorem~8.14]{YBK26}}]\label{conj:local-coefficients}
   Let $d \in \{0, 1, \dots\}$. Suppose that $\A$ has no algebraicity
-  and that $\A$ is primitive on tuples up to length $d$ (cf.\
-  \cref{defn:primitive-on-tuples}). Let
+  and that $\A$ has least supports up to length $d$ (cf.\
+  \cref{defn:least-supports}). Let
   $W \subseteq \Lin_\F \binom{\A}{d}$ be an equivariant subspace. Then
   $W$ is the set of all $v \in \Lin_\F \binom{\A}{d}$ such that
   \[
@@ -986,6 +1328,16 @@
     w \in W,\ \tuple{c} \in Q \,\} \subseteq \F^{I_d(Q)}.
   \]
 \end{conj}
+
+\begin{rmk}\label{rmk:conj-hypothesis}
+  By \cref{conv:linear-order} and
+  \cref{lem:least-supports-coordinates}, the hypothesis on least
+  supports in \cref{conj:local-coefficients} holds if and only if
+  $\A$ has only coordinate equivalences up to length $d$ (cf.\
+  \cref{defn:coordinate-equivalences}). It holds for every $d$ if and
+  only if $\A$ has weak elimination of imaginaries (cf.\
+  \cref{notes:least-supports}).
+\end{rmk}
 
 \begin{rmk}\label{rmk:conj-known}
   The conclusion of \cref{conj:local-coefficients} holds for every $d$
@@ -1026,9 +1378,9 @@
   for $d = 1$ and for the structure $\A = (\mathbb Q, E, <)$ of
   entry~\ref{row:ordered-equivalence} of \cref{tab:list}, for every
   $n$ with \mbox{$2 \leq n \leq \omega$}. This structure has no
-  algebraicity, and it is not primitive on tuples up to length $1$
-  (cf.\ \cref{eg:primitive-on-tuples}). So the conjecture needs the
-  hypothesis on primitivity. Let $W \subseteq \Lin_\F \A$ be the set
+  algebraicity, and it does not have least supports up to length $1$
+  (cf.\ \cref{eg:least-supports}). So the conjecture needs the
+  hypothesis on least supports. Let $W \subseteq \Lin_\F \A$ be the set
   of all vectors $v$ such that
   \[
     \sum_{a \in C} v(a) = 0
@@ -1083,8 +1435,9 @@
   \cref{conv:linear-order} and with the equivalence relations in the
   right column of the table. So the conclusion of
   \cref{conj:local-coefficients} also fails for these two structures
-  and $d = 1$. By property~(2), a structure with these properties is
-  not primitive on tuples up to length $1$.
+  and $d = 1$. By the argument of \cref{eg:least-supports}, a
+  structure with these properties does not have least supports up
+  to length $1$.
 \end{rmk}
 
 \begin{defn}\label{defn:instance}
@@ -1166,9 +1519,12 @@
   \cite[Section~2]{JLNW14}. It does not hold for
   entry~\ref{row:ordered-equivalence} with $n = \omega$, by
   \cite[Theorem~6.4]{KPT05}. \Cref{tab:experiment} gives the results
-  of the program. The program also tests whether a structure is
-  primitive on tuples up to length $m$ (cf.\
-  \cref{defn:primitive-on-tuples}). This test is a finite
+  of the program. The program also tests whether a structure has
+  only coordinate equivalences up to length $m$ (cf.\
+  \cref{defn:coordinate-equivalences}). By
+  \cref{lem:least-supports-coordinates}, this is the same as least
+  supports up to length $m$ for the structures of
+  \cref{tab:experiment}, which have no algebraicity. This test is a finite
   computation: an invariant equivalence relation on an orbit $O$ is a
   union of orbits of pairs of tuples in $O$, and there are finitely
   many such orbits by \cref{thm:homogeneous-oligomorphic}.
@@ -1211,7 +1567,7 @@
     & 1 & 4 & 4 & 0 & 0 & 0 \\ \cline{3-8}
     & hypergraph with one & 2 & 2224 & 1140 & 1084 & 0 & 0 \\ \cline{3-8}
     & relation of arity $3$ & 3 & 3680 & 2507 & 1164 & 0 & 9 \\ \hline
-    \multicolumn{8}{|l|}{\textbf{Not primitive on tuples up to
+    \multicolumn{8}{|l|}{\textbf{No least supports up to
       length $1$} (\cref{eg:counterexample})} \\ \hline
     \ref{row:ordered-equivalence} & the structure $(\mathbb Q, E, <)$
     & 1 & 40 & 32 & 0 & 8 & 0 \\ \cline{3-8}
@@ -1229,16 +1585,19 @@
   following results.
   \begin{enumerate}[label=(\arabic*)]
   \item The seven structures in the first two parts of
-    \cref{tab:experiment} are primitive on tuples up to length $2$.
-    The structures of entries~\ref{row:ord} and~\ref{row:permutation}
-    are primitive on tuples up to length $3$. For the other five
+    \cref{tab:experiment} have only coordinate equivalences up to
+    length $2$. So they have least supports up to length $2$, by
+    \cref{lem:least-supports-coordinates}. In the same way, the
+    structures of entries~\ref{row:ord} and~\ref{row:permutation}
+    have least supports up to length $3$. For the other five
     structures, the test for length $3$ has not been done.
   \item For these seven structures, no instance has the result ``not
     exact''.
   \item For entry~\ref{row:ordered-hypergraph} and $d = 3$, nine
     instances are undecided.
-  \item The structure of entry~\ref{row:ordered-equivalence} is not
-    primitive on tuples up to length $1$. The program found instances
+  \item The structure of entry~\ref{row:ordered-equivalence} does not
+    have least supports up to length $1$ (cf.\
+    \cref{eg:least-supports}). The program found instances
     that are not exact, for $d = 1$ and for $d = 2$. One of them is
     the instance of \cref{eg:instance}. The hypothesis of
     \cite[Theorem~2.8]{Eva26} does not hold for this entry (cf.\
@@ -1296,6 +1655,12 @@
   \newblock \emph{Logical Methods in Computer Science}, 10(3:4):1--44,
   2014.
 
+\bibitem{Cam99}
+  P.~J. Cameron.
+  \newblock \emph{Permutation Groups}.
+  \newblock London Mathematical Society Student Texts~45. Cambridge
+  University Press, 1999.
+
 \bibitem{Cam03}
   P.~J. Cameron.
   \newblock Homogeneous permutations.
@@ -1325,6 +1690,11 @@
   nombres rationnels.
   \newblock \emph{Comptes Rendus de l'Acad\'emie des Sciences de
   Paris}, 237:540--542, 1953.
+
+\bibitem{GP02}
+  M.~J. Gabbay and A.~M. Pitts.
+  \newblock A new approach to abstract syntax with variable binding.
+  \newblock \emph{Formal Aspects of Computing}, 13:341--363, 2002.
 
 \bibitem{Hen71}
   C.~W. Henson.
@@ -1362,10 +1732,34 @@
   \newblock \emph{Transactions of the American Mathematical Society},
   262:51--94, 1980.
 
+\bibitem{Pit13}
+  A.~M. Pitts.
+  \newblock \emph{Nominal Sets: Names and Symmetry in Computer
+  Science}.
+  \newblock Cambridge Tracts in Theoretical Computer Science~57.
+  Cambridge University Press, 2013.
+
+\bibitem{Poi83}
+  B.~Poizat.
+  \newblock Une th\'eorie de Galois imaginaire.
+  \newblock \emph{Journal of Symbolic Logic}, 48(4):1151--1170, 1983.
+
+\bibitem{Pon26}
+  A.~Pongr\'acz.
+  \newblock Finite-length permutation modules for free-amalgamation
+  structures of arbitrary arity.
+  \newblock hexagon:2611.00356, 2026.
+
 \bibitem{Sch79}
   J.~H. Schmerl.
   \newblock Countable homogeneous partially ordered sets.
   \newblock \emph{Algebra Universalis}, 9:317--321, 1979.
+
+\bibitem{Tsa12}
+  T.~Tsankov.
+  \newblock Unitary representations of oligomorphic groups.
+  \newblock \emph{Geometric and Functional Analysis}, 22, 2012.
+  \newblock arXiv:1101.2194.
 
 \bibitem{YBK26}
   J.~Yang, M.~Boja\'nczyk, and B.~Klin.
