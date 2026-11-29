@@ -24,9 +24,10 @@
 //!   gap2_slice e3 THEORY FIELD
 //!       the example with d = 3 of the report
 //!   gap2_slice scan THEORY FIELD [BUDGET]
-//!       all squares on four points p_0 < p_1 < z < z' (d = 2); BUDGET is the
-//!       number of windows with two more points that the search may visit
-//!       (default 0: only windows with at most one more point)
+//!       all squares on four points p_0 < p_1 < z < z' (d = 2); the search
+//!       over the windows with at most one more point is complete; BUDGET is
+//!       the number of random windows with two more points that the search
+//!       visits after that (default 0: none; the seed is fixed)
 //!   gap2_slice mainstep THEORY D FIELD N [MAX_S] [EXTRA]
 //!       certificates for the main step: for each orbit Q of d-tuples and
 //!       each structure S with N points (a sample of MAX_S), the dimension of
@@ -328,6 +329,12 @@ fn certified<F : Field>(u : &Structure, s_points : &[usize], generators : &[Gene
     span(&trace, width).contains(&coordinates(v, s_points, d))
 }
 
+/// The number of translates of the generators inside the structure `u`. For
+/// cog types this is the number of the 2d-sets of `u` that induce a cog type.
+fn translates<F : Field>(u : &Structure, generators : &[Generator<F>]) -> usize {
+    generators.iter().map(|g| embeddings(u, &g.support).len()).sum()
+}
+
 /// As `certified`, for the translates that satisfy `keep`. The argument of
 /// `keep` is the embedding: the images of the points 0, ..., 2d - 1.
 fn certified_where<F : Field>(u : &Structure, generators : &[Generator<F>], d : usize, v : &Vector<F>, keep : &dyn Fn(&[usize]) -> bool) -> bool {
@@ -380,14 +387,16 @@ enum Smallest {
     /// complete.
     NoneUpTo(usize),
     /// No window with at most this number of more points (complete search),
-    /// and none among the given number of windows with one point more.
+    /// and none among the given number of random windows with one point more.
     NoneInBudget(usize, usize),
 }
 
 /// The smallest number k such that `v` is a combination of translates of the
 /// generators inside a window with k more points. The search is complete for
-/// k = 0 and k = 1. For k = 2 it visits the windows in the order of
-/// `extensions` and stops after `budget` windows.
+/// k = 0 and k = 1. For k = 2 it visits `budget` random windows (the seed is
+/// fixed, so the result can be repeated). A window that is found is a
+/// certificate; the number 2 is then the smallest number, because the search
+/// for k = 0 and k = 1 is complete.
 fn smallest_window<F : Field>(theory : &dyn Theory, s : &Structure, generators : &[Generator<F>], d : usize, v : &Vector<F>, budget : usize) -> Smallest {
     let all : Vec<usize> = (0..s.size()).collect();
     if certified(s, &all, generators, d, v) {
@@ -402,19 +411,14 @@ fn smallest_window<F : Field>(theory : &dyn Theory, s : &Structure, generators :
     if budget == 0 {
         return Smallest::NoneUpTo(1);
     }
-    let mut visited = 0;
-    for (u, s_points) in &level {
-        for (w, points) in one_more_point(theory, u, s_points) {
-            if certified(&w, &points, generators, d, &moved(v, &points)) {
-                return Smallest::Found(2, w, points);
-            }
-            visited += 1;
-            if visited >= budget {
-                return Smallest::NoneInBudget(1, visited);
-            }
+    let mut rng = Rng::new(5);
+    for _ in 0..budget {
+        let (w, points) = random_more_points(theory, s, &all, 2, &mut rng);
+        if w.size() == s.size() + 2 && certified(&w, &points, generators, d, &moved(v, &points)) {
+            return Smallest::Found(2, w, points);
         }
     }
-    Smallest::NoneUpTo(2)
+    Smallest::NoneInBudget(1, budget)
 }
 
 /// A random window that extends (u, s_points) by `extra` points.
@@ -482,9 +486,14 @@ fn e2<F : Field>(theory : &dyn Theory) {
     // The square alone.
     let s4 = x.induced(&[0, 1, 2, 3]);
     let all : Vec<usize> = (0..4).collect();
+    // A vector with the support {a_1, b_1} x {a_2, b_2} is a cog, or the
+    // negative of a cog, if and only if the structure on the four points is a
+    // cog type.
+    println!("v is a cog of the pair ((p0, z), (p1, y)): {} | v' is a cog of the pair ((p0, z'), (p1, y)): {}", cog_of_pair::<F>(&x, &[0, 2], &[1, 4]).is_some(), cog_of_pair::<F>(&x, &[0, 3], &[1, 4]).is_some());
     println!("u is a cog of the pair ((p0, z), (p1, z')): {}", cog_of_pair::<F>(&x, &[0, 2], &[1, 3]).is_some());
     println!("u is a combination of cogs inside {{p0, p1, z, z'}}: {}", certified(&s4, &all, &generators, d, &u));
     println!("u is a combination of cogs inside X: {}", certified(&x, &all, &generators, d, &u));
+    println!("number of cogs inside X (sets of four points that induce a cog type): {}", translates(&x, &generators));
     // The window with the point z1 between z and z'.
     let w = build(theory, 6, &[[1, 2, 4], [0, 2, 5], [0, 4, 5]], None);
     let wnames = ["p0", "p1", "z", "z1", "z'", "y"];
@@ -499,6 +508,19 @@ fn e2<F : Field>(theory : &dyn Theory) {
         println!("u = c1 + c2: {}", plus(&c1, &c2) == uw);
     }
     println!("u is a combination of cogs inside the window (linear algebra): {}", certified(&w, &[0, 1, 2, 4], &generators, d, &uw));
+    // The point z1 at each of the three places above p1, in no hyperedge.
+    for (place, text) in [(2, "p1 < z1 < z"), (3, "z < z1 < z'"), (4, "z' < z1")] {
+        // The points p0, p1, z, z' of the window on five points.
+        let at : Vec<usize> = (0..4).map(|p| if p >= place { p + 1 } else { p }).collect();
+        let w = build(theory, 5, &[[at[1], at[2], at[3]]], None);
+        let c1 = cog_of_pair::<F>(&w, &[at[0], at[2]], &[at[1], place]);
+        let c2 = cog_of_pair::<F>(&w, &[at[0], place], &[at[1], at[3]]);
+        let good = match (c1, c2) {
+            (Some(c1), Some(c2)) => plus(&c1, &c2) == moved(&u, &at),
+            _ => false,
+        };
+        println!("z1 in no hyperedge, {text}: u = cog((p0, z), (p1, z1)) + cog((p0, z1), (p1, z')): {good}");
+    }
     match smallest_window(theory, &s4, &generators, d, &u, 0) {
         Smallest::Found(k, _, _) => println!("smallest number of more points for a combination of cogs (complete search): {k}"),
         _ => println!("no window with at most one more point"),
@@ -581,6 +603,8 @@ fn e3<F : Field>(theory : &dyn Theory) {
     let all : Vec<usize> = (0..6).collect();
     println!("u is a cog of the pair ((p0, q0, z), (p1, q1, z')): {}", cog_of_pair::<F>(&x, &[0, 2, 4], &[1, 3, 5]).is_some());
     println!("u is a combination of cogs inside {{p0, p1, q0, q1, z, z'}}: {}", certified(&s6, &all, &generators, d, &u));
+    println!("u is a combination of cogs inside X: {}", certified(&x, &all, &generators, d, &u));
+    println!("number of cogs inside X (sets of six points that induce a cog type): {}", translates(&x, &generators));
     // The window with the point z1 between z and z'.
     let w = build(theory, 8, &[[1, 4, 6], [0, 4, 7], [0, 6, 7]], None);
     let wnames = ["p0", "p1", "q0", "q1", "z", "z1", "z'", "y"];
@@ -597,6 +621,22 @@ fn e3<F : Field>(theory : &dyn Theory) {
     }
     let w7 = w.induced(&[0, 1, 2, 3, 4, 5, 6]);
     println!("u is a combination of cogs inside the window without y (linear algebra): {}", certified(&w7, &s_points, &generators, d, &uw));
+    // The point z1 at each of the three places above q1, in no hyperedge.
+    for (place, text) in [(4, "q1 < z1 < z"), (5, "z < z1 < z'"), (6, "z' < z1")] {
+        // The points p0, p1, q0, q1, z, z' of the window on seven points.
+        let at : Vec<usize> = (0..6).map(|p| if p >= place { p + 1 } else { p }).collect();
+        let w = build(theory, 7, &[[at[1], at[4], at[5]]], None);
+        let c1 = cog_of_pair::<F>(&w, &[at[0], at[2], at[4]], &[at[1], at[3], place]);
+        let c2 = cog_of_pair::<F>(&w, &[at[0], at[2], place], &[at[1], at[3], at[5]]);
+        let good = match (c1, c2) {
+            (Some(c1), Some(c2)) => plus(&c1, &c2) == moved(&u, &at),
+            _ => false,
+        };
+        println!("z1 in no hyperedge, {text}: u = cog((p0, q0, z), (p1, q1, z1)) + cog((p0, q0, z1), (p1, q1, z')): {good}");
+    }
+    // Only the window with no more point is searched completely. A complete
+    // search over the 7 * 2^15 windows of the ordered hypergraph with one
+    // more point does not end within 300 seconds with two threads.
     special(theory, &s6, &generators, d, &u, 4, 0, &[(1, 1500), (2, 500)]);
 }
 
@@ -655,8 +695,7 @@ fn scan<F : Field>(theory : &dyn Theory, budget : usize) {
         let text = match k {
             0..=2 => k.to_string(),
             11 => "more than 1 (windows with 2 more points not searched)".to_string(),
-            12 => "more than 2".to_string(),
-            _ => format!("more than 1; none among the first {budget} windows with 2 more points"),
+            _ => format!("more than 1; none among {budget} random windows with 2 more points"),
         };
         println!("| {condition} | {uniform} | {text} | {by_special} | {count} |");
     }
@@ -725,7 +764,7 @@ fn mainstep<F : Field>(theory : &dyn Theory, d : usize, n : usize, max_s : usize
 
 fn main() {
     let arguments : Vec<String> = std::env::args().skip(1).collect();
-    let usage = "usage: gap2_slice check PART [SIZE] | e2 THEORY FIELD | e3 THEORY FIELD | scan THEORY FIELD | mainstep THEORY D FIELD N [MAX_S] [EXTRA]";
+    let usage = "usage: gap2_slice check PART [SIZE] | e2 THEORY FIELD | e3 THEORY FIELD | scan THEORY FIELD [BUDGET] | mainstep THEORY D FIELD N [MAX_S] [EXTRA]";
     let number = |i : usize, default : usize| -> usize { arguments.get(i).and_then(|x| x.parse().ok()).unwrap_or(default) };
     match arguments.first().map(|x| x.as_str()) {
         Some("check") if arguments.len() >= 2 => check(&arguments[1], number(2, 2)),

@@ -26,9 +26,19 @@
 //!       graphs); E = 0 (default) uses the cogs for all choices of the
 //!       distances of a_i and b_i in {1, 2}; E = 1 or 2 uses one cog
 //!   gap1_metric stages TRIALS [SEED] [CLIQUE]
-//!       a simulation of the stages 0 to 4 of the proof of the report on
-//!       random data: every new point must give a metric space, and at the
-//!       end all atoms at one position must have the same type over T
+//!       a simulation of the stages 0 to 4 of the second proof of the report
+//!       (Proposition 3.8) on random data: every new point must give a
+//!       metric space, and at the end all atoms at one position must have
+//!       the same type over T
+//!   gap1_metric merge TRIALS [SEED] [CLIQUE]
+//!       a simulation of the proof of Theorem 3.6 of the report on random
+//!       data: two rounds of slice replacements and the point z* of the
+//!       merging; every new point must give a metric space
+//!   gap1_metric proof2 FIELD N COUNT KIND [SEED]
+//!       the main step for d = 2 by certificates only: for every orbit Q of
+//!       pairs and every test structure S (chosen as in `run`), the window
+//!       that the proof of Theorem 3.6 builds, and the combinations of
+//!       translates of one cog inside this window
 //!
 //! FIELD: 2 | 3 | q.  CLIQUE: 0 (no condition) or n >= 3.
 
@@ -435,6 +445,21 @@ fn octagon<F : Field>() {
         let certified = window_trace(&window, &s_points, &generators, 2);
         let found = span(&certified, pairs.len()).contains(&v8);
         println!("  window with 13 points (E_0, ..., E_3 and y): combinations of cogs with support in S: dimension {} | v_8 is such a combination: {found}", certified.len());
+        // The second window with 13 points: E'_i has the distance 1 to
+        // c_(2i-1) and c_(2i+1) only, so it has the distance 2 to c_(2i);
+        // the point y has the distance 1 to E'_0, ..., E'_3.
+        let mut edges_b = cycle.clone();
+        for i in 0..4 {
+            edges_b.push((8 + i, (2 * i + 7) % 8));
+            edges_b.push((8 + i, 2 * i + 1));
+            edges_b.push((12, 8 + i));
+        }
+        let window_b = structure_of(&graph_metric(13, &edges_b), &window_order);
+        assert!(theory.admits(&window_b));
+        assert_eq!(window_b.induced(&s_points), s);
+        let certified_b = window_trace(&window_b, &s_points, &generators, 2);
+        let found_b = span(&certified_b, pairs.len()).contains(&v8);
+        println!("  second window with 13 points (E'_i has the distance 2 to c_(2i)): combinations of cogs with support in S: dimension {} | v_8 is such a combination: {found_b}", certified_b.len());
         // The exact test. For the one cog with distance 1 the search does
         // not end in the limits, so it is not run.
         if e == 1 {
@@ -860,9 +885,359 @@ fn stages(trials : usize, seed : u64, clique : Option<usize>) {
     println!("stages 0 to 4 | clique {clique:?} | trials {trials} | new points {created} | every new point gave a metric space of the age | at the end all atoms at one position had the same type over T: true");
 }
 
+/// The neutral distance next to `c`: 2 for 1 and 2, and 3 for 3 and 4.
+fn neutral(c : usize) -> usize {
+    c.clamp(2, 3)
+}
+
+/// One trial of the simulation of the proof of Theorem 3.6 of the report:
+/// two rounds of slice replacements, then one point z* for the merging at
+/// the last position. The data: a set S, an orbit Q of m-tuples, and a set
+/// of tuples of Q (the support of a vector). Two atoms are partners if they
+/// are entries of one tuple. The result is the number of new points.
+fn merge_trial(rng : &mut Rng, clique : Option<usize>) -> usize {
+    let mut world = World { table : Vec::new(), order : Vec::new(), alive : Vec::new(), clique };
+    // The set S.
+    let size_s = rng.below(4);
+    for _ in 0..size_s {
+        let row = world.random_row(&[], rng);
+        let place = rng.below(world.order.len() + 1);
+        world.add(&row, place, "S");
+    }
+    let s_points : Vec<usize> = (0..size_s).collect();
+    // The first tuple: m random points in increasing order. It gives Q.
+    let m = 2 + rng.below(3);
+    let mut first : Vec<usize> = Vec::new();
+    let mut lowest = 0;
+    for _ in 0..m {
+        let row = world.random_row(&[], rng);
+        let place = lowest + rng.below(world.order.len() + 1 - lowest);
+        first.push(world.add(&row, place, "first tuple"));
+        lowest = place + 1;
+    }
+    let q : Vec<Vec<usize>> = first.iter().map(|&x| first.iter().map(|&y| world.table[x][y]).collect()).collect();
+    let sigma : Vec<Vec<(usize, usize)>> = first.iter().map(|&x| s_points.iter().map(|&s| (s, world.table[x][s])).collect()).collect();
+    let cuts : Vec<usize> = first.iter().map(|&x| s_points.iter().filter(|&&s| world.below(s, x)).count()).collect();
+    // More tuples of Q: a tuple that exists, with new points at a random set
+    // of positions. A new point at position k is directly above or directly
+    // below the old entry, has the distances of Q to the other entries of
+    // the new tuple and to S, and random distances to all other points.
+    let mut tuples : Vec<Vec<usize>> = vec![first.clone()];
+    for _ in 0..(1 + rng.below(7)) {
+        let base = tuples[rng.below(tuples.len())].clone();
+        let mut renew : Vec<bool> = (0..m).map(|_| rng.below(2) == 0).collect();
+        if !renew.contains(&true) {
+            renew[rng.below(m)] = true;
+        }
+        let mut tuple = base.clone();
+        for k in 0..m {
+            if !renew[k] {
+                continue;
+            }
+            let mut fixed = sigma[k].clone();
+            for l in 0..m {
+                if l != k && (!renew[l] || l < k) {
+                    fixed.push((tuple[l], q[k][l]));
+                }
+            }
+            let row = world.random_row(&fixed, rng);
+            let place = world.rank(base[k]) + rng.below(2);
+            tuple[k] = world.add(&row, place, "atom");
+        }
+        tuples.push(tuple);
+    }
+    // The atoms with their positions. Every atom has one position.
+    let mut atoms : Vec<(usize, usize)> = Vec::new();
+    for tuple in &tuples {
+        for (k, &x) in tuple.iter().enumerate() {
+            if !atoms.contains(&(x, k)) {
+                assert!(atoms.iter().all(|&(y, _)| y != x));
+                atoms.push((x, k));
+            }
+        }
+    }
+    let partners = |tuples : &[Vec<usize>], x : usize, y : usize| tuples.iter().any(|t| t.contains(&x) && t.contains(&y));
+    // The tuples are increasing and lie in Q.
+    let in_q = |world : &World, tuples : &[Vec<usize>]| {
+        tuples.iter().all(|t| {
+            (0..m).all(|k| {
+                (0..k).all(|l| world.below(t[l], t[k]) && world.table[t[l]][t[k]] == q[l][k])
+                    && sigma[k].iter().all(|&(s, value)| world.table[t[k]][s] == value)
+                    && s_points.iter().filter(|&&s| world.below(s, t[k])).count() == cuts[k]
+            })
+        })
+    };
+    assert!(in_q(&world, &tuples));
+    let target = |k : usize, j : usize| if k == j { 2 } else { neutral(q[k][j]) };
+    let mut created = 0;
+    for round in 1..=2 {
+        // A random order of the atoms.
+        let mut turn : Vec<usize> = (0..atoms.len()).collect();
+        for i in (1..turn.len()).rev() {
+            turn.swap(i, rng.below(i + 1));
+        }
+        for &i in &turn {
+            let (y, k) = atoms[i];
+            // The new point: the distance 2 to y, the distances of y to S
+            // and to the partners of y, and a neutral distance to the other
+            // atoms.
+            let mut row = world.table[y].clone();
+            row[y] = 2;
+            for &(x, j) in &atoms {
+                if x != y && !partners(&tuples, x, y) {
+                    row[x] = if round == 1 { neutral(world.table[y][x]) } else { target(k, j) };
+                }
+            }
+            let place = world.rank(y) + 1;
+            let new = world.add(&row, place, if round == 1 { "round 1" } else { "round 2" });
+            world.alive[y] = false;
+            atoms[i].0 = new;
+            for tuple in tuples.iter_mut() {
+                for entry in tuple.iter_mut() {
+                    if *entry == y {
+                        *entry = new;
+                    }
+                }
+            }
+            created += 1;
+            assert!(in_q(&world, &tuples), "a tuple left the orbit Q");
+        }
+        // After round 1 the distances of atoms that are not partners are 2
+        // or 3. After round 2 they are the distances of the normal form.
+        for &(x, k) in &atoms {
+            for &(y, j) in &atoms {
+                if x != y && !partners(&tuples, x, y) {
+                    let value = world.table[x][y];
+                    if round == 1 {
+                        assert!((2..=3).contains(&value), "round 1: a distance is not neutral");
+                    } else {
+                        assert_eq!(value, target(k, j), "round 2: a distance is not the distance of the normal form");
+                    }
+                }
+            }
+        }
+    }
+    // The point z* for the merging at the last position: the distances of
+    // Q to S and to all atoms at the other positions, the distance 2 to all
+    // atoms at the last position; at the top of its cut of S.
+    let last = m - 1;
+    let mut row = vec![0; world.table.len()];
+    for &(s, value) in &sigma[last] {
+        row[s] = value;
+    }
+    for &(x, j) in &atoms {
+        row[x] = if j == last { 2 } else { q[j][last] };
+    }
+    let s_in_order : Vec<usize> = world.order.iter().copied().filter(|x| s_points.contains(x)).collect();
+    let place = if cuts[last] == size_s { world.order.len() } else { world.rank(s_in_order[cuts[last]]) };
+    let star = world.add(&row, place, "the point z*");
+    created += 1;
+    // The hypotheses of the merging lemma: z* has the type of z over S and
+    // over the partners of z, for every atom z at the last position.
+    assert_eq!(s_points.iter().filter(|&&s| world.below(s, star)).count(), cuts[last]);
+    for &(x, j) in &atoms {
+        if j != last {
+            assert!(world.below(x, star), "an atom at a lower position is above z*");
+            assert_eq!(world.table[x][star], q[j][last]);
+        } else {
+            assert_eq!(world.table[x][star], 2);
+        }
+    }
+    created
+}
+
+fn merge(trials : usize, seed : u64, clique : Option<usize>) {
+    let mut rng = Rng::new(seed);
+    let mut created = 0;
+    for _ in 0..trials {
+        created += merge_trial(&mut rng, clique);
+    }
+    println!("rounds 1 and 2 and the point z* | clique {clique:?} | trials {trials} | new points {created} | every new point gave a metric space of the age | after round 2 all atoms that are not partners had the distances of the normal form: true | the point z* existed: true");
+}
+
+/// A row for a new point of `world`: the values at `fixed` are given, and
+/// every other point gets the allowed value that is nearest to 2. The given
+/// values must be a Katetov function on their points.
+fn complete_row(world : &World, fixed : &[(usize, usize)]) -> Vec<usize> {
+    let n = world.table.len();
+    let mut row = vec![0; n];
+    let mut assigned : Vec<usize> = Vec::new();
+    for &(x, value) in fixed {
+        assert!(row[x] == 0 || row[x] == value, "two values for one point");
+        if row[x] == 0 {
+            row[x] = value;
+            assigned.push(x);
+        }
+    }
+    for x in 0..n {
+        if row[x] != 0 {
+            continue;
+        }
+        let (mut low, mut high) = (1, DELTA);
+        for &y in &assigned {
+            low = low.max(row[y].abs_diff(world.table[x][y]));
+            high = high.min(row[y] + world.table[x][y]);
+        }
+        assert!(low <= high, "no value for a point outside the given points");
+        row[x] = 2.clamp(low, high);
+        assigned.push(x);
+    }
+    row
+}
+
+/// The window of the proof of Theorem 3.6 of the report for m = 2, S empty
+/// and the orbit Q_r of the pairs with the distance r, for the structure
+/// `s`. The partners of a point x at position 1 are all points y of `s`
+/// above x with the distance r. The window contains `s` and:
+///   (a point of `s` at both positions is replaced at position 1 only)
+///   round 1: for every atom at position 1 a new atom with neutral distances
+///            to the atoms that are not its partners;
+///   round 2 (r = 1 only): for every atom at position 1 a new atom with the
+///            distance 2 to the other atoms at position 1;
+///   the point z* for the merging at position 2;
+///   for r >= 2: one more point for each replacement and one for the
+///   merging, at the distance 2 from all partners, so that the slice is a
+///   combination of cogs inside the window.
+/// The result is the window and the points of `s` in it. It is `None` if
+/// `s` has no pair of Q_r.
+fn proof_window(s : &Structure, r : usize) -> Option<(Structure, Vec<usize>)> {
+    let n = s.size();
+    let table : Vec<Vec<usize>> = (0..n).map(|a| (0..n).map(|b| distance(s, a, b)).collect()).collect();
+    let mut world = World { table, order : (0..n).collect(), alive : vec![true; n], clique : None };
+    // The atoms at position 1 with their partners, and the atoms at
+    // position 2. The points of `s` are numbered in the order.
+    let x1 : Vec<usize> = (0..n).filter(|&i| (i + 1..n).any(|j| world.table[i][j] == r)).collect();
+    let y2 : Vec<usize> = (0..n).filter(|&j| (0..j).any(|i| world.table[i][j] == r)).collect();
+    if x1.is_empty() {
+        return None;
+    }
+    let partners : Vec<Vec<usize>> = x1.iter().map(|&i| (i + 1..n).filter(|&j| world.table[i][j] == r).collect()).collect();
+    let mut current : Vec<usize> = x1.clone();
+    // One replacement of the atom number `index` at position 1. In round 1
+    // the new atom gets neutral distances to the atoms that are not its
+    // partners; in round 2 it gets the distance 2 to the other atoms at
+    // position 1 and keeps its other distances (Remark 3.7 of the report). A point
+    // of `s` that occurs at both positions is replaced at position 1 only;
+    // after round 1 every atom has one position.
+    let replace = |world : &mut World, current : &mut Vec<usize>, index : usize, round : usize| {
+        let y = current[index];
+        let mut fixed = vec![(y, 2)];
+        for &p in &partners[index] {
+            assert_eq!(world.table[y][p], r);
+            fixed.push((p, r));
+        }
+        for (other, &x) in current.iter().enumerate() {
+            if other != index && !partners[index].contains(&x) {
+                fixed.push((x, if round == 1 { neutral(world.table[y][x]) } else { 2 }));
+            }
+        }
+        for &j in &y2 {
+            if j != y && !partners[index].contains(&j) {
+                // Round 2 keeps the distance, which is neutral after round 1.
+                assert!(round == 1 || (2..=3).contains(&world.table[y][j]));
+                fixed.push((j, neutral(world.table[y][j])));
+            }
+        }
+        let row = complete_row(world, &fixed);
+        let place = world.rank(y) + 1;
+        let new = world.add(&row, place, "a replacement of the proof");
+        if r >= 2 {
+            // The point c: the distance r to y and to the new atom, the
+            // distance 2 to all partners; at the top of the order.
+            let mut fixed = vec![(y, r), (new, r)];
+            for &p in &partners[index] {
+                fixed.push((p, 2));
+            }
+            let row = complete_row(world, &fixed);
+            let top = world.order.len();
+            world.add(&row, top, "the point c of a replacement");
+        }
+        current[index] = new;
+    };
+    for index in 0..x1.len() {
+        replace(&mut world, &mut current, index, 1);
+    }
+    if r == 1 {
+        for index in 0..x1.len() {
+            replace(&mut world, &mut current, index, 2);
+        }
+    }
+    // The point z*: the distance r to all atoms at position 1, the distance
+    // 2 to all atoms at position 2; at the top of the order.
+    let mut fixed : Vec<(usize, usize)> = current.iter().map(|&x| (x, r)).collect();
+    fixed.extend(y2.iter().map(|&j| (j, 2)));
+    let row = complete_row(&world, &fixed);
+    let top = world.order.len();
+    let star = world.add(&row, top, "the point z*");
+    if r >= 2 {
+        // The point c*: the distance 2 to all atoms at position 1, the
+        // distance r to all atoms at position 2 and to z*; at the bottom.
+        let mut fixed : Vec<(usize, usize)> = current.iter().map(|&x| (x, 2)).collect();
+        fixed.extend(y2.iter().map(|&j| (j, r)));
+        fixed.push((star, r));
+        let row = complete_row(&world, &fixed);
+        world.add(&row, 0, "the point c*");
+    }
+    let window = structure_of(&world.table, &world.order);
+    let s_points : Vec<usize> = (0..n).map(|i| world.rank(i)).collect();
+    assert_eq!(window.induced(&s_points), *s);
+    Some((window, s_points))
+}
+
+/// The main step for m = 2 by the windows of the proof: for every orbit Q_r
+/// and every test structure S, the combinations of translates of one cog
+/// (four cogs for the distance 1) inside the window of the proof must contain
+/// all balanced vectors of S. This needs no assumption.
+fn proof2<F : Field>(n : usize, count : usize, kind : &str, seed : u64) {
+    let theory = Metric { clique : None };
+    let mut rng = Rng::new(seed);
+    let tests : Vec<Structure> = match kind {
+        "all" => sample(&types(&theory, n), count, &mut rng),
+        "uniform" => {
+            let empty = Structure::empty(&theory.arities());
+            (0..count).map(|_| random_window(&theory, &empty, n, &mut rng).0).collect()
+        }
+        "graph" => (0..count).map(|_| random_graph_structure(&theory, n, &mut rng)).collect(),
+        _ => panic!("KIND must be all, uniform or graph"),
+    };
+    println!("{} | d = 2 | {} | S: {} structures with {} points ({kind}, seed {seed}) | generators: the one cog with distance 2 between a_i and b_i (for the orbit with the distance 1: the four cogs) | windows of the proof of Theorem 3.6", theory.name(), F::field_name(), tests.len(), n);
+    println!("| orbit Q (distance) | instances | balanced space not zero | largest dimension | certificate by the window of the proof | not certified | largest window | seconds |");
+    println!("|---|---|---|---|---|---|---|---|");
+    let mut sum = (0, 0, 0, 0);
+    for q in types(&theory, 2) {
+        let start = Instant::now();
+        let r = distance(&q, 0, 1);
+        // For the distance 1 two partners of an atom can have the distance 1,
+        // so the cogs with the distance 1 between a_i and b_i are needed.
+        let generators = cogs::<F>(&theory, &q, if r == 1 { 0 } else { 2 });
+        let data = local_data(&generators, 2, true);
+        let results : Vec<(usize, usize, usize)> = tests
+            .par_iter()
+            .map(|s| {
+                let local = local_side(&data, s).len();
+                if local == 0 {
+                    return (0, 0, 0);
+                }
+                let (window, s_points) = proof_window(s, r).expect("a balanced vector needs a pair of the orbit");
+                assert!(theory.admits(&window));
+                let certified = window_trace(&window, &s_points, &generators, 2).len();
+                assert!(certified <= local);
+                (local, certified, window.size())
+            })
+            .collect();
+        let nonzero = results.iter().filter(|x| x.0 > 0).count();
+        let largest = results.iter().map(|x| x.0).max().unwrap_or(0);
+        let good = results.iter().filter(|x| x.0 > 0 && x.0 == x.1).count();
+        let size = results.iter().map(|x| x.2).max().unwrap_or(0);
+        println!("| {r} | {} | {nonzero} | {largest} | {good} | {} | {size} | {:.1} |", tests.len(), nonzero - good, start.elapsed().as_secs_f64());
+        sum = (sum.0 + tests.len(), sum.1 + nonzero, sum.2 + good, sum.3 + nonzero - good);
+    }
+    println!("total: instances {} | balanced space not zero {} | certificate by the window of the proof {} | not certified {}", sum.0, sum.1, sum.2, sum.3);
+}
+
 fn main() {
     let arguments : Vec<String> = std::env::args().skip(1).collect();
-    let usage = "usage: gap1_metric check [CLIQUE] | octagon FIELD | run D FIELD N COUNT KIND [SEED] [E] [CLIQUE] [LIMIT] | stages TRIALS [SEED] [CLIQUE]";
+    let usage = "usage: gap1_metric check [CLIQUE] | octagon FIELD | run D FIELD N COUNT KIND [SEED] [E] [CLIQUE] [LIMIT] | stages TRIALS [SEED] [CLIQUE] | merge TRIALS [SEED] [CLIQUE] | proof2 FIELD N COUNT KIND [SEED]";
     let clique_of = |x : Option<&String>| -> Option<usize> { x.map(|x| x.parse::<usize>().expect("CLIQUE")).filter(|&n| n >= 3) };
     match arguments.first().map(|s| s.as_str()) {
         Some("check") => check(clique_of(arguments.get(1))),
@@ -892,6 +1267,23 @@ fn main() {
             let trials : usize = arguments[1].parse().expect("TRIALS");
             let seed : u64 = arguments.get(2).map_or(1, |x| x.parse().expect("SEED"));
             stages(trials, seed, clique_of(arguments.get(3)));
+        }
+        Some("proof2") if arguments.len() >= 5 => {
+            let n : usize = arguments[2].parse().expect("N");
+            let count : usize = arguments[3].parse().expect("COUNT");
+            let kind = arguments[4].as_str();
+            let seed : u64 = arguments.get(5).map_or(1, |x| x.parse().expect("SEED"));
+            match arguments[1].as_str() {
+                "2" => proof2::<F2>(n, count, kind, seed),
+                "3" => proof2::<F3>(n, count, kind, seed),
+                "q" => proof2::<Q>(n, count, kind, seed),
+                _ => println!("{usage}"),
+            }
+        }
+        Some("merge") if arguments.len() >= 2 => {
+            let trials : usize = arguments[1].parse().expect("TRIALS");
+            let seed : u64 = arguments.get(2).map_or(1, |x| x.parse().expect("SEED"));
+            merge(trials, seed, clique_of(arguments.get(3)));
         }
         _ => println!("{usage}"),
     }

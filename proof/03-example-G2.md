@@ -18,11 +18,21 @@ A "remark" or a "reason" is not a proof.
 2. **The half of the gap on "ages that are not determined by three points" is closed.** Lemma 4.1 of [G] holds for every structure with relations of arity at most 2. The hypothesis (D3) is not needed (Corollary 2.5). PROVED.
 3. **A general lemma for every arity (new).** A *twin type* of z is a consistent choice of a twin of z over every finite set (Definition 2.1). Theorem 2.4: if a twin type q of z is invariant under the stabiliser of S and z, then slice replacement holds for every twin z' that realises q over S, P and z. The proof needs no amalgam of three pieces. PROVED.
    Such twin types exist for every Ramsey structure (Lemma 2.2 (b); extreme amenability, CITED from EV), for every structure with relations of arity at most 2 (every twin type is invariant), and by an explicit formula for the structures of HEX.
-4. **The test case.** In the random ordered 3-uniform hypergraph, with a twin z' that is not free from z, the statement of G2 holds (Proposition 3.4, PROVED; Section 5, COMPUTED). But the proof of [G], Lemma 4.1 cannot give it: if the partners of z do not all have the same type over (z, z'), then v - v' is not a combination of cogs with the atoms z, z' at position i (Lemma 1.2, PROVED; COMPUTED). The vector v - v' is a sum of cogs that use a third point z_1 at position i. This happens already for d = 2, which is a smaller test case than the case d = 3 of the gap list. Sections 3.2 and 3.3 give both cases with all vectors.
-5. **A better test case.** The random 3-uniform hypergraph with two generic linear orders has arity 3, is a Ramsey structure (CITED: Bodirsky), has no free amalgamation, and is not covered by HEX or by [G], Lemma 4.1. The statement of G2 holds there for every twin z' (Proposition 3.4). COMPUTED for the two examples and for all squares on four points.
+4. **The test case.** In the random ordered 3-uniform hypergraph, with a twin z' that is not free from z, the statement of G2 holds (Proposition 3.4, PROVED; COMPUTED for the two examples and for all squares on four points, Sections 5.1 and 5.3). But the proof of [G], Lemma 4.1 cannot give it: if the part of the slice on some orbit of G_(S u {z, z'}) is not balanced, then v - v' is not a combination of cogs with the atoms z, z' at position i (Lemma 1.2, PROVED). In the two examples this is the case, because the partners p_0 and p_1 have different types over (z, z') (COMPUTED: Sections 5.1 and 5.3). The vector v - v' is a sum of cogs that use a third point z_1 at position i. This happens already for d = 2, which is a smaller test case than the case d = 3 of the gap list. Sections 3.2 and 3.3 give both cases with all vectors.
+5. **A better test case.** The random 3-uniform hypergraph with two generic linear orders has arity 3, is a Ramsey structure (CITED: Bodirsky), has no free amalgamation, and is not covered by HEX or by [G], Lemma 4.1. The statement of G2 holds there for every twin z' (Proposition 3.4, PROVED). COMPUTED for the two examples and for all squares on four points with hypothesis (i) (Sections 5.2 and 5.3). The hypothesis (H2) for this structure is COMPUTED for tuples of length 1 only (Section 5.4); no statement of this report about this structure uses (H2).
 6. **What remains of the gap.** For a twin z' that the proof can choose, G2 is closed for all structures of the corrected statement R4 (Ramsey, (H1)). This gives the lemma on unique positions ([G], Lemma 4.2) in every arity (Corollary 2.6). For a prescribed twin z', G2 follows from a chain of generic twins from z to z' (Corollary 2.7). The existence of such chains is the gap G3 of [G], with "twin pair" replaced by "generic twin pair". It cannot follow from (H1) alone (A_4). It is OPEN for Ramsey structures in general.
 
 **Outcome for the workflow:** the statement of the gap holds in the example, and the reason is a general lemma. No counterexample to the corrected statement R4 was found.
+
+**Completion of the report (second agent).** The first agent stopped before Section 5 was written. A second agent built the program, added the missing computations, ran all commands again with the final program, and wrote Section 5. The results:
+- No output contradicts a claim of the report. The outcome does not change.
+- Every claim with the mark COMPUTED now has a command and output lines in Section 5. Section 5.5 lists the claims and the computations.
+- Proposition 3.2 (d) had no computation for the claim "v and v' are not cogs". The program prints it now. The structure X of Section 3.2 contains no cog at all, so (d) holds over every field.
+- Item 4 above was not exact. It said: "if the partners of z do not all have the same type over (z, z')". Lemma 1.2 needs more: the part of the slice on some orbit of G_(S u {z, z'}) is not balanced. The item now states the lemma. In the two examples both conditions hold.
+- Item 5 above now says that the squares are those with the hypothesis (i), and that (H2) for the hypergraph with two orders is computed for tuples of length 1 only. The tests for length 2 did not end within the time limit.
+- Two facts are new in Section 5.3. For squares on four points, the necessary condition of Lemma 1.2 is also sufficient. In the hypergraph with two orders, every balanced vector with atoms in four points is a combination of cogs, over Q, F_2 and F_3 (a test of the main step for this structure, which stays OPEN).
+- Corollary 2.9 now stands after Remark 2.8, so that the numbers are in order. No text of a statement or of a proof changed, except items 4 and 5 of this section, the sentence on (d) in the proof of Proposition 3.2, and two new items in Section 6.
+- The second agent read the proofs of Proposition 1.1, Lemma 1.2, Lemma 2.2, Lemma 2.3, Theorem 2.4, Corollaries 2.5 to 2.7, Lemma 3.1 and Proposition 3.4 once and found no error. This is not an independent check.
 
 ---
 
@@ -220,10 +230,6 @@ Then I_z(w) - I_z'(w) is in Cog_F(Q).
 
 *Proof. The proof applies Theorem 2.4 to every step of the chain.* By (c1) there is g_k in G_(S u P) with g_k z = z_k. It fixes w, it maps Θ_z to Θ_(z_k), and it maps duo orbits with respect to G_(S u {z}) to duo orbits with respect to G_(S u {z_k}). So w is in Cog_F(Θ_(z_k)). By Theorem 2.4, for z_k and z_(k+1) in one of the two orders, I_(z_k)(w) - I_(z_(k+1))(w) is in Cog_F(Q). Add these vectors. ∎
 
-**Corollary 2.9 (merging with twin types). PROVED.** Let the hypotheses of Corollary 2.6 hold, with one G_S-equivariant family of twin types q_x on each G_S-orbit of points. Let v be in BLin_F(Q) and i a position. Suppose that there is a point z* such that z* is in q_z(S u P_i(z) u {z}) for every atom z of v at position i, where P_i(z) is the set of the partners of z. Then v is in Cog_F(Q).
-
-*Proof. The proof is the proof of [G], Lemma 4.3 with Theorem 2.4.* Let z_1, ..., z_n be the atoms at position i, and w_l the slice of v at z_l. Put v_0 = v and v_l = v_(l-1) - I_(z_l)(w_l) + I_z*(w_l). The point z* is not an atom at position i and not a partner of z_l, by (t2). So the slice of v_(l-1) at z_l is w_l. By Theorem 2.4, v_(l-1) - v_l is in Cog_F(Q). The vector v_n is balanced and has only the atom z* at position i. So del_i(v_n) = 0 gives v_n = 0. ∎
-
 **Remark 2.8 (when is a prescribed twin generic?). PROVED for the three cases named.**
 Let z' have the type of z over S u P. Then z' is a generic twin for an invariant twin type in these cases.
 - *Arity at most 2*, if (ii) holds: Corollary 2.5.
@@ -231,6 +237,10 @@ Let z' have the type of z over S u P. Then z' is a generic twin for an invariant
 - *A_3 (two-graph), S empty.* If z' has the type of z over P, the condition on four points gives [R(z, z', x)] = [R(z, z', y)] for x, y in P. The two maps "R(z, x', y) for all y" and "R(z, x', y) for no y", with x' directly above z, are G_z-invariant twin types.
 
 For relations of arity 3 or more, a twin z' with (i) and (ii) need not be generic for any invariant twin type: Section 3.2. A necessary condition is: tuples of S u P with the same type over S u {z} have the same type over S u {z, z'}.
+
+**Corollary 2.9 (merging with twin types). PROVED.** Let the hypotheses of Corollary 2.6 hold, with one G_S-equivariant family of twin types q_x on each G_S-orbit of points. Let v be in BLin_F(Q) and i a position. Suppose that there is a point z* such that z* is in q_z(S u P_i(z) u {z}) for every atom z of v at position i, where P_i(z) is the set of the partners of z. Then v is in Cog_F(Q).
+
+*Proof. The proof is the proof of [G], Lemma 4.3 with Theorem 2.4.* Let z_1, ..., z_n be the atoms at position i, and w_l the slice of v at z_l. Put v_0 = v and v_l = v_(l-1) - I_(z_l)(w_l) + I_z*(w_l). The point z* is not an atom at position i and not a partner of z_l, by (t2). So the slice of v_(l-1) at z_l is w_l. By Theorem 2.4, v_(l-1) - v_l is in Cog_F(Q). The vector v_n is balanced and has only the atom z* at position i. So del_i(v_n) = 0 gives v_n = 0. ∎
 
 **Remark 2.10 (the hypothesis (H2)).** Let A satisfy (H1) and (H2) up to d, and |S u P| + 1 <= d. Then G_(S u P) is primitive on each of its orbits of points ([T], Lemma 5.1). The pairs (x, x') of (c2) generate a G_(S u P)-invariant equivalence relation on the orbit of z that is not equality. So every z' with the type of z over S u P is joined to z by a chain, and Corollary 2.7 gives SR(w; z, z'). The set P of partners is not small in general, so this does not prove G2b. This is the gap G3 of [G].
 
@@ -294,7 +304,7 @@ Vectors:
 (a) The four pairs of v are increasing, and the sums over each row and column are 0. MS({z}, 1): Lemma 3.1 (c). R(p_0, p_1, z) and R(p_0, p_1, z') are both false. Lemma 3.1 (c) gives the twin pair.
 (b) R(p_1, z, z') holds and R(p_0, z, z') does not. So the pair is not exchangeable, and by Lemma 3.1 (b) it is not in a duo orbit. The points p_0 and p_1 lie in different G_({z, z'})-orbits. The restriction of w to the orbit of p_0 is p_0, which is not balanced. Apply Lemma 1.2.
 (c) The pairs ((p_0, z), (p_1, z_1)) and ((p_0, z_1), (p_1, z')) are exchangeable: R(p_0, z, z_1), R(p_1, z, z_1), R(p_0, p_1, z), R(p_0, p_1, z_1), R(p_0, z_1, z'), R(p_1, z_1, z'), R(p_0, p_1, z') are all false, and the order has p_0, p_1 below the other points. By Lemma 3.1 (b) both pairs lie in duo orbits. The sum of the two cogs is u: the terms with z_1 cancel.
-(d) is COMPUTED only. ∎
+(d) is COMPUTED only (Section 5.1: no set of four points of {p_0, p_1, z, z', y} is the set of the atoms of a cog; so (d) holds over every field). ∎
 
 In the words of Section 2: z' is not a generic twin of z over P for any G_z-invariant twin type, because p_0 and p_1 have the same type over z and different types over (z, z'). The point z_1 is a q^+-twin of z over P u {z}, or z is a q^+-twin of z_1; the same holds for z_1 and z'. So z, z_1, z' is a chain (Corollary 2.7).
 
@@ -350,7 +360,193 @@ All commands run in `experiments/local-coefficients`. The program is `examples/g
 
 The program lists the *cog types* of an orbit Q: the structures on 2d points a_1, b_1, ..., a_d, b_d in which (a, b) is exchangeable and a is in Q. By Lemma 3.1 (b), the cogs of Q inside a finite window U are the images of the cogs of the cog types under the embeddings into U. "u is a combination of cogs inside U" is decided by exact linear algebra (`window::window_trace` of the crate). A positive answer needs no assumption. A negative answer is a statement about the window U only.
 
-(The results below are those of the final version of the program. They are filled in by the last run; see the end of this section.)
+**Conventions of this section.**
+- A *window* is a finite structure of the age that contains the points of the vector. "k more points" means that the window has k points that are not points of the vector.
+- THEORY is `hypergraph` (the structure H) or `hypergraph-two-orders` (the structure H2). FIELD is `q`, `2` or `3`, for the fields Q, F_2 and F_3.
+- I ran every command below with the prefix `RAYON_NUM_THREADS=2 timeout 300`, with the final version of the program. Every command ended with exit status 0, except the two commands of Section 5.4 that are marked "not finished".
+- The output lines are copied from the runs. I left out the lines that print the relations of the structures and the lines that print the vectors w, v, v', u, c1, c2.
+- A positive answer of the form "u = c1 + c2" has the coefficients 1 and -1. So it holds over every field. All other answers are computed for the fields Q, F_2 and F_3 only.
+- The second agent completed this section. It added three things to the program: the two lines for Proposition 3.2 (d) ("v is a cog ..." and "number of cogs inside X"); the three places of z_1 (the lines "z1 in no hyperedge, ..."); and, in the command `scan`, the search over random windows with two more points. It ran all commands again after these changes.
+
+### 5.1 The two examples in H (Propositions 3.2 and 3.3)
+
+**The example with d = 2.** X is the structure on p_0 < p_1 < z < z' < y of Section 3.2. "The window" is X with one more point z_1 between z and z', in no hyperedge. c1 and c2 are the two cogs of Proposition 3.2 (c).
+
+    ./target/release/examples/gap2_slice e2 hypergraph q
+
+    random ordered 3-uniform hypergraph | d = 2 | Q
+    v balanced: true | v' balanced: true | u balanced: true | all tuples in one orbit Q: true
+    (i) z' has the type of z over P = {p0, p1}: true
+    p0 and p1 have the same type over {z, z'}: false
+    cog types of Q: 4
+    v is a cog of the pair ((p0, z), (p1, y)): false | v' is a cog of the pair ((p0, z'), (p1, y)): false
+    u is a cog of the pair ((p0, z), (p1, z')): false
+    u is a combination of cogs inside {p0, p1, z, z'}: false
+    u is a combination of cogs inside X: false
+    number of cogs inside X (sets of four points that induce a cog type): 0
+    ((p0, z), (p1, z1)) is a cog type: true | ((p0, z1), (p1, z')) is a cog type: true
+    u = c1 + c2: true
+    u is a combination of cogs inside the window (linear algebra): true
+    z1 in no hyperedge, p1 < z1 < z: u = cog((p0, z), (p1, z1)) + cog((p0, z1), (p1, z')): true
+    z1 in no hyperedge, z < z1 < z': u = cog((p0, z), (p1, z1)) + cog((p0, z1), (p1, z')): true
+    z1 in no hyperedge, z' < z1: u = cog((p0, z), (p1, z1)) + cog((p0, z1), (p1, z')): true
+    smallest number of more points for a combination of cogs (complete search): 1
+    all 1 windows with 0 more points: u is a combination of cogs with the atoms z, z' at the last position in 0 of them
+    all 320 windows with 1 more points: u is a combination of cogs with the atoms z, z' at the last position in 0 of them
+    2000 random windows with 2 more points: u is a combination of cogs with the atoms z, z' at the last position in 0 of them
+    1000 random windows with 3 more points: u is a combination of cogs with the atoms z, z' at the last position in 0 of them
+
+The commands `e2 hypergraph 2` and `e2 hypergraph 3` give the same lines, with F_2 and F_3 in the first line. Each run takes 0.3 seconds.
+
+How the lines match Proposition 3.2:
+- (a): the lines "v balanced ..." and "(i) ...". The other two claims of (a) are not computed; they follow from Lemma 3.1 (c).
+- (b): the line "u is a cog of the pair ...: false", and the last four lines. The search over the windows with at most one more point is complete (1 + 320 windows). The windows with two and three more points are random samples. The claim (b) for all of A is Lemma 1.2; the computation only agrees with it.
+- (c): the lines "u = c1 + c2: true" and the three lines "z1 in no hyperedge, ...". The three lines are the three places of z_1 above p_1.
+- (d): the lines "v is a cog ...: false | ...: false", "u is a combination of cogs inside X: false" and "number of cogs inside X ...: 0". A vector with the support {a_1, b_1} x {a_2, b_2} is a cog or the negative of a cog if and only if the structure on the four points is a cog type. By the last of these lines, no set of four points of X induces a cog type. So the only combination of cogs with atoms in X is 0. This holds over every field.
+- The line "smallest number ...: 1" repeats this: u is not a combination of cogs inside {p_0, p_1, z, z'}, and u is a combination of cogs inside some window with one more point.
+
+**The example with d = 3.** X is the structure on p_0 < p_1 < q_0 < q_1 < z < z' < y of Section 3.3. "The window" is X with one more point z_1 between z and z', in no hyperedge.
+
+    ./target/release/examples/gap2_slice e3 hypergraph q
+
+    random ordered 3-uniform hypergraph | d = 3 | Q
+    v balanced: true | v' balanced: true | u balanced: true | all tuples in one orbit Q: true
+    (i) z' has the type of z over P = {p0, p1, q0, q1}: true
+    the slice is the cog of the pair ((p0, q0), (p1, q1)) over the parameter z: true
+    p0 and p1 have the same type over {q0, q1, z, z'}: false
+    cog types of Q: 64 (0.1 s)
+    u is a cog of the pair ((p0, q0, z), (p1, q1, z')): false
+    u is a combination of cogs inside {p0, p1, q0, q1, z, z'}: false
+    u is a combination of cogs inside X: false
+    number of cogs inside X (sets of six points that induce a cog type): 0
+    ((p0, q0, z), (p1, q1, z1)) is a cog type: true | ((p0, q0, z1), (p1, q1, z')) is a cog type: true
+    u = c1 + c2: true
+    u is a combination of cogs inside the window without y (linear algebra): true
+    z1 in no hyperedge, q1 < z1 < z: u = cog((p0, q0, z), (p1, q1, z1)) + cog((p0, q0, z1), (p1, q1, z')): true
+    z1 in no hyperedge, z < z1 < z': u = cog((p0, q0, z), (p1, q1, z1)) + cog((p0, q0, z1), (p1, q1, z')): true
+    z1 in no hyperedge, z' < z1: u = cog((p0, q0, z), (p1, q1, z1)) + cog((p0, q0, z1), (p1, q1, z')): true
+    all 1 windows with 0 more points: u is a combination of cogs with the atoms z, z' at the last position in 0 of them
+    1500 random windows with 1 more points: u is a combination of cogs with the atoms z, z' at the last position in 0 of them
+    500 random windows with 2 more points: u is a combination of cogs with the atoms z, z' at the last position in 0 of them
+
+The commands `e3 hypergraph 2` and `e3 hypergraph 3` give the same lines, with F_2 and F_3 in the first line. Each run takes 3 seconds.
+
+How the lines match Proposition 3.3:
+- (a): the lines "v balanced ...", "(i) ..." and "the slice is the cog ...".
+- (b): the line "u is a cog of the pair ...: false" and the last three lines. Here only the window with no more point is searched completely. The windows with one and two more points are random samples. (I tried the complete search over the 7 * 2^15 windows with one more point; it did not end within 300 seconds, so the program does not do it.) The claim (b) for all of A is Lemma 1.2.
+- (c): the lines "u = c1 + c2: true" and the three lines "z1 in no hyperedge, ...".
+
+### 5.2 The two examples in H2
+
+The points and the hyperedges are those of Sections 3.2 and 3.3. The second order is equal to the first order.
+
+    ./target/release/examples/gap2_slice e2 hypergraph-two-orders q
+
+The output is the output of `e2 hypergraph q` in Section 5.1, except for three lines:
+
+    random 3-uniform hypergraph with two linear orders | d = 2 | Q
+    cog types of Q: 16
+    all 1600 windows with 1 more points: u is a combination of cogs with the atoms z, z' at the last position in 0 of them
+
+    ./target/release/examples/gap2_slice e3 hypergraph-two-orders q
+
+The output is the output of `e3 hypergraph q` in Section 5.1, except for two lines:
+
+    random 3-uniform hypergraph with two linear orders | d = 3 | Q
+    cog types of Q: 512 (6.0 s)
+
+The same holds for the fields `2` and `3` (the time in the line "cog types" varies). A run of `e2` takes 1 second. A run of `e3` takes about 26 seconds.
+So the computed parts of Propositions 3.2 and 3.3 hold in H2 for these points, with the same two cogs. Here Q is the orbit of the tuples of v: the increasing pairs (for d = 3: the increasing triples that are not hyperedges) on which the two orders agree.
+
+### 5.3 All squares on four points (d = 2, S empty)
+
+The command `scan` takes every structure of the age on four points p_0 < p_1 < z < z' and the vector
+
+    u = (p_0, z) - (p_1, z) - (p_0, z') + (p_1, z').
+
+It keeps the structures in which the four pairs lie in one orbit Q. Every vector of BLin_F(Q) with atoms in a set of four points is a multiple of such a vector u: the sums over the pairs with a fixed first entry and over the pairs with a fixed second entry are 0, so the coefficients of (p_0, p_1) and (z, z') are 0, and the other four coefficients are λ, -λ, -λ, λ.
+With i = 2, the atom z, the slice w = p_0 - p_1 and P = {p_0, p_1}, the first column of the table is the hypothesis (i) of G2. The second column is the same hypothesis for i = 1 (the atom p_0, the slice z - z', the twin p_1).
+The third column is the smallest number k such that u is a combination of cogs inside a window with k more points. The search is complete for k = 0 and k = 1. For k = 2 the program visits BUDGET random windows (the last argument of the command); a window that it finds is a certificate.
+The fourth column says if u is a combination of cogs with the atoms z, z' at position 2, inside a window with at most one more point (complete search).
+
+    ./target/release/examples/gap2_slice scan hypergraph q 2000
+
+    random ordered 3-uniform hypergraph | d = 2 | Q | all structures on p0 < p1 < z < z'
+    structures: 16 | the four pairs are not in one orbit: 0
+    | z' has the type of z over {p0, p1} | p0 has the type of p1 over {z, z'} | smallest number of more points for a combination of cogs | with at most one more point, cogs with the atoms z, z' at the second position suffice | structures |
+    |---|---|---|---|---|
+    | false | false | 2 | false | 4 |
+    | false | true | 1 | true | 4 |
+    | true | false | 1 | false | 4 |
+    | true | true | 0 | true | 4 |
+
+    ./target/release/examples/gap2_slice scan hypergraph-two-orders q 5000
+
+    random 3-uniform hypergraph with two linear orders | d = 2 | Q | all structures on p0 < p1 < z < z'
+    structures: 384 | the four pairs are not in one orbit: 256
+    | z' has the type of z over {p0, p1} | p0 has the type of p1 over {z, z'} | smallest number of more points for a combination of cogs | with at most one more point, cogs with the atoms z, z' at the second position suffice | structures |
+    |---|---|---|---|---|
+    | false | false | 2 | false | 32 |
+    | false | true | 1 | true | 32 |
+    | true | false | 1 | false | 32 |
+    | true | true | 0 | true | 32 |
+
+The commands with the fields `2` and `3` give the same tables. A run for H takes 0.2 seconds. A run for H2 takes 27 seconds.
+Without the last argument (`scan hypergraph q`), the first row of the table reads "more than 1 (windows with 2 more points not searched)"; the other rows do not change.
+
+What the tables say:
+- *Rows 3 and 4 (hypothesis (i) holds).* In all 8 structures of H and all 64 structures of H2, u is a combination of cogs inside a window with at most one more point. This is the statement of G2 for all squares on four points. It agrees with Proposition 3.4 (the point z_1 of the chain is the one more point).
+- *Row 3 (hypothesis (i) holds; p_0 and p_1 have different types over {z, z'}).* The cogs with the atoms z, z' at position 2 do not suffice, in every window with at most one more point. This agrees with Lemma 1.2: the part of the slice p_0 - p_1 on the G_({z, z'})-orbit of p_0 is p_0, which is not balanced. The example of Section 3.2 is one of these structures.
+- *Columns 2 and 4 are equal in every row.* So, for squares on four points, the necessary condition of Lemma 1.2 is also sufficient.
+- *Row 2* is row 3 with the two positions exchanged. It is an instance of G2 with i = 1.
+- *Row 1* is not an instance of G2: the hypothesis (i) fails for both positions. The vector u is balanced. So this row is a test of the main step MS(S, 2) for S empty. For H this is HEX Theorem 2.6 (CITED). For H2 the main step is OPEN (Section 3.1); the row says that it holds for all balanced vectors with atoms in four points.
+
+### 5.4 Tests of the definition of H2
+
+The structure H2 is defined in the program (the type `HypergraphTwoOrders`). These commands test the definition.
+
+    ./target/release/examples/gap2_slice check age
+
+    random 3-uniform hypergraph with two linear orders
+      structures with 0, 1, ... points: [1, 1, 2, 12, 384]
+      closed under substructures up to 4 points: true
+
+The numbers are k! * 2^binom(k, 3) for k = 0, ..., 4, as they must be.
+
+    ./target/release/examples/gap2_slice check amalgamation 2
+
+    random 3-uniform hypergraph with two linear orders
+      one-point amalgamation over bases with at most 2 points: amalgamation true, strong true (0.1 s)
+
+    ./target/release/examples/gap2_slice check primitive 1
+
+    random 3-uniform hypergraph with two linear orders
+      primitive on tuples of length 1: true (1 orbits, at most 5 orbitals, 0.0 s)
+
+Not finished: the commands `check amalgamation 3` and `check primitive 2` did not end within 300 seconds (exit status 124 of `timeout`). I ran these two commands with earlier builds of the program; the code of the command `check` is the same in the final version. So the hypothesis (H2) for the structure H2 is COMPUTED for tuples of length 1 only. Strong amalgamation for all bases is Lemma 3.1 (a) (PROVED).
+
+### 5.5 Summary: claims and computations
+
+| Claim | Where | Computation | Kind of evidence |
+|---|---|---|---|
+| The hypotheses of G2 hold in the two examples (the parts "balanced", "one orbit" and (i)) | Propositions 3.2 (a), 3.3 (a) | 5.1, 5.2 | exact |
+| u is a sum of two cogs that use a third point z_1 | Propositions 3.2 (c), 3.3 (c); Section 0, items 4 and 5 | 5.1, 5.2: "u = c1 + c2: true", three places of z_1 | exact; holds over every field |
+| u is not the cog of the pair with the atoms z, z' | Propositions 3.2 (b), 3.3 (b) | 5.1, 5.2 | exact |
+| u is not a combination of cogs with the atoms z, z' at position i | Lemma 1.2; Propositions 3.2 (b), 3.3 (b); Section 0, item 4 | 5.1, 5.2 (last lines); 5.3 (column 4, rows 1 and 3) | complete for d = 2 and windows with at most one more point; random samples otherwise; the general claim is PROVED, not computed |
+| v and v' are not cogs; u is not a combination of cogs with atoms in X | Proposition 3.2 (d) | 5.1, 5.2 | exact; holds over every field, because X contains no cog |
+| The statement of G2 holds for all squares on four points with hypothesis (i) (rows 3 and 4: i = 2; row 2: i = 1) | Proposition 3.4 for m = 2, S empty; Section 0, items 4 and 5 | 5.3, rows 2, 3, 4 | exact certificates, over Q, F_2, F_3 |
+| H2 is given by a class that is closed under substructures and has strong amalgamation | Lemma 3.1 (a) | 5.4 | up to 4 points; bases with at most 2 points |
+
+No output contradicts a claim of the report.
+
+### 5.6 Limits of the computations
+
+- A line "false" or "0 of them" is a statement about the windows that the program searched. The report uses such lines only as a test of statements that it proves (Lemma 1.2), and for Proposition 3.2 (d), where the window is fixed.
+- The command `scan` covers d = 2 and S empty only. It does not test Proposition 3.4 for m >= 3, for a set S that is not empty, or for a slice that is a sum of several cogs.
+- In the runs for H2 the two examples have the second order equal to the first order. The command `scan` covers all second orders.
+- The fields are Q, F_2 and F_3.
+- The program has one more command, `mainstep`. This report does not use it.
+- The program relies on Lemma 3.1 (b): it takes the translates of the cog types as the cogs. If Lemma 3.1 (b) is wrong, the lines on cogs lose their meaning.
 
 ---
 
@@ -359,6 +555,8 @@ The program lists the *cog types* of an orbit Q: the structures on 2d points a_1
 - [G], Proposition 5.4 (a) (A_4 is homogeneous; an automorphism of A_4 maps C to C or C^rev): I read the proof and found no error. I did not check [R], Section 5 (A_1 exists, is homogeneous and has (H1)) again; three checks of [R] exist.
 - EV Theorems 1.7 and 1.8 are CITED. I read their statements in the text file of EV.
 - The theorem of Bodirsky is CITED from its abstract. I did not read the paper. No result of this report depends on it; it only says that H2 is a structure of R4.
+- For H2 to be a structure of R4 with d >= 2, it must also be primitive on tuples up to length d (H2). This is COMPUTED for tuples of length 1 only (Section 5.4). The test for length 2 did not end within the time limit, and I did not prove (H2) for H2. No result of this report depends on it.
+- The computations have the limits of Section 5.6: d = 2 and S empty for the complete searches, three fields, and random samples of windows where the output does not say "all".
 - HEX Theorem 2.6 is CITED for MS in H with m >= 2. Propositions 3.2, 3.3 and 3.4 do not depend on it, except through the hypothesis MS(S u {z}, m - 1) of Proposition 3.4.
 - I did not prove MS for H2 with m >= 2.
 - G2b for general Ramsey structures, and for structures of arity 3 with (H1) that are not Ramsey structures, is OPEN.
