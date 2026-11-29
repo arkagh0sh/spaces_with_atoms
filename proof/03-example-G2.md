@@ -429,7 +429,7 @@ How the lines match Proposition 3.2:
     1500 random windows with 1 more points: u is a combination of cogs with the atoms z, z' at the last position in 0 of them
     500 random windows with 2 more points: u is a combination of cogs with the atoms z, z' at the last position in 0 of them
 
-The commands `e3 hypergraph 2` and `e3 hypergraph 3` give the same lines, with F_2 and F_3 in the first line. Each run takes 3 seconds.
+The commands `e3 hypergraph 2` and `e3 hypergraph 3` give the same lines, with F_2 and F_3 in the first line. Each run takes 4 seconds.
 
 How the lines match Proposition 3.3:
 - (a): the lines "v balanced ...", "(i) ..." and "the slice is the cog ...".
@@ -453,9 +453,9 @@ The output is the output of `e2 hypergraph q` in Section 5.1, except for three l
 The output is the output of `e3 hypergraph q` in Section 5.1, except for two lines:
 
     random 3-uniform hypergraph with two linear orders | d = 3 | Q
-    cog types of Q: 512 (6.0 s)
+    cog types of Q: 512 (5.8 s)
 
-The same holds for the fields `2` and `3` (the time in the line "cog types" varies). A run of `e2` takes 1 second. A run of `e3` takes about 26 seconds.
+The same holds for the fields `2` and `3` (the time in the line "cog types" varies). A run of `e2` takes 1 second. A run of `e3` takes about 30 seconds.
 So the computed parts of Propositions 3.2 and 3.3 hold in H2 for these points, with the same two cogs. Here Q is the orbit of the tuples of v: the increasing pairs (for d = 3: the increasing triples that are not hyperedges) on which the two orders agree.
 
 ### 5.3 All squares on four points (d = 2, S empty)
@@ -491,7 +491,7 @@ The fourth column says if u is a combination of cogs with the atoms z, z' at pos
     | true | false | 1 | false | 32 |
     | true | true | 0 | true | 32 |
 
-The commands with the fields `2` and `3` give the same tables. A run for H takes 0.2 seconds. A run for H2 takes 27 seconds.
+The commands with the fields `2` and `3` give the same tables. A run for H takes 0.2 seconds. A run for H2 takes about 30 seconds.
 Without the last argument (`scan hypergraph q`), the first row of the table reads "more than 1 (windows with 2 more points not searched)"; the other rows do not change.
 
 What the tables say:
