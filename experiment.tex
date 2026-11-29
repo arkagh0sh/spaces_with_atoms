@@ -1271,6 +1271,139 @@
   So the claim follows from \cref{rmk:conj-known}.
 \end{rmk}
 
+\begin{rmk}\label{rmk:conj-false}
+  The conclusion of \cref{conj:local-coefficients} fails for $d = 2$,
+  for every field $\F$ and for the following structure $\A_1$. For a
+  linear order $L$ on a set $X$, let $C_L$ be the set of all triples
+  $(a, b, c) \in X^3$ such that
+  \[
+    a \mathrel{L} b \mathrel{L} c, \quad\text{or}\quad
+    b \mathrel{L} c \mathrel{L} a, \quad\text{or}\quad
+    c \mathrel{L} a \mathrel{L} b.
+  \]
+  A \emph{circular order} on $X$ is a relation of the form $C_L$. Let
+  \mbox{$\A_1 = (A, R, <)$} be the homogeneous structure whose finite
+  substructures are, up to isomorphism, the structures $(X, R', <')$
+  such that $X$ is finite, $<'$ is a linear order on $X$ and $R'$ is a
+  circular order on $X$. It exists by \cite{Fra53}. It has no
+  algebraicity, and it is primitive on tuples up to length $2$. Let
+  $D$ be the set of all $v \in \Lin_\F \binom{\A_1}{2}$ such that
+  \[
+    \sum_{b > a} v(a, b) = \sum_{b < a} v(b, a)
+    \quad \text{for every $a \in A$.}
+  \]
+  For $v \in D$, let $p \in A$ be smaller than every entry of every
+  tuple $\tuple{a}$ with $v(\tuple{a}) \neq 0$, and let
+  \[
+    \varphi(v) = \sum \bigl\{\, v(a, b) \bigm|
+    (a, b) \in \tbinom{\A_1}{2},\ (p, a, b) \in R \,\bigr\}.
+  \]
+  The value $\varphi(v)$ does not depend on $p$. The set
+  \mbox{$W = \{v \in D \mid \varphi(v) = 0\}$} is an equivariant
+  subspace, and $D$ is the set of \cref{conj:local-coefficients} for
+  $W$. Let $a < b < c$ be elements of $A$ with $(a, b, c) \in R$. The
+  vector \mbox{$(b, c) - (a, c) + (a, b)$} is in $D$, and $\varphi$
+  maps it to $1$. So it is not in $W$. The file
+  \texttt{proof/04-refutation-nonfree.md} of the repository of this
+  note contains the proofs of these claims and two more
+  counterexamples. The files
+  \texttt{proof/04-refutation-nonfree-check-$i$.md}, for
+  $i \in \{1, 2, 3\}$, contain three independent checks of these
+  proofs.
+\end{rmk}
+
+\begin{defn}[{\cite[Section~3]{KPT05}}]\label{defn:ramsey-class}
+  Let $B, C \subseteq A$ be finite sets. A \emph{copy} of $\A|_B$ in
+  $\A|_C$ is a set $B' \subseteq C$ such that there is an isomorphism
+  from $\A|_B$ to $\A|_{B'}$. The age of $\A$ is a \emph{Ramsey class}
+  if the following holds for all finite sets $B, D \subseteq A$ and
+  every $k \in \{1, 2, \dots\}$: there is a finite set
+  $C \subseteq A$ such that for every function $\chi$ from the set of
+  copies of $\A|_B$ in $\A|_C$ to $\{1, \dots, k\}$, there is a copy
+  $D'$ of $\A|_D$ in $\A|_C$ such that $\chi$ is constant on the set
+  of copies of $\A|_B$ in $\A|_{D'}$.
+\end{defn}
+
+\begin{eg}\label{eg:ramsey-class}
+  We give one structure whose age is a Ramsey class and one structure
+  whose age is not.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The age of $\Ord$ is a Ramsey class \cite[Section~3]{KPT05}.
+    Let $B, D \subseteq \mathbb Q$ be finite sets with $r$ and $s$
+    elements, and let $k \geq 1$. Two finite subsets of $\mathbb Q$
+    with the same number of elements induce isomorphic substructures.
+    So the copies of $\Ord|_B$ in $\Ord|_C$ are the subsets of $C$
+    with $r$ elements, and the copies of $\Ord|_D$ in $\Ord|_C$ are the
+    subsets of $C$ with $s$ elements. By the theorem of Ramsey
+    \cite{Ram30}, there is a number $N$ such that for every colouring
+    of the subsets with $r$ elements of a set with $N$ elements by $k$
+    colours, some subset with $s$ elements has all its subsets with
+    $r$ elements in one colour. Every set $C \subseteq \mathbb Q$ with
+    $N$ elements has the property of \cref{defn:ramsey-class}.
+  \item The age of the structure \mbox{$\A_1 = (A, R, <)$} of
+    \cref{rmk:conj-false} is not a Ramsey class. We show that the
+    property of \cref{defn:ramsey-class} fails for $k = 2$ and for the
+    following sets $B$ and $D$. Let $L$ be the linear order
+    \mbox{$0 \mathrel{L} 2 \mathrel{L} 1 \mathrel{L} 3$} on
+    $\{0, 1, 2, 3\}$. The structure $(\{0, 1, 2, 3\}, C_L, <)$ is
+    isomorphic to a finite substructure $\A_1|_D$, with
+    \mbox{$D = \{d_0, d_1, d_2, d_3\}$} and
+    \mbox{$d_0 < d_1 < d_2 < d_3$}. Then
+    \mbox{$(d_0, d_1, d_2) \notin R$} and
+    \mbox{$(d_0, d_1, d_3) \in R$}. Let $B = \{d_0, d_1\}$.
+
+    Let $C \subseteq A$ be a finite set. The copies of $\A_1|_B$ in
+    $\A_1|_C$ are the subsets of $C$ with two elements. The relation
+    $R \cap C^3$ is a circular order on $C$. So there is a linear
+    order $M$ on $C$ with $R \cap C^3 = C_M$. For $a < b$ in $C$, let
+    $\chi(\{a, b\}) = 1$ if $a \mathrel{M} b$, and
+    $\chi(\{a, b\}) = 2$ otherwise. Let $D'$ be a copy of $\A_1|_D$ in
+    $\A_1|_C$, with elements \mbox{$d_0' < d_1' < d_2' < d_3'$}.
+    Suppose that $\chi$ is constant on the subsets of $D'$ with two
+    elements. Then the restriction of $M$ to $D'$ is the order $<$ or
+    the reverse order. In the first case, $(d_0', d_1', d_2')$ and
+    $(d_0', d_1', d_3')$ are in $C_M$. In the second case, they are
+    not in $C_M$. An isomorphism from $\A_1|_D$ to $\A_1|_{D'}$
+    preserves $<$, so it maps $d_j$ to $d_j'$ for every $j$. Hence
+    $(d_0', d_1', d_2') \notin R$ and $(d_0', d_1', d_3') \in R$. This
+    is a contradiction. So $\chi$ is not constant on the subsets of
+    $D'$ with two elements.
+  \end{enumerate}
+\end{eg}
+
+\begin{conj}\label{conj:ramsey}
+  Let $d \in \{0, 1, \dots\}$. Suppose that the age of $\A$ is a
+  Ramsey class (cf.\ \cref{defn:ramsey-class}), that $\A$ has no
+  algebraicity and that $\A$ is primitive on tuples up to length $d$
+  (cf.\ \cref{defn:primitive-on-tuples}). Let
+  $W \subseteq \Lin_\F \binom{\A}{d}$ be an equivariant subspace. Then
+  $W$ is the set of all $v \in \Lin_\F \binom{\A}{d}$ such that
+  $v{\restriction_Q}(\tuple{b}) \in E_Q$ for all $m$, $Q$ and
+  $\tuple{b}$ as in \cref{conj:local-coefficients}.
+\end{conj}
+
+\begin{rmk}\label{rmk:conj-ramsey}
+  \Cref{conj:ramsey} adds one hypothesis to
+  \cref{conj:local-coefficients}.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The structure $\A_1$ of \cref{rmk:conj-false} does not
+    satisfy the new hypothesis, by \cref{eg:ramsey-class}. The two
+    other counterexamples in the file of \cref{rmk:conj-false} do not
+    satisfy it either. The file \texttt{proof/02-gaps.md} of the
+    repository of this note contains a proof of this claim. Nobody has
+    checked this proof yet.
+  \item By \cref{rmk:experiment}, the seven structures in the first
+    two parts of \cref{tab:experiment} satisfy the new hypothesis.
+    They have no algebraicity, and they are primitive on tuples up to
+    length $2$ (cf.\ \cref{rmk:experiment-results}). The conclusion
+    holds for entries~\ref{row:ord}, \ref{row:ordered-graph},
+    \ref{row:ordered-henson} and~\ref{row:ordered-tournament} of
+    \cref{tab:list}, by \cref{rmk:conj-known,rmk:ordered-tournament}.
+    For the other three structures, no instance of
+    \cref{tab:experiment} is ``not exact''.
+  \end{enumerate}
+\end{rmk}
+
 \begin{thebibliography}{99}
 
 \bibitem{AFP16}
@@ -1361,6 +1494,12 @@
   \newblock Countable ultrahomogeneous undirected graphs.
   \newblock \emph{Transactions of the American Mathematical Society},
   262:51--94, 1980.
+
+\bibitem{Ram30}
+  F.~P. Ramsey.
+  \newblock On a problem of formal logic.
+  \newblock \emph{Proceedings of the London Mathematical Society (2)},
+  30:264--286, 1930.
 
 \bibitem{Sch79}
   J.~H. Schmerl.
