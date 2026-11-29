@@ -75,6 +75,7 @@
 \crefname{thm}{Theorem}{Theorems}
 \defthm{cor}{Corollary}{Corollaries}
 \defthm{lem}{Lemma}{Lemmas}
+\defthm{prop}{Proposition}{Propositions}
 \defthm{axiom}{Axiom}{Axioms}
 \defthm{conj}{Conjecture}{Conjectures}
 % All statements below have a bold heading and an upright body.
@@ -128,6 +129,11 @@
 \newcommand{\Eq}{\mathsf{Eq}}                    % (N, =)
 \newcommand{\Ord}{\mathsf{Ord}}                  % (Q, <)
 \newcommand{\Nord}{\mathsf{N}_{\mathsf{ord}}}    % (N, <)
+\DeclareMathOperator{\BLin}{BLin}                % balanced vectors
+\DeclareMathOperator{\Cog}{Cog}                  % span of the cogs
+\DeclareMathOperator{\cog}{cog}                  % a cog
+\newcommand{\mixed}[3]{(#1 \mid #2)_{#3}}        % a mixed tuple
+\newcommand{\Uord}{\mathbb{U}}                   % ordered metric spaces
 
 \title{Experiment}
 \author{}
@@ -1648,11 +1654,2901 @@
     \ref{row:ordered-henson} and~\ref{row:ordered-tournament} of
     \cref{tab:list}, by \cref{rmk:conj-known,rmk:ordered-tournament}.
     For the other three structures, no instance of
-    \cref{tab:experiment} is ``not exact''.
+    \cref{tab:experiment} is ``not exact''. By
+    \cref{cor:four-structures}, the conclusion also holds for
+    entries~\ref{row:permutation} and~\ref{row:poset-extension}, for
+    every $d$ and every field.
+  \end{enumerate}
+\end{rmk}
+
+\chapter{Proofs for some structures}\label{chap:proofs}
+% In this chapter, no inline formula may break across two lines.
+\relpenalty=10000
+\binoppenalty=10000
+
+\begin{rmk}\label{rmk:chap-proofs}
+  This chapter proves that the conclusion of
+  \cref{conj:local-coefficients} holds, for every $d$ and every field,
+  for four structures: the universal homogeneous permutation, the
+  generic partial order with a linear extension, and two kinds of
+  ordered metric spaces (\cref{cor:four-structures}). The proof has
+  three parts.
+  \begin{enumerate}[label=(\arabic*)]
+  \item \Cref{sec:cogs,sec:criterion} reduce the conclusion to a
+    statement on one orbit at a time: every balanced vector is a
+    linear combination of cogs (\cref{thm:criterion}). This part
+    follows \cite[Section~8 and Appendix~F]{YBK26} and
+    \cite[Sections~2 and~6]{Pon26}.
+  \item \Cref{sec:slices} gives two tools that change a balanced
+    vector by a linear combination of cogs: slice replacement and
+    merging.
+  \item \Cref{sec:permutation,sec:poset,sec:metric} apply these tools
+    to the four structures.
+  \end{enumerate}
+  The proofs do not use that the age of the structure is a Ramsey
+  class. \Cref{sec:four}
+  compares the result with \cref{conj:ramsey}. The results of this
+  chapter come from the files
+  \texttt{proof/\allowbreak 01-technique.md},
+  \texttt{proof/\allowbreak 02-gaps.md} and
+  \texttt{proof/\allowbreak 03-example-G1.md} of the repository of
+  this note. The files
+  \texttt{proof/\allowbreak 02-gaps-check-A1.md},
+  \texttt{proof/\allowbreak 02-gaps-check-A2.md},
+  \texttt{proof/\allowbreak 02-gaps-check-B.md} and
+  \texttt{proof/\allowbreak 03-example-G1-check.md} contain
+  independent checks of these results.
+\end{rmk}
+
+\section{Balanced vectors and cogs}\label{sec:cogs}
+
+\begin{conv}\label{conv:parameters}
+  In this chapter, $\F$ is a field and $\A$ is a relational structure
+  as in \cref{conv:vector-spaces,conv:linear-order}. So $\A$ is
+  homogeneous, and one of its relations is a linear order~$<$. Let
+  $S \subseteq \A$ be a finite set.
+  \begin{enumerate}[label=(\arabic*)]
+  \item We denote by $\Aut(\A/S)$ the set of all $\pi \in \Aut(\A)$
+    such that $\pi(b) = b$ for every $b \in S$.
+  \item For a set $X \subseteq \A$ and $m \in \{0, 1, \dots\}$, we
+    denote by $\binom{X}{m}$ the set of all tuples
+    $(a_1, \dots, a_m) \in X^m$ with $a_1 < \dots < a_m$. For
+    $X = \A$, this is the set of \cref{defn:increasing-tuples}.
+  \item An \emph{$S$-orbit of length $m$} is a set of the form
+    \[
+      Q = \{\, \pi(\tuple{a}) \mid \pi \in \Aut(\A/S) \,\},
+      \quad \text{where } \tuple{a} \in \tbinom{\A \setminus S}{m}.
+    \]
+    Every $\pi \in \Aut(\A/S)$ maps $Q$ onto $Q$. For $S = \emptyset$,
+    the $S$-orbits of length $m$ are the orbits of tuples in
+    $\binom{\A}{m}$ (cf.\ \cref{defn:orbit}).
+  \item We use \cref{defn:equivariant} for $S$-orbits $Q$, with
+    $\Aut(\A/S)$ in place of $\Aut(\A)$, and we then say
+    \emph{$S$-equivariant}. By \cref{rmk:tensor}, we view an element
+    of $\F^I \otimes \Lin_\F Q$ as a function from $Q$ to $\F^I$.
+  \item Let $X$ be a set of tuples. The \emph{atoms} of a vector
+    $v \in \F^I \otimes \Lin_\F X$ are the entries of the tuples
+    $\tuple{c} \in X$ with $v(\tuple{c}) \neq 0$.
+  \item For a tuple $\tuple{a}$, we also write $\tuple{a}$ for the set
+    of its entries. For example, $S \cup \tuple{a}$ is the union of
+    $S$ and this set.
+  \item Let $\tuple{a} = (a_1, \dots, a_m)$ and
+    $\tuple{b} = (b_1, \dots, b_m)$ be tuples, and let
+    $K \subseteq \{1, \dots, m\}$. The \emph{mixed tuple}
+    $\mixed{\tuple{a}}{\tuple{b}}{K}$ is the tuple whose $j$-th entry
+    is $b_j$ for $j \in K$ and $a_j$ for $j \notin K$.
+  \item Let $m \geq 1$ and $j \in \{1, \dots, m\}$. We denote by
+    $\delta_j \in \Inj(m - 1, m)$ the function that misses $j$, i.e.,
+    $\delta_j(i) = i$ for $i < j$ and $\delta_j(i) = i + 1$ for
+    $i \geq j$. The number $m$ will be clear from the context.
+  \end{enumerate}
+\end{conv}
+
+\begin{lem}\label{lem:finitely-many-orbits}
+  Let $X \subseteq \A$ be a finite set, and let
+  $k \in \{0, 1, \dots\}$. Then the group $\Aut(\A/X)$ has finitely
+  many orbits on $\A^k$, i.e., the following set is finite:
+  \[
+    \bigl\{\, \{\pi(\tuple{c}) \mid \pi \in \Aut(\A/X)\} \bigm|
+    \tuple{c} \in \A^k \,\bigr\}.
+  \]
+\end{lem}
+
+\begin{proof}
+  We compare the orbits of $\Aut(\A/X)$ with orbits of $\Aut(\A)$.
+  Let $\tuple{x}$ be a tuple whose entries are the elements of $X$,
+  each once. Let $\tuple{c}, \tuple{c}' \in \A^k$ and
+  $\pi \in \Aut(\A)$. Then $\pi(\tuple{x}, \tuple{c}) =
+  (\tuple{x}, \tuple{c}')$ if and only if $\pi \in \Aut(\A/X)$ and
+  $\pi(\tuple{c}) = \tuple{c}'$. So $\tuple{c}$ and $\tuple{c}'$ lie
+  in one orbit of $\Aut(\A/X)$ if and only if
+  $(\tuple{x}, \tuple{c})$ and $(\tuple{x}, \tuple{c}')$ lie in one
+  orbit of $\Aut(\A)$. By \cref{thm:homogeneous-oligomorphic}, there
+  are finitely many orbits of tuples in $\A^{|X| + k}$. This proves
+  the lemma.
+\end{proof}
+
+\begin{defn}[cf.\ {\cite[Section~8.1]{YBK26}} and
+  {\cite[Definition~2.1]{Pon26}}]\label{defn:balanced}
+  Let $Q$ be an $S$-orbit of length $m$, let $I$ be a finite set, and
+  let $E \subseteq \F^I$ be a linear subspace.
+  \begin{enumerate}[label=(\arabic*)]
+  \item We denote by $\Lin_E Q$ the set of all
+    $v \in \F^I \otimes \Lin_\F Q$ such that $v(\tuple{a}) \in E$ for
+    every $\tuple{a} \in Q$. For $\lambda \in E$ and
+    $u \in \Lin_\F Q$, we write $\lambda \cdot u$ for
+    $\lambda \otimes u \in \Lin_E Q$. This vector maps $\tuple{a}$ to
+    $u(\tuple{a}) \lambda$. If $I$ has one element, we identify
+    $\F^I$ with $\F$. Then $\Lin_\F Q$ is the space of
+    \cref{defn:lin}.
+  \item Let $m' \le m$ and $\iota \in \Inj(m', m)$. The set
+    $Q \circ \iota = \{\tuple{a} \circ \iota \mid \tuple{a} \in Q\}$
+    is an $S$-orbit of length $m'$, since
+    $\pi(\tuple{a}) \circ \iota = \pi(\tuple{a} \circ \iota)$ for
+    every $\pi \in \Aut(\A/S)$. For $v \in \Lin_E Q$, we define
+    $v_\iota \in \Lin_E (Q \circ \iota)$ by
+    \[
+      v_\iota(\tuple{b}) =
+      \sum_{\tuple{a} \in Q,\ \tuple{a} \circ \iota = \tuple{b}}
+      v(\tuple{a}).
+    \]
+    For $S = \emptyset$ and $E = \F$, this is the function
+    $v_{Q, \iota}$ of \cref{defn:local-coefficients}, restricted to
+    $Q \circ \iota$.
+  \item Let $m \geq 1$. A vector $v \in \Lin_E Q$ is \emph{balanced}
+    if $v_\iota = 0$ for every $\iota \in \Inj(m - 1, m)$. We denote
+    by $\BLin_E(Q)$ the set of all balanced vectors in $\Lin_E Q$.
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}\label{eg:balanced}
+  We give the balanced vectors for $m = 1$ and one balanced vector for
+  $m = 2$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $m = 1$. The set $\Inj(0, 1)$ has one element $\iota$,
+    the empty function, and $Q \circ \iota = \{()\}$. So
+    $v_\iota() = \sum_{\tuple{a} \in Q} v(\tuple{a})$. Hence $v$ is
+    balanced if and only if its coefficients sum to~$0$.
+  \item Let $\A = \Ord$ (cf.\ \cref{eg:structures}), $S = \emptyset$
+    and $Q = \binom{\A}{2}$. Let $a_1 < a_2 < a_3 < a_4$ be rational
+    numbers, and let
+    \[
+      v = (a_1, a_3) - (a_1, a_4) - (a_2, a_3) + (a_2, a_4).
+    \]
+    The set $\Inj(1, 2)$ consists of the functions $\iota_1$ and
+    $\iota_2$ of \cref{eg:local-coefficients}. We have
+    $v_{\iota_1}(a_1) = 1 - 1 = 0$ and
+    $v_{\iota_1}(a_2) = -1 + 1 = 0$. In the same way,
+    $v_{\iota_2} = 0$. So $v$ is balanced (cf.\
+    \cite[Example~2.2]{Pon26}). The vector $(a, b) - (a, c)$ of
+    \cref{eg:local-coefficients} is not balanced, since its image
+    under $\iota_2$ is $1$ at $b$.
+  \end{enumerate}
+\end{eg}
+
+\begin{lem}\label{lem:projections}
+  Let $Q$ be an $S$-orbit of length $m$, and let $E \subseteq \F^I$ be
+  a linear subspace.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $m'' \le m' \le m$, let $\iota \in \Inj(m', m)$ and let
+    $\iota' \in \Inj(m'', m')$. Then
+    $(v_\iota)_{\iota'} = v_{\iota \circ \iota'}$ for every
+    $v \in \Lin_E Q$.
+  \item Let $\iota \in \Inj(m', m)$. The map $v \mapsto v_\iota$ is
+    linear and $S$-equivariant. So $\BLin_E(Q)$ is an $S$-equivariant
+    subspace of $\Lin_E Q$.
+  \item Let $m \geq 1$ and $v \in \BLin_E(Q)$. Then $v_\iota = 0$ for
+    every $m' < m$ and every $\iota \in \Inj(m', m)$.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  The proof computes the sums in the definition of $v_\iota$.
+
+  (1) Let $\tuple{c} \in Q \circ \iota \circ \iota'$. Let $\tuple{a}$
+  range over $Q$ and $\tuple{b}$ over $Q \circ \iota$. Since
+  $(\tuple{a} \circ \iota) \circ \iota' =
+  \tuple{a} \circ (\iota \circ \iota')$, we have
+  \[
+    (v_\iota)_{\iota'}(\tuple{c})
+    = \sum_{\tuple{b} \circ \iota' = \tuple{c}}\
+    \sum_{\tuple{a} \circ \iota = \tuple{b}} v(\tuple{a})
+    = \sum_{\tuple{a} \circ \iota \circ \iota' = \tuple{c}}
+    v(\tuple{a})
+    = v_{\iota \circ \iota'}(\tuple{c}).
+  \]
+
+  (2) The map is linear by its definition. Let
+  $\pi \in \Aut(\A/S)$ and $\tuple{b} \in Q \circ \iota$. The map
+  $\tuple{a} \mapsto \pi(\tuple{a})$ is a bijection from $Q$ to $Q$,
+  and $\pi(\tuple{a}) \circ \iota = \pi(\tuple{a} \circ \iota)$. So
+  \[
+    \pi(v)_\iota(\tuple{b})
+    = \sum_{\pi(\tuple{a}) \circ \iota = \tuple{b}} v(\tuple{a})
+    = \sum_{\tuple{a} \circ \iota = \pi^{-1}(\tuple{b})} v(\tuple{a})
+    = \pi(v_\iota)(\tuple{b}).
+  \]
+  Hence $\BLin_E(Q)$, an intersection of kernels of such maps, is an
+  $S$-equivariant subspace.
+
+  (3) The function $\iota$ is not surjective, since $m' < m$. Let $j$
+  be a number that is not in its image. Then
+  $\iota = \delta_j \circ \iota''$ for some
+  $\iota'' \in \Inj(m', m - 1)$. By~(1),
+  $v_\iota = (v_{\delta_j})_{\iota''} = 0$.
+\end{proof}
+
+\begin{defn}[cf.\ {\cite[Remark~8.4]{YBK26}}]\label{defn:switch}
+  Let $\tuple{a} = (a_1, \dots, a_m) \in \binom{\A \setminus S}{m}$,
+  and let $D \subseteq \A$ be a finite set with
+  $S \cup \tuple{a} \subseteq D$. A \emph{switch of $\tuple{a}$ over
+  $D$} is a tuple $\tuple{b} = (b_1, \dots, b_m) \in \A^m$ together
+  with automorphisms $\pi_1, \dots, \pi_m \in \Aut(\A)$ such that, for
+  every $j \in \{1, \dots, m\}$:
+  \begin{enumerate}[label=(sw\arabic*)]
+  \item $\pi_j(c) = c$ for every $c \in D \setminus \{a_j\}$;
+  \item $\pi_j(a_j) = b_j$, and $b_j \neq a_j$;
+  \item $\pi_j(b_k) = b_k$ for every
+    $k \in \{1, \dots, m\} \setminus \{j\}$.
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}\label{eg:switch}
+  Let $\A = \Ord$, $S = \emptyset$, $\tuple{a} = (0)$ and
+  $D = \{0, 1\}$. Let $\pi_1 \colon \mathbb Q \to \mathbb Q$ map $c$
+  to $c/2 + 1/2$ for $c \le 1$, and fix every $c \geq 1$. Then $\pi_1$
+  is an increasing bijection, so $\pi_1 \in \Aut(\Ord)$. It fixes $1$
+  and maps $0$ to $1/2$. So the tuple $(1/2)$ with $\pi_1$ is a switch
+  of $(0)$ over $D$. For $m = 1$, condition (sw3) is empty.
+\end{eg}
+
+\begin{lem}\label{lem:switch}
+  Let $\tuple{b}$ with $\pi_1, \dots, \pi_m$ be a switch of
+  $\tuple{a} \in \binom{\A \setminus S}{m}$ over $D$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Each $\pi_j$ is in $\Aut(\A/S)$.
+  \item The entries of $\tuple{b}$ are pairwise distinct, and they are
+    not in $D$.
+  \item Let $K \subseteq \{1, \dots, m\}$, and let $\pi_K$ be the
+    composition of the automorphisms $\pi_j$ with $j \in K$, in any
+    order. Then $\pi_K(\tuple{a}) = \mixed{\tuple{a}}{\tuple{b}}{K}$.
+    In particular, $\mixed{\tuple{a}}{\tuple{b}}{K}$ lies in the
+    $S$-orbit of $\tuple{a}$.
+  \item Let $D' \subseteq D$ be a set with
+    $S \cup \tuple{a} \subseteq D'$. Then $\tuple{b}$ with
+    $\pi_1, \dots, \pi_m$ is a switch of $\tuple{a}$ over $D'$.
+  \item Let $\sigma \in \Aut(\A/S)$. Then $\sigma(\tuple{b})$ with
+    $\sigma \pi_1 \sigma^{-1}, \dots, \sigma \pi_m \sigma^{-1}$ is a
+    switch of $\sigma(\tuple{a})$ over $\sigma(D)$.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  We check the claims one by one, with \cref{defn:switch}.
+
+  (1) Every element of $S$ is in $D \setminus \{a_j\}$, since
+  $a_j \notin S$. So $\pi_j$ fixes it by (sw1).
+
+  (2) Suppose that $b_j \in D$. Then $b_j \in D \setminus \{a_j\}$ by
+  (sw2). So $\pi_j(b_j) = b_j = \pi_j(a_j)$ by (sw1) and (sw2). This
+  contradicts the injectivity of $\pi_j$, since $b_j \neq a_j$. Now
+  suppose that $b_j = b_k$ for some $k \neq j$. By (sw3) and (sw2),
+  $\pi_j(b_k) = b_k = b_j = \pi_j(a_j)$. So $a_j = b_k$, and
+  $b_k \in D$. This is a contradiction.
+
+  (3) Let $j_1, \dots, j_r$ be the elements of $K$ in the chosen
+  order, and let $K_l = \{j_1, \dots, j_l\}$. We show by induction on
+  $l$ that
+  \[
+    \pi_{j_l} \cdots \pi_{j_1}(\tuple{a}) =
+    \mixed{\tuple{a}}{\tuple{b}}{K_l}.
+  \]
+  For $l = 0$, both sides are
+  $\tuple{a}$. Let $l \geq 1$. The entries of
+  $\mixed{\tuple{a}}{\tuple{b}}{K_{l-1}}$ are $a_k$ for
+  $k \notin K_{l-1}$ and $b_k$ for $k \in K_{l-1}$. The automorphism
+  $\pi_{j_l}$ maps $a_{j_l}$ to $b_{j_l}$. It fixes $a_k$ for
+  $k \neq j_l$ by (sw1), and $b_k$ for $k \neq j_l$ by (sw3). So it
+  maps $\mixed{\tuple{a}}{\tuple{b}}{K_{l-1}}$ to
+  $\mixed{\tuple{a}}{\tuple{b}}{K_l}$. The last claim follows
+  from~(1).
+
+  (4) This follows from \cref{defn:switch}, since
+  $D' \setminus \{a_j\} \subseteq D \setminus \{a_j\}$.
+
+  (5) The tuple $\sigma(\tuple{a})$ is in
+  $\binom{\A \setminus S}{m}$, and
+  $S \cup \sigma(\tuple{a}) \subseteq \sigma(D)$. The automorphism
+  $\sigma \pi_j \sigma^{-1}$ fixes $\sigma(c)$ for every
+  $c \in D \setminus \{a_j\}$. It maps $\sigma(a_j)$ to
+  $\sigma(b_j) \neq \sigma(a_j)$, and it fixes $\sigma(b_k)$ for
+  every $k \neq j$.
+\end{proof}
+
+\begin{defn}[cf.\ {\cite[Definitions~8.3 and~8.5]{YBK26}} and
+  {\cite[Definitions~2.3 and~2.4]{Pon26}}]\label{defn:duo-orbit}
+  Let $Q$ be an $S$-orbit of length $m \geq 1$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item A \emph{duo orbit} of $Q$ is a set of the form
+    \[
+      \Delta = \{\, (\pi(\tuple{a}), \pi(\tuple{b})) \mid
+      \pi \in \Aut(\A/S) \,\},
+      \quad \text{where } \tuple{a}, \tuple{b} \in Q,
+    \]
+    with the following property. For every
+    $(\tuple{a}', \tuple{b}') \in \Delta$ and every finite set
+    $D \subseteq \A$ with $S \cup \tuple{a}' \subseteq D$, there is a
+    switch $\tuple{b}''$ (with some automorphisms) of $\tuple{a}'$
+    over $D$ such that $(\tuple{a}', \tuple{b}'') \in \Delta$.
+  \item Let $(\tuple{a}, \tuple{b})$ be an element of a duo orbit of
+    $Q$. The \emph{cog} of $(\tuple{a}, \tuple{b})$ is the vector
+    \[
+      \cog(\tuple{a}, \tuple{b}) =
+      \sum_{K \subseteq \{1, \dots, m\}} (-1)^{|K|} \cdot
+      \mixed{\tuple{a}}{\tuple{b}}{K}.
+    \]
+    It is an element of $\Lin_\F Q$, by \cref{lem:cogs} below.
+  \item For a linear subspace $E \subseteq \F^I$, we denote by
+    $\Cog_E(Q)$ the linear span of all vectors
+    $\lambda \cdot \cog(\tuple{a}, \tuple{b})$, where $\lambda \in E$
+    and $(\tuple{a}, \tuple{b})$ lies in a duo orbit of~$Q$.
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}\label{eg:duo-orbit}
+  Let $\A = \Ord$, $S = \emptyset$ and $Q = \binom{\A}{1}$. We identify
+  $(a)$ with $a$. Let $\Delta_+$ be the set of all pairs
+  $(a, b) \in \mathbb Q^2$ with $a < b$. By \cref{eg:orbits},
+  $\Delta_+$ is the orbit of $(0, 1)$. We show that $\Delta_+$ is a
+  duo orbit. Let $(a, b) \in \Delta_+$, and let $D \ni a$ be finite.
+  Choose $b' > a$ such that no element of $D$ lies between $a$ and
+  $b'$. The map that fixes every element of $D \setminus \{a\}$ and
+  maps $a$ to $b'$ preserves $<$. Since $\Ord$ is homogeneous, it
+  extends to an automorphism $\pi_1$. So $b'$ with $\pi_1$ is a switch
+  of $a$ over $D$, and $(a, b') \in \Delta_+$. The cog of $(a, b)$ is
+  $a - b$. In the same way, the set $\Delta_-$ of all pairs $(a, b)$
+  with $a > b$ is a duo orbit. So $Q$ has two duo orbits. In
+  \cite[Section~8.2]{YBK26}, by contrast, all duos of an orbit lie in
+  one orbit. Every difference $a - b$ is in $\Cog_\F(Q)$, and its
+  coefficients sum to $0$. By \cref{eg:balanced}, $\BLin_\F(Q)$ is the
+  set of all vectors whose coefficients sum to $0$. Every such vector
+  $v$ is equal to $\sum_{a \in \mathbb Q} v(a) \cdot (a - c)$ for any
+  $c \in \mathbb Q$. So $\Cog_\F(Q) = \BLin_\F(Q)$.
+\end{eg}
+
+\begin{lem}\label{lem:duo-orbit-one-pair}
+  Let $Q$ be an $S$-orbit of length $m \geq 1$, let
+  $\tuple{a}, \tuple{b} \in Q$, and let $\Delta$ be the orbit of
+  $(\tuple{a}, \tuple{b})$ under $\Aut(\A/S)$, as in
+  \cref{defn:duo-orbit}. Suppose that for every finite set
+  $D \supseteq S \cup \tuple{a}$ there is a switch $\tuple{b}''$ of
+  $\tuple{a}$ over $D$ with $(\tuple{a}, \tuple{b}'') \in \Delta$.
+  Then $\Delta$ is a duo orbit of~$Q$.
+\end{lem}
+
+\begin{proof}
+  We move the switches with automorphisms. Let
+  $(\tuple{a}', \tuple{b}') \in \Delta$, and let $D'$ be a finite set
+  with $S \cup \tuple{a}' \subseteq D'$. Choose
+  $\sigma \in \Aut(\A/S)$ with
+  $\sigma(\tuple{a}, \tuple{b}) = (\tuple{a}', \tuple{b}')$. The set
+  $D = \sigma^{-1}(D')$ is finite and contains $S \cup \tuple{a}$. Let
+  $\tuple{b}''$ be a switch of $\tuple{a}$ over $D$ with
+  $(\tuple{a}, \tuple{b}'') \in \Delta$. By \cref{lem:switch}~(5),
+  $\sigma(\tuple{b}'')$ is a switch of $\tuple{a}'$ over $D'$. Also
+  $(\tuple{a}', \sigma(\tuple{b}'')) =
+  \sigma(\tuple{a}, \tuple{b}'') \in \Delta$. So $\Delta$ is a duo
+  orbit.
+\end{proof}
+
+\begin{lem}[cf.\ {\cite[Claim~8.6]{YBK26}} and
+  {\cite[(5)]{Pon26}}]\label{lem:cogs}
+  Let $Q$ be an $S$-orbit of length $m \geq 1$, let $\Delta$ be a duo
+  orbit of $Q$, and let $(\tuple{a}, \tuple{b}) \in \Delta$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The $2m$ entries of $\tuple{a}$ and $\tuple{b}$ are pairwise
+    distinct. For every $K \subseteq \{1, \dots, m\}$, the mixed tuple
+    $\mixed{\tuple{a}}{\tuple{b}}{K}$ is in $Q$. The $2^m$ mixed tuples
+    are pairwise distinct. So the coefficient of $\tuple{a}$ in
+    $\cog(\tuple{a}, \tuple{b})$ is $1$.
+  \item The vector $\cog(\tuple{a}, \tuple{b})$ is balanced.
+  \item For every $\pi \in \Aut(\A/S)$, we have
+    $(\pi(\tuple{a}), \pi(\tuple{b})) \in \Delta$ and
+    \[
+      \pi(\cog(\tuple{a}, \tuple{b})) =
+      \cog(\pi(\tuple{a}), \pi(\tuple{b})).
+    \]
+  \end{enumerate}
+  So $\Cog_E(Q)$ is an $S$-equivariant subspace of $\BLin_E(Q)$, for
+  every linear subspace $E \subseteq \F^I$.
+\end{lem}
+
+\begin{proof}
+  We compare $(\tuple{a}, \tuple{b})$ with a switch, and we pair the
+  terms of the cog.
+
+  (1) Let $\tuple{b}'$ be a switch of $\tuple{a}$ over
+  $S \cup \tuple{a}$ with $(\tuple{a}, \tuple{b}') \in \Delta$. Since
+  $\Delta$ is an orbit, some $\sigma \in \Aut(\A/S)$ maps
+  $(\tuple{a}, \tuple{b}')$ to $(\tuple{a}, \tuple{b})$. By
+  \cref{lem:switch}~(2), the entries of $\tuple{a}$ and $\tuple{b}'$
+  are pairwise distinct. By \cref{lem:switch}~(3), every
+  $\mixed{\tuple{a}}{\tuple{b}'}{K}$ is in $Q$. The automorphism
+  $\sigma$ fixes the entries of $\tuple{a}$, and it maps
+  $\mixed{\tuple{a}}{\tuple{b}'}{K}$ to
+  $\mixed{\tuple{a}}{\tuple{b}}{K}$. This gives the first two claims.
+  Two mixed tuples with different sets $K$ differ at some position
+  $j$, where one has $a_j$ and the other has $b_j \neq a_j$.
+
+  (2) Let $j \in \{1, \dots, m\}$. The subsets of
+  $\{1, \dots, m\}$ fall into pairs $K$, $K \cup \{j\}$ with
+  $j \notin K$. The tuples $\mixed{\tuple{a}}{\tuple{b}}{K}$ and
+  $\mixed{\tuple{a}}{\tuple{b}}{K \cup \{j\}}$ differ only at position
+  $j$. So they have the same image under the map
+  $\tuple{c} \mapsto \tuple{c} \circ \delta_j$. By~(1), their
+  coefficients in $\cog(\tuple{a}, \tuple{b})$ are $(-1)^{|K|}$ and
+  $-(-1)^{|K|}$. So $\cog(\tuple{a}, \tuple{b})_{\delta_j} = 0$.
+
+  (3) The pair $(\pi(\tuple{a}), \pi(\tuple{b}))$ is in $\Delta$,
+  since $\Delta$ is an orbit of $\Aut(\A/S)$. Also
+  $\pi(\mixed{\tuple{a}}{\tuple{b}}{K}) =
+  \mixed{\pi(\tuple{a})}{\pi(\tuple{b})}{K}$ for every $K$. This gives
+  the formula.
+
+  The last claim follows from (2), (3) and
+  \cref{lem:projections}~(2), since
+  $(\lambda \cdot u)_\iota = \lambda \cdot u_\iota$ and
+  $\pi(\lambda \cdot u) = \lambda \cdot \pi(u)$ for every
+  $u \in \Lin_\F Q$.
+\end{proof}
+
+\begin{lem}\label{lem:duo-orbit-exists}
+  Let $Q$ be an $S$-orbit of length $m \geq 1$, and let
+  $\tuple{a} \in Q$. Suppose that $\tuple{a}$ has a switch over every
+  finite set $D \subseteq \A$ with $S \cup \tuple{a} \subseteq D$.
+  Then $Q$ has a duo orbit.
+\end{lem}
+
+\begin{proof}
+  We take switches over larger and larger sets, and we use that there
+  are finitely many orbits of pairs. Since $\A$ is countable, there
+  are finite sets $D_1 \subseteq D_2 \subseteq \cdots$ with union
+  $\A$ that contain $S \cup \tuple{a}$. For every $n$, let
+  $\tuple{b}^n$ be a switch of $\tuple{a}$ over $D_n$. By
+  \cref{lem:switch}~(3), $\tuple{b}^n =
+  \mixed{\tuple{a}}{\tuple{b}^n}{\{1, \dots, m\}}$ is in $Q$. By
+  \cref{lem:finitely-many-orbits}, applied to $X = S$ and $k = 2m$,
+  one orbit $\Delta$ of $\Aut(\A/S)$ contains
+  $(\tuple{a}, \tuple{b}^n)$ for infinitely many $n$. Let $D$ be a
+  finite set with $S \cup \tuple{a} \subseteq D$. Then
+  $D \subseteq D_n$ for all large $n$. So there is an $n$ with
+  $D \subseteq D_n$ and $(\tuple{a}, \tuple{b}^n) \in \Delta$. By
+  \cref{lem:switch}~(4), $\tuple{b}^n$ is a switch of $\tuple{a}$ over
+  $D$. By \cref{lem:duo-orbit-one-pair}, $\Delta$ is a duo orbit
+  of~$Q$.
+\end{proof}
+
+\begin{lem}\label{lem:product-ramsey}
+  For a finite set $H$ of numbers, let $P_2(H)$ be the set of all
+  pairs $(j, j')$ with $j, j' \in H$ and $j < j'$. Let $m \geq 1$, and
+  let $\Gamma$ be a finite set. Then there is a number $N$ with the
+  following property. For every function
+  \[
+    \chi \colon P_2(\{1, \dots, N\})^m \to \Gamma,
+  \]
+  there are sets $H_1, \dots, H_m \subseteq \{1, \dots, N\}$ with
+  three elements each such that $\chi$ is constant on
+  $P_2(H_1) \times \dots \times P_2(H_m)$.
+\end{lem}
+
+\begin{proof}
+  The proof is an induction on $m$. For $m = 1$, this is the theorem
+  of Ramsey \cite{Ram30} for pairs and $|\Gamma|$ colours (cf.\
+  \cref{eg:ramsey-class}). Let $m \geq 2$, and let $N'$ be a number
+  with the property for $m - 1$ and $\Gamma$. Let $\Gamma'$ be the set
+  of all functions from $P_2(\{1, \dots, N'\})^{m-1}$ to $\Gamma$. It
+  is finite. By the theorem of Ramsey, there is a number $N \geq N'$
+  with the following property: for every function
+  $\chi' \colon P_2(\{1, \dots, N\}) \to \Gamma'$, there is a set
+  $H \subseteq \{1, \dots, N\}$ with three elements such that $\chi'$
+  is constant on $P_2(H)$. Let $\chi$ be given. For
+  $p \in P_2(\{1, \dots, N\})$, let $\chi'(p) \in \Gamma'$ be the
+  function that maps $(p_2, \dots, p_m)$ to
+  $\chi(p, p_2, \dots, p_m)$. Choose $H_1$ with three elements such
+  that $\chi'$ has one value $\chi'' \in \Gamma'$ on $P_2(H_1)$. By
+  the choice of $N'$, there are sets
+  $H_2, \dots, H_m \subseteq \{1, \dots, N'\}$ with three elements
+  each such that $\chi''$ is constant on
+  $P_2(H_2) \times \dots \times P_2(H_m)$. Then $\chi$ is constant on
+  $P_2(H_1) \times \dots \times P_2(H_m)$.
+\end{proof}
+
+\begin{lem}\label{lem:switches-exist}
+  Suppose that $\A$ has no algebraicity. Let $m \geq 1$, let
+  $\tuple{a} \in \binom{\A \setminus S}{m}$, and let $D \subseteq \A$
+  be a finite set with $S \cup \tuple{a} \subseteq D$. Then
+  $\tuple{a}$ has a switch over $D$. So every $S$-orbit $Q$ of length
+  $m$ has a duo orbit, and $\Cog_\F(Q) \neq \{0\}$.
+\end{lem}
+
+\begin{proof}
+  The proof builds a grid of copies of the entries of $\tuple{a}$.
+  Then it takes a part of the grid on which all configurations look
+  alike. Let $D' = D \setminus \tuple{a}$. Two tuples
+  $\tuple{c}, \tuple{c}'$ of the same length are \emph{equivalent} if
+  $\rho(\tuple{c}) = \tuple{c}'$ for some $\rho \in \Aut(\A/D')$. Let
+  $\Gamma$ be the set of all orbits of $\Aut(\A/D')$ on $\A^{2m}$. It
+  is finite by \cref{lem:finitely-many-orbits}. Let $N$ be a number
+  as in \cref{lem:product-ramsey} for $m$ and $\Gamma$.
+
+  \emph{Step 1: the grid.} We choose points $c^k_j \in \A$, for
+  $k \in \{1, \dots, m\}$ and $j \in \{1, \dots, N\}$, such that:
+  \begin{enumerate}[label=(g\arabic*)]
+  \item for each $k$, the points $c^k_1, \dots, c^k_N$ are pairwise
+    distinct;
+  \item for every function $f$ from $\{1, \dots, m\}$ to
+    $\{1, \dots, N\}$, the tuple $(c^1_{f(1)}, \dots, c^m_{f(m)})$
+    is equivalent to $\tuple{a}$.
+  \end{enumerate}
+  We choose the points by induction on $k$. Let
+  $k \in \{1, \dots, m\}$. Suppose that the points $c^l_j$ with
+  $l < k$ are chosen such that, for every function $f$, the tuple
+  \[
+    \tuple{t}_f = (c^1_{f(1)}, \dots, c^{k-1}_{f(k-1)},
+    a_k, \dots, a_m)
+  \]
+  is equivalent to $\tuple{a}$. For $k = 1$ this holds, since
+  $\tuple{t}_f = \tuple{a}$. Let $X$ be the union of $D'$, of the set
+  of all points $c^l_j$ with $l < k$, and of
+  $\{a_{k+1}, \dots, a_m\}$. The point $a_k$ is not in $X$. Indeed,
+  $a_k \notin D'$, and $a_k \neq a_l$ for $l > k$. Also
+  $a_k \neq c^l_j$ for $l < k$: some tuple $\tuple{t}_f$ has $c^l_j$
+  at position $l$ and $a_k$ at position $k$, and its entries are
+  distinct, since it is equivalent to $\tuple{a}$. Since $\A$ has no
+  algebraicity, the set $\{\rho(a_k) \mid \rho \in \Aut(\A/X)\}$ is
+  infinite. Choose pairwise distinct points $c^k_1, \dots, c^k_N$ in
+  it, and $h_j \in \Aut(\A/X)$ with $h_j(a_k) = c^k_j$. Let $f$ be a
+  function. Then $h_{f(k)}$ maps $\tuple{t}_f$ to
+  $(c^1_{f(1)}, \dots, c^k_{f(k)}, a_{k+1}, \dots, a_m)$. Since
+  $h_{f(k)}$ fixes $D'$, this tuple is equivalent to $\tuple{a}$.
+  After the step for $k = m$, (g1) and (g2) hold.
+
+  \emph{Step 2: a homogeneous part.} For pairs
+  $p_1 = (j_1, j_1'), \dots, p_m = (j_m, j_m')$ in
+  $P_2(\{1, \dots, N\})$, let $\chi(p_1, \dots, p_m)$ be the orbit of
+  $\Aut(\A/D')$ that contains the tuple
+  \[
+    (c^1_{j_1}, c^1_{j_1'}, \dots, c^m_{j_m}, c^m_{j_m'})
+    \in \A^{2m}.
+  \]
+  By \cref{lem:product-ramsey}, there are sets
+  $H_k = \{j_k, j_k', j_k''\}$ with $j_k < j_k' < j_k''$ such that
+  $\chi$ is constant on $P_2(H_1) \times \dots \times P_2(H_m)$. Let
+  $\alpha_k = c^k_{j_k}$, $\beta_k = c^k_{j_k'}$ and
+  $\gamma_k = c^k_{j_k''}$.
+
+  \emph{Step 3: the switch.} Fix $k$. Let $\tuple{u}$ be the tuple
+  $(\alpha_1, \beta_1, \dots, \alpha_m, \beta_m)$ with the pair
+  $(\alpha_k, \beta_k)$ replaced by $(\alpha_k, \gamma_k)$. Let
+  $\tuple{u}'$ be the same tuple with $(\alpha_k, \beta_k)$ replaced
+  by $(\beta_k, \gamma_k)$. Both tuples are in the orbit that is the
+  value of $\chi$ on $P_2(H_1) \times \dots \times P_2(H_m)$. So some
+  $\rho_k \in \Aut(\A/D')$ maps $\tuple{u}$ to $\tuple{u}'$. It fixes
+  $\alpha_l$ and $\beta_l$ for every $l \neq k$, and it maps
+  $\alpha_k$ to $\beta_k$. By (g1), $\alpha_k \neq \beta_k$. By (g2),
+  some $h \in \Aut(\A/D')$ maps $(\alpha_1, \dots, \alpha_m)$ to
+  $\tuple{a}$. For every $k$, let $b_k = h(\beta_k)$ and
+  $\pi_k = h \rho_k h^{-1}$.
+
+  We check \cref{defn:switch}. The set $D$ is the union of $D'$ and
+  $\tuple{a}$. The automorphism $\pi_k$ fixes $D'$, since $h$ and
+  $\rho_k$ fix $D'$. For $l \neq k$, we have
+  $\pi_k(a_l) = h \rho_k(\alpha_l) = h(\alpha_l) = a_l$. This is
+  (sw1). Next, $\pi_k(a_k) = h \rho_k(\alpha_k) = h(\beta_k) = b_k$,
+  and $b_k \neq a_k$ since $\beta_k \neq \alpha_k$. This is (sw2). For
+  $l \neq k$, we have
+  $\pi_k(b_l) = h \rho_k(\beta_l) = h(\beta_l) = b_l$. This is (sw3).
+
+  The last two claims follow from \cref{lem:duo-orbit-exists} and
+  \cref{lem:cogs}~(1).
+\end{proof}
+
+\begin{lem}[cf.\ {\cite[Remark~8.13]{YBK26}}]\label{lem:coefficient-spaces}
+  Let $Q$ be an $S$-orbit of length $m \geq 1$ such that
+  $\BLin_\F(Q) = \Cog_\F(Q)$. Then $\BLin_E(Q) = \Cog_E(Q)$ for every
+  finite set $I$ and every linear subspace $E \subseteq \F^I$.
+\end{lem}
+
+\begin{proof}
+  We write a balanced vector in a basis of $E$. Let
+  $v \in \BLin_E(Q)$, and let $e_1, \dots, e_n$ be a basis of $E$.
+  There are unique vectors $v_1, \dots, v_n$ in $\Lin_\F Q$ such
+  that
+  \[
+    v = e_1 \cdot v_1 + \dots + e_n \cdot v_n.
+  \]
+  For every $\iota \in \Inj(m - 1, m)$, we have
+  \[
+    0 = v_\iota = e_1 \cdot (v_1)_\iota + \dots +
+    e_n \cdot (v_n)_\iota.
+  \]
+  Since $e_1, \dots, e_n$ are linearly independent,
+  $(v_k)_\iota = 0$ for every $k$. So every $v_k$ is in
+  $\BLin_\F(Q) = \Cog_\F(Q)$. Write
+  $v_k$ as a sum of terms
+  $\mu_{k,r} \cdot \cog(\tuple{a}^{k,r}, \tuple{b}^{k,r})$ with
+  $\mu_{k,r} \in \F$. Then
+  \[
+    v = \sum_{k, r} (\mu_{k,r} e_k) \cdot
+    \cog(\tuple{a}^{k,r}, \tuple{b}^{k,r}),
+  \]
+  and $\mu_{k,r} e_k \in E$. So $v \in \Cog_E(Q)$. The converse
+  inclusion holds by \cref{lem:cogs}.
+\end{proof}
+
+\section{The criterion}\label{sec:criterion}
+
+\begin{conv}\label{conv:local-coefficients}
+  In this section, $S = \emptyset$. Let $d \in \{0, 1, \dots\}$, let
+  $v \in \Lin_\F \binom{\A}{d}$, and let $Q$ be an orbit of a tuple in
+  $\binom{\A}{m}$ with $m \le d$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $\tuple{b} \in Q$ with $v{\restriction_Q}(\tuple{b}) \neq
+    0$. Then $\tuple{b} = \tuple{a} \circ \iota$ for some
+    $\tuple{a}$ with $v(\tuple{a}) \neq 0$ and some
+    $\iota \in \Inj(m, d)$. So $v{\restriction_Q}(\tuple{b}) \neq 0$
+    for only finitely many $\tuple{b}$, and every atom of
+    $v{\restriction_Q}$ is an atom of $v$. By \cref{rmk:tensor}, we
+    view $v{\restriction_Q}$ as an element of
+    $\F^{I_d(Q)} \otimes \Lin_\F Q$.
+  \item We identify $\Lin_\F Q$ with the set of all
+    $v \in \Lin_\F \binom{\A}{m}$ such that $v(\tuple{c}) = 0$ for
+    every $\tuple{c} \notin Q$.
+  \item Let $W \subseteq \Lin_\F \binom{\A}{d}$ be an equivariant
+    subspace. As in \cref{defn:instance}, we denote by $\widehat W$
+    the set of all $v \in \Lin_\F \binom{\A}{d}$ such that
+    $v{\restriction_Q}(\tuple{b}) \in E_Q$ for all $m$, $Q$ and
+    $\tuple{b}$ as in \cref{conj:local-coefficients}. The conclusion
+    of \cref{conj:local-coefficients} for $W$ says that
+    $W = \widehat W$.
+  \end{enumerate}
+\end{conv}
+
+\begin{lem}\label{lem:local-closure}
+  Let $W \subseteq \Lin_\F \binom{\A}{d}$ be an equivariant subspace,
+  and let $Q$ be an orbit of a tuple in $\binom{\A}{m}$ with
+  $m \le d$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The map $v \mapsto v{\restriction_Q}$ is linear and
+    equivariant.
+  \item For every $\tuple{c} \in Q$, we have
+    $E_Q = \{w{\restriction_Q}(\tuple{c}) \mid w \in W\}$. So $E_Q$ is
+    a linear subspace of $\F^{I_d(Q)}$.
+  \item The set $\widehat W$ is a linear subspace of
+    $\Lin_\F \binom{\A}{d}$, and $W \subseteq \widehat W$.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  The proof uses that automorphisms commute with the maps
+  $\tuple{a} \mapsto \tuple{a} \circ \iota$.
+
+  (1) The map is linear by its definition. Let $\pi \in \Aut(\A)$, let
+  $(O, \iota) \in I_d(Q)$ and let $\tuple{b} \in Q$. The map $\pi$ is a
+  bijection from $O$ to $O$, and
+  $\pi(\tuple{a}) \circ \iota = \pi(\tuple{a} \circ \iota)$. So
+  \[
+    \pi(v)_{O, \iota}(\tuple{b})
+    = \sum_{\tuple{a} \in O,\ \pi(\tuple{a}) \circ \iota = \tuple{b}}
+    v(\tuple{a})
+    = v_{O, \iota}(\pi^{-1}(\tuple{b})).
+  \]
+  Hence $\pi(v){\restriction_Q}(\tuple{b}) =
+  v{\restriction_Q}(\pi^{-1}(\tuple{b})) =
+  \pi(v{\restriction_Q})(\tuple{b})$.
+
+  (2) Let $w \in W$ and $\tuple{c}' \in Q$. Since $Q$ is an orbit,
+  some $\pi \in \Aut(\A)$ maps $\tuple{c}'$ to $\tuple{c}$. Then
+  $\pi(w) \in W$, and
+  $\pi(w){\restriction_Q}(\tuple{c}) =
+  w{\restriction_Q}(\tuple{c}')$ by~(1). This proves the equality.
+  The map $w \mapsto w{\restriction_Q}(\tuple{c})$ is linear on the
+  linear space $W$. So its image $E_Q$ is a linear subspace.
+
+  (3) This follows from (1), (2) and the definition of $E_Q$.
+\end{proof}
+
+\begin{lem}[cf.\ the proof of {\cite[Theorem~8.10]{YBK26}}]\label{lem:extraction}
+  Let $Q$ be an orbit of a tuple in $\binom{\A}{m}$ with $m \geq 1$,
+  and let $\tuple{a} \in Q$. Let $Q'$ be an orbit of a tuple in
+  $\binom{\A}{m'}$, let $I$ be a finite set, and let
+  $u \in \F^I \otimes \Lin_\F Q'$. Let $D$ be a finite set that
+  contains $\tuple{a}$ and all atoms of $u$, and let $\tuple{b}$ with
+  $\pi_1, \dots, \pi_m$ be a switch of $\tuple{a}$ over $D$. Let
+  \[
+    P = (1 - \pi_m) \circ \dots \circ (1 - \pi_1),
+  \]
+  where $1$ is the identity map of $\F^I \otimes \Lin_\F Q'$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item If $Q' = Q$, then
+    $P(u) = u(\tuple{a}) \cdot \sum_K (-1)^{|K|} \cdot
+    \mixed{\tuple{a}}{\tuple{b}}{K}$, where $K$ ranges over the
+    subsets of $\{1, \dots, m\}$.
+  \item If $Q' \neq Q$ and $m' \le m$, then $P(u) = 0$.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  The proof computes $P$ on one tuple. Let $\tuple{c} \in Q'$ be a
+  tuple with entries in $D$. For a set
+  $K \subseteq \{1, \dots, m\}$, let $\tuple{c}^K$ be the tuple that
+  we obtain from $\tuple{c}$ if we replace every entry $a_j$ with
+  $j \in K$ by $b_j$. For $k \in \{0, \dots, m\}$, let
+  $P_k = (1 - \pi_k) \circ \dots \circ (1 - \pi_1)$, so that $P_0 = 1$
+  and $P_m = P$.
+
+  We show by induction on $k$: if some $a_j$ with $j \le k$ is not an
+  entry of $\tuple{c}$, then $P_k(\tuple{c}) = 0$; otherwise
+  \[
+    P_k(\tuple{c}) =
+    \sum_{K \subseteq \{1, \dots, k\}} (-1)^{|K|} \cdot \tuple{c}^K.
+  \]
+  For $k = 0$ this is clear. Let $k \geq 1$. If some $a_j$ with
+  $j < k$ is not an entry of $\tuple{c}$, then
+  $P_{k-1}(\tuple{c}) = 0$, so $P_k(\tuple{c}) = 0$. Otherwise,
+  $P_{k-1}(\tuple{c})$ is the sum over $K \subseteq \{1, \dots, k-1\}$
+  given by the induction hypothesis. Let
+  $K \subseteq \{1, \dots, k - 1\}$. The entries of $\tuple{c}^K$ are
+  points of $D$ other than $a_j$ for $j \in K$, and points $b_j$ with
+  $j \in K$. The points $b_j$ are not in $D$, by
+  \cref{lem:switch}~(2).
+  \begin{enumerate}[label=(\alph*)]
+  \item Suppose that $a_k$ is not an entry of $\tuple{c}$. Then
+    every entry of $\tuple{c}^K$ is in $D \setminus \{a_k\}$ or is a
+    point $b_j$ with $j \neq k$. By (sw1) and (sw3), $\pi_k$ fixes
+    $\tuple{c}^K$. So $(1 - \pi_k)(\tuple{c}^K) = 0$, and
+    $P_k(\tuple{c}) = 0$.
+  \item Suppose that $a_k$ is an entry of $\tuple{c}$. Then $a_k$ is
+    an entry of $\tuple{c}^K$, since $k \notin K$. By (sw1), (sw2) and
+    (sw3), $\pi_k$ maps $a_k$ to $b_k$ and fixes the other entries of
+    $\tuple{c}^K$. So $\pi_k(\tuple{c}^K) = \tuple{c}^{K \cup \{k\}}$.
+    This gives the formula for $P_k(\tuple{c})$.
+  \end{enumerate}
+
+  We now prove the lemma. By linearity,
+  $P(u) = \sum_{\tuple{c}} u(\tuple{c}) \cdot P(\tuple{c})$, where
+  $\tuple{c}$ ranges over the tuples with $u(\tuple{c}) \neq 0$. These
+  tuples have their entries in $D$. By the claim for $k = m$,
+  $P(\tuple{c}) \neq 0$ only if $a_1, \dots, a_m$ are entries of
+  $\tuple{c}$. Then $m' \geq m$. If moreover $m' \le m$, then
+  $\tuple{c}$ and $\tuple{a}$ are increasing tuples with the same set
+  of entries. So $\tuple{c} = \tuple{a}$, and $Q' = Q$. This
+  proves~(2). In~(1), only $\tuple{c} = \tuple{a}$ contributes, and
+  $\tuple{a}^K = \mixed{\tuple{a}}{\tuple{b}}{K}$. This proves~(1).
+\end{proof}
+
+\begin{lem}[cf.\ {\cite[Theorem~8.10]{YBK26}}]\label{lem:minimality}
+  Let $Q$ be an orbit of a tuple in $\binom{\A}{m}$ with $m \geq 1$,
+  and let $V \subseteq \Lin_\F Q$ be an equivariant subspace with
+  $V \neq \{0\}$. Then $\Cog_\F(Q) \subseteq V$.
+\end{lem}
+
+\begin{proof}
+  We extract a cog from a vector of $V$. Let $v \in V$ and
+  $\tuple{a} \in Q$ with $v(\tuple{a}) \neq 0$. Let $D$ be the union
+  of $\tuple{a}$ and the set of atoms of $v$. Let $\Delta$ be a duo
+  orbit of $Q$, and let $(\tuple{a}', \tuple{b}') \in \Delta$. Some
+  $\sigma \in \Aut(\A)$ maps $\tuple{a}'$ to $\tuple{a}$, and
+  $(\tuple{a}, \sigma(\tuple{b}')) \in \Delta$. By
+  \cref{defn:duo-orbit}, there is a switch $\tuple{b}$ of $\tuple{a}$
+  over $D$ with $(\tuple{a}, \tuple{b}) \in \Delta$. Let $P$ be as in
+  \cref{lem:extraction}. Since $V$ is equivariant, $P(v) \in V$. By
+  \cref{lem:extraction}~(1),
+  $P(v) = v(\tuple{a}) \cdot \cog(\tuple{a}, \tuple{b})$. So
+  $\cog(\tuple{a}, \tuple{b}) \in V$. Every element of $\Delta$ is
+  $(\pi(\tuple{a}), \pi(\tuple{b}))$ for some $\pi \in \Aut(\A)$, and
+  its cog $\pi(\cog(\tuple{a}, \tuple{b}))$ is in $V$, by
+  \cref{lem:cogs}~(3). So $V$ contains all cogs, and
+  $\Cog_\F(Q) \subseteq V$.
+\end{proof}
+
+\begin{lem}[cf.\ {\cite[Claim~F.4]{YBK26}}]\label{lem:balanced-local}
+  Let $v \in \Lin_\F \binom{\A}{d}$, and let $Q$ be an orbit of a tuple
+  in $\binom{\A}{m}$ with $1 \le m \le d$. Suppose that
+  $v{\restriction_{Q'}} = 0$ for every orbit $Q'$ of a tuple in
+  $\binom{\A}{m-1}$. Then $v{\restriction_Q}$ is a balanced vector of
+  $\Lin_{\F^{I_d(Q)}} Q$.
+\end{lem}
+
+\begin{proof}
+  The proof composes two projections. Let $j \in \{1, \dots, m\}$, and
+  let $Q' = Q \circ \delta_j$. Let $\tuple{c} \in Q'$ and
+  $(O, \iota) \in I_d(Q)$. Every $\tuple{a} \in O$ satisfies
+  $\tuple{a} \circ \iota \in Q$. So the $(O, \iota)$-component of
+  $(v{\restriction_Q})_{\delta_j}(\tuple{c})$ is
+  \[
+    \sum_{\tuple{b} \in Q,\ \tuple{b} \circ \delta_j = \tuple{c}}\
+    \sum_{\tuple{a} \in O,\ \tuple{a} \circ \iota = \tuple{b}}
+    v(\tuple{a})
+    = \sum_{\tuple{a} \in O,\
+      \tuple{a} \circ (\iota \circ \delta_j) = \tuple{c}}
+    v(\tuple{a})
+    = v_{O, \iota \circ \delta_j}(\tuple{c}).
+  \]
+  The pair $(O, \iota \circ \delta_j)$ is in $I_d(Q')$, since
+  $\tuple{a} \circ \iota \circ \delta_j \in Q \circ \delta_j = Q'$ for
+  every $\tuple{a} \in O$. So this number is a component of
+  $v{\restriction_{Q'}}(\tuple{c}) = 0$. Hence
+  $(v{\restriction_Q})_{\delta_j} = 0$.
+\end{proof}
+
+\begin{lem}[cf.\ {\cite[Claim~F.5]{YBK26}}]\label{lem:lifting}
+  Let $W \subseteq \Lin_\F \binom{\A}{d}$ be an equivariant subspace,
+  and let $Q$ be an orbit of a tuple in $\binom{\A}{m}$ with
+  $1 \le m \le d$. Let $\lambda \in E_Q$, and let
+  $(\tuple{a}, \tuple{b})$ be an element of a duo orbit $\Delta$ of
+  $Q$. Then there is a $w' \in W$ such that
+  $w'{\restriction_Q} = \lambda \cdot \cog(\tuple{a}, \tuple{b})$ and
+  $w'{\restriction_{Q'}} = 0$ for every orbit $Q' \neq Q$ of a tuple
+  in $\binom{\A}{m'}$ with $m' \le m$.
+\end{lem}
+
+\begin{proof}
+  We apply \cref{lem:extraction} to the local coefficients of a vector
+  of $W$. By \cref{lem:local-closure}~(2), there is a $w \in W$ with
+  $w{\restriction_Q}(\tuple{a}) = \lambda$. Let $D$ be the union of
+  $\tuple{a}$ and the set of atoms of $w$. By \cref{defn:duo-orbit},
+  there is a switch $\tuple{b}''$ of $\tuple{a}$ over $D$ with
+  $(\tuple{a}, \tuple{b}'') \in \Delta$. Let $P$ be as in
+  \cref{lem:extraction}, and let $w'' = P(w)$. Then $w'' \in W$, since
+  $W$ is equivariant. By \cref{lem:local-closure}~(1),
+  $w''{\restriction_{Q'}} = P(w{\restriction_{Q'}})$ for every orbit
+  $Q'$. By \cref{conv:local-coefficients}~(1), the atoms of
+  $w{\restriction_{Q'}}$ are in $D$. So \cref{lem:extraction} gives
+  $w''{\restriction_Q} = \lambda \cdot \cog(\tuple{a}, \tuple{b}'')$,
+  and $w''{\restriction_{Q'}} = 0$ for every orbit $Q' \neq Q$ of a
+  tuple in $\binom{\A}{m'}$ with $m' \le m$. Since $\Delta$ is an
+  orbit, some $g \in \Aut(\A)$ maps $(\tuple{a}, \tuple{b}'')$ to
+  $(\tuple{a}, \tuple{b})$. Let $w' = g(w'')$. Then $w' \in W$. By
+  \cref{lem:local-closure}~(1) and \cref{lem:cogs}~(3),
+  $w'{\restriction_Q} = \lambda \cdot \cog(\tuple{a}, \tuple{b})$ and
+  $w'{\restriction_{Q'}} = 0$ for the other orbits $Q'$.
+\end{proof}
+
+\begin{prop}[cf.\ {\cite[Lemma~F.3]{YBK26}} and
+  {\cite[Theorem~6.1]{Pon26}}]\label{prop:reconstruction}
+  Let $d \in \{0, 1, \dots\}$. Suppose that
+  $\BLin_\F(Q) = \Cog_\F(Q)$ for every $m \in \{1, \dots, d\}$ and
+  every orbit $Q$ of a tuple in $\binom{\A}{m}$. Then
+  $W = \widehat W$ for every equivariant subspace
+  $W \subseteq \Lin_\F \binom{\A}{d}$.
+\end{prop}
+
+\begin{proof}
+  The proof removes the local coefficients of a vector of
+  $\widehat W$ one orbit at a time, from the longest tuples to the
+  shortest. By \cref{thm:homogeneous-oligomorphic}, there are finitely
+  many orbits of tuples in $\binom{\A}{m}$ for $m \le d$. List them as
+  $Q_1, \dots, Q_t$, such that the length of $Q_{i'}$ is at most the
+  length of $Q_i$ whenever $i < i'$. For
+  $i \in \{1, \dots, t + 1\}$, let $N_i$ be the set of all
+  $v \in \Lin_\F \binom{\A}{d}$ such that
+  $v{\restriction_{Q_{i'}}} = 0$ for every $i' \geq i$. Then $N_{t+1}$
+  is the whole space. Also $N_1 = \{0\}$: for an orbit $O$ of a tuple
+  in $\binom{\A}{d}$, the set $I_d(O)$ consists of the pair
+  $(O, \mathrm{id})$ only, so $v{\restriction_O}(\tuple{b}) =
+  v(\tuple{b})$ for every $\tuple{b} \in O$.
+
+  We show by induction on $i$ that
+  $\widehat W \cap N_i \subseteq W$. For $i = t + 1$, this gives
+  $\widehat W \subseteq W$. With \cref{lem:local-closure}~(3), it
+  gives $W = \widehat W$. The case $i = 1$ holds, since
+  $N_1 = \{0\}$. Let $i \le t$, and suppose that
+  $\widehat W \cap N_i \subseteq W$. Let
+  $v \in \widehat W \cap N_{i+1}$, and let $m$ be the length of $Q_i$.
+  We first find a $w \in W \cap N_{i+1}$ with
+  $w{\restriction_{Q_i}} = v{\restriction_{Q_i}}$. Let
+  $E = E_{Q_i}$. By the definition of $\widehat W$, the vector
+  $v{\restriction_{Q_i}}$ is in $\Lin_E Q_i$.
+  \begin{enumerate}[label=(\roman*)]
+  \item Let $m = 0$. Then $Q_i = \{()\}$, and $i = t$. By the
+    definition of $E_{Q_i}$, there is a $w \in W$ with
+    $w{\restriction_{Q_i}}() = v{\restriction_{Q_i}}()$. Also
+    $w \in N_{t+1}$.
+  \item Let $m \geq 1$. All orbits of tuples in $\binom{\A}{m-1}$
+    come after $Q_i$ in the list. So $v{\restriction_{Q_i}}$ is
+    balanced, by \cref{lem:balanced-local}. By the hypothesis and
+    \cref{lem:coefficient-spaces},
+    \[
+      v{\restriction_{Q_i}} = \sum_r \lambda_r \cdot
+      \cog(\tuple{a}^r, \tuple{b}^r)
+    \]
+    with $\lambda_r \in E$ and pairs $(\tuple{a}^r, \tuple{b}^r)$ in
+    duo orbits of $Q_i$. All orbits $Q_{i'}$ with $i' > i$ are
+    different from $Q_i$ and have length at most $m$. So
+    \cref{lem:lifting} gives vectors $w_r \in W \cap N_{i+1}$ with
+    $w_r{\restriction_{Q_i}} = \lambda_r \cdot
+    \cog(\tuple{a}^r, \tuple{b}^r)$. Let $w = \sum_r w_r$.
+  \end{enumerate}
+  In both cases, $v - w \in \widehat W$ by \cref{lem:local-closure}~(3),
+  and $v - w \in N_i$. By the induction hypothesis, $v - w \in W$. So
+  $v \in W$.
+\end{proof}
+
+\begin{thm}\label{thm:criterion}
+  Suppose that $\A$ has no algebraicity. Let
+  $d_0 \in \{0, 1, \dots\}$. The following are equivalent:
+  \begin{enumerate}[label=(\alph*)]
+  \item for every $d \in \{0, \dots, d_0\}$, every equivariant subspace
+    $W \subseteq \Lin_\F \binom{\A}{d}$ satisfies $W = \widehat W$;
+  \item for every $m \in \{1, \dots, d_0\}$ and every orbit $Q$ of a
+    tuple in $\binom{\A}{m}$, we have $\BLin_\F(Q) = \Cog_\F(Q)$.
+  \end{enumerate}
+\end{thm}
+
+\begin{proof}
+  The implication from (b) to (a) is \cref{prop:reconstruction}. For
+  the converse, we apply~(a) to the subspace $\Cog_\F(Q)$. Assume~(a).
+  Let $m \in \{1, \dots, d_0\}$, and let $Q$ be an orbit of a tuple in
+  $\binom{\A}{m}$. Let $d = m$ and $W = \Cog_\F(Q)$. By
+  \cref{lem:cogs} and \cref{conv:local-coefficients}~(2), $W$ is an
+  equivariant subspace of $\Lin_\F \binom{\A}{m}$, and
+  $W \subseteq \BLin_\F(Q)$. We compute the spaces $E_{Q'}$ for $W$.
+  \begin{enumerate}[label=(\roman*)]
+  \item Let $Q''$ be an orbit of a tuple in $\binom{\A}{m}$. Then
+    $I_m(Q'') = \{(Q'', \mathrm{id})\}$, and
+    $w{\restriction_{Q''}}(\tuple{c}) = w(\tuple{c})$. By
+    \cref{lem:switches-exist}, $Q$ has a duo orbit. By
+    \cref{lem:cogs}~(1), some cog has the coefficient $1$ at some
+    tuple of $Q$. So $E_Q = \F$. For $Q'' \neq Q$, we have
+    $E_{Q''} = \{0\}$, since every $w \in W$ is $0$ on $Q''$.
+  \item Let $Q'$ be an orbit of a tuple in $\binom{\A}{m'}$ with
+    $m' < m$, and let $(O, \iota) \in I_m(Q')$. Let $w \in W$. If
+    $O \neq Q$, then $w_{O,\iota} = 0$, since $w$ is $0$ on $O$. If
+    $O = Q$, then $w_{O,\iota}$ is $w_\iota$ on $Q'$ and $0$
+    elsewhere, and $w_\iota = 0$ by \cref{lem:projections}~(3). So
+    $E_{Q'} = \{0\}$.
+  \end{enumerate}
+  Hence a vector $v$ is in $\widehat W$ if and only if $v$ is $0$
+  outside $Q$ and $v_\iota = 0$ for every $m' < m$ and every
+  $\iota \in \Inj(m', m)$. By \cref{lem:projections}~(3), this holds if
+  and only if $v \in \BLin_\F(Q)$. So $\widehat W = \BLin_\F(Q)$. By
+  (a) for $d = m$, we get $\Cog_\F(Q) = \BLin_\F(Q)$.
+\end{proof}
+
+\begin{lem}\label{lem:degree-one}
+  Suppose that $\A$ has no algebraicity. Let $Q$ be an orbit of a
+  tuple in $\binom{\A}{1}$. We identify $(a)$ with $a$. Then
+  $\BLin_\F(Q) = \Cog_\F(Q)$ if and only if every invariant equivalence
+  relation on $Q$ (cf.\ \cref{defn:least-supports}) is equality or
+  $Q \times Q$.
+\end{lem}
+
+\begin{proof}
+  The proof uses the equivalence relation generated by a duo orbit.
+  We first show the implication from right to left. By
+  \cref{lem:switches-exist}, $Q$ has a duo orbit $\Delta$. For
+  $(a, b) \in \Delta$, we have $a \neq b$ and
+  $\cog(a, b) = a - b$. Let $\sim$ be the smallest equivalence relation
+  on $Q$ that contains $\Delta$. Then $x \sim y$ if and only if there
+  are $x = x_0, x_1, \dots, x_n = y$ in $Q$ such that
+  $(x_{l-1}, x_l) \in \Delta$ or $(x_l, x_{l-1}) \in \Delta$ for every
+  $l$. Every automorphism maps $\Delta$ onto $\Delta$. So $\sim$ is
+  invariant. It is not equality, since $\Delta$ is not empty. So
+  $\sim$ is $Q \times Q$. Let $x, y \in Q$, with $x_0, \dots, x_n$ as
+  above. Then
+  \[
+    x - y = \sum_{l=1}^n (x_{l-1} - x_l),
+  \]
+  and every term is a cog or the negative of a cog. So
+  $x - y \in \Cog_\F(Q)$. By \cref{eg:balanced}, $\BLin_\F(Q)$ is the
+  set of all vectors whose coefficients sum to $0$. These vectors are
+  linear combinations of differences $x - y$. So
+  $\BLin_\F(Q) = \Cog_\F(Q)$.
+
+  We now show the converse. Let $\sim$ be an invariant equivalence
+  relation on $Q$ that is not equality and not $Q \times Q$. Let $U$
+  be the set of all $v \in \Lin_\F Q$ such that
+  $\sum_{x \in C} v(x) = 0$ for every class $C$ of $\sim$. Then
+  $U \subseteq \BLin_\F(Q)$. The set $U$ is an equivariant subspace,
+  since every automorphism maps every class onto a class (cf.\
+  \cref{rmk:supports}~(1)). There are $x \neq y$ with $x \sim y$, and
+  $x - y \in U$. By \cref{lem:minimality},
+  $\Cog_\F(Q) \subseteq U$. There are $x, y'$ in different classes,
+  and $x - y' \in \BLin_\F(Q) \setminus U$. So
+  $\Cog_\F(Q) \neq \BLin_\F(Q)$.
+\end{proof}
+
+\begin{cor}\label{cor:degree-one}
+  Suppose that $\A$ has no algebraicity. The following are equivalent:
+  \begin{enumerate}[label=(\alph*)]
+  \item $\A$ has least supports up to length $1$;
+  \item $\BLin_\F(Q) = \Cog_\F(Q)$ for every orbit $Q$ of a tuple in
+    $\binom{\A}{1}$;
+  \item for $d = 0$ and for $d = 1$, every equivariant subspace
+    $W \subseteq \Lin_\F \binom{\A}{d}$ satisfies $W = \widehat W$.
+  \end{enumerate}
+\end{cor}
+
+\begin{proof}
+  We translate~(a) into a statement on orbits of points. By
+  \cref{lem:least-supports-coordinates}, (a) holds if and only if
+  $\A$ has only coordinate equivalences up to length $1$. For $m = 0$,
+  the only orbit is $\{()\}$, and it has one element. For $m = 1$, the
+  relation ``$\{1\}$-equal'' is equality, and ``$\emptyset$-equal'' is
+  $Q \times Q$. So (a) holds if and only if every invariant
+  equivalence relation on every orbit $Q$ of a tuple in
+  $\binom{\A}{1}$ is equality or $Q \times Q$. By
+  \cref{lem:degree-one}, this is~(b). By \cref{thm:criterion} for
+  $d_0 = 1$, (b) is equivalent to~(c).
+\end{proof}
+
+\begin{rmk}\label{rmk:criterion}
+  \Cref{thm:criterion} has no hypothesis on least supports. Its proof
+  uses no algebraicity only to find a duo orbit. For $d \le 1$, the
+  hypothesis of \cref{conj:local-coefficients} on least supports is
+  necessary and sufficient, by \cref{cor:degree-one}. This agrees with
+  \cref{eg:counterexample}. For $d = 2$, least supports up to length
+  $2$ are not sufficient, by \cref{rmk:conj-false}.
+\end{rmk}
+
+\section{Slice replacement and merging}\label{sec:slices}
+
+\begin{rmk}\label{rmk:slices}
+  This section gives two tools that change a balanced vector by a
+  linear combination of cogs. Slice replacement
+  (\cref{lem:slice-replacement}) replaces an atom $z$ at one position
+  by another point $z'$. Its main hypothesis is that $z'$ has the
+  relations of $z$ to the points of $S$ and to the atoms that occur
+  together with $z$. Merging (\cref{lem:merging}) replaces all atoms at
+  one position by one point, and the result is $0$. Slice replacement
+  is the analogue of \cite[Lemma~8.8 and Claims~E.5 and~E.6]{YBK26}
+  and of \cite[Lemma~4.1]{Pon26}. Merging is the analogue of
+  \cite[Claim~E.4]{YBK26}. Unlike these papers, we do not use free
+  amalgamation. We use relations of arity at most $2$ and one-point
+  extensions (\cref{defn:twin-extension}).
+\end{rmk}
+
+\begin{defn}\label{defn:pair-types}
+  Let $\A = (A, R_1, \dots, R_n)$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item A \emph{finite structure of the type of $\A$} is a tuple
+    $\mathbb Y = (Y, R'_1, \dots, R'_n)$, where $Y$ is a finite set
+    and $R'_i \subseteq Y^{\arity(R_i)}$ for every $i$. Substructures
+    $\mathbb Y|_Z$ and isomorphisms are defined as in
+    \cref{defn:substructure,defn:isomorphic-structures}. An
+    \emph{embedding} of $\mathbb Y$ into $\A$ is an injective map
+    $f \colon Y \to A$ that is an isomorphism from $\mathbb Y$ to
+    $\A|_{f(Y)}$. The structure $\mathbb Y$ \emph{embeds into $\A$} if
+    such an embedding exists, i.e., if $\mathbb Y$ is isomorphic to a
+    member of $\Age(\A)$.
+  \item Let each of $\mathbb Y$ and $\mathbb Y'$ be a finite
+    structure of the type of $\A$ or $\A$ itself. Let $x, y \in Y$ be
+    distinct, and let $x', y' \in Y'$ be distinct. The pairs $(x, y)$
+    and $(x', y')$ have the \emph{same type} if the map with
+    $x \mapsto x'$ and $y \mapsto y'$ is an isomorphism from
+    $\mathbb Y|_{\{x, y\}}$ to $\mathbb Y'|_{\{x', y'\}}$. The points
+    $x$ and $x'$ have the \emph{same $1$-type} if the map
+    $x \mapsto x'$ is an isomorphism from $\mathbb Y|_{\{x\}}$ to
+    $\mathbb Y'|_{\{x'\}}$.
+  \item The structure $\A$ is \emph{binary} if every relation $R_i$
+    has arity $1$ or $2$.
+  \item The structure $\A$ is \emph{determined by triples} if the
+    following holds for every finite structure $\mathbb Y$ of the type
+    of $\A$: if $\mathbb Y|_Z$ embeds into $\A$ for every set
+    $Z \subseteq Y$ with at most three elements, then $\mathbb Y$
+    embeds into $\A$.
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}\label{eg:pair-types}
+  The structure $\Ord$ is binary. Two pairs $(x, y)$ and $(x', y')$ of
+  distinct rational numbers have the same type if and only if
+  $x < y \Leftrightarrow x' < y'$. A finite structure $(Y, R')$ of the
+  type of $\Ord$ embeds into $\Ord$ if and only if $R'$ is a linear
+  order on $Y$ (cf.\ entry~\ref{row:ord} of \cref{tab:list}). The
+  conditions for a linear order (irreflexivity, totality and
+  transitivity) speak about at most three elements. So $\Ord$ is
+  determined by triples. The structure $\A_1$ of \cref{rmk:conj-false}
+  is not binary, since its relation $R$ has arity~$3$.
+\end{eg}
+
+\begin{lem}\label{lem:binary}
+  Suppose that $\A$ is binary. Let $\mathbb Y$ and $\mathbb Y'$ be as
+  in \cref{defn:pair-types}~(2), let $B \subseteq Y$ be non-empty, and
+  let $f \colon B \to Y'$ be injective. If $B$ has at least two
+  elements, then $f$ is an isomorphism from $\mathbb Y|_B$ to
+  $\mathbb Y'|_{f(B)}$ if and only if $(x, y)$ and $(f(x), f(y))$ have
+  the same type for all distinct $x, y \in B$. If $B = \{x\}$, then
+  $f$ is an isomorphism if and only if $x$ and $f(x)$ have the same
+  $1$-type.
+  If $\mathbb Y = \mathbb Y' = \A$ and $B$ is finite, then such an
+  isomorphism extends to an automorphism of~$\A$.
+\end{lem}
+
+\begin{proof}
+  We reduce the claim to sets with at most two elements. A relation
+  of arity $1$ or $2$ holds or fails on a tuple $(c)$ or
+  $(c, c')$ with entries in $B$. Since $B$ has at least two elements,
+  the entries of such a tuple lie in a set $\{x, y\} \subseteq B$ with
+  $x \neq y$. So $f$ preserves all relations if and only if it
+  preserves them on every set of two distinct elements of $B$. The
+  claim for one element is the definition of the $1$-type. The last
+  claim holds, since $\A$ is homogeneous.
+\end{proof}
+
+\begin{lem}\label{lem:extension}
+  Let $\mathbb Y$ be a finite structure of the type of $\A$ that
+  embeds into $\A$, let $Z \subseteq Y$, and let $g$ be an embedding of
+  $\mathbb Y|_Z$ into $\A$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Some embedding of $\mathbb Y$ into $\A$ extends $g$.
+  \item Suppose that $\A$ has no algebraicity and that
+    $Y = Z \cup \{y\}$ with $y \notin Z$. Let $X \subseteq \A$ be a
+    finite set. Then some embedding $h$ of $\mathbb Y$ into $\A$
+    extends $g$ and satisfies $h(y) \notin X$.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  Part~(1) uses homogeneity, and part~(2) uses no algebraicity.
+
+  (1) Let $h_0$ be an embedding of $\mathbb Y$ into $\A$. The map that
+  sends $h_0(c)$ to $g(c)$, for $c \in Z$, is an isomorphism from
+  $\A|_{h_0(Z)}$ to $\A|_{g(Z)}$. Since $\A$ is homogeneous, it extends
+  to some $\pi \in \Aut(\A)$. Then $\pi \circ h_0$ is an embedding of
+  $\mathbb Y$ into $\A$ that extends $g$.
+
+  (2) Let $h$ be as in~(1). Then $h(y) \notin g(Z)$, since $h$ is
+  injective. Since $\A$ has no algebraicity, the set of all points
+  $\sigma(h(y))$ with $\sigma \in \Aut(\A/g(Z))$ is infinite. Choose
+  such a $\sigma$ with $\sigma(h(y)) \notin X$. Then $\sigma \circ h$
+  is an embedding of $\mathbb Y$ into $\A$ that extends $g$.
+\end{proof}
+
+\begin{defn}\label{defn:twin-pair}
+  We identify a tuple $(a) \in \A^1$ with the point $a$. Let
+  $z \in \A \setminus S$ and $z' \in \A$. The pair $(z, z')$ is a
+  \emph{twin pair over $S$} if $(z, z')$ lies in a duo orbit of the
+  $S$-orbit of $z$. By \cref{defn:duo-orbit} and
+  \cref{lem:duo-orbit-one-pair}, this holds if and only if $z'$ lies
+  in the $S$-orbit of $z$ and, for every finite set
+  $D \supseteq S \cup \{z\}$, there is a $\pi \in \Aut(\A)$ with the
+  following properties: $\pi$ fixes every point of
+  $D \setminus \{z\}$, $\pi(z) \neq z$, and $(z, \pi(z))$ lies in the
+  orbit of $(z, z')$ under $\Aut(\A/S)$. In particular, $z' \neq z$ and
+  $z' \notin S$.
+\end{defn}
+
+\begin{eg}\label{eg:twin-pair}
+  Let $\A = \Ord$. For $S = \emptyset$, every pair $(z, z')$ of
+  distinct rational numbers is a twin pair over $S$, by
+  \cref{eg:duo-orbit}. For $S = \{0\}$, the pair $(1, -1)$ is not a
+  twin pair over $S$, since $1$ and $-1$ lie in different
+  $S$-orbits.
+\end{eg}
+
+\begin{defn}\label{defn:slice}
+  Let $Q$ be an $S$-orbit of length $m \geq 1$, let
+  $v \in \Lin_\F Q$, let $i \in \{1, \dots, m\}$, and let $z \in \A$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The point $z$ is an \emph{atom of $v$ at position $i$} if
+    $z = a_i$ for some $\tuple{a}$ with $v(\tuple{a}) \neq 0$. We then
+    say that $i$ is a \emph{position} of $z$ in $v$.
+  \item For a tuple $\tuple{t} = (t_1, \dots, t_{m-1})$ and a point
+    $y$, let
+    \[
+      I_y(\tuple{t}) = (t_1, \dots, t_{i-1}, y, t_i, \dots, t_{m-1})
+    \]
+    be the tuple with $y$ inserted at position $i$. We extend $I_y$ to
+    a linear map from $\Lin_\F \A^{m-1}$ to $\Lin_\F \A^m$.
+  \item Let $\Theta = \{\tuple{a} \circ \delta_i \mid \tuple{a} \in Q,\
+    a_i = z\}$. The \emph{slice} of $v$ at $(i, z)$ is the vector
+    $w \in \Lin_\F \Theta$ with $w(\tuple{t}) = v(I_z(\tuple{t}))$ for
+    every $\tuple{t} \in \Theta$.
+  \item The \emph{partners} of $z$ at position $i$ in $v$ are the
+    atoms of the slice of $v$ at $(i, z)$.
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}\label{eg:slice}
+  Let $\A = \Ord$, $S = \emptyset$, $Q = \binom{\A}{2}$, and let $v$ be
+  the balanced vector of \cref{eg:balanced}~(2). Let $i = 2$ and
+  $z = a_3$. Then $\Theta$ is the set of all $(c)$ with $c < a_3$, the
+  slice of $v$ at $(2, a_3)$ is $w = (a_1) - (a_2)$, and the partners
+  of $a_3$ at position $2$ are $a_1$ and $a_2$. The slice at
+  $(2, a_4)$ is $-w$. So $v = I_{a_3}(w) - I_{a_4}(w)$.
+\end{eg}
+
+\begin{lem}\label{lem:slice}
+  In \cref{defn:slice}, suppose that $z = a_i$ for some
+  $\tuple{a} \in Q$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The set $\Theta$ is an $(S \cup \{z\})$-orbit of length
+    $m - 1$. The map $I_z$ is a bijection from $\Theta$ to the set of
+    all $\tuple{a} \in Q$ with $a_i = z$.
+  \item The point $z$ is not a partner of itself.
+  \item If $m \geq 2$ and $v$ is balanced, then the slice of $v$ at
+    $(i, z)$ is balanced.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  We use that the entries of a tuple of $Q$ are distinct, and we
+  compare the projections of $w$ with projections of $v$.
+
+  (1) Let $\tuple{a} \in Q$ with $a_i = z$. The entries of
+  $\tuple{a}$ are distinct, outside $S$ and increasing. So
+  $\tuple{a} \circ \delta_i$ is in
+  $\binom{\A \setminus (S \cup \{z\})}{m-1}$. Let $\tuple{a}' \in Q$
+  with $a'_i = z$. Some $g \in \Aut(\A/S)$ maps $\tuple{a}$ to
+  $\tuple{a}'$. It fixes $z$, so $g \in \Aut(\A/S \cup \{z\})$, and it
+  maps $\tuple{a} \circ \delta_i$ to $\tuple{a}' \circ \delta_i$.
+  Conversely, every $g \in \Aut(\A/S \cup \{z\})$ maps $\tuple{a}$ to
+  a tuple of $Q$ with $z$ at position $i$. So $\Theta$ is an
+  $(S \cup \{z\})$-orbit. The second claim holds, since
+  $I_z(\tuple{a} \circ \delta_i) = \tuple{a}$ if $a_i = z$.
+
+  (2) The entries of a tuple of $Q$ are distinct. So $z$ is not an
+  entry of a tuple of $\Theta$.
+
+  (3) Let $w$ be the slice, let $j \in \{1, \dots, m - 1\}$, and let
+  $j' = \delta_i(j)$ be the position of $Q$ that corresponds to $j$.
+  So $j' \neq i$. Let $\tuple{s}$ be a tuple of length $m - 2$, and
+  let $\tuple{c}$ be the tuple that we obtain from $\tuple{s}$ if we
+  insert $z$ at position $i$ if $j' > i$, and at position $i - 1$ if
+  $j' < i$. A tuple $\tuple{a} \in Q$ with
+  $\tuple{a} \circ \delta_{j'} = \tuple{c}$ has $a_i = z$, since
+  position $i$ survives the deletion of position $j'$. So, by~(1),
+  \[
+    w_{\delta_j}(\tuple{s}) =
+    \sum_{\tuple{t} \in \Theta,\ \tuple{t} \circ \delta_j = \tuple{s}}
+    v(I_z(\tuple{t})) = v_{\delta_{j'}}(\tuple{c}) = 0.
+  \]
+  Hence $w$ is balanced.
+\end{proof}
+
+\begin{defn}\label{defn:twin-extension}
+  Suppose that $\A$ is binary. Let $(z, z')$ be a twin pair over $S$,
+  and let $C \subseteq \A$ be a finite set with $z \in C$. Let $\ast$
+  be a new element. The \emph{twin extension} $\mathbb Y(C, z, z')$ is
+  the finite structure of the type of $\A$ on $C \cup \{\ast\}$ in
+  which:
+  \begin{enumerate}[label=(e\arabic*)]
+  \item the structure on $C$ is $\A|_C$;
+  \item a tuple with all entries in $\{\ast\} \cup (C \setminus \{z\})$
+    is in a relation if and only if the tuple with $\ast$ replaced by
+    $z$ is in it;
+  \item for every relation $R$ of arity $2$, $(z, \ast) \in R$ if and
+    only if $(z, z') \in R$, and $(\ast, z) \in R$ if and only if
+    $(z', z) \in R$.
+  \end{enumerate}
+  These conditions define $\mathbb Y(C, z, z')$, since every tuple in
+  a relation has at most two distinct entries. The structure $\A$ has
+  \emph{twin extensions} if $\mathbb Y(C, z, z')$ embeds into $\A$ for
+  every finite set $S \subseteq \A$, every twin pair $(z, z')$ over $S$
+  and every finite set $C \ni z$.
+\end{defn}
+
+\begin{eg}\label{eg:twin-extension}
+  Let $\A = \Ord$, $S = \emptyset$, $z = 0$, $z' = 1/2$ and
+  $C = \{0, 1\}$. In $\mathbb Y(C, z, z')$, we have $0 < \ast$, since
+  $0 < 1/2$, and $\ast < 1$, since $0 < 1$. So
+  $\mathbb Y(C, z, z')$ is the linear order $0 < \ast < 1$, and it
+  embeds into $\Ord$. By \cref{eg:pair-types} and
+  \cref{lem:twin-extension} below, $\Ord$ has twin extensions.
+\end{eg}
+
+\begin{lem}\label{lem:twin-extension}
+  Suppose that $\A$ is binary. Let $(z, z')$ be a twin pair over $S$,
+  let $C \ni z$ be a finite set, and let
+  $\mathbb Y = \mathbb Y(C, z, z')$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The pair $(\ast, y)$ has the type of $(z, y)$ for every
+    $y \in C \setminus \{z\}$. The pair $(z, \ast)$ has the type of
+    $(z, z')$. The element $\ast$ has the $1$-type of~$z$.
+  \item For every set $Z \subseteq C \cup \{\ast\}$ with at most three
+    elements, $\mathbb Y|_Z$ embeds into $\A$.
+  \item If $\A$ is determined by triples, then $\mathbb Y$ embeds into
+    $\A$. So $\A$ has twin extensions.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  Part~(1) follows from the definition. For part~(2), we map a set
+  with three elements that contains $z$ and $\ast$ to a set
+  $\{z, z'', y\}$, where $(z, z'')$ comes from a switch.
+
+  (1) The first and the last claim follow from (e1) and (e2). The
+  point $z'$ lies in the $S$-orbit of $z$, so $z$ and $z'$ have the
+  same $1$-type. With (e2) and (e3), this gives the second claim.
+
+  (2) We give an isomorphism from $\mathbb Y|_Z$ to a substructure of
+  $\A$. If $\ast \notin Z$, then $\mathbb Y|_Z = \A|_Z$ by (e1).
+  Suppose that $\ast \in Z$ and $z \notin Z$. The map that fixes
+  $Z \setminus \{\ast\}$ and sends $\ast$ to $z$ is injective. By (e2),
+  it is an isomorphism onto its image. If $Z = \{z, \ast\}$, the map
+  with $z \mapsto z$ and $\ast \mapsto z'$ is an isomorphism, by~(1).
+  Finally, let $Z = \{z, \ast, y\}$ with $y \in C \setminus \{z\}$.
+  Let $D = S \cup \{z, y\}$. Since $(z, z')$ is a twin pair over $S$,
+  there is a $\pi \in \Aut(\A)$ that fixes every point of
+  $D \setminus \{z\}$, such that $z'' = \pi(z) \neq z$ and
+  $(z, z'')$ lies in the orbit of $(z, z')$ under $\Aut(\A/S)$. By
+  \cref{lem:switch}~(2), $z'' \notin D$. So $z$, $z''$ and $y$ are
+  distinct. The pair $(z'', y) = \pi(z, y)$ has the type of $(z, y)$,
+  so of $(\ast, y)$. The pair $(z, z'')$ has the type of $(z, z')$, so
+  of $(z, \ast)$. By \cref{lem:binary}, the map with $z \mapsto z$,
+  $\ast \mapsto z''$ and $y \mapsto y$ is an isomorphism from
+  $\mathbb Y|_Z$ to $\A|_{\{z, z'', y\}}$.
+
+  (3) This follows from~(2) and \cref{defn:pair-types}~(4).
+\end{proof}
+
+\begin{lem}[cf.\ {\cite[Lemma~8.8 and Claims~E.5 and~E.6]{YBK26}} and
+  {\cite[Lemma~4.1]{Pon26}}]\label{lem:slice-replacement}
+  Suppose that $\A$ is binary and has twin extensions. Let $Q$ be an
+  $S$-orbit of length $m \geq 2$, let $v \in \BLin_\F(Q)$, and let $z$
+  be an atom of $v$ at a position $i$. Let $w$ be the slice of $v$ at
+  $(i, z)$, and let $P$ be the set of partners of $z$ at position $i$
+  in $v$. Suppose that $\BLin_\F(Q') = \Cog_\F(Q')$ for every
+  $(S \cup \{z\})$-orbit $Q'$ of length $m - 1$. Let $z' \in \A$ be a
+  point such that:
+  \begin{enumerate}[label=(\roman*)]
+  \item $z' \notin S \cup P \cup \{z\}$, and $(z', y)$ has the type of
+    $(z, y)$ for every $y \in S \cup P$;
+  \item $(z, z')$ is a twin pair over $S$.
+  \end{enumerate}
+  Let $v' = v - I_z(w) + I_{z'}(w)$. Then every tuple $\tuple{c}$ with
+  $I_{z'}(w)(\tuple{c}) \neq 0$ is in $Q$. Moreover,
+  $v' \in \BLin_\F(Q)$ and $v - v' \in \Cog_\F(Q)$.
+\end{lem}
+
+\begin{proof}
+  The proof writes the slice as a linear combination of cogs over
+  $S \cup \{z\}$. It moves the other points of these cogs by an
+  automorphism that fixes $S \cup \{z\} \cup P$, such that $z'$
+  becomes a copy of $z$ over them. Then each of these cogs, with $z$
+  and $z'$ inserted at position $i$, gives a cog of $Q$.
+
+  \emph{Step 1: the slice.} By \cref{lem:slice}, the set $\Theta$ of
+  \cref{defn:slice} is an $(S \cup \{z\})$-orbit of length $m - 1$, and
+  $w \in \BLin_\F(\Theta)$. By the hypothesis,
+  \[
+    w = \sum_{r=1}^n \alpha_r \cdot \cog(\tuple{a}^r, \tuple{b}^r),
+  \]
+  where $\alpha_r \in \F$ and $(\tuple{a}^r, \tuple{b}^r)$ lies in a
+  duo orbit $\Delta_r$ of $\Theta$, with respect to $S \cup \{z\}$.
+
+  \emph{Step 2: moving the other points.} Let
+  $B = S \cup \{z\} \cup P$, and let $C$ be the union of $B$ and of the
+  entries of all tuples $\tuple{a}^r$ and $\tuple{b}^r$. Let
+  $\mathbb Y = \mathbb Y(C, z, z')$. It embeds into $\A$, since $\A$
+  has twin extensions. Let $g$ be the map that fixes $B$ and sends
+  $\ast$ to $z'$. It is injective, since $z' \notin B$ by~(i). By
+  \cref{lem:twin-extension}~(1) and~(i), it preserves the types of all
+  pairs: $(\ast, y)$ has the type of $(z, y)$, so of $(z', y)$, for
+  $y \in S \cup P$, and $(z, \ast)$ has the type of $(z, z')$. By
+  \cref{lem:binary}, $g$ is an embedding of
+  $\mathbb Y|_{B \cup \{\ast\}}$ into $\A$. By
+  \cref{lem:extension}~(1), some embedding $e$ of $\mathbb Y$ into $\A$
+  extends $g$. By (e1), the restriction of $e$ to $C$ is an isomorphism
+  from $\A|_C$ to $\A|_{e(C)}$ that fixes $B$. Since $\A$ is
+  homogeneous, it extends to some $h \in \Aut(\A/B)$. We have:
+  \begin{enumerate}[label=(2\alph*)]
+  \item $z' \notin h(C)$, since $z' = e(\ast)$ and $e$ is injective;
+  \item for every $y \in h(C) \setminus \{z\}$, the pair $(z', y)$ has
+    the type of $(z, y)$.
+  \end{enumerate}
+  To see~(2b), write $y = e(c)$ with $c \in C \setminus \{z\}$. Then
+  $(z', y) = (e(\ast), e(c))$ has the type of $(\ast, c)$. By
+  \cref{lem:twin-extension}~(1), this is the type of $(z, c)$, and so
+  of $(e(z), e(c)) = (z, y)$. The automorphism $h$ fixes every point of
+  $P$. So it fixes every tuple $\tuple{t}$ with $w(\tuple{t}) \neq 0$,
+  and $h(w) = w$. Since $h \in \Aut(\A/S \cup \{z\})$,
+  \cref{lem:cogs}~(3) gives $(h(\tuple{a}^r), h(\tuple{b}^r)) \in
+  \Delta_r$ and
+  \[
+    w = h(w) = \sum_{r=1}^n \alpha_r \cdot
+    \cog(h(\tuple{a}^r), h(\tuple{b}^r)).
+  \]
+  We replace $(\tuple{a}^r, \tuple{b}^r)$ by
+  $(h(\tuple{a}^r), h(\tuple{b}^r))$. The entries of the tuples of
+  $\Theta$ are different from $z$. So (2a) and (2b) give:
+  \begin{enumerate}[label=(2\alph*), resume]
+  \item for every $r$ and every entry $y$ of $\tuple{a}^r$ or of
+    $\tuple{b}^r$, we have $y \neq z'$, and $(z', y)$ has the type of
+    $(z, y)$.
+  \end{enumerate}
+
+  \emph{Step 3: the new cogs.} Fix $r$, and write $\tuple{a}$ for
+  $\tuple{a}^r$ and $\tuple{b}$ for $\tuple{b}^r$. Let
+  $\hat a = I_z(\tuple{a})$ and $\hat b = I_{z'}(\tuple{b})$. We show
+  that $(\hat a, \hat b)$ lies in a duo orbit of $Q$, and that
+  \begin{equation}\label{eq:new-cog}
+    \cog(\hat a, \hat b) =
+    I_z(\cog(\tuple{a}, \tuple{b})) -
+    I_{z'}(\cog(\tuple{a}, \tuple{b})).
+  \end{equation}
+
+  (3a) We show that $\hat b \in Q$. The map that fixes
+  $S \cup \tuple{b}$ and sends $z$ to $z'$ is injective, by~(i)
+  and~(2c). It preserves the types of pairs, by~(i) and~(2c). By
+  \cref{lem:binary}, it extends to some $g \in \Aut(\A/S)$. It maps
+  $I_z(\tuple{b})$ to $\hat b$. We have $\tuple{b} \in \Theta$, so
+  $I_z(\tuple{b}) \in Q$ by \cref{lem:slice}~(1). Hence
+  $\hat b \in Q$. In the same way, $\hat a \in Q$.
+
+  (3b) We construct a switch of $\hat a$. Let $D'$ be a finite set
+  with $S \cup \hat a \subseteq D'$. Then
+  $S \cup \{z\} \cup \tuple{a} \subseteq D'$. Since $\Delta_r$ is a
+  duo orbit, there is a switch $\tuple{b}''$ with
+  $\pi''_1, \dots, \pi''_{m-1}$ of $\tuple{a}$ over $D'$, with respect
+  to $S \cup \{z\}$, such that $(\tuple{a}, \tuple{b}'') \in
+  \Delta_r$. Choose $g' \in \Aut(\A/S \cup \{z\})$ with
+  $g'(\tuple{a}) = \tuple{a}$ and $g'(\tuple{b}'') = \tuple{b}$. Each
+  $\pi''_j$ fixes $z$, since $z \in D' \setminus \{a_j\}$. By~(ii),
+  applied to the finite set $D' \cup \tuple{b}''$, there is a
+  $\rho \in \Aut(\A)$ that fixes every point of
+  $(D' \cup \tuple{b}'') \setminus \{z\}$, such that
+  $z'' = \rho(z) \neq z$ and $(z, z'')$ lies in the orbit of $(z, z')$
+  under $\Aut(\A/S)$. By \cref{lem:switch}~(2),
+  $z'' \notin D' \cup \tuple{b}''$. Let $\hat b'' =
+  I_{z''}(\tuple{b}'')$. We show that $\hat b''$ is a switch of
+  $\hat a$ over $D'$.
+  \begin{itemize}
+  \item For position $i$, we take $\rho$. It fixes
+    $D' \setminus \{z\}$, it maps $z$ to $z'' \neq z$, and it fixes the
+    entries of $\tuple{b}''$, which lie in
+    $(D' \cup \tuple{b}'') \setminus \{z\}$.
+  \item Consider a position of $\hat a$ with an entry $a_j$ of
+    $\tuple{a}$. Let $\sigma_j$ be the map on
+    $(D' \cup \tuple{b}'' \cup \{z''\}) \setminus \{b''_j\}$ that sends
+    $a_j$ to $b''_j$ and fixes all other points. It is injective. It
+    preserves the types of pairs. For a pair $(a_j, y)$ with
+    $y \in (D' \cup \tuple{b}'') \setminus \{a_j, b''_j\}$, this holds,
+    since $\pi''_j$ maps $(a_j, y)$ to $(b''_j, y)$, by (sw1) or
+    (sw3). For the pair $(a_j, z'')$, note that $\rho$ fixes $a_j$ and
+    $b''_j$. So $(a_j, z'')$ and $(b''_j, z'')$ have the types of
+    $(a_j, z)$ and $(b''_j, z)$. These two types agree, since
+    $\pi''_j$ fixes $z$ and maps $a_j$ to $b''_j$. By
+    \cref{lem:binary}, $\sigma_j$ extends to an automorphism
+    $\hat \pi_j$. It fixes $D' \setminus \{a_j\}$, it maps $a_j$ to
+    $b''_j \neq a_j$, and it fixes $z''$ and $b''_k$ for $k \neq j$.
+  \end{itemize}
+
+  (3c) We show that $(\hat a, \hat b'')$ and $(\hat a, \hat b)$ lie in
+  one orbit of $\Aut(\A/S)$. Let $f$ be the map on
+  $S \cup \hat a \cup \tuple{b}'' \cup \{z''\}$ that fixes
+  $S \cup \hat a$, sends $b''_j$ to $b_j$ for every $j$, and sends
+  $z''$ to $z'$. On $S \cup \{z\} \cup \tuple{a} \cup \tuple{b}''$, the
+  map $f$ agrees with $g'$. So $f$ is injective, since
+  $z' \notin S \cup \{z\} \cup \tuple{a} \cup \tuple{b}$ by~(i)
+  and~(2c). We show that $f$ preserves the types of pairs. For pairs
+  without $z''$, this holds since $f$ agrees with $g'$. Let
+  $y \in S \cup \tuple{a}$. The pair $(z'', y) = \rho(z, y)$ has the
+  type of $(z, y)$, which is the type of $(z', y)$ by~(i) and~(2c).
+  Let $b''_j$ be an entry of $\tuple{b}''$. The pair
+  $(z'', b''_j) = \rho(z, b''_j)$ has the type of $(z, b''_j)$. This
+  is the type of $g'(z, b''_j) = (z, b_j)$, and so of $(z', b_j)$
+  by~(2c). Finally, $(z, z'')$ has the type of $(z, z')$, since the two
+  pairs lie in one orbit. By \cref{lem:binary}, $f$ extends to some
+  $k \in \Aut(\A/S)$. It maps $(\hat a, \hat b'')$ to
+  $(\hat a, \hat b)$.
+
+  By (3a), (3b), (3c) and \cref{lem:duo-orbit-one-pair}, the orbit of
+  $(\hat a, \hat b)$ under $\Aut(\A/S)$ is a duo orbit of $Q$. We now
+  show~\eqref{eq:new-cog}. Let $K$ be a set of positions of $Q$, and let
+  $K' = \delta_i^{-1}(K)$ be the corresponding set of positions of
+  $\Theta$. If $i \notin K$, then
+  $\mixed{\hat a}{\hat b}{K} =
+  I_z(\mixed{\tuple{a}}{\tuple{b}}{K'})$ and $|K| = |K'|$. If
+  $i \in K$, then $\mixed{\hat a}{\hat b}{K} =
+  I_{z'}(\mixed{\tuple{a}}{\tuple{b}}{K'})$ and $|K| = |K'| + 1$. This
+  gives~\eqref{eq:new-cog}.
+
+  \emph{Step 4: conclusion.} Let $\hat a^r = I_z(\tuple{a}^r)$ and
+  $\hat b^r = I_{z'}(\tuple{b}^r)$. By Step~1 and~\eqref{eq:new-cog},
+  \[
+    v - v' = I_z(w) - I_{z'}(w) =
+    \sum_{r=1}^n \alpha_r \cdot \cog(\hat a^r, \hat b^r),
+  \]
+  which is in $\Cog_\F(Q)$. Every tuple $\tuple{t}$ with
+  $w(\tuple{t}) \neq 0$ is a mixed tuple of some pair
+  $(\tuple{a}^r, \tuple{b}^r)$. So $I_{z'}(\tuple{t})$ is a mixed tuple
+  of $(\hat a^r, \hat b^r)$, and it is in $Q$ by \cref{lem:cogs}~(1).
+  By \cref{lem:cogs}~(2), $v' = v - (v - v')$ is balanced.
+\end{proof}
+
+\begin{lem}[cf.\ the proof of {\cite[Lemma~4.3]{Pon26}}, Stage~1]\label{lem:unique-positions}
+  Suppose that $\A$ has no algebraicity, is binary and has twin
+  extensions. Let $Q$ be an $S$-orbit of length $m \geq 2$. Suppose
+  that $\BLin_\F(Q') = \Cog_\F(Q')$ for every $z \in \A \setminus S$
+  and every $(S \cup \{z\})$-orbit $Q'$ of length $m - 1$. Let
+  $v \in \BLin_\F(Q)$. Then there is a $v_0 \in \BLin_\F(Q)$ with
+  $v - v_0 \in \Cog_\F(Q)$ such that every atom of $v_0$ has exactly
+  one position in $v_0$.
+\end{lem}
+
+\begin{proof}
+  We replace an atom at one of its positions by a new point, until no
+  atom has two positions. For $u \in \BLin_\F(Q)$, let $\mu(u)$ be the
+  sum, over all atoms $x$ of $u$, of the number of positions of $x$ in
+  $u$ minus~$1$. If $\mu(v) = 0$, let $v_0 = v$. Otherwise, let $x$ be
+  an atom with two positions in $v$, and let $i$ be one of them. Let
+  $D$ be the union of $S$ and the set of atoms of $v$. By
+  \cref{lem:switches-exist}, the $S$-orbit of $x$ has a duo orbit
+  $\Delta$. Since $\Delta$ is an orbit of $\Aut(\A/S)$, it contains a
+  pair with first entry $x$. By \cref{defn:duo-orbit}, there are a
+  point $x'$ and a $\pi \in \Aut(\A)$ such that $x'$ with $\pi$ is a
+  switch of $x$ over $D$ and $(x, x') \in \Delta$. So $(x, x')$ is a
+  twin pair over $S$. By \cref{lem:switch}~(2), $x' \notin D$. Let $P$
+  be the set of partners of $x$ at position $i$. By
+  \cref{lem:slice}~(2), $x \notin P$. So $\pi$ fixes every point of
+  $S \cup P$, and $(x', y) = \pi(x, y)$ has the type of $(x, y)$ for
+  every $y \in S \cup P$. So (i) and (ii) of
+  \cref{lem:slice-replacement} hold. Let $v'$ be as in that lemma. It
+  is balanced, and $v - v' \in \Cog_\F(Q)$.
+
+  We show that $\mu(v') = \mu(v) - 1$. The vector $v'$ is $v$ with
+  every tuple that has $x$ at position $i$ replaced by the same tuple
+  with $x'$ at position $i$. These new tuples are different from the
+  tuples of $v$, since $x'$ is not an atom of $v$. So $x$ loses the
+  position $i$ and keeps its other positions. The point $x'$ has the
+  position $i$ only. Every other atom keeps its positions, since the
+  new tuples agree with the old ones outside position $i$. Hence
+  $\mu(v') = \mu(v) - 1$. After $\mu(v)$ such steps, we obtain $v_0$.
+\end{proof}
+
+\begin{lem}[cf.\ {\cite[Claim~E.4]{YBK26}}]\label{lem:merging}
+  Suppose that $\A$ is binary and has twin extensions. Let $Q$ be an
+  $S$-orbit of length $m \geq 2$, let $v \in \BLin_\F(Q)$, and let
+  $i \in \{1, \dots, m\}$. Suppose that
+  $\BLin_\F(Q') = \Cog_\F(Q')$ for every atom $z$ of $v$ at position
+  $i$ and every $(S \cup \{z\})$-orbit $Q'$ of length $m - 1$. Suppose
+  that there is a point $z^* \in \A \setminus S$ that is not an atom of
+  $v$ such that, for every atom $z$ of $v$ at position $i$:
+  \begin{enumerate}[label=(\roman*)]
+  \item $(z^*, y)$ has the type of $(z, y)$ for every $y$ in $S$ or in
+    the set of partners of $z$ at position $i$ in $v$;
+  \item $(z, z^*)$ is a twin pair over $S$.
+  \end{enumerate}
+  Then $v \in \Cog_\F(Q)$.
+\end{lem}
+
+\begin{proof}
+  The proof replaces all atoms at position $i$ by $z^*$. Let
+  $z_1, \dots, z_n$ be the atoms of $v$ at position $i$, and let $w_l$
+  be the slice of $v$ at $(i, z_l)$. Let $v_0 = v$, and let
+  \[
+    v_l = v_{l-1} - I_{z_l}(w_l) + I_{z^*}(w_l)
+  \]
+  for $l = 1, \dots, n$. We show by induction on $l$ that $v_l$ is
+  balanced and $v_{l-1} - v_l \in \Cog_\F(Q)$. Let $l \geq 1$. The
+  tuples of $v_{l-1}$ with $z_l$ at position $i$ are exactly the tuples
+  of $v$ with $z_l$ at position $i$. Indeed, the earlier steps removed
+  tuples with $z_k$ at position $i$, for $k < l$, and added tuples with
+  $z^*$ at position $i$, and $z^* \neq z_l$. So the slice of $v_{l-1}$
+  at $(i, z_l)$ is $w_l$, and $z_l$ is an atom of $v_{l-1}$ at
+  position $i$. Its partners are the partners of $z_l$ in $v$. They
+  are atoms of $v$, so they are different from $z^*$. Also
+  $z^* \notin S$ and $z^* \neq z_l$. With (i) and (ii), the point
+  $z' = z^*$ satisfies (i) and (ii) of \cref{lem:slice-replacement}
+  for $v_{l-1}$ and $z_l$. By that lemma, $v_l$ is balanced and
+  $v_{l-1} - v_l \in \Cog_\F(Q)$.
+
+  Every tuple of $v$ has some $z_l$ at position $i$. So
+  $v = \sum_l I_{z_l}(w_l)$, and
+  $v_n = I_{z^*}(w_1 + \dots + w_n)$. For a tuple $\tuple{t}$ of
+  length $m - 1$, the only tuple $\tuple{c}$ with
+  $\tuple{c} \circ \delta_i = \tuple{t}$ and $z^*$ at position $i$ is
+  $I_{z^*}(\tuple{t})$. Since $v_n$ is balanced,
+  $v_n(I_{z^*}(\tuple{t})) = (v_n)_{\delta_i}(\tuple{t}) = 0$. So
+  $v_n = 0$, and $v = \sum_l (v_{l-1} - v_l) \in \Cog_\F(Q)$.
+\end{proof}
+
+\section{The universal homogeneous permutation}\label{sec:permutation}
+
+\begin{lem}\label{lem:amalgamation-class}
+  Suppose that the following condition~(SA) holds. For all finite
+  structures $\mathbb B_1 = (B_1, \dots)$ and
+  $\mathbb B_2 = (B_2, \dots)$ of the type of $\A$ that embed into
+  $\A$ and induce the same structure on $B_1 \cap B_2$, there is a
+  finite structure on $B_1 \cup B_2$ that embeds into $\A$ and induces
+  $\mathbb B_1$ on $B_1$ and $\mathbb B_2$ on $B_2$. Then $\A$ has
+  strong amalgamation. So $\A$ has no algebraicity.
+\end{lem}
+
+\begin{proof}
+  The proof is the proof of \cref{lem:poset-extension}, with (SA) in
+  place of the construction of the amalgam. Let $S$, $T_1$, $T_2$,
+  $f_1$ and $f_2$ be as in \cref{defn:amalgamation}. Let $N$,
+  $D = T_1 \cup N$, $u \colon T_2 \to f_1(S) \cup N$ and
+  $U = u(T_2)$ be as in the gluing step of that proof. Let
+  $\mathbb B_1 = \A|_{T_1}$, and let $\mathbb B_2$ be the structure on
+  $U$ for which $u$ is an isomorphism from $\A|_{T_2}$ to
+  $\mathbb B_2$. They induce the same structure on
+  $T_1 \cap U = f_1(S)$, since $f_1$ and $f_2$ are embeddings. By
+  (SA), there is a structure on $D$ that induces $\mathbb B_1$ and
+  $\mathbb B_2$ and has an embedding $h$ into $\A$. Let $T = h(D)$,
+  let $g_1$ be the restriction of $h$ to $T_1$, and let
+  $g_2 = h \circ u$. As in the last step of the proof of
+  \cref{lem:poset-extension}, $g_1$ and $g_2$ are embeddings,
+  $g_1(f_1(a)) = g_2(f_2(a))$ for every $a \in S$, and
+  $g_1(T_1) \cap g_2(T_2) = g_1(f_1(S))$. So $\A$ has strong
+  amalgamation. The last claim is
+  \cref{thm:no-algebraicity-strong-amalgamation}.
+\end{proof}
+
+\begin{conv}\label{conv:permutation}
+  In this section, $\A = (A, <, <_2)$ is the universal homogeneous
+  permutation of entry~\ref{row:permutation} of \cref{tab:list}. So
+  $\A$ is homogeneous, and its finite substructures are, up to
+  isomorphism, all structures with two linear orders on a finite set.
+  The order $<$ is the linear order of \cref{conv:linear-order}. Let
+  $S$ be a finite set, and let $x \in \A \setminus S$. The
+  \emph{$<$-cut} of $x$ in $S$ is the set $\{s \in S \mid s < x\}$, and
+  the \emph{$<_2$-cut} of $x$ in $S$ is the set
+  $\{s \in S \mid s <_2 x\}$.
+\end{conv}
+
+\begin{lem}\label{lem:permutation-facts}
+  The structure $\A$ has the following properties.
+  \begin{enumerate}[label=(\arabic*)]
+  \item It has no algebraicity.
+  \item It is binary and determined by triples. So it has twin
+    extensions.
+  \item Let $S$ be finite, and let $x, x' \in \A \setminus S$. Then
+    $x$ and $x'$ lie in one $S$-orbit if and only if they have the same
+    $<$-cut and the same $<_2$-cut in $S$.
+  \item Let $S$ be finite, and let $z, z' \in \A \setminus S$ be
+    distinct points in one $S$-orbit. Then $(z, z')$ is a twin pair
+    over $S$.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  Parts~(1) and~(2) check conditions on finite structures. For
+  part~(4), we place a new point directly next to $z$ in both orders.
+
+  (1) We check condition (SA) of \cref{lem:amalgamation-class}. Let
+  $\mathbb B_1$ and $\mathbb B_2$ be finite structures that embed into
+  $\A$ and induce the same structure on $B_1 \cap B_2$. For
+  $l \in \{1, 2\}$, let $<^l$ and $<_2^l$ be the two relations of
+  $\mathbb B_l$. So $<^1$ and $<^2$ are linear orders that agree on
+  $B_1 \cap B_2$. As in
+  the proof of \cref{lem:poset-extension} (the linear order), strong
+  amalgamation of $\Ord$ gives a linear order on $B_1 \cup B_2$ that
+  extends $<^1$ and $<^2$. In the same way, there is a linear order on
+  $B_1 \cup B_2$ that extends $<_2^1$ and $<_2^2$. The resulting
+  structure has two linear orders, so it embeds into $\A$. By
+  \cref{lem:amalgamation-class}, $\A$ has no algebraicity.
+
+  (2) Both relations have arity $2$. A finite structure
+  $(T, R_1, R_2)$ of the type of $\A$ embeds into $\A$ if and only if
+  $R_1$ and $R_2$ are linear orders on $T$. These conditions speak
+  about at most three elements. So $\A$ is determined by triples. By
+  \cref{lem:twin-extension}~(3), it has twin extensions.
+
+  (3) All points of $\A$ have the same $1$-type, since both relations
+  are irreflexive. The type of a pair $(x, s)$ is given by the
+  comparisons of $x$ and $s$ in $<$ and in $<_2$. By \cref{lem:binary},
+  the map that fixes $S$ and sends $x$ to $x'$ extends to an
+  automorphism if and only if these comparisons agree for $x$ and $x'$,
+  for every $s \in S$. This gives the claim.
+
+  (4) Let $D$ be a finite set with $S \cup \{z\} \subseteq D$. Let
+  $\mathbb Y$ be the structure on $D \cup \{\ast\}$ that induces
+  $\A|_D$ and in which, for every $c \in D \setminus \{z\}$:
+  \[
+    c < \ast \iff c < z, \qquad c <_2 \ast \iff c <_2 z;
+  \]
+  and $z < \ast$ if and only if $z < z'$, and $z <_2 \ast$ if and only
+  if $z <_2 z'$. Each relation of $\mathbb Y$ is a linear order: it is
+  the order of $D$ with $\ast$ inserted directly next to $z$. So
+  $\mathbb Y$ embeds into $\A$. By \cref{lem:extension}~(1), some
+  embedding of $\mathbb Y$ into $\A$ fixes every point of $D$. Let
+  $z''$ be the image of $\ast$. The map that fixes $D \setminus \{z\}$
+  and sends $z$ to $z''$ preserves the types of pairs and the
+  $1$-type. By \cref{lem:binary}, it extends to some
+  $\pi \in \Aut(\A)$, and $\pi(z) = z'' \neq z$. The map that fixes
+  $S \cup \{z\}$ and sends $z'$ to $z''$ is injective, and it preserves
+  the types of pairs: $(z'', s)$ has the type of $(z, s)$, which is the
+  type of $(z', s)$ by~(3), for every $s \in S$; and $(z, z'')$ has the
+  type of $(z, z')$ by the definition of $\mathbb Y$. So $(z, z'')$
+  lies in the orbit of $(z, z')$ under $\Aut(\A/S)$. By
+  \cref{defn:twin-pair}, $(z, z')$ is a twin pair over $S$.
+\end{proof}
+
+\begin{thm}\label{thm:permutation}
+  Let $S \subseteq \A$ be finite, let $m \geq 1$, and let $Q$ be an
+  $S$-orbit of length $m$. Then $\BLin_\F(Q) = \Cog_\F(Q)$.
+\end{thm}
+
+\begin{proof}
+  The proof is an induction on $m$, for all finite sets $S$ at the
+  same time. For $m \geq 2$, we first sort some atoms in the order
+  $<_2$ by slice replacements (Stage~1). Then one new point merges all
+  atoms at position $m$ (Stage~2).
+
+  \emph{The case $m = 1$.} By \cref{eg:balanced}, $\BLin_\F(Q)$ is the
+  set of all vectors in $\Lin_\F Q$ whose coefficients sum to $0$. It
+  is spanned by the differences $x - y$ of distinct points
+  $x, y \in Q$. By \cref{lem:permutation-facts}~(4), $(x, y)$ is a twin
+  pair over $S$, and $x - y$ is its cog. So
+  $\BLin_\F(Q) = \Cog_\F(Q)$.
+
+  \emph{The case $m \geq 2$.} Suppose that the theorem holds for
+  $m - 1$ and every finite set. By \cref{lem:permutation-facts}, the
+  hypotheses of \cref{lem:slice-replacement,lem:unique-positions,%
+  lem:merging} hold. Let $v \in \BLin_\F(Q)$. By
+  \cref{lem:unique-positions}, there is a $v_0 \in \BLin_\F(Q)$ with
+  $v - v_0 \in \Cog_\F(Q)$ such that every atom of $v_0$ has exactly
+  one position. It is enough to show that $v_0 \in \Cog_\F(Q)$.
+
+  \emph{Notation.} Let $\tuple{a} \in Q$. Let $\sigma$ be the
+  permutation of $\{1, \dots, m\}$ with $a_j <_2 a_k$ if and only if
+  $\sigma(j) < \sigma(k)$. It does not depend on $\tuple{a}$, since
+  $\Aut(\A/S)$ preserves $<_2$. Let
+  \[
+    H = \{k < m \mid \sigma(k) > \sigma(m)\}, \qquad
+    L = \{k < m \mid \sigma(k) < \sigma(m)\}.
+  \]
+  For a position $j$, let $\gamma(j)$ and $\gamma_2(j)$ be the
+  $<$-cut and the $<_2$-cut of $a_j$ in $S$. They do not depend on
+  $\tuple{a}$. If $j < k$, then $\gamma(j) \subseteq \gamma(k)$. If
+  $\sigma(j) < \sigma(k)$, then $\gamma_2(j) \subseteq \gamma_2(k)$.
+  Below, all vectors are in $\Lin_\F Q$. So every atom at a position
+  $j$ has the cuts $\gamma(j)$ and $\gamma_2(j)$, and two partners $x$
+  and $y$ at positions $j$ and $k$ satisfy $x < y$ if and only if
+  $j < k$, and $x <_2 y$ if and only if $\sigma(j) < \sigma(k)$.
+
+  \emph{Stage 1: sorting.} We treat the positions of $H$ in the order
+  of decreasing $\sigma$. When we reach a position $k$, we treat the
+  atoms at position $k$ at that time, one after the other. Each
+  treatment replaces one atom $y$ by a new point $y''$ with
+  \cref{lem:slice-replacement}. A \emph{moved} atom is an atom that
+  was created in Stage~1. The other atoms are \emph{unmoved}. A
+  treatment changes only the entry at the treated position. So:
+  \begin{enumerate}[label=(F\arabic*)]
+  \item after a position $j \in H$ is treated, every atom at
+    position $j$ is moved;
+  \item every atom at position $m$, at a position in $L$, or at a
+    position in $H$ that is not yet treated, is unmoved.
+  \end{enumerate}
+  We keep the following invariant:
+  \begin{enumerate}[label=(I)]
+  \item every atom has exactly one position; and if $x$ and $y$ are
+    atoms with the same $<_2$-cut in $S$, $x$ is moved and $y$ is
+    unmoved, then $y <_2 x$.
+  \end{enumerate}
+  At the start, (I) holds, since no atom is moved.
+
+  Let $y$ be the next atom, at position $k \in H$. Let $P$ be the set
+  of its partners, and let $D$ be the union of $S$ and the set of
+  current atoms. Let $u$ be the $<_2$-largest unmoved atom with the
+  $<_2$-cut $\gamma_2(k)$. It exists, since $y$ is such an atom. Let
+  $\mathbb Y$ be the structure on $D \cup \{\ast\}$ that induces
+  $\A|_D$ and in which, for every $x \in D$:
+  \[
+    x < \ast \iff x \le y, \qquad x <_2 \ast \iff x \le_2 u.
+  \]
+  Each relation of $\mathbb Y$ is a linear order: $\ast$ is inserted
+  directly above $y$ in $<$, and directly above $u$ in $<_2$. So
+  $\mathbb Y$ embeds into $\A$. By \cref{lem:extension}~(1), there is a
+  point $y'' \notin D$ such that the map that fixes $D$ and sends
+  $\ast$ to $y''$ is an isomorphism from $\mathbb Y$ to
+  $\A|_{D \cup \{y''\}}$.
+
+  We check (i) and (ii) of \cref{lem:slice-replacement} for $z = y$
+  and $z' = y''$. Since $y'' \notin D$, we have
+  $y'' \notin S \cup P \cup \{y\}$. For every $x \in D \setminus \{y\}$,
+  we have $x < y''$ if and only if $x < y$. For every $s \in S$, we
+  have $s <_2 y''$ if and only if $s <_2 u$, since $s \neq u$. This
+  holds if and only if $s <_2 y$, since $u$ has the $<_2$-cut of $y$.
+  So the pairs $(y'', s)$ and $(y, s)$ have the same type for every
+  $s \in S$. By \cref{lem:permutation-facts}~(3) and~(4), $y''$ lies in
+  the $S$-orbit of $y$, and $(y, y'')$ is a twin pair over $S$. This
+  is~(ii). Let $p \in P$ be at position $j$. We show that $p <_2 y$ if
+  and only if $p <_2 y''$.
+  \begin{itemize}
+  \item Let $\sigma(j) > \sigma(k)$. Then $y <_2 p$. Also
+    $\sigma(j) > \sigma(m)$, so $j \in H$, and $j$ was treated before
+    $k$. By (F1), $p$ is moved. If $p$ has the $<_2$-cut
+    $\gamma_2(k)$, then $u <_2 p$ by (I), so $y'' <_2 p$. Otherwise,
+    $\gamma_2(k) \subsetneq \gamma_2(j)$, and every
+    $s \in \gamma_2(j) \setminus \gamma_2(k)$ satisfies
+    $y'' <_2 s <_2 p$.
+  \item Let $\sigma(j) < \sigma(k)$. Then $p <_2 y$. The position $j$
+    is $m$, or in $L$, or in $H$ and treated after $k$. By (F2), $p$ is
+    unmoved. If $p$ has the $<_2$-cut $\gamma_2(k)$, then $p \le_2 u$
+    by the choice of $u$, so $p <_2 y''$. Otherwise,
+    $\gamma_2(j) \subsetneq \gamma_2(k)$, and every
+    $s \in \gamma_2(k) \setminus \gamma_2(j)$ satisfies
+    $p <_2 s <_2 y''$.
+  \end{itemize}
+  So $(y'', p)$ has the type of $(y, p)$ for every $p \in P$. This
+  is~(i). By \cref{lem:slice-replacement}, we replace $y$ by $y''$ at
+  position $k$. The new vector is balanced, and it differs from the
+  old vector by an element of $\Cog_\F(Q)$. Since $y$ has one
+  position, every tuple that contains $y$ is replaced by the same
+  tuple with $y''$ in place of $y$. So every atom has again one
+  position. The point $y''$ is moved, it has the $<_2$-cut
+  $\gamma_2(k)$, and $u <_2 y''$. Every unmoved atom with this
+  $<_2$-cut is $\le_2 u$. So (I) holds again.
+
+  \emph{After Stage 1.} Let $v_1$ be the vector after Stage~1. We show:
+  if $p$ is an atom of $v_1$ at a position $l \in L$ and $q$ is an atom
+  of $v_1$ at a position $h \in H$, then $p <_2 q$. By (F2), $p$ is
+  unmoved. By (F1), $q$ is moved. We have
+  $\sigma(l) < \sigma(m) < \sigma(h)$, so
+  $\gamma_2(l) \subseteq \gamma_2(h)$. If
+  $\gamma_2(l) = \gamma_2(h)$, then $p <_2 q$ by (I). Otherwise, every
+  $s \in \gamma_2(h) \setminus \gamma_2(l)$ satisfies
+  $p <_2 s <_2 q$.
+
+  \emph{Stage 2: merging at position $m$.} Let $D$ be the union of $S$
+  and the set of atoms of $v_1$. Let $s^+$ be the $<$-least point of $S$
+  with $a_m < s^+$, if it exists. Let $L_2$ be the set of all
+  $x \in D$ such that $x \le_2 s$ for some $s \in \gamma_2(m)$, or
+  $x \le_2 p$ for some atom $p$ at a position in $L$. Let
+  $\mathbb Y'$ be the structure on $D \cup \{\ast\}$ that induces
+  $\A|_D$ and in which, for every $x \in D$: $x < \ast$ if and only if
+  $x < s^+$ (for all $x \in D$, if $s^+$ does not exist); and
+  $x <_2 \ast$ if and only if $x \in L_2$. The set $L_2$ is closed
+  downwards in $D$ with respect to $<_2$. So each relation of
+  $\mathbb Y'$ is a linear order, and $\mathbb Y'$ embeds into $\A$.
+  By \cref{lem:extension}~(1), there is a point $z^* \notin D$ such
+  that the map that fixes $D$ and sends $\ast$ to $z^*$ is an
+  isomorphism from $\mathbb Y'$ to $\A|_{D \cup \{z^*\}}$. We show:
+  \begin{enumerate}[label=(\alph*)]
+  \item The point $z^*$ has the $<$-cut $\gamma(m)$ and the $<_2$-cut
+    $\gamma_2(m)$ in $S$. Indeed, for $s \in S$, we have $s < s^+$ if
+    and only if $s < a_m$. Also $s \in L_2$ if and only if
+    $s \in \gamma_2(m)$: if $s \le_2 s' \in \gamma_2(m)$, then
+    $s <_2 a_m$; if $s \le_2 p$ for an atom $p$ at a position
+    $l \in L$, then $s \in \gamma_2(l) \subseteq \gamma_2(m)$.
+  \item Every atom $x$ satisfies $x < z^*$. Indeed, $x$ has the
+    $<$-cut $\gamma(k)$ of its position $k$, and
+    $\gamma(k) \subseteq \gamma(m)$. So $s^+ \notin \gamma(k)$, and
+    $x < s^+$.
+  \item Every atom $p$ at a position in $L$ satisfies $p <_2 z^*$,
+    since $p \in L_2$. Every atom $q$ at a position $h \in H$
+    satisfies $z^* <_2 q$. Indeed, $q \le_2 s$ with
+    $s \in \gamma_2(m) \subseteq \gamma_2(h)$ is impossible, and
+    $q \le_2 p$ with $p$ at a position in $L$ is impossible by the
+    claim after Stage~1.
+  \end{enumerate}
+  We check the hypotheses of \cref{lem:merging} for $i = m$. The point
+  $z^*$ is not in $S$ and not an atom of $v_1$. Let $z$ be an atom at
+  position $m$. By~(a) and \cref{lem:permutation-facts}~(3), $z^*$ lies
+  in the $S$-orbit of $z$, and $(z^*, s)$ has the type of $(z, s)$ for
+  every $s \in S$. By \cref{lem:permutation-facts}~(4), $(z, z^*)$ is a
+  twin pair over $S$. Let $y$ be a partner of $z$, at a position
+  $k < m$. Then $y < z$, and $y < z^*$ by~(b). Also $y <_2 z$ if and
+  only if $k \in L$, if and only if $y <_2 z^*$, by~(c). So $(z^*, y)$
+  has the type of $(z, y)$. By \cref{lem:merging},
+  $v_1 \in \Cog_\F(Q)$. Every step of Stage~1 changes the vector by an
+  element of $\Cog_\F(Q)$. So $v_0 \in \Cog_\F(Q)$.
+\end{proof}
+
+\section{The generic partial order with a linear
+  extension}\label{sec:poset}
+
+\begin{conv}\label{conv:poset}
+  In this section, $\A = (A, E, <)$ is the generic partial order with a
+  linear extension of entry~\ref{row:poset-extension} of
+  \cref{tab:list}. So $\A$ is homogeneous, and its finite
+  substructures are, up to isomorphism, all structures $(T, E', <')$,
+  where $(T, E')$ is a finite partial order and $<'$ is a linear order
+  on $T$ such that $a <' b$ for all $(a, b) \in E'$. We write
+  $x \sqsubset y$ if $(x, y) \in E$, and $x \sqsubseteq y$ if
+  $x \sqsubset y$ or $x = y$. We write $x \parallel y$ if $x \neq y$,
+  $x \not\sqsubset y$ and $y \not\sqsubset x$.
+\end{conv}
+
+\begin{lem}\label{lem:poset-facts}
+  The structure $\A$ has the following properties.
+  \begin{enumerate}[label=(\arabic*)]
+  \item It has no algebraicity.
+  \item It is binary and determined by triples. So it has twin
+    extensions.
+  \item Let $S$ be finite, and let $x, x' \in \A \setminus S$. Then
+    $x$ and $x'$ lie in one $S$-orbit if and only if, for every
+    $s \in S$, the pairs $(x, s)$ and $(x', s)$ have the same type,
+    i.e., $x < s \Leftrightarrow x' < s$,
+    $x \sqsubset s \Leftrightarrow x' \sqsubset s$ and
+    $s \sqsubset x \Leftrightarrow s \sqsubset x'$.
+  \item Let $S$ be finite, and let $z, z' \in \A \setminus S$ be
+    distinct points in one $S$-orbit. Then $(z, z')$ is a twin pair
+    over $S$.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  For part~(4), we add a copy of $z$ directly next to $z$ in $<$, and
+  we check that the result is a partial order with a linear
+  extension.
+
+  (1) This is \cref{lem:poset-extension}.
+
+  (2) Both relations have arity $2$. A finite structure
+  $(T, E', <')$ of the type of $\A$ embeds into $\A$ if and only if
+  $E'$ is irreflexive and transitive, $<'$ is a linear order, and
+  $(a, b) \in E'$ implies $a <' b$. These conditions speak about at
+  most three elements. So $\A$ is determined by triples. By
+  \cref{lem:twin-extension}~(3), it has twin extensions.
+
+  (3) All points have the same $1$-type, since both relations are
+  irreflexive. So the claim follows from \cref{lem:binary}, as in
+  \cref{lem:permutation-facts}~(3).
+
+  (4) Let $D$ be a finite set with $S \cup \{z\} \subseteq D$. Let
+  $\mathbb Y$ be the structure on $D \cup \{\ast\}$ that induces
+  $\A|_D$ and in which: $\ast$ is directly next to $z$ in $<$, above
+  $z$ if $z < z'$ and below $z$ if $z' < z$; for every
+  $y \in D \setminus \{z\}$, the pair $(\ast, y)$ has the
+  $\sqsubset$-relations of $(z, y)$; and $z \sqsubset \ast$ if
+  $z \sqsubset z'$, $\ast \sqsubset z$ if $z' \sqsubset z$, and
+  $z \parallel \ast$ if $z \parallel z'$.
+
+  We show that $\mathbb Y$ embeds into $\A$. The relation $<$ of
+  $\mathbb Y$ is a linear order. The relation $\sqsubset$ is
+  irreflexive. We check that it is transitive. Let
+  $x \sqsubset y \sqsubset w$ in $\mathbb Y$ with $\ast$ among $x$, $y$,
+  $w$. If $z$ is not among them, the map that fixes
+  $D \setminus \{z\}$ and sends $\ast$ to $z$ preserves $\sqsubset$ on
+  $\{x, y, w\}$, and so $x \sqsubset w$. Otherwise, $\{z, \ast\}$ is a
+  subset of $\{x, y, w\}$. The two points $z$ and $\ast$ are not
+  related in both directions, since $z \sqsubset z'$ and
+  $z' \sqsubset z$ do not both hold. So $x$, $y$ and $w$ are distinct.
+  We check the six cases, with $c \in D \setminus \{z\}$:
+  \begin{itemize}
+  \item $z \sqsubset \ast \sqsubset c$: then $z \sqsubset c$, since
+    $\ast \sqsubset c$ means $z \sqsubset c$;
+  \item $\ast \sqsubset z \sqsubset c$: then $\ast \sqsubset c$;
+  \item $c \sqsubset z \sqsubset \ast$: then $c \sqsubset \ast$;
+  \item $c \sqsubset \ast \sqsubset z$: then $c \sqsubset z$;
+  \item $z \sqsubset c \sqsubset \ast$: this does not occur, since
+    $c \sqsubset \ast$ means $c \sqsubset z$;
+  \item $\ast \sqsubset c \sqsubset z$: this does not occur, since
+    $\ast \sqsubset c$ means $z \sqsubset c$.
+  \end{itemize}
+  So $\sqsubset$ is a partial order. The order $<$ extends
+  $\sqsubset$: for $y \in D \setminus \{z\}$, the pair $(\ast, y)$ has
+  the relations of $(z, y)$ in $<$ and in $\sqsubset$, since no point of
+  $D$ lies between $z$ and $\ast$; if $z \sqsubset \ast$, then
+  $z \sqsubset z'$, so $z < z'$ and $z < \ast$; the case
+  $\ast \sqsubset z$ is symmetric. So $\mathbb Y$ embeds into $\A$.
+
+  The rest of the proof is the proof of
+  \cref{lem:permutation-facts}~(4). By \cref{lem:extension}~(1), some
+  embedding of $\mathbb Y$ into $\A$ fixes every point of $D$; let
+  $z''$ be the image of $\ast$. The map that fixes $D \setminus \{z\}$
+  and sends $z$ to $z''$ extends to an automorphism, by
+  \cref{lem:binary}. The map that fixes $S \cup \{z\}$ and sends $z'$
+  to $z''$ preserves the types of pairs, by~(3) and the definition of
+  $\mathbb Y$. So $(z, z')$ is a twin pair over $S$, by
+  \cref{defn:twin-pair}.
+\end{proof}
+
+\begin{lem}\label{lem:poset-one-point}
+  Let $D \subseteq \A$ be finite, and let $L, U, c \subseteq D$ be
+  sets with the following properties:
+  \begin{enumerate}[label=(\arabic*)]
+  \item if $x \in D$ and $x \sqsubset u \in L$, then $x \in L$; if
+    $x \in D$ and $U \ni w \sqsubset x$, then $x \in U$;
+  \item $u \sqsubset w$ for every $u \in L$ and every $w \in U$;
+  \item if $x \in D$ and $x < y \in c$, then $x \in c$; moreover,
+    $L \subseteq c$ and $U \cap c = \emptyset$.
+  \end{enumerate}
+  Let $\mathbb Y$ be the structure on $D \cup \{\ast\}$ that induces
+  $\A|_D$ and in which, for every $x \in D$: $x < \ast$ if and only if
+  $x \in c$; $x \sqsubset \ast$ if and only if $x \in L$; and
+  $\ast \sqsubset x$ if and only if $x \in U$. Then $\mathbb Y$ embeds
+  into $\A$.
+\end{lem}
+
+\begin{proof}
+  We check the conditions of \cref{lem:poset-facts}~(2) on the
+  triples that contain $\ast$. By~(2) and the irreflexivity of
+  $\sqsubset$, the sets $L$ and $U$ are disjoint. So the definition is
+  consistent. Let $x \sqsubset y \sqsubset w$ be a chain in
+  $\mathbb Y$ that contains $\ast$. If $y = \ast$, then $x \in L$ and
+  $w \in U$, so $x \sqsubset w$ by~(2). If $w = \ast$, then $y \in L$,
+  so $x \in L$ by~(1), and $x \sqsubset \ast$. If $x = \ast$, then
+  $y \in U$, so $w \in U$ by~(1), and $\ast \sqsubset w$. A chain
+  $\ast \sqsubset y \sqsubset \ast$ would give $y \in L \cap U$. So
+  $\sqsubset$ is a partial order on $D \cup \{\ast\}$. By~(3), $<$ is a
+  linear order on $D \cup \{\ast\}$, and $x \sqsubset \ast$ implies
+  $x < \ast$, and $\ast \sqsubset x$ implies $\ast < x$. So
+  $\mathbb Y$ embeds into $\A$.
+\end{proof}
+
+\begin{eg}\label{eg:poset-one-point}
+  Let $x_1 < x_2 < y_1$ be points of $\A$ with $x_1 \sqsubset y_1$,
+  $x_2 \sqsubset y_1$ and $x_1 \parallel x_2$. Let
+  $D = \{x_1, x_2, y_1\}$, $L = \{x_1, x_2\}$, $U = \emptyset$ and
+  $c = D$. The conditions of \cref{lem:poset-one-point} hold. So there
+  is a point $z^*$ above $y_1$ in $<$ with $x_1 \sqsubset z^*$,
+  $x_2 \sqsubset z^*$ and $y_1 \parallel z^*$.
+\end{eg}
+
+\begin{thm}\label{thm:poset}
+  Let $S \subseteq \A$ be finite, let $m \geq 1$, and let $Q$ be an
+  $S$-orbit of length $m$. Then $\BLin_\F(Q) = \Cog_\F(Q)$.
+\end{thm}
+
+\begin{proof}
+  The proof is an induction on $m$, for all finite sets $S$ at the
+  same time. For $m \geq 2$, Stage~1 gives every atom at a position
+  $k < m$ the smallest set of points below it in $\sqsubset$ that its
+  partners allow. Then one new point merges all atoms at position $m$
+  (Stage~2).
+
+  \emph{Notation.} Let $\tuple{a} \in Q$. For positions $j < k$, we
+  write $j \lhd k$ if $a_j \sqsubset a_k$. This does not depend on
+  $\tuple{a}$. The relation $\lhd$ is transitive. For $j < k$, we have
+  $a_k \not\sqsubset a_j$, since $a_j < a_k$ and $<$ extends
+  $\sqsubset$. Below, all vectors are in $\Lin_\F Q$. So an atom at a
+  position $j$ has the relations of $a_j$ to the points of $S$. Two
+  partners $x$ and $y$ at positions $j < k$ satisfy $x < y$; moreover,
+  $x \sqsubset y$ if $j \lhd k$, and $x \parallel y$ otherwise.
+
+  \emph{The case $m = 1$.} This is the proof of the case $m = 1$ of
+  \cref{thm:permutation}, with \cref{lem:poset-facts}~(4).
+
+  \emph{The case $m \geq 2$.} Suppose that the theorem holds for
+  $m - 1$ and every finite set. By \cref{lem:poset-facts}, the
+  hypotheses of \cref{lem:slice-replacement,lem:unique-positions,%
+  lem:merging} hold. Let $v \in \BLin_\F(Q)$. As in the proof of
+  \cref{thm:permutation}, it is enough to show that $v_0 \in
+  \Cog_\F(Q)$ for a vector $v_0 \in \BLin_\F(Q)$ in which every atom
+  has exactly one position.
+
+  \emph{Stage 1: minimal relations.} We treat the positions
+  $k = 1, \dots, m - 1$ in increasing order. When we reach a position
+  $k$, we treat the atoms at position $k$ at that time, one after the
+  other. Each treatment replaces one atom $y$ by a new point $y''$ with
+  \cref{lem:slice-replacement}. An atom is \emph{processed} if it was
+  created in Stage~1. Let $y$ be the next atom, at position $k$. Let
+  $P$ be the set of its partners in the current vector, and let $D$ be
+  the union of $S$ and the set of current atoms. Let
+  \begin{align*}
+    \mathrm{Low}(y) &= \{x \in D \mid x \sqsubseteq p
+      \text{ for some } p \in S \cup P \text{ with } p \sqsubset y\},\\
+    \mathrm{Up}(y) &= \{x \in D \mid p \sqsubseteq x
+      \text{ for some } p \in S \cup P \text{ with } y \sqsubset p\}.
+  \end{align*}
+  Let $c = \{x \in D \mid x \le y\}$. We check the conditions of
+  \cref{lem:poset-one-point} for $L = \mathrm{Low}(y)$,
+  $U = \mathrm{Up}(y)$ and $c$. Condition~(1) holds by the definitions
+  and the transitivity of $\sqsubset$. Every $x \in \mathrm{Low}(y)$
+  satisfies $x \sqsubset y$, and every $x \in \mathrm{Up}(y)$ satisfies
+  $y \sqsubset x$. This gives~(2). It also gives~(3), since $<$
+  extends $\sqsubset$. Let
+  $\mathbb Y$ be the structure of \cref{lem:poset-one-point}. By
+  \cref{lem:extension}~(2), there is a point $y''$ such that the map
+  that fixes $D$ and sends $\ast$ to $y''$ is an isomorphism from
+  $\mathbb Y$ to $\A|_{D \cup \{y''\}}$, and such that $y''$ is not in
+  $D$ and is not an atom of an earlier vector of the process.
+
+  We check (i) and (ii) of \cref{lem:slice-replacement} for $z = y$
+  and $z' = y''$. We have $y'' \notin S \cup P \cup \{y\}$. Let
+  $p \in S \cup P$. Then $p < y''$ if and only if $p < y$. If
+  $p \sqsubset y$, then $p \in \mathrm{Low}(y)$, so
+  $p \sqsubset y''$. If $y \sqsubset p$, then $p \in \mathrm{Up}(y)$,
+  so $y'' \sqsubset p$. If $p \parallel y$, then
+  $p \notin \mathrm{Low}(y)$ and $p \notin \mathrm{Up}(y)$, so
+  $p \parallel y''$. Hence $(y'', p)$ has the type of $(y, p)$. This
+  is~(i). By \cref{lem:poset-facts}~(3) and~(4), $y''$ lies in the
+  $S$-orbit of $y$, and $(y, y'')$ is a twin pair over $S$. This
+  is~(ii). By \cref{lem:slice-replacement}, we replace $y$ by $y''$.
+  The new vector is balanced, and it differs from the old vector by an
+  element of $\Cog_\F(Q)$.
+
+  \emph{Claim 1.} During Stage~1, the following holds.
+  \begin{enumerate}[label=(\alph*)]
+  \item A treatment removes exactly the atom $y$ and adds exactly the
+    atom $y''$. Every atom has exactly one position, and this position
+    does not change.
+  \item When a position $k$ is treated, all atoms at positions
+    $j < k$ are processed, and all atoms at positions $j > k$ are atoms
+    of $v_0$.
+  \item A processed atom is never removed. An atom that is removed
+    never appears again.
+  \end{enumerate}
+  \emph{Proof of Claim 1.} (a) Since $y$ has one position, every tuple
+  that contains $y$ has $y$ at position $k$.
+  \Cref{lem:slice-replacement} replaces exactly these tuples by the
+  same tuples with $y''$ in place of $y$. The point $y''$ is new. So no
+  tuple cancels, and every other atom keeps its positions. (b) The
+  positions are treated in increasing order, and a treatment changes
+  only the entry at the treated position. (c) An atom is removed only
+  when it is treated, and processed atoms are not treated. No new point
+  is an atom of an earlier vector.
+
+  \emph{Claim 2.} Let $y''$ be a processed atom at position $k$. Let
+  $u$ be a point of $S$, or an atom at the time when $y''$ is created,
+  or a point that is created later in Stage~1. If $u \sqsubset y''$,
+  then $u \in S$, or $u$ is an atom at a position $j$ with $j \lhd k$.
+
+  \emph{Proof of Claim 2.} The proof is an induction on the time when
+  $y''$ is created. Let $y$ be the atom that $y''$ replaces, and let
+  $D$ be as in the treatment of $y$.
+
+  Case 1: $u \in D$. Then $u \in \mathrm{Low}(y)$. So
+  $u \sqsubseteq p$ for some $p \in S \cup P$ with $p \sqsubset y$.
+  Suppose that $p \in S$. If $u \in S$, we are done. Otherwise, $u$ is
+  an atom at some position $j$, and $u \sqsubset p$. So
+  $a_j \sqsubset p \sqsubset a_k$. Hence $j < k$ and $j \lhd k$. Now
+  suppose that $p$ is a partner of $y$, at a position $j'$. Then
+  $p \sqsubset y$ gives $j' < k$ and $j' \lhd k$. By Claim~1~(b), $p$
+  is processed, and it was created before $y''$. If $u = p$, we are
+  done. Otherwise, $u \sqsubset p$. By Claim~1~(c), $u$ is a point of
+  $S$, or an atom at the time when $p$ was created, or a point created
+  after $p$. By the induction hypothesis for $p$, $u \in S$, or $u$ is
+  an atom at a position $j$ with $j \lhd j'$. Then $j \lhd k$.
+
+  Case 2: $u$ is created after $y''$. Then $u = x''$ replaces an atom
+  $x$ at a position $k_x \geq k$. By Claim~1~(c), $y''$ is an atom when
+  $x''$ is created. So $x'' \sqsubset y''$ gives
+  $y'' \in \mathrm{Up}(x)$: there is a $p \in S \cup P(x)$ with
+  $x \sqsubset p \sqsubseteq y''$, where $P(x)$ is the set of partners
+  of $x$. If $p \in S$, then $p \neq y''$, and
+  $a_{k_x} \sqsubset p \sqsubset a_k$. So $k_x < k$, a contradiction.
+  If $p \in P(x)$, let $j_p$ be its position. Then $x \sqsubset p$
+  gives $k_x < j_p$. So $j_p > k$, and $p \neq y''$. Hence
+  $p \sqsubset y''$. By Claim~1~(b), $p$ is an atom of $v_0$. By
+  Claim~1~(c), $p$ is an atom at the time when $y''$ is created. By
+  Case~1 for $y''$ and $u = p$, we get $j_p < k$, a contradiction. So
+  Case~2 does not occur. This proves Claim~2.
+
+  \emph{Stage 2: merging at position $m$.} Let $v_1$ be the vector
+  after Stage~1, and let $D$ be the union of $S$ and the set of atoms
+  of $v_1$. By Claim~1~(b), all atoms at positions $k < m$ are
+  processed. Let $s^+$ be the $<$-least point of $S$ with
+  $a_m < s^+$, if it exists. Let $L^*$ be the set of all $x \in D$ with
+  $x \sqsubseteq y$ for an atom $y$ at a position $k$ with
+  $k \lhd m$, or with $x \sqsubseteq s$ for some $s \in S$ with
+  $s \sqsubset a_m$. Let $U^*$ be the set of all $x \in D$ with
+  $s \sqsubseteq x$ for some $s \in S$ with $a_m \sqsubset s$. Let $c^*$
+  be the set of all $x \in D$ with $x < s^+$ ($c^* = D$ if $s^+$ does
+  not exist). We check the conditions of \cref{lem:poset-one-point}.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The sets $L^*$ and $U^*$ are closed downwards and upwards,
+    respectively, by their definitions.
+  \item Let $x \in L^*$ and $x' \in U^*$, with $s \sqsubseteq x'$ and
+    $a_m \sqsubset s$. If $x \sqsubseteq y$ for an atom $y$ at a
+    position $k \lhd m$, then $a_k \sqsubset a_m \sqsubset s$, so
+    $y \sqsubset s$, and $x \sqsubset x'$. If $x \sqsubseteq s'$ with
+    $s' \sqsubset a_m$, then $s' \sqsubset s$, and $x \sqsubset x'$.
+  \item The set $c^*$ is closed downwards with respect to $<$. Every
+    atom $y$, at a position $k$, satisfies $y < s^+$, since its
+    $<$-cut in $S$ is the $<$-cut of $a_k$, and $a_k < a_m < s^+$. Every
+    $s' \in S$ with $s' \sqsubset a_m$ satisfies $s' < a_m < s^+$. So
+    $L^* \subseteq c^*$. Every $s \in S$ with $a_m \sqsubset s$
+    satisfies $s > a_m$, so $s \geq s^+$. So $U^* \cap c^* =
+    \emptyset$.
+  \end{enumerate}
+  By \cref{lem:poset-one-point,lem:extension}, there is a point
+  $z^* \notin D$ such that the map that fixes $D$ and sends $\ast$ to
+  $z^*$ is an isomorphism from the structure $\mathbb Y$ of
+  \cref{lem:poset-one-point} to $\A|_{D \cup \{z^*\}}$.
+
+  We show that $(z^*, s)$ has the type of $(a_m, s)$ for every
+  $s \in S$. For the order, $s < z^*$ if and only if $s < s^+$, if and
+  only if $s < a_m$. If $s \sqsubset a_m$, then $s \in L^*$. Conversely,
+  let $s \in L^*$. If $s \sqsubseteq y$ for an atom $y$ at a position
+  $k \lhd m$, then $s \sqsubset y$, so $s \sqsubset a_k \sqsubset a_m$.
+  If $s \sqsubseteq s'$ with $s' \sqsubset a_m$, then $s \sqsubset a_m$.
+  So $s \sqsubset z^*$ if and only if $s \sqsubset a_m$. In the same way,
+  $z^* \sqsubset s$ if and only if $a_m \sqsubset s$. By
+  \cref{lem:poset-facts}~(3), $z^*$ lies in the $S$-orbit of every atom
+  $z$ at position $m$. By \cref{lem:poset-facts}~(4), $(z, z^*)$ is a
+  twin pair over $S$.
+
+  We check (i) of \cref{lem:merging} for an atom $z$ at position $m$
+  and a partner $y$ of $z$, at a position $k < m$. We have $y < z$, and
+  $y < z^*$, since $y \in c^*$. If $k \lhd m$, then $y \sqsubset z$, and
+  $y \in L^*$, so $y \sqsubset z^*$. Now let $k \not\lhd m$. Then
+  $y \parallel z$. We show that $y \notin U^*$ and $y \notin L^*$. If
+  $s \sqsubseteq y$ with $a_m \sqsubset s$, then $s \sqsubset y$, and
+  $a_m \sqsubset s \sqsubset a_k$, which contradicts $a_k < a_m$. If
+  $y \sqsubseteq s$ with $s \sqsubset a_m$, then $a_k \sqsubset s
+  \sqsubset a_m$, so $k \lhd m$, a contradiction. Suppose that
+  $y \sqsubseteq y_2$ for an atom $y_2$ at a position $k_2$ with
+  $k_2 \lhd m$. If $y = y_2$, then $k = k_2$, a contradiction. If
+  $y \sqsubset y_2$, then Claim~2 applies to the processed atom $y_2$
+  and $u = y$, by Claim~1~(c). Since $y \notin S$, we get
+  $k \lhd k_2$, and so $k \lhd m$, a contradiction. Hence
+  $y \parallel z^*$. So $(z^*, y)$ has the type of $(z, y)$ in all
+  cases. The point $z^*$ is not in $S$ and not an atom of $v_1$. By
+  \cref{lem:merging}, $v_1 \in \Cog_\F(Q)$. Every step of Stage~1
+  changes the vector by an element of $\Cog_\F(Q)$. So
+  $v_0 \in \Cog_\F(Q)$.
+\end{proof}
+
+\section{Ordered metric spaces}\label{sec:metric}
+
+\begin{defn}\label{defn:metric}
+  A triple $(r, r', r'')$ of numbers is \emph{metric} if
+  $r \le r' + r''$, $r' \le r + r''$ and $r'' \le r + r'$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item An \emph{ordered metric space with distances in
+    $\{1, 2, 3, 4\}$} is a finite structure
+    $(X, D_1, D_2, D_3, D_4, <)$ with the following properties: $<$ is
+    a linear order on $X$; no relation $D_r$ contains a pair $(x, x)$;
+    for all distinct $x, y \in X$, there is exactly one
+    $r \in \{1, 2, 3, 4\}$ with $(x, y) \in D_r$, and then
+    $(y, x) \in D_r$; and the triple $(d(x, y), d(y, w), d(x, w))$ is
+    metric for all distinct $x, y, w \in X$, where $d(x, y)$ is the
+    number $r$ with $(x, y) \in D_r$.
+  \item Let $n \in \{3, 4, \dots\} \cup \{\infty\}$. A \emph{clique}
+    is a set of points with pairwise distance $1$. We denote by
+    $\mathcal K_n$ the class of all ordered metric spaces with distances
+    in $\{1, 2, 3, 4\}$ that contain no clique with $n$ elements. So
+    $\mathcal K_\infty$ is the class of all of them.
+  \item We denote by $\Uord_n$ the homogeneous structure
+    $(A, D_1, D_2, D_3, D_4, <)$ whose finite substructures are, up to
+    isomorphism, the members of $\mathcal K_n$. It exists by
+    \cref{lem:metric-facts} below, and it is unique up to isomorphism
+    by \cref{thm:fraisse-uniqueness}. We write $\Uord = \Uord_\infty$.
+    For distinct points $x, y$ of $\Uord_n$, we write $d(x, y)$ as
+    in~(1).
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}\label{eg:metric}
+  Let $X = \{x_1, x_2, x_3\}$ with $x_1 < x_2 < x_3$. With the
+  distances $d(x_1, x_2) = d(x_2, x_3) = 1$ and $d(x_1, x_3) = 2$, the
+  set $X$ is in $\mathcal K_n$ for every $n$. With
+  $d(x_1, x_3) = 3$, it is not an ordered metric space, since
+  $(1, 1, 3)$ is not metric. With all distances $1$, it is a clique
+  with three elements. Then it is in $\mathcal K_n$ for $n \geq 4$,
+  but not in $\mathcal K_3$.
+\end{eg}
+
+\begin{thm}[Fra\"iss\'e; see {\cite[Theorem~2.2]{KPT05}}]\label{thm:fraisse-existence}
+  Let $\mathcal K$ be a class of finite structures of a fixed type with
+  finitely many relations. Suppose that $\mathcal K$ is closed under
+  isomorphism and under substructures, that $\mathcal K$ contains a
+  structure with $k$ elements for every $k \geq 1$, and that
+  $\mathcal K$ has the following property: for all
+  $\mathbb B_1, \mathbb B_2 \in \mathcal K$ that induce the same
+  structure on $B_1 \cap B_2$, there is a structure in $\mathcal K$ on
+  $B_1 \cup B_2$ that induces $\mathbb B_1$ and $\mathbb B_2$. Then
+  there is a homogeneous relational structure whose finite
+  substructures are, up to isomorphism, the members of $\mathcal K$.
+\end{thm}
+
+\begin{rmk}\label{rmk:fraisse-existence}
+  The property in \cref{thm:fraisse-existence} gives the joint
+  embedding property (for $B_1 \cap B_2 = \emptyset$) and the
+  amalgamation property of \cite[Section~2]{KPT05}. The structure is
+  countable by \cite[Theorem~2.2]{KPT05}, and it is infinite, since
+  $\mathcal K$ contains arbitrarily large structures.
+\end{rmk}
+
+\begin{lem}\label{lem:metric-facts}
+  Let $n \in \{3, 4, \dots\} \cup \{\infty\}$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The class $\mathcal K_n$ has the properties of
+    \cref{thm:fraisse-existence}. So $\Uord_n$ exists. It has no
+    algebraicity.
+  \item The structure $\Uord_n$ is binary. All its points have the
+    same $1$-type. The type of a pair $(x, y)$ of distinct points is
+    given by $d(x, y)$ and by the comparison of $x$ and $y$ in $<$.
+    The structure $\Uord$ is determined by triples.
+  \item Let $S \subseteq \Uord_n$ be finite, and let
+    $\tuple{x}, \tuple{x}'$ be tuples of the same length with distinct
+    entries outside $S$. Then $\tuple{x}$ and $\tuple{x}'$ lie in one
+    orbit of $\Aut(\Uord_n/S)$ if and only if the map that fixes $S$
+    and sends $x_j$ to $x'_j$ for every $j$ preserves the distances
+    and the order. In particular, two points $x, x' \notin S$ lie in
+    one $S$-orbit if and only if $d(x, s) = d(x', s)$ and
+    $x < s \Leftrightarrow x' < s$ for every $s \in S$.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  For part~(1), we amalgamate two metric spaces by shortest paths
+  through their common part.
+
+  (1) The class $\mathcal K_n$ is closed under isomorphism and under
+  substructures. For every $k \geq 1$, the set $\{1, \dots, k\}$ with
+  the usual order and all distances $2$ is in $\mathcal K_n$. Let
+  $\mathbb B_1, \mathbb B_2 \in \mathcal K_n$ induce the same structure
+  on $B_0 = B_1 \cap B_2$. We amalgamate the metrics by shortest paths
+  through $B_0$. For $x \in B_1 \setminus B_0$ and
+  $y \in B_2 \setminus B_0$, let
+  \[
+    d(x, y) = \min\Bigl(4,\ \min_{b \in B_0} \bigl(d(x, b) +
+    d(b, y)\bigr)\Bigr),
+  \]
+  which is $4$ if $B_0 = \emptyset$. Then $d(x, y) \in \{2, 3, 4\}$.
+  We check the triangles that do not lie in $B_1$ or in $B_2$. Let
+  $x, x' \in B_1 \setminus B_0$, $y \in B_2 \setminus B_0$ and
+  $b \in B_0$.
+  \begin{itemize}
+  \item $d(x, y) \le d(x, b) + d(b, y)$ by the definition.
+  \item $d(x, b) \le d(x, y) + d(y, b)$. This is clear if
+    $d(x, y) = 4$. Otherwise $d(x, y) = d(x, b') + d(b', y)$ for some
+    $b' \in B_0$. Then
+    \[
+      d(x, b) \le d(x, b') + d(b', b)
+      \le d(x, b') + d(b', y) + d(y, b).
+    \]
+    In the same way, $d(y, b) \le d(y, x) + d(x, b)$.
+  \item $d(x, y) \le d(x, x') + d(x', y)$. This is clear if
+    $d(x', y) = 4$. Otherwise $d(x', y) = d(x', b') + d(b', y)$ for
+    some $b' \in B_0$. Then
+    \[
+      d(x, y) \le d(x, b') + d(b', y)
+      \le d(x, x') + d(x', b') + d(b', y).
+    \]
+  \item $d(x, x') \le d(x, y) + d(y, x')$. This is clear if one of the
+    two terms is $4$. Otherwise there are $b, b' \in B_0$ with
+    \[
+      d(x, y) = d(x, b) + d(b, y), \qquad
+      d(x', y) = d(x', b') + d(b', y).
+    \]
+    Then
+    \begin{align*}
+      d(x, x') &\le d(x, b) + d(b, b') + d(b', x') \\
+      &\le d(x, b) + d(b, y) + d(y, b') + d(b', x').
+    \end{align*}
+  \end{itemize}
+  The triangles with two points in $B_2 \setminus B_0$ are the same
+  with $B_1$ and $B_2$ exchanged. As in the proof of
+  \cref{lem:poset-extension} (the linear order), there is a linear
+  order on $B_1 \cup B_2$ that extends the orders of $\mathbb B_1$ and
+  $\mathbb B_2$. Every new distance is at least $2$. So every clique of
+  the result lies in $B_1$ or in $B_2$, and the result is in
+  $\mathcal K_n$. By \cref{thm:fraisse-existence}, $\Uord_n$ exists. By
+  \cref{lem:amalgamation-class}, it has no algebraicity.
+
+  (2) All relations have arity $2$ and are irreflexive. Every pair of
+  distinct points lies in exactly one relation $D_r$. This gives the
+  first three claims. The conditions in \cref{defn:metric}~(1) speak
+  about at most three points. So $\Uord$ is determined by triples.
+
+  (3) This follows from~(2), \cref{lem:binary} and the homogeneity of
+  $\Uord_n$.
+\end{proof}
+
+\begin{defn}\label{defn:katetov}
+  Let $n \in \{3, 4, \dots\} \cup \{\infty\}$, and let
+  $X \subseteq \Uord_n$ be finite.
+  \begin{enumerate}[label=(\arabic*)]
+  \item A \emph{Kat\v{e}tov function} on $X$ is a function
+    $f \colon X \to \{1, 2, 3, 4\}$ such that the triple
+    $(f(x), f(x'), d(x, x'))$ is metric for all distinct
+    $x, x' \in X$. It is \emph{clique-free} if the set
+    $\{x \in X \mid f(x) = 1\}$ contains no clique with $n - 1$
+    elements. For $n = \infty$, every Kat\v{e}tov function is
+    clique-free.
+  \item A \emph{cut} of $X$ is a set $c \subseteq X$ such that
+    $x' \in c$ for all $x, x' \in X$ with $x' < x \in c$.
+  \item Let $f$ be a Kat\v{e}tov function on $X$, and let $c$ be a cut
+    of $X$. A point $y \notin X$ \emph{realises} $(f, c)$ if
+    $d(y, x) = f(x)$ for every $x \in X$ and
+    $c = \{x \in X \mid x < y\}$.
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}\label{eg:katetov}
+  Let $x_1, x_2$ be points of $\Uord_n$ with $d(x_1, x_2) = 4$. The
+  function with the values $2$ and $2$ at $x_1$ and $x_2$ is a
+  clique-free Kat\v{e}tov function on $\{x_1, x_2\}$, since
+  $(2, 2, 4)$ is metric. The function with the values $1$ and $1$ is
+  not a Kat\v{e}tov function, since $(1, 1, 4)$ is not metric. Now let
+  $n = 3$ and $d(x_1, x_2) = 1$. The function with the values $1$ and
+  $1$ is a Kat\v{e}tov function, but it is not clique-free, since
+  $\{x_1, x_2\}$ is a clique with $n - 1 = 2$ elements.
+\end{eg}
+
+\begin{lem}\label{lem:katetov}
+  Let $n \in \{3, 4, \dots\} \cup \{\infty\}$, let
+  $X, R \subseteq \Uord_n$ be finite, let $f$ be a clique-free
+  Kat\v{e}tov function on $X$, and let $c$ be a cut of $X$. Then some
+  point $y \notin X \cup R$ realises $(f, c)$.
+\end{lem}
+
+\begin{proof}
+  We add a new point to $X$, and we use the extension property. Let
+  $\mathbb Y$ be the structure on $X \cup \{\ast\}$ that induces
+  $\Uord_n|_X$, with $d(\ast, x) = f(x)$ for every $x \in X$, and with
+  $x < \ast$ if and only if $x \in c$. The relation $<$ of
+  $\mathbb Y$ is a linear order, since $c$ is a cut. The triangles that
+  contain $\ast$ are metric, since $f$ is a Kat\v{e}tov function. A
+  clique of $\mathbb Y$ with $n$ elements must contain $\ast$, and then
+  the other $n - 1$ elements form a clique on which $f$ is $1$. This
+  is impossible, since $f$ is clique-free. So $\mathbb Y$ is in
+  $\mathcal K_n$, and it embeds into $\Uord_n$. By
+  \cref{lem:metric-facts}~(1) and \cref{lem:extension}~(2), there is
+  an embedding that fixes every point of $X$ and maps $\ast$ to a point
+  $y \notin X \cup R$. This point realises $(f, c)$.
+\end{proof}
+
+\begin{lem}\label{lem:metric-twins}
+  Let $n \in \{3, 4, \dots\} \cup \{\infty\}$, and let
+  $S \subseteq \Uord_n$ be finite.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $z, z' \notin S$ be points in one $S$-orbit with
+    $d(z, z') = 2$. Then $(z, z')$ is a twin pair over $S$.
+  \item Let $n < \infty$, and let $(z, z')$ be a twin pair over $S$.
+    Then $d(z, z') \geq 2$.
+  \item The structure $\Uord_n$ has twin extensions.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  For part~(1), we realise a copy of $z$ at distance $2$ from $z$.
+  For part~(2), we surround $z$ by a clique with $n - 1$ elements. Part~(3)
+  follows from part~(2).
+
+  (1) Let $D$ be a finite set with $S \cup \{z\} \subseteq D$. Let
+  $f(z) = 2$ and $f(x) = d(z, x)$ for $x \in D \setminus \{z\}$. Then
+  $f$ is a Kat\v{e}tov function on $D$. Indeed, for distinct
+  $x, x' \in D \setminus \{z\}$, the triple
+  $(d(z, x), d(z, x'), d(x, x'))$ comes from a triangle of $\Uord_n$.
+  For $x \in D \setminus \{z\}$, the triple $(2, d(z, x), d(z, x))$ is
+  metric, since $2 \le 2 d(z, x)$. The function $f$ is clique-free: a
+  clique with $n - 1$ points $x$ with $d(z, x) = 1$ would form a clique
+  with $n$ points together with $z$. Let $c$ be the set of all
+  $x \in D$ with $x < z$, together with $z$ if $z < z'$. It is a cut of
+  $D$. By \cref{lem:katetov}, some point $z''$ realises $(f, c)$. The
+  map that fixes $D \setminus \{z\}$ and sends $z$ to $z''$ preserves
+  the distances and the order. By \cref{lem:metric-facts}~(3), it
+  extends to some $\pi \in \Aut(\Uord_n)$, and $\pi(z) = z'' \neq z$.
+  The map that fixes $S \cup \{z\}$ and sends $z'$ to $z''$ preserves
+  the distances and the order: $z''$, $z$ and $z'$ have the same
+  distances to $S$ and the same comparisons with $S$, by
+  \cref{lem:metric-facts}~(3); $d(z, z'') = 2 = d(z, z')$; and
+  $z < z''$ if and only if $z < z'$. So $(z, z'')$ lies in the orbit of
+  $(z, z')$ under $\Aut(\Uord_n/S)$. By \cref{defn:twin-pair},
+  $(z, z')$ is a twin pair over $S$.
+
+  (2) For $s \in S$, let $\mu(s) = \min(4, 1 + d(z, s))$. We first
+  choose points $e_1, \dots, e_{n-2}$ such that
+  $\{z, e_1, \dots, e_{n-2}\}$ is a clique. Let
+  $j \in \{1, \dots, n - 2\}$. Suppose that $e_1, \dots, e_{j-1}$
+  are chosen such that $\{z, e_1, \dots, e_{j-1}\}$ is a clique and
+  $d(e_l, s) = \mu(s)$ for all $l < j$ and $s \in S$. Let
+  $X = S \cup \{z, e_1, \dots, e_{j-1}\}$. Let $g(x) = 1$ for
+  $x \in \{z, e_1, \dots, e_{j-1}\}$, and $g(s) = \mu(s)$ for
+  $s \in S$. We show that $g$ is a Kat\v{e}tov function. The triple
+  for two points of the clique is $(1, 1, 1)$. For $s \in S$,
+  the triple for $z$ and $s$ is $(1, \mu(s), d(z, s))$, and the triple
+  for $e_l$ and $s$ is $(1, \mu(s), \mu(s))$. Both are metric, since
+  $\mu(s) \le 1 + d(z, s)$ and $d(z, s) \le \mu(s)$. For distinct
+  $s, s' \in S$, the triple is $(\mu(s), \mu(s'), d(s, s'))$. We
+  have
+  \[
+    |\mu(s) - \mu(s')| \le |d(z, s) - d(z, s')| \le d(s, s').
+  \]
+  If $\mu(s) = 4$ or $\mu(s') = 4$, then
+  $d(s, s') \le 4 < \mu(s) + \mu(s')$. Otherwise,
+  \[
+    d(s, s') \le d(z, s) + d(z, s') < \mu(s) + \mu(s').
+  \]
+  So $g$ is a
+  Kat\v{e}tov function. It is clique-free, since it is $1$ on exactly
+  $j \le n - 2$ points. By \cref{lem:katetov}, some point $e_j$
+  realises $(g, X)$. This completes the choice.
+
+  Let $D = S \cup \{z, e_1, \dots, e_{n-2}\}$. Since $(z, z')$ is a
+  twin pair, there is a $\pi \in \Aut(\Uord_n)$ that fixes every point
+  of $D \setminus \{z\}$, such that $z'' = \pi(z) \neq z$ and
+  $(z, z'')$ lies in the orbit of $(z, z')$ under $\Aut(\Uord_n/S)$. By
+  \cref{lem:switch}~(2), $z'' \notin D$. Since $\pi$ fixes every
+  $e_j$, we have $d(z'', e_j) = d(z, e_j) = 1$. Suppose that
+  $d(z, z') = 1$. Then $d(z, z'') = 1$, and
+  $\{z, z'', e_1, \dots, e_{n-2}\}$ is a clique with $n$ elements. This
+  is a contradiction. So $d(z, z') \geq 2$.
+
+  (3) For $n = \infty$, this follows from \cref{lem:metric-facts}~(2)
+  and \cref{lem:twin-extension}~(3). Let $n < \infty$. Let $(z, z')$
+  be a twin pair over a finite set $S$, let $C \ni z$ be finite, and
+  let $\mathbb Y = \mathbb Y(C, z, z')$. By
+  \cref{lem:twin-extension}~(2), every substructure of $\mathbb Y$ with
+  at most three elements embeds into $\Uord_n$. The conditions in
+  \cref{defn:metric}~(1) speak about at most three points. So
+  $\mathbb Y$ is an ordered metric space with distances in
+  $\{1, 2, 3, 4\}$. Suppose that $\mathbb Y$ has a clique $N$ with $n$
+  elements. If $\ast \notin N$, then $N \subseteq C$ is a clique of
+  $\Uord_n$. If $\ast \in N$ and $z \notin N$, then
+  $(N \setminus \{\ast\}) \cup \{z\}$ is a clique of $\Uord_n$ with $n$
+  elements, by (e2). If $\ast, z \in N$, then $d(z, \ast) = 1$; but
+  $d(z, \ast) = d(z, z') \geq 2$, by
+  \cref{lem:twin-extension}~(1) and~(2). Each case is a contradiction.
+  So $\mathbb Y \in \mathcal K_n$, and $\mathbb Y$ embeds into
+  $\Uord_n$.
+\end{proof}
+
+\begin{lem}\label{lem:metric-degree-one}
+  Let $n \in \{3, 4, \dots\} \cup \{\infty\}$, let
+  $S \subseteq \Uord_n$ be finite, and let $Q$ be an $S$-orbit of
+  length $1$. Then $\BLin_\F(Q) = \Cog_\F(Q)$.
+\end{lem}
+
+\begin{proof}
+  We join two points of $Q$ through a third point at distance $2$ from
+  both. By \cref{eg:balanced}, $\BLin_\F(Q)$ is spanned by the
+  differences $x - y$ of distinct points $x, y \in Q$. Let
+  $f(s) = d(x, s)$ for $s \in S$, and $f(x) = f(y) = 2$. Then $f$ is a
+  Kat\v{e}tov function on $S \cup \{x, y\}$. Indeed, the triples for
+  two points of $S$ come from triangles of $\Uord_n$. For $s \in S$,
+  we have $d(y, s) = d(x, s)$ by \cref{lem:metric-facts}~(3). So the
+  triples for $\{x, s\}$ and $\{y, s\}$ are $(2, d(x, s), d(x, s))$,
+  which is metric. The triple for $\{x, y\}$ is $(2, 2, d(x, y))$,
+  which is metric. The function $f$ is clique-free: it is $1$ only at
+  points $s \in S$ with $d(x, s) = 1$, and a clique of $n - 1$ such
+  points would form a clique with $n$ elements together with $x$. Let $c$ be the set of all $p \in S \cup \{x, y\}$ with
+  $p \le x$. By \cref{lem:katetov}, some point $z$ realises $(f, c)$.
+  For $s \in S$, we have $d(z, s) = d(x, s)$, and $s < z$ if and only
+  if $s < x$. So $z \in Q$, by \cref{lem:metric-facts}~(3). By
+  \cref{lem:metric-twins}~(1), $(x, z)$ and $(y, z)$ are twin pairs
+  over $S$. So $x - y = \cog(x, z) - \cog(y, z)$ is in $\Cog_\F(Q)$.
+\end{proof}
+
+\begin{lem}\label{lem:neutral}
+  Let $\nu(1) = \nu(2) = 2$ and $\nu(3) = \nu(4) = 3$. For all numbers
+  $r, r', r'' \in \{1, 2, 3, 4\}$:
+  \begin{enumerate}[label=(n\arabic*)]
+  \item every triple with two entries in $\{2, 3\}$ is metric;
+  \item if $(r, r', r'')$ is metric, then $(\nu(r), r', r'')$ is
+    metric;
+  \item the triple $(2, r, r)$ is metric.
+  \end{enumerate}
+  Since metric triples are closed under permutations, (n2) also holds
+  for the other two entries.
+\end{lem}
+
+\begin{proof}
+  We check the three inequalities in each case. (n1) Let the triple be
+  $(t, t', r)$ with $t, t' \in \{2, 3\}$. Then $r \le 4 \le t + t'$,
+  $t \le 3 \le t' + r$ and $t' \le 3 \le t + r$. (n2) If $r$ is $2$ or
+  $3$, nothing changes. Let $r = 1$. The new triple is $(2, r', r'')$.
+  Here $2 \le r' + r''$, $r' \le 1 + r'' < 2 + r''$ and
+  $r'' < 2 + r'$. Let $r = 4$. The new triple is $(3, r', r'')$. Here
+  $3 < 4 \le r' + r''$, $r' \le 4 \le 3 + r''$ and
+  $r'' \le 4 \le 3 + r'$. (n3) We have $2 \le 2r$ and $r \le 2 + r$.
+\end{proof}
+
+\begin{conv}\label{conv:metric-orbit}
+  Let $n \in \{3, 4, \dots\} \cup \{\infty\}$, let
+  $S \subseteq \Uord_n$ be finite, and let $Q$ be an $S$-orbit of
+  length $m$. Let $\tuple{a} \in Q$. For $s \in S$ and positions
+  $j \neq k$, let
+  \[
+    \sigma_k(s) = d(a_k, s), \qquad q(j, k) = d(a_j, a_k), \qquad
+    \gamma_k = \{s \in S \mid s < a_k\}.
+  \]
+  By \cref{lem:metric-facts}~(3), these data do not depend on
+  $\tuple{a}$. If $j < k$, then $\gamma_j \subseteq \gamma_k$. The
+  following triples come from triangles of $\Uord_n$, so they are
+  metric:
+  \begin{enumerate}[label=(Q\arabic*)]
+  \item $(q(j, k), q(k, l), q(j, l))$ for distinct positions
+    $j, k, l$;
+  \item $(q(j, k), \sigma_j(s), \sigma_k(s))$ for $j \neq k$ and
+    $s \in S$;
+  \item $(\sigma_k(s), \sigma_k(s'), d(s, s'))$ for distinct
+    $s, s' \in S$.
+  \end{enumerate}
+  Let $\eta(j, k) = \nu(q(j, k))$ for $j \neq k$, and
+  $\eta(k, k) = 2$. Let $u \in \Lin_\F Q$ be a vector in which every
+  atom has exactly one position. Two atoms of $u$ are \emph{partners}
+  if they are entries of one tuple $\tuple{c}$ with
+  $u(\tuple{c}) \neq 0$. So the partners of an atom $z$ in the sense of
+  \cref{defn:slice} are the atoms that are partners of $z$. An atom at
+  a position $k$ has the distances $\sigma_k$ to $S$ and the $<$-cut
+  $\gamma_k$ in $S$. Two partners $x$ and $y$ at positions $j$ and $k$
+  satisfy $j \neq k$ and $d(x, y) = q(j, k)$, and $x < y$ if and only
+  if $j < k$.
+\end{conv}
+
+\begin{lem}\label{lem:metric-replacement}
+  Let $n$, $S$ and $Q$ be as in \cref{conv:metric-orbit}, with
+  $m \geq 2$. Suppose that $\BLin_\F(Q') = \Cog_\F(Q')$ for every
+  $z \in \Uord_n \setminus S$ and every $(S \cup \{z\})$-orbit $Q'$ of
+  length $m - 1$. Let $u \in \BLin_\F(Q)$ be a vector in which every
+  atom has exactly one position. Let $y$ be an atom of $u$, let $P$ be
+  the set of partners of $y$, and let $R$ be the set of atoms of $u$
+  that are different from $y$ and are not partners of $y$. Let
+  $g \colon R \to \{2, 3\}$ be a function such that
+  \begin{enumerate}[label=($\ast$)]
+  \item the triple $(g(x), d(y, p), d(x, p))$ is metric for all
+    $x \in R$ and $p \in S \cup P$.
+  \end{enumerate}
+  Then there are a point $y''$ and a vector $u' \in \BLin_\F(Q)$ with
+  the following properties:
+  \begin{enumerate}[label=(\arabic*)]
+  \item $u - u' \in \Cog_\F(Q)$;
+  \item $y''$ is not in $S$ and not an atom of $u$, $d(y'', y) = 2$,
+    $d(y'', p) = d(y, p)$ for every $p \in S \cup P$, and
+    $d(y'', x) = g(x)$ for every $x \in R$;
+  \item $u'$ is the vector $u$ with $y$ replaced by $y''$ in every
+    tuple. So every atom of $u'$ has exactly one position, the partners
+    of $y''$ in $u'$ are the points of $P$, and two atoms of $u'$ other
+    than $y''$ are partners in $u'$ if and only if they are partners
+    in~$u$.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  We realise the prescribed distances by a new point, and we apply
+  \cref{lem:slice-replacement}. Let $X$ be the union of $S$ and the set
+  of atoms of $u$. By \cref{lem:slice}~(2), $X$ is the disjoint union
+  of $S$, $\{y\}$, $P$ and $R$. Let $f(y) = 2$, $f(p) = d(y, p)$ for
+  $p \in S \cup P$, and $f(x) = g(x)$ for $x \in R$. Then $f$ is a
+  Kat\v{e}tov function on $X$:
+  \begin{itemize}
+  \item for distinct $p, p' \in S \cup P$, the triple
+    $(d(y, p), d(y, p'), d(p, p'))$ comes from a triangle of $\Uord_n$;
+  \item for $p \in S \cup P$, the triple $(2, d(y, p), d(y, p))$ is
+    metric by (n3);
+  \item for $x, x' \in R$, the triples $(2, g(x), d(y, x))$ and
+    $(g(x), g(x'), d(x, x'))$ have two entries in $\{2, 3\}$, so they
+    are metric by (n1);
+  \item for $x \in R$ and $p \in S \cup P$, the triple is metric
+    by~($\ast$).
+  \end{itemize}
+  The points where $f$ is $1$ lie in $S \cup P$, and there $f$ is the
+  distance to $y$. So a clique with $n - 1$ such points would form a
+  clique with $n$ points together with $y$. Hence $f$ is clique-free.
+  Let $c = \{x \in X \mid x \le y\}$. By \cref{lem:katetov}, some point
+  $y'' \notin X$ realises $(f, c)$. This gives~(2).
+
+  We check (i) and (ii) of \cref{lem:slice-replacement} for $z = y$
+  and $z' = y''$. We have $y'' \notin S \cup P \cup \{y\}$. For
+  $p \in S \cup P$, we have $d(y'', p) = d(y, p)$, and $p < y''$ if and
+  only if $p < y$. By \cref{lem:metric-facts}~(2), $(y'', p)$ has the
+  type of $(y, p)$. This is~(i). By \cref{lem:metric-facts}~(3), $y''$
+  lies in the $S$-orbit of $y$. By \cref{lem:metric-twins}~(1),
+  $(y, y'')$ is a twin pair over $S$. This is~(ii). The hypotheses of
+  \cref{lem:slice-replacement} on $\Uord_n$ hold by
+  \cref{lem:metric-facts}~(2) and \cref{lem:metric-twins}~(3). Let
+  $u'$ be the vector $v'$ of \cref{lem:slice-replacement}, for
+  $v = u$. Then $u' \in \BLin_\F(Q)$ and~(1) holds. Since $y$ has one
+  position, the tuples of $u$ that contain $y$ are exactly the tuples
+  with $y$ at this position. The vector $u'$ has the same tuples with
+  $y''$ in place of $y$, and no tuple cancels, since $y''$ is not an
+  atom of $u$. This gives~(3).
+\end{proof}
+
+\begin{thm}\label{thm:metric}
+  Let $n \in \{3, 4, \dots\} \cup \{\infty\}$, let
+  $S \subseteq \Uord_n$ be finite, let $m \geq 1$, and let $Q$ be an
+  $S$-orbit of length $m$. Then $\BLin_\F(Q) = \Cog_\F(Q)$.
+\end{thm}
+
+\begin{proof}
+  The proof is an induction on $m$, for all finite sets $S$ at the
+  same time. For $m \geq 2$, two rounds of replacements give every two
+  atoms that are not partners a distance in $\{2, 3\}$ that depends
+  only on their positions. Then one new point merges all atoms at
+  position $m$.
+
+  \emph{The case $m = 1$.} This is \cref{lem:metric-degree-one}.
+
+  \emph{The case $m \geq 2$.} Suppose that the theorem holds for
+  $m - 1$ and every finite set. By \cref{lem:metric-facts} and
+  \cref{lem:metric-twins}~(3), the hypotheses of
+  \cref{lem:unique-positions,lem:merging,lem:metric-replacement} hold.
+  Let $v \in \BLin_\F(Q)$. As in the proof of \cref{thm:permutation},
+  it is enough to show that $v_0 \in \Cog_\F(Q)$ for a vector
+  $v_0 \in \BLin_\F(Q)$ in which every atom has exactly one position.
+  We use the notation of \cref{conv:metric-orbit}. Each of the two
+  rounds below treats every atom of the vector at the start of the
+  round once, in any order. A treatment of an atom $y$ at a position
+  $k$ applies \cref{lem:metric-replacement} to the current vector $u$,
+  with a function $g$ given below, and replaces $u$ by $u'$. By
+  \cref{lem:metric-replacement}~(3), an atom that is not yet treated
+  is still an atom, and the relation ``partners'' between two atoms
+  never changes while both are atoms. Distances between points never
+  change.
+
+  \emph{Round 1.} For the atom $y$, let $g(x) = \nu(d(y, x))$ for
+  $x \in R$. Then ($\ast$) holds by (n2), since $y$, $x$ and $p$ are
+  distinct, and $(d(y, x), d(y, p), d(x, p))$ comes from a triangle of
+  $\Uord_n$.
+
+  \emph{Claim 1.} After round~1, every two atoms that are not partners
+  have distance $2$ or $3$. Indeed, every atom after round~1 was
+  created in round~1. Let $p$ and $q$ be atoms after round~1 that are
+  not partners, and suppose that $q$ was created after $p$, in the
+  treatment of an atom $y_q$. At that time, $p$ was an atom that is not
+  a partner of $y_q$, by \cref{lem:metric-replacement}~(3). So
+  $d(q, p) = g(p) \in \{2, 3\}$.
+
+  \emph{Round 2.} For the atom $y$ at position $k$, let
+  $g(x) = \eta(k, j)$ for $x \in R$ at position $j$. The values of $g$
+  are $2$ and $3$. By Claim~1 and \cref{lem:metric-replacement}~(2),
+  every two atoms that are not partners have distance $2$ or $3$ at
+  every time of round~2. We check ($\ast$). Let $x \in R$ be at
+  position $j$.
+  \begin{itemize}
+  \item Let $p = s \in S$. Then $d(y, s) = \sigma_k(s)$ and
+    $d(x, s) = \sigma_j(s)$. If $j = k$, the triple is
+    $(2, \sigma_k(s), \sigma_k(s))$, metric by (n3). If $j \neq k$, it
+    is $(\nu(q(k, j)), \sigma_k(s), \sigma_j(s))$, metric by (Q2) and
+    (n2).
+  \item Let $p \in P$, at a position $l \neq k$. Then
+    $d(y, p) = q(k, l)$. Suppose that $x$ and $p$ are partners. Then
+    $l \neq j$ and $d(x, p) = q(j, l)$. If $j = k$, the triple is
+    $(2, q(k, l), q(k, l))$, metric by (n3). If $j \neq k$, then $j$,
+    $k$ and $l$ are distinct, and the triple
+    $(\nu(q(k, j)), q(k, l), q(j, l))$ is metric by (Q1) and (n2). Now
+    suppose that $x$ and $p$ are not partners. Then $d(x, p)$ is $2$
+    or $3$, and the triple is metric by (n1).
+  \end{itemize}
+
+  \emph{Claim 2.} After round~2, every two atoms that are not partners,
+  at positions $j$ and $k$, have distance $\eta(j, k)$. The proof is
+  the proof of Claim~1, since $\eta(j, k) = \eta(k, j)$.
+
+  \emph{Merging at position $m$.} Let $u$ be the vector after round~2,
+  and let $D$ be the union of $S$ and the set of atoms of $u$. Let
+  $f(s) = \sigma_m(s)$ for $s \in S$, let $f(y) = q(k, m)$ for an atom
+  $y$ at a position $k < m$, and let $f(z) = 2$ for an atom $z$ at
+  position $m$. We show that $f$ is a Kat\v{e}tov function on $D$. Let
+  $s, s' \in S$, let $y, y'$ be atoms at positions $k, l < m$, and let
+  $z, z'$ be atoms at position $m$.
+  \begin{itemize}
+  \item The triple for $\{s, s'\}$ is
+    $(\sigma_m(s), \sigma_m(s'), d(s, s'))$, metric by (Q3).
+  \item The triple for $\{s, y\}$ is
+    $(\sigma_m(s), q(k, m), \sigma_k(s))$, metric by (Q2).
+  \item The triple for $\{s, z\}$ is
+    $(\sigma_m(s), 2, \sigma_m(s))$, metric by (n3).
+  \item Consider the triple for $\{y, y'\}$. If $y$ and $y'$ are
+    partners, it is $(q(k, m), q(l, m), q(k, l))$, metric by (Q1). If
+    they are not partners and $k \neq l$, it is
+    \[
+      (q(k, m), q(l, m), \nu(q(k, l))),
+    \]
+    metric by (Q1) and (n2). If they are not partners and $k = l$, it
+    is $(q(k, m), q(k, m), 2)$, metric by (n3).
+  \item The triple for $\{y, z\}$: if $y$ and $z$ are partners, it is
+    $(q(k, m), 2, q(k, m))$, metric by (n3). Otherwise it is
+    $(q(k, m), 2, \nu(q(k, m)))$, metric by (n3) and (n2).
+  \item The triple for $\{z, z'\}$ is $(2, 2, d(z, z'))$, metric by
+    (n1).
+  \end{itemize}
+  We show that $f$ is clique-free. Let $N$ be a clique of points where
+  $f$ is $1$. The points of $N$ are points of $S$ or atoms at positions
+  below $m$. Two atoms of $N$ have distance $1$, so they are partners,
+  by Claim~2. So they have different positions. Send every atom of $N$
+  at a position $k$ to $a_k$, and fix the points of $S$. This map is
+  injective, and it preserves the distance $1$: two partners at
+  positions $k$ and $l$ have the distance $q(k, l) = d(a_k, a_l)$, and
+  an atom at position $k$ has the distance $\sigma_k(s) = d(a_k, s)$
+  to $s \in S$. The images have distance $1$ to $a_m$, since
+  $f(y) = q(k, m)$ and $f(s) = \sigma_m(s)$. So the image of $N$,
+  together with $a_m$, is a clique of $\Uord_n$. Hence $N$ has at most
+  $n - 2$ elements, and $f$ is clique-free.
+
+  Let $s^+$ be the $<$-least point of $S$ with $a_m < s^+$, if it
+  exists. Let $c$ be the set of all $x \in D$ with $x < s^+$, or
+  $c = D$ if $s^+$ does not exist. It is a cut of $D$. Every atom is in
+  $c$, since an atom at a position $k$ has the $<$-cut
+  $\gamma_k \subseteq \gamma_m$, and $s^+ \notin \gamma_m$. By
+  \cref{lem:katetov}, some point $z^* \notin D$ realises $(f, c)$. For
+  $s \in S$, we have $s < z^*$ if and only if $s < s^+$, if and only if
+  $s \in \gamma_m$. Let $z$ be an atom at position $m$. Then
+  $d(z^*, s) = \sigma_m(s) = d(z, s)$, and $s < z^*$ if and only if
+  $s < z$, for every $s \in S$. By \cref{lem:metric-facts}~(3), $z^*$
+  lies in the $S$-orbit of $z$. Since $d(z, z^*) = 2$,
+  \cref{lem:metric-twins}~(1) shows that $(z, z^*)$ is a twin pair over
+  $S$. This is (ii) of \cref{lem:merging}. Let $y$ be a partner of
+  $z$, at a position $k < m$. Then $d(z^*, y) = q(k, m) = d(z, y)$, and
+  $y < z$ and $y < z^*$. With \cref{lem:metric-facts}~(2), this gives
+  (i) of \cref{lem:merging}. By \cref{lem:merging}, $u \in \Cog_\F(Q)$.
+  The two rounds change the vector by elements of $\Cog_\F(Q)$. So
+  $v_0 \in \Cog_\F(Q)$.
+\end{proof}
+
+\section{Four structures}\label{sec:four}
+
+\begin{cor}\label{cor:four-structures}
+  Let $\A$ be one of the following structures:
+  \begin{enumerate}[label=(\arabic*)]
+  \item the universal homogeneous permutation
+    (entry~\ref{row:permutation} of \cref{tab:list});
+  \item the generic partial order with a linear extension
+    (entry~\ref{row:poset-extension} of \cref{tab:list});
+  \item the structure $\Uord$ of \cref{defn:metric};
+  \item the structure $\Uord_n$ of \cref{defn:metric}, for
+    $n \in \{3, 4, \dots\}$.
+  \end{enumerate}
+  Let $\F$ be a field, and let $d \in \{0, 1, \dots\}$. Then every
+  equivariant subspace $W \subseteq \Lin_\F \binom{\A}{d}$ satisfies
+  $W = \widehat W$. So the conclusion of
+  \cref{conj:local-coefficients} and of \cref{conj:ramsey} holds for
+  $\A$, for every $d$ and every field.
+\end{cor}
+
+\begin{proof}
+  We check the hypothesis of \cref{prop:reconstruction}. Let $m \geq 1$,
+  and let $Q$ be an orbit of a tuple in $\binom{\A}{m}$. By \cref{thm:permutation}, \cref{thm:poset} and
+  \cref{thm:metric}, applied with $S = \emptyset$, we have
+  $\BLin_\F(Q) = \Cog_\F(Q)$. So the claim follows from
+  \cref{prop:reconstruction}.
+\end{proof}
+
+\begin{rmk}\label{rmk:four-structures}
+  We compare \cref{cor:four-structures} with the hypotheses of
+  \cref{conj:ramsey}.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The proofs of \cref{thm:permutation,thm:poset,thm:metric} do
+    not use that the age is a Ramsey class. They use no algebraicity,
+    binary relations, twin extensions, and explicit one-point
+    extensions.
+  \item The ages of the four structures are Ramsey classes. For the
+    universal homogeneous permutation, this is
+    \cite[Theorem~5.4]{BF13}.
+    % Checked in arXiv:1103.5686v2: "Theorem 5.4. The class of all
+    % permutations is a Ramsey class."
+ For the generic partial order with a
+    linear extension, it is stated in \cite[Section~2, item~8]{JLNW14},
+    where it is attributed to Paoli, Trotter and Walker and to
+    Ne\v{s}et\v{r}il and R\"odl.
+    % CHECK: only the statement in [JLNW14, Section 2, item 8] was
+    % read; the primary source (Paoli, Trotter, Walker, 1985) was not.
+    For $\Uord$, it is \cite[Chapter~2, Theorem~13]{NVT10}, with
+    $T = \{1, 2, 3, \dots\}$ and $S = \{1, 2, 3, 4\}$ in the notation
+    there.
+    % The pinpoint was checked in arXiv:0804.1593v2, p. 48
+    % (proof/03-example-G1-check.md, Section 5).
+    For $\Uord_3$, it is \cite[Theorem~4.19]{ABH17} with the
+    parameters $(\delta, K_1, K_2, C_0, C_1) = (4, 2, 4, 14, 13)$. For
+    $\Uord_n$ with $n \geq 4$, it is \cite[Theorem~5.3]{ABH17} with the
+    parameters $(4, 1, 4, 14, 13)$ and the set of Henson constraints
+    that consists of the clique with $n$ elements. Some of these papers
+    state the Ramsey property with embeddings in place of copies.
+    Every finite substructure of the four structures has a linear
+    order, so its only automorphism is the identity. Hence embeddings
+    and copies correspond to each other, and the property in these
+    papers is the property of \cref{defn:ramsey-class}.
+  \item The four structures have no algebraicity, by
+    \cref{lem:permutation-facts}~(1), \cref{lem:poset-facts}~(1) and
+    \cref{lem:metric-facts}~(1).
+  \item The four structures have least supports up to length $1$.
+    This follows from \cref{cor:degree-one}, since
+    \cref{thm:permutation,thm:poset,thm:metric} for $S = \emptyset$
+    and $m = 1$ give~(b) of \cref{cor:degree-one}. For longer tuples,
+    only computations are known. By \cref{rmk:experiment-results}~(1),
+    the universal homogeneous permutation has least supports up to
+    length $3$, and the generic partial order with a linear extension
+    has least supports up to length $2$. The program
+    \texttt{examples/\allowbreak gap1\_metric.rs} in the directory of
+    \cref{rmk:experiment} finds that $\Uord$ has only coordinate
+    equivalences up to length $2$ (file
+    \texttt{proof/\allowbreak 03-example-G1.md}, Section~6.1). So
+    $\Uord$ has least supports up to length $2$, by
+    \cref{lem:least-supports-coordinates}. For $\Uord_n$, this test for
+    length $2$ did not finish (same file, Section~6.7). We know no
+    proof for lengths $2$ and more.
+  \item Hence the four structures satisfy the hypotheses of
+    \cref{conj:ramsey} for $d \le 1$, by proofs. By the computations
+    in~(4), the universal homogeneous permutation satisfies them for
+    $d \le 3$, and the generic partial order with a linear extension
+    and $\Uord$ satisfy them for $d \le 2$. For these $d$,
+    \cref{cor:four-structures} confirms \cref{conj:ramsey}. The
+    conclusion of \cref{cor:four-structures} holds for every $d$ and
+    does not depend on these computations.
   \end{enumerate}
 \end{rmk}
 
 \begin{thebibliography}{99}
+
+\bibitem{ABH17}
+  A.~Aranda, D.~Bradley-Williams, J.~Hubi\v{c}ka, M.~Karamanlis,
+  M.~Kompatscher, M.~Kone\v{c}n\'y, and M.~Pawliuk.
+  \newblock Ramsey expansions of metrically homogeneous graphs.
+  \newblock arXiv:1707.02612v7, 2025.
 
 \bibitem{AFP16}
   N.~Ackerman, C.~Freer, and R.~Patel.
@@ -1742,6 +4638,13 @@
   \newblock Countable ultrahomogeneous undirected graphs.
   \newblock \emph{Transactions of the American Mathematical Society},
   262:51--94, 1980.
+
+\bibitem{NVT10}
+  L.~Nguyen Van Th\'e.
+  \newblock Structural Ramsey theory of metric spaces and topological
+  dynamics of isometry groups.
+  \newblock \emph{Memoirs of the American Mathematical Society},
+  206(968), 2010. arXiv:0804.1593.
 
 \bibitem{Pon26}
   A.~Pongr\'acz.
