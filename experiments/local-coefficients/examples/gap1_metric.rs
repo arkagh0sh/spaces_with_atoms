@@ -39,6 +39,15 @@
 //!       pairs and every test structure S (chosen as in `run`), the window
 //!       that the proof of Theorem 3.6 builds, and the combinations of
 //!       translates of one cog inside this window
+//!   gap1_metric octagon3 FIELD
+//!       a balanced vector of degree 3 (the octagon vector times a difference
+//!       of two points) and an explicit window with 16 points
+//!   gap1_metric box3 FIELD E
+//!       a balanced vector of degree 3 on six points (two points at the
+//!       distance E = 3 or 4 for each position), an explicit window with 9
+//!       points, and the exact test
+//!   gap1_metric primitive M [CLIQUE]
+//!       the exact test of primitivity on tuples of the length M alone
 //!
 //! FIELD: 2 | 3 | q.  CLIQUE: 0 (no condition) or n >= 3.
 
@@ -1235,9 +1244,106 @@ fn proof2<F : Field>(n : usize, count : usize, kind : &str, seed : u64) {
     println!("total: instances {} | balanced space not zero {} | certificate by the window of the proof {} | not certified {}", sum.0, sum.1, sum.2, sum.3);
 }
 
+/// A balanced vector of degree 3: the octagon vector at the positions 1 and
+/// 2, times the difference t - t' of two points at position 3. The points t
+/// and t' have the distance 2 to all points of the octagon and the distance
+/// `e` to each other. The orbit Q: the triples with the distances (1, 2, 2).
+/// The window: the second window of the octagon, t, t' and a point w with
+/// the distance 2 to all points.
+fn octagon3<F : Field>() {
+    let theory = Metric { clique : None };
+    let cycle : Vec<(usize, usize)> = (0..8).map(|i| (i, (i + 1) % 8)).collect();
+    let q = types(&theory, 3).into_iter().find(|q| distance(q, 0, 1) == 1 && distance(q, 0, 2) == 2 && distance(q, 1, 2) == 2).unwrap();
+    let generators = cogs::<F>(&theory, &q, 2);
+    let data = local_data(&generators, 3, true);
+    for e in [2, 4] {
+        let mut edges = cycle.clone();
+        for i in 0..4 {
+            edges.push((8 + i, (2 * i + 7) % 8));
+            edges.push((8 + i, 2 * i + 1));
+            edges.push((12, 8 + i));
+        }
+        // The points 13 = t, 14 = t', 15 = w.
+        let mut table = graph_metric(13, &edges);
+        for row in table.iter_mut() {
+            row.extend([2, 2, 2]);
+        }
+        for p in 13..16 {
+            let mut row = vec![2; 16];
+            row[p] = 0;
+            table.push(row);
+        }
+        table[13][14] = e;
+        table[14][13] = e;
+        // The order: c_0 c_2 c_4 c_6 E'_0 E'_1 E'_2 E'_3 c_1 c_3 c_5 c_7 y t w t'.
+        let window_order = [0, 2, 4, 6, 8, 9, 10, 11, 1, 3, 5, 7, 12, 13, 15, 14];
+        let window = structure_of(&table, &window_order);
+        assert!(theory.admits(&window));
+        // S: the octagon, t and t'.
+        let s_points = [0, 1, 2, 3, 8, 9, 10, 11, 13, 15];
+        let s = window.induced(&s_points);
+        let local = local_side(&data, &s).len();
+        let all : Vec<usize> = (0..10).collect();
+        let inside = window_trace(&s, &all, &generators, 3).len();
+        let certified = window_trace(&window, &s_points, &generators, 3).len();
+        println!(
+            "{} | {} | d = 3 | orbit Q: distances (1, 2, 2) | generator: the one cog with distance 2 between a_i and b_i | S = the octagon with t and t', distance of t and t': {e} | balanced vectors in S: dimension {local} | combinations of cogs inside S: dimension {inside} | window with 16 points: combinations of cogs with support in S: dimension {certified}",
+            theory.name(),
+            F::field_name()
+        );
+    }
+}
+
+/// A balanced vector of degree 3 on six points: two points x_i, x'_i for
+/// each position i, with the distance `e` between x_i and x'_i (3 or 4, so
+/// they are not a twin pair) and the distance 2 between points of different
+/// positions. The vector is the alternating sum of the eight triples. The
+/// window: one more point w_i for each position, between x_i and x'_i, with
+/// the distance 2 to all points. Then the exact test of the instance.
+fn box3<F : Field>(e : usize) {
+    let theory = Metric { clique : None };
+    let q = types(&theory, 3).into_iter().find(|q| distance(q, 0, 1) == 2 && distance(q, 0, 2) == 2 && distance(q, 1, 2) == 2).unwrap();
+    let generators = cogs::<F>(&theory, &q, 2);
+    let data = local_data(&generators, 3, true);
+    // The points 2i = x_i, 2i + 1 = x'_i, 6 + i = w_i.
+    let mut table = vec![vec![2; 9]; 9];
+    for (p, row) in table.iter_mut().enumerate() {
+        row[p] = 0;
+    }
+    for i in 0..3 {
+        table[2 * i][2 * i + 1] = e;
+        table[2 * i + 1][2 * i] = e;
+    }
+    let window = structure_of(&table, &[0, 6, 1, 2, 7, 3, 4, 8, 5]);
+    assert!(theory.admits(&window));
+    let s_points = [0, 2, 3, 5, 6, 8];
+    let s = window.induced(&s_points);
+    let local = local_side(&data, &s).len();
+    let all : Vec<usize> = (0..6).collect();
+    let inside = window_trace(&s, &all, &generators, 3).len();
+    let certified = window_trace(&window, &s_points, &generators, 3).len();
+    println!(
+        "{} | {} | d = 3 | orbit Q: distances (2, 2, 2) | generator: the one cog with distance 2 between a_i and b_i | S: x_i, x'_i with distance {e}, i = 1, 2, 3 | balanced vectors in S: dimension {local} | combinations of cogs inside S: dimension {inside} | window with 9 points: combinations of cogs with support in S: dimension {certified}",
+        theory.name(),
+        F::field_name()
+    );
+    let start = Instant::now();
+    let report = one(&theory, &generators, &s, &Settings::new(3), 1);
+    println!(
+        "  test of the instance (cog, S): local {} | certified {} (windows with at most {} more points) | omega {:?} | joint types {} | status {:?} | {:.1} s",
+        report.local,
+        report.certified,
+        report.extra_points,
+        report.omega,
+        report.joint_types,
+        report.status,
+        start.elapsed().as_secs_f64()
+    );
+}
+
 fn main() {
     let arguments : Vec<String> = std::env::args().skip(1).collect();
-    let usage = "usage: gap1_metric check [CLIQUE] | octagon FIELD | run D FIELD N COUNT KIND [SEED] [E] [CLIQUE] [LIMIT] | stages TRIALS [SEED] [CLIQUE] | merge TRIALS [SEED] [CLIQUE] | proof2 FIELD N COUNT KIND [SEED]";
+    let usage = "usage: gap1_metric check [CLIQUE] | octagon FIELD | run D FIELD N COUNT KIND [SEED] [E] [CLIQUE] [LIMIT] | stages TRIALS [SEED] [CLIQUE] | merge TRIALS [SEED] [CLIQUE] | proof2 FIELD N COUNT KIND [SEED] | octagon3 FIELD | box3 FIELD E | primitive M [CLIQUE]";
     let clique_of = |x : Option<&String>| -> Option<usize> { x.map(|x| x.parse::<usize>().expect("CLIQUE")).filter(|&n| n >= 3) };
     match arguments.first().map(|s| s.as_str()) {
         Some("check") => check(clique_of(arguments.get(1))),
@@ -1267,6 +1373,29 @@ fn main() {
             let trials : usize = arguments[1].parse().expect("TRIALS");
             let seed : u64 = arguments.get(2).map_or(1, |x| x.parse().expect("SEED"));
             stages(trials, seed, clique_of(arguments.get(3)));
+        }
+        Some("octagon3") if arguments.len() >= 2 => match arguments[1].as_str() {
+            "2" => octagon3::<F2>(),
+            "3" => octagon3::<F3>(),
+            "q" => octagon3::<Q>(),
+            _ => println!("{usage}"),
+        },
+        Some("box3") if arguments.len() >= 3 => {
+            let e : usize = arguments[2].parse().expect("E");
+            assert!(e == 3 || e == 4, "E must be 3 or 4");
+            match arguments[1].as_str() {
+                "2" => box3::<F2>(e),
+                "3" => box3::<F3>(e),
+                "q" => box3::<Q>(e),
+                _ => println!("{usage}"),
+            }
+        }
+        Some("primitive") if arguments.len() >= 2 => {
+            let m : usize = arguments[1].parse().expect("M");
+            let theory = Metric { clique : clique_of(arguments.get(2)) };
+            let start = Instant::now();
+            let result = primitive_on_tuples(&theory, m);
+            println!("{} | primitive on tuples of length {m}: {} ({} orbits, at most {} orbitals, {:.1} s)", theory.name(), result.exotic.is_none(), result.orbits, result.orbitals, start.elapsed().as_secs_f64());
         }
         Some("proof2") if arguments.len() >= 5 => {
             let n : usize = arguments[2].parse().expect("N");
