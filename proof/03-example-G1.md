@@ -5,6 +5,8 @@ This report belongs to the work on Conjecture 2.14 of `experiment.tex`.
 
 **Status marks.** PROVED: this report gives a complete argument. CITED: the statement is at the place given. COMPUTED: with the command given. OPEN: not known to me.
 
+**History.** Sections 1 to 3.4 were written in an earlier session that was stopped. In the session that finished the report I checked them again line by line. I found no error. I made one sentence more precise (Section 2: the reason why the merging fails for v_8 itself). Sections 3.5 to 7 are new or were checked from drafts of the earlier session.
+
 ---
 
 ## 0. Result
@@ -14,9 +16,9 @@ This report belongs to the work on Conjecture 2.14 of `experiment.tex`.
 3. **The gap is filled in this example. Theorem 3.6 (PROVED):** BLin_F(Q) = Cog_F(Q) for every finite S, every m, every G_S-orbit Q of U and every field F. So the claim of Conjecture 2.14 holds for U, for every d and every field (Corollary 3.9). The proof has the form of [G], Theorems 4.4 to 4.6: slice replacement ([G], Lemma 4.1), then merging ([G], Lemma 4.3). It does not use the Ramsey property.
 4. **The normal form.** The distances 2 and 3 are *neutral* (Lemma 3.5): a triangle with two neutral sides is always metric, and a side of a metric triangle can be moved to the nearest neutral distance. Two rounds of slice replacements give every pair of atoms that are not partners a neutral distance that depends only on their positions. Then one point z\* merges all atoms at the last position. The single "unrelated" type of the papers is replaced by the two neutral distances.
 5. **The form of HEX works as well** (Proposition 3.8, PROVED): for every finite T there is a sequence of slice replacements after which all tuples lie in one G_T-orbit. With the separating function S12 (CITED; this needs the Ramsey property) this gives the main step again.
-6. **A structure whose age is not determined by three points** (Section 4): U_n, the same with no n points at pairwise distance 1, n >= 4. Slice replacement holds with one change in the proof (Lemma 4.3), and the proof of Theorem 3.6 works without change (Theorem 4.4, PROVED).
-7. **Computations** (Section 6). The octagon vector v_8 is a combination of eight cogs inside two explicit windows with 13 points, over F_2, F_3 and Q; Proposition 3.10 gives the identity by hand. In the broad tests every instance is exact (no counterexample, no undecided instance). Two simulations of the two proofs on random data find no failure. A simulation is not a proof; the proofs are in Sections 3.2 and 3.3.
-8. **What the example does not show** (Section 3.7). The proof needs neutral 2-types. The generic metric spaces with the distances 1, ..., delta, delta >= 5, have no set of neutral distances in the sense of Lemma 3.5. They are Ramsey structures with (B) and (D3). They are the next test of G1. Structures with a relation of arity 3 are not touched (gap G2).
+6. **A structure whose age is not determined by three points** (Section 4): U_n, the same with no n points at pairwise distance 1; for n >= 4 the age is not determined by three points, so (D3) fails. Slice replacement holds with one more check in Step 2 of the proof of [G], Lemma 4.1 (Lemma 4.2), and the proof of Theorem 3.6 works with one more check for each new point (Theorem 4.3, PROVED). U_n is a Ramsey structure (CITED, Aranda et al.).
+7. **Computations** (Section 6). The octagon vector v_8 is a combination of eight cogs inside each of two explicit windows with 13 points, over F_2, F_3 and Q; Proposition 3.10 gives the identity by hand, over every field. In the broad tests for d = 2 (Section 3.6) no instance is a counterexample. The general test of the crate leaves 3 of 240 instances on structures with 7 points undecided (a limit of the search); the windows that the proof of Theorem 3.6 builds certify all tested instances, also these 3, with no assumption. Two simulations of the two proofs on random data find no failure. A simulation is not a proof; the proofs are in Sections 3.2 and 3.3.
+8. **What the example does not show** (Section 3.7). The proof needs neutral 2-types. Remark 3.11 states the general form: the proof works for every structure whose age is a strong amalgamation class of ordered sets with a symmetric colouring of the pairs, defined by its triangles, with a set of neutral colours. The generic metric spaces with the distances 1, ..., delta, delta >= 5, have no set of neutral distances in the sense of Lemma 3.5. They are Ramsey structures with (B) and (D3). They are the next test of G1. Structures with a relation of arity 3 are not touched (gap G2).
 
 ---
 ## 1. Check of the statement of the gap
@@ -89,7 +91,7 @@ The test cases of the gap (T1 with d = 3; the crown in T2) are covered by [G], T
 **The explicit instance.** S empty, m = d = 2, Q = Q_1 = the pairs (x, y) with x < y and d(x, y) = 1, any field F.
 The *octagon*: eight points c_0, ..., c_7 with d(c_i, c_j) = the distance of i and j on a cycle of length 8, and c_0 < c_2 < c_4 < c_6 < c_1 < c_3 < c_5 < c_7. The vector is
   v_8 = sum over i of (-1)^i (the pair {c_i, c_(i+1)}), indices modulo 8.
-It is balanced. The merging normal form fails for v_8 itself: the atoms c_0 and c_4 at position 1 have distance 4, so no point has distance 1 to both; the same holds for c_1 and c_5 at position 2. No cog has all its points among the eight points (COMPUTED, Section 6.2). Section 3.5 treats this instance.
+It is balanced. The merging normal form fails for v_8 itself: a point z\* for the merging at position 2 needs the distance 1 to all atoms at position 1, but the atoms c_0 and c_4 at position 1 have distance 4, so no point has distance 1 to both; the same holds for c_1 and c_5 at position 2 and the merging at position 1. No cog has all its points among the eight points (COMPUTED, Section 6.2). Section 3.5 treats this instance.
 
 ---
 ## 3. The main step in U
@@ -254,6 +256,304 @@ After stage 3 an atom at position k has the distances σ_k to S, the distances M
 
 So the corrected statement R4 holds for U, and the proof does not use that U is a Ramsey structure. This is the same situation as for T1, T2, T3 in [G]. By [T], Lemma 6.5 every BLin_F(Q) is a simple module.
 
-### 3.5 to 3.7, Sections 4 to 7
+### 3.5 The octagon
 
-(This version of the file was saved in the middle of the work. The sections on the octagon, the broad tests, the answer to the question of the gap, the structure U_n, the check of [G] Lemma 4.1, the computations and the list of what I did not check follow in the next save. Results that are already computed: `gap1_metric octagon F` for F = 2, 3, q: v_8 is a combination of cogs inside each of two explicit windows with 13 points. `gap1_metric proof2 2 5 300000 all 1`: all 228502 structures with 5 points, all four orbits of pairs, 28716 instances with a balanced space that is not zero, all certified by the window of the proof, none not certified. `gap1_metric merge 20000 1` and `gap1_metric stages 20000 1`: no failure.)
+**The two windows.** Window A has 13 points: c_0, ..., c_7, E_0, ..., E_3 and y. Its metric is the path metric of the graph with the edges {c_i, c_(i+1)}, {E_j, c_(2j-1)}, {E_j, c_(2j)}, {E_j, c_(2j+1)} and {y, E_j} (the indices of c modulo 8, the indices of E modulo 4). Its order is
+  c_0 < c_2 < c_4 < c_6 < E_0 < E_1 < E_2 < E_3 < c_1 < c_3 < c_5 < c_7 < y.
+Window B is the same without the edges {E_j, c_(2j)}. In both windows all distances are at most 4, and the eight points c_i carry the structure of the octagon (COMPUTED: the program asserts both facts). So both windows are finite substructures of U that contain the octagon.
+
+**Results. COMPUTED** (Section 6.2), with the same output for F_2, F_3 and Q.
+- The balanced vectors of Q_1 with support in the octagon have dimension 1. So they are the multiples of v_8.
+- No combination of cogs other than 0 has all its points in the octagon.
+- Window A: v_8 is a combination of translates of the four cogs (the distances of a_i and b_i are 1 or 2). It is not a combination of translates of the cog with the distances (2, 2) alone, and not of the cog with the distances (1, 1) alone.
+- Window B: v_8 is a combination of translates of the cog with the distances (2, 2) alone.
+- The general test of the crate gives the status "Evans". Its own windows (at most 12 more points) give no certificate. The explicit windows A and B give a certificate with 5 more points. So the instance (cog, octagon) is exact, with no assumption.
+
+**Proposition 3.10 (the octagon by hand). PROVED.** In window A and in window B, with the index j modulo 4 and every field F,
+  v_8 = sum over j of cog((c_(2j), c_(2j+1)), (E_j, c_(2j-1))) + sum over j of cog((E_j, c_(2j+1)), (E_(j+1), y)).
+The eight pairs lie in duo orbits. In window A the pairs of the first sum have d(a_1, b_1) = 1 and d(a_2, b_2) = 2, and the pairs of the second sum have d(a_1, b_1) = d(a_2, b_2) = 2. In window B all eight pairs have d(a_1, b_1) = d(a_2, b_2) = 2.
+
+*Proof. The proof computes the two sums and checks (t1) to (t3) of Lemma 3.3 (b).* In a path metric two points have the distance 1 if they are joined by an edge, and the distance 2 if they are not joined and have a common neighbour. Recall cog(a, b) = (a_1, a_2) - (b_1, a_2) - (a_1, b_2) + (b_1, b_2).
+Write v_8 = sum over j of ((c_(2j), c_(2j+1)) - (c_(2j), c_(2j-1))). The first cog is
+  A_j = (c_(2j), c_(2j+1)) - (E_j, c_(2j+1)) - (c_(2j), c_(2j-1)) + (E_j, c_(2j-1)).
+So the sum of the A_j is v_8 - v', with v' = sum over j of ((E_j, c_(2j+1)) - (E_j, c_(2j-1))). The second cog is
+  B_j = (E_j, c_(2j+1)) - (E_(j+1), c_(2j+1)) - (E_j, y) + (E_(j+1), y).
+The terms with y cancel in the sum over j, and the sum of the terms (E_(j+1), c_(2j+1)) is the sum of the terms (E_j, c_(2j-1)). So the sum of the B_j is v'. The coefficients are integers, so the identity holds over every field.
+The pair of A_j: both tuples are in Q_1, and the four points are distinct. d(c_(2j), E_j) is 1 in window A and 2 in window B (common neighbour c_(2j+1)); d(c_(2j+1), c_(2j-1)) = 2. E_j has the distance 1 to c_(2j+1) and to c_(2j-1), as c_(2j) has; c_(2j-1) has the distance 1 to c_(2j) and to E_j, as c_(2j+1) has. In the order of the four points, c_(2j) and E_j are neighbours, and c_(2j-1) and c_(2j+1) are neighbours.
+The pair of B_j: d(E_j, E_(j+1)) = 2 (common neighbour y) and d(c_(2j+1), y) = 2 (common neighbour E_j). E_(j+1) has the distance 1 to c_(2j+1) and to y, as E_j has; y has the distance 1 to E_j and to E_(j+1), as c_(2j+1) has. In the order of the four points, E_j and E_(j+1) are neighbours, and c_(2j+1) and y are neighbours. ∎
+
+**Which slice replacements lead from v_8 to 0.** The first sum is four slice replacements at position 1 ([G], Lemma 4.1): the atom c_(2j) is replaced by E_j. The partners of c_(2j) are c_(2j-1) and c_(2j+1); E_j has the distance 1 to both and lies below both; and (c_(2j), E_j) is a twin pair (Lemma 3.3 (a)). After these replacements the vector is v'. Its atoms E_0, ..., E_3 at position 1 have pairwise the distance 2. This is the normal distance N(1, 1) of Theorem 3.6. Now a point with the distance 1 to all of them exists: the point y. The second sum is the merging at position 2 ([G], Lemma 4.3 with z\* = y): each atom c_(2j+1) is replaced by y; its partners are E_j and E_(j+1); y has the distance 1 to both and lies above both; and (c_(2j+1), y) is a twin pair with the distance 2. After the merging the vector is 0.
+This is the proof of Theorem 3.6 in the form of Remark 3.7, with the two rounds done in one step. The octagon allows this: one new point E_j can have the distance 1 to the partners of c_(2j) and the distance 2 to the other new points at once.
+
+**Why window A needs cogs with both distances.** In window A the twin pair (c_(2j), E_j) has the distance 1, and the twin pairs (c_(2j+1), c_(2j-1)), (E_j, E_(j+1)) and (c_(2j+1), y) have the distance 2. So the cogs A_j are translates of the cog with the distances (1, 2), and the cogs B_j are translates of the cog with the distances (2, 2). By the computation, the cog with the distances (2, 2) alone, or the cog with the distances (1, 1) alone, does not give v_8 inside window A. In window B the point E_j has the distance 2 to c_(2j), and the cog with the distances (2, 2) is enough. So the need for both distances is a property of window A, not of U. This agrees with [T], Lemma 6.5: each single cog generates Cog_F(Q_1) as an invariant subspace, but possibly only with more points.
+
+### 3.6 Broad tests
+
+Three kinds of tests (COMPUTED, Sections 6.3 to 6.5).
+- `run`: the general test of the crate (methods A, B, C of `README.md`) for every orbit Q of pairs and many structures S. The status "Certificate" needs no assumption. The status "Evans" uses the theorem of Evans and the Ramsey property of U (both CITED, Section 3.1). "Counterexample" is given only after a complete search. "Undecided" means that a limit of the search was reached.
+- `proof2`: for every orbit Q_r of pairs (r = the distance) and every structure S, the window that the proof of Theorem 3.6 builds (in the form of Remark 3.7), and a certificate inside this window. It needs no assumption. The window contains S, the new points of round 1, the new points of round 2 (only for r = 1; for r >= 2 round 2 is not needed, because the triple (r, r, c) is metric for every c <= 4), the point z\*, and for r >= 2 one more point for each replacement and for the merging, at the distance 2 from all partners, so that each slice is a combination of cogs inside the window (as in Lemma 3.4). The generator is the one cog with the distances (2, 2), except for Q_1, where the four cogs are used (two partners of an atom can have the distance 1, and then a twin pair with the distance 1 is needed inside the window). The certificate is checked by linear algebra, so it is valid even where the window differs from the proof.
+- Explicit instances of degree 3.
+
+| command (d = 2) | field | instances | balanced space not zero | Certificate | Evans | Counterexample | Undecided |
+|---|---|---|---|---|---|---|---|
+| `run 2 F 5 300 all 1` | F_2 | 1200 | 33 | 1182 | 18 | 0 | 0 |
+| `run 2 F 5 300 all 1` | F_3 | 1200 | 33 | 1182 | 18 | 0 | 0 |
+| `run 2 F 7 60 graph 1` | F_2 | 240 | 58 | 226 | 11 | 0 | 3 |
+| `run 2 F 7 60 graph 1` | F_3 (earlier session) | 240 | 58 | 226 | 11 | 0 | 3 |
+| `run 2 F 7 60 uniform 1` | F_2 (earlier session) | 240 | 48 | 222 | 18 | 0 | 0 |
+| `run 2 F 7 60 uniform 1` | F_3 | 240 | 48 | 222 | 18 | 0 | 0 |
+
+| command (d = 2) | field | instances | balanced space not zero | certified by the window of the proof | not certified |
+|---|---|---|---|---|---|
+| `proof2 F 5 300000 all 1` (all 228502 structures with 5 points) | F_2 | 914008 | 28716 | 28716 | 0 |
+| the same | F_3 | 914008 | 28716 | 28716 | 0 |
+| `proof2 F 7 60 graph 1` (the structures of `run 2 F 7 60 graph 1`) | F_2 and F_3 | 240 | 58 | 58 | 0 |
+| `proof2 F 8 2000 graph 1` (earlier session) | F_2 and F_3 | 8000 | 2975 | 2975 | 0 |
+| `proof2 2 8 2000 uniform 4` (earlier session) | F_2 | 8000 | 2399 | 2399 | 0 |
+| `proof2 2 10 400 graph 3` (earlier session) | F_2 | 1600 | 794 | 794 | 0 |
+| `proof2 3 10 400 uniform 3` (earlier session) | F_3 | 1600 | 899 | 899 | 0 |
+| `proof2 q 8 500 graph 2` (earlier session) | Q | 2000 | 746 | 746 | 0 |
+
+**Summary.**
+- No instance is a counterexample. So the tests give no evidence against R4.
+- The three undecided instances of `run` lie in the orbit Q_4 of the pairs with the distance 4, on structures with 7 points (the first one: local dimension 5, certified dimension 2, 364135 joint types, above the limit 300000 of the search). The program `proof2` tests the same 60 structures (the same generator of random numbers with the same seed), and the window of the proof certifies all 58 instances with a balanced space that is not zero, also these three. So they are exact with no assumption.
+- Every instance with a balanced space that is not zero is certified by the window of the proof. This is a test of the construction of Theorem 3.6 for m = 2 by exact linear algebra; it is not needed for the proof.
+
+**Degree 3.** `run` with d = 3 on random structures with 6 or 8 points (624 instances in three runs) finds only balanced spaces 0: a balanced vector of degree 3 needs a structure with many coincidences of distances, and random structures of this size do not have them. So these runs test nothing. Two explicit instances (Section 6.5):
+- `box3 F E`, E = 3 or 4: the alternating sum of the eight triples on x_i, x'_i (i = 1, 2, 3) with d(x_i, x'_i) = E and the distance 2 between different positions. The balanced space has dimension 1, no cog lies inside the six points, and a window with 9 points (one point w_i with the distance 2 to all points, between x_i and x'_i, for each i) certifies it over F_2 (status "Certificate"). By hand (PROVED): write a cog as the product of the differences a_i - b_i of its positions; then the vector is the product of the x_i - x'_i, and x_i - x'_i = (x_i - w_i) + (w_i - x'_i) gives it as the sum of eight cogs, whose pairs lie in duo orbits by Lemma 3.3 (b) (all distances 2, and b_i is the neighbour of a_i in the order of the points of the pair).
+- `octagon3 F`: v_8 times the difference t - t' of two points with the distance 2 to the octagon and d(t, t') = 2 or 4, in the orbit of the triples with the distances (1, 2, 2). The balanced space in the ten points has dimension 1, no cog lies inside them, and a window with 16 points certifies it, over F_2, F_3 and Q.
+
+### 3.7 The answer to the question of the gap
+
+**Can the technique construct a normal form in U?** Yes, in two ways.
+1. *The merging normal form* (NF-merge of Section 1.4; the stronger form of G1 in [G], Section 8). Theorem 3.6: after two rounds of slice replacements, two atoms that are not partners have the distance N(j, k) of their positions, which is 2 or 3. Then a point z\* with the hypotheses of [G], Lemma 4.3 exists. No separating function and no Ramsey property are needed.
+2. *One orbit over T* (NF-orbit, and so the statement G1 with a vector u that is built by slice replacements). Proposition 3.8: after three stages, all atoms at one position have the same type over T. With S12 this gives the main step in the form of HEX.
+
+No step of the technique stops in U. The steps that needed free amalgamation in the papers are replaced as follows.
+
+| Step in the papers | In U |
+|---|---|
+| (FA1): a twin of z that is unrelated to z and to a set Y | a twin of z with the distance 2 to z and the distance ν(d(z, x)) to each x in Y (round 1); the common value N comes only in a second round |
+| (FA2): the local test for one-point extensions | (D3) and the extension property, Lemma 3.1 (c), (d) |
+| YBK: conflicts are removed one by one | two rounds over all atoms; no count of conflicts |
+| HEX: twins that are free from T minus S | the distances M_k(t) = max(2, L_k(t)) to T minus S (stage 3) |
+| HEX: the order (Lemma 4.3 of HEX) | the same (stage 1); for the merging the order needs no stage, because z\* is at the top of its cut of S |
+
+**Remark 3.11 (the general form of the proof). PROVED.** Let C be a finite set of colours and let 𝒯 be a set of triples of colours that is closed under permutations. Let K_𝒯 be the class of all finite sets with a linear order and a symmetric colouring of the pairs of distinct points by C, such that the colours of every triangle form a triple in 𝒯. Assume that K_𝒯 has strong amalgamation. Assume that there are a set N of colours, a map ν from C to N and a colour e in N with:
+(n1) every triple with two entries in N is in 𝒯;
+(n2) if (a, b, c) is in 𝒯, then (ν(a), b, c) is in 𝒯;
+(n3) (e, c, c) is in 𝒯 for every colour c.
+Then the Fraïssé limit of K_𝒯 satisfies BLin_F(Q) = Cog_F(Q) for all finite S, all m and all Q. So it satisfies the claim of Conjecture 2.14 for every d and every field.
+
+*Proof. The proof is the proof of Section 3 with "in 𝒯" for "metric" and with e for the distance 2.* I list the places. Lemma 3.1 (b) to (e) use only strong amalgamation and the fact that the class is defined by triangles. Theorem 3.6 uses only the direction "if" of Lemma 3.3 (a); its proof uses only (n3), with e in place of d(a_i, b_i). In Lemma 3.4 take the third point z also when x and y are twins; its triples are (e, c, c) and (e, e, c), which are in 𝒯 by (n3) and (n1). In the proof of Theorem 3.6 the distance 2 occurs as f(y) = 2, N(k, k) = 2 and f(z) = 2. Each check there uses (n1), (n2), (n3) and the facts (Q1), (Q2), (Q3), which say that the triangles of a tuple of Q with the points of S are in 𝒯; it uses no other property of the metric. [G], Lemmas 4.1 to 4.3 need (H1), (B) and (D3), which hold. ∎
+
+Examples. (a) U: N = {2, 3}, e = 2. (b) The generic metric space with the distances 1, 2, 3 and a generic order: N = {2}, ν = 2, e = 2 (every triple (2, b, c) with b, c in {1, 2, 3} is metric). (c) A class with free amalgamation that is defined by forbidden triangles, with a colour 0 for "no relation" such that every triple with an entry 0 is in 𝒯: N = {0}, ν = 0, e = 0. Examples: the random graph and the generic K_3-free graph, with a generic order. These are covered by YBK. I did not check more examples.
+
+**What the example does not show.**
+- *Structures without neutral types.* For the distances 1, ..., δ with δ >= 5 there are no N and ν with (n1) and (n2) (PROVED): by (n1) the triple (n, n, δ) is metric for n in N, so 2n >= δ and n >= 3; by (n2) applied to the metric triple (1, 1, 1), the triple (ν(1), 1, 1) is metric, so ν(1) <= 2; but ν(1) is in N. The generic metric space with the distances 1, ..., δ and a generic order is a Ramsey structure with (B) and (D3) (Theorem 13 of the memoir covers every δ). There the merging can need more than two rounds: two atoms at the last position can have the distance 5; a twin pair has the distance at most 2 (the proof of Lemma 3.3 (b), direction "only if", works for every δ); so no point is a twin of both, and these atoms must first come closer. I expect that more rounds of the same kind work, but I did not prove it. This is the next test of G1. OPEN.
+- *The role of the Ramsey property.* The proof for U does not use it. So U, like T1, T2, T3, does not show why R4 needs the Ramsey property, and it does not test R4 beyond the structures with neutral types.
+- *Arity 3* (gap G2) and *chains of twin pairs* (gap G3). In U all relations are binary, and two points of one G_S-orbit are joined by a chain of at most two twin pairs (Lemma 3.4).
+
+**What the simulations show** (Section 6.6). The command `merge` simulates the proof of Theorem 3.6, and the command `stages` simulates the proof of Proposition 3.8, on random data: a random set S with at most 3 points, 2 to 4 positions, and some atoms. Every new point of the proofs is added to a finite metric space, and the program stops with an error if a triangle is not metric, if a clique is forbidden and appears, or if the final normal form is not reached. In all runs there was no error. The simulations test the Katetov functions of the proofs and the final statements. They do not test [G], Lemma 4.1, the merging lemma or S12, and they do not replace the proofs. The command `proof2` is stronger for m = 2: it builds the window of the proof (Remark 3.7) and checks by linear algebra that every balanced vector is a combination of cogs inside this window.
+
+---
+
+## 4. A structure whose age is not determined by three points
+
+In this section "Lemma 4.1" and "Lemma 4.2" are the lemmas of this section; the lemmas of [G] always carry the prefix [G].
+
+**The structure U_n.** Let n >= 3. A *clique* is a set of points with pairwise distance 1. Let K^(n) be the class of the members of K that have no clique with n points, and let U_n be its Fraïssé limit. For n = 3 the condition is a condition on three points. For n >= 4 the age is not determined by three points: n points with pairwise distance 1 are not in K^(n), and all their triangles are. (COMPUTED for n = 4, Section 6.7: 2029 structures with 4 points are in the age, and 2030 structures with 4 points have all their triangles in the age.) So (D3) fails, [G], Lemma 4.1 does not apply as it stands, and U_n with n >= 4 is the "first uncovered case" of [G], Section 8.
+
+A Katetov function f on a finite set X is *clique-free* if the points x of X with f(x) = 1 contain no clique with n - 1 points.
+
+**Lemma 4.1 (facts on U_n). PROVED.**
+(a) K^(n) has strong amalgamation. So U_n exists, it is homogeneous and it has (H1). It has (B).
+(b) Let X be a finite set of points of U_n, f a Katetov function on X and c a cut of X. A point outside X realises (f, c) if and only if f is clique-free.
+(c) Lemma 3.3 holds for U_n with "d(z, z') = 2" in (a) and "d(a_i, b_i) = 2" in (t1).
+(d) BLin_F(R) = Cog_F(R) for every finite S and every G_S-orbit R of points.
+
+*Proof. The proof repeats the proofs of Section 3.1 and checks in each step that no clique with n points appears.*
+(a) In the amalgam of Lemma 3.1 (a) all new distances are at least 2. So every clique lies in B_1 or in B_2. Then use [R], Lemma 3.2 as in Lemma 3.1 (b).
+(b) The structure on X and the new point is in K^(n) if and only if its triangles are metric and no clique with n points contains the new point. Such a clique is the new point with a clique of n - 1 points x with f(x) = 1. Then use [R], Lemma 3.2 (b).
+(c) *If.* In the proof of Lemma 3.3 (b) the point b''_i realises a function f with f(a_i) = 2 and f(x) = d(a_i, x) for the other points x. A clique with n - 1 points at the distance 1 from the new point would not contain a_i, so it would be a clique with n points together with a_i. So f is clique-free, and the proof goes through. *Only if.* The proof of Lemma 3.3 (b) gives d(a_i, b''_i) <= 2 and (t2), (t3). It remains to exclude d(a_i, b''_i) = 1. Choose points e_1, ..., e_(n-2) one after the other: e_j realises the function with the value 1 at a_i, e_1, ..., e_(j-1) and the value min(4, 1 + d(a_i, x)) at the other points x of S and a. This function is a Katetov function (for two points, the two values differ by at most the distance of the points, and their sum is at least this distance), and it is clique-free, because the points with the value 1 form a clique with j <= n - 2 points. So a_i, e_1, ..., e_(n-2) form a clique. Put these points into D. Then b''_i has the distance 1 to all e_j, because π_i fixes them. If d(a_i, b''_i) = 1, then a_i, b''_i, e_1, ..., e_(n-2) is a clique with n points.
+(d) As Lemma 3.4: the point z has the distance 2 to x and to y and the distances of x to S; this function is clique-free, because the points with the value 1 are the points s of S with d(x, s) = 1, and these points with x contain no clique with n points. Use z also if d(x, y) = 1. ∎
+
+**Lemma 4.2 (slice replacement in U_n). PROVED.** The statement of [G], Lemma 4.1 holds for U_n, for every n >= 3.
+
+*Proof. The proof is the proof of [G], Lemma 4.1 with one more check in Step 2.* (D3) is used only in Step 2, to show that the structure Y on C_0 and the new point \* is in the age. Every triangle of Y is isomorphic to a triangle of U_n, by the argument of [G]; so the distances of Y form a metric and the order of Y is linear. Suppose that Y has a clique N with n points. If \* is not in N, then N is a clique of U_n. If \* is in N and z is not, replace \* by z: the pair (\*, y) has the type of (z, y) for every y in C_0 other than z, so the result is a clique of U_n with n points. If \* and z are in N, then d(z, \*) = 1; but (z, \*) has the type of the twin pair (z, z'), and d(z, z') = 2 by Lemma 4.1 (c). Each case is a contradiction. So Y is in the age. The Steps 1, 3, 4, 5 do not use (D3). ∎
+
+The same argument shows more: in [G], Lemma 4.1, (D3) can be replaced by the condition "a finite structure is in the age if and only if its substructures with at most three points are in the age and it contains no copy of a member of a family 𝓕, where no member of 𝓕 has two points whose pair has the type of a twin pair". I use it only for U_n.
+
+**Theorem 4.3 (main step for U_n). PROVED.** Let n >= 3. For every finite S, every m >= 1, every G_S-orbit Q of S-increasing m-tuples of U_n and every field F: BLin_F(Q) = Cog_F(Q). So the claim of Conjecture 2.14 holds for U_n, for every d and every field. Proposition 3.8 holds for U_n as well.
+
+*Proof. The proof is the proof of Theorem 3.6; in addition every new point needs a clique-free function.* The proofs of [G], Lemmas 4.2 and 4.3 use only [G], Lemma 4.1, switches and (H1), so they hold with Lemma 4.2. Every twin pair of the proof of Theorem 3.6 has the distance 2, so it is a twin pair in U_n by Lemma 4.1 (c). The case m = 1 is Lemma 4.1 (d). Lemma 3.5 and all checks of triangles do not change. It remains to show that each function f of the proof is clique-free (Lemma 4.1 (b)).
+*One replacement.* The points with f = 1 lie in S or P, because f(y) = 2 and g has the values 2 and 3. On S and P the function f is the distance to y. So a clique with n - 1 points among them would be a clique with n points together with y.
+*The point z\*.* The points with f = 1 are points of S and atoms at positions below m. Let N be a clique of such points. Two atoms of N are partners, because atoms that are not partners have the distance 2 or 3 after round 2; so they have different positions. Fix a tuple a of Q. Send every atom of N at position k to a_k, and fix the points of S. This map is injective on N. It preserves the distance 1: for two atoms because partners at the positions k, l have the distance q(k, l) = d(a_k, a_l); for an atom and a point s because σ_k(s) = d(a_k, s). The images have the distance 1 to a_m, because f(y) = q(k, m) and f(s) = σ_m(s). So the image of N with a_m is a clique of U_n, and N has at most n - 2 points. So f is clique-free.
+*Proposition 3.8.* In stage 1 the function f is the distance to y except f(y) = 2. In the stages 2 and 3 the values at the points of T' are 2 or 3, so the points with f = 1 lie in S or A, where f is the distance to y. So f is clique-free in each step, by the argument of "one replacement". ∎
+
+**The Ramsey property of U_n. CITED** from A. Aranda, D. Bradley-Williams, J. Hubička, M. Karamanlis, M. Kompatscher, M. Konečný, M. Pawliuk, *Ramsey expansions of metrically homogeneous graphs*, arXiv:1707.02612v7 (Section 3.1). For n = 3: Theorem 4.19 with the parameters (δ, K_1, K_2, C_0, C_1) = (4, 2, 4, 14, 13); by Definition 1.6 there, K_1 = 2 forbids exactly the triangle (1, 1, 1), and the other parameters forbid nothing. For n >= 4: Theorem 5.3 ("the class of free linear orderings of A^δ_(K_1,K_2,C_0,C_1) ∩ A^δ_S is Ramsey") with the parameters (4, 1, 4, 14, 13) and S = {the clique with n points}. A clique is a δ-Henson constraint (a (1, δ)-space, Section 3.2 there). I checked the conditions for these parameters: acceptable (Definition 3.1 there), case (III) of Theorem 3.2 there (C = 13 > 2δ + K_1, K_1 + 2K_2 >= 2δ - 1, 3K_2 >= 2δ, C' = C + 1), primitive (Definition 4.1 there: case (III), C_0, C_1 >= 2δ + 2, and the triangle (4, 4, 1) is allowed), and the conditions of Definition 3.2 and Theorem 3.3 there (C_1 > 2δ + 1; K_1 is not δ; C is not 2δ + 2; the constraint has at least 4 points and contains no forbidden triangle). I did not read the proofs. Theorem 4.3 does not use the Ramsey property.
+
+**Computations for U_n** (Section 6.7): the tests of the age, the simulations `merge` and `stages` with a forbidden clique, and a broad test with the command `run`.
+
+---
+
+## 5. Check of [G], Lemmas 4.1, 4.2 and 4.3
+
+Theorem 3.6 rests on these three lemmas. I checked their proofs line by line and found no error. Another agent checks [G], Section 4 independently, so I note only what each step needs.
+
+**[G], Lemma 4.1 (slice replacement).**
+- *Step 1.* The set Θ is one orbit of G_(S ∪ {z}): an element of G_S that maps one tuple of Q with z at position i to another one fixes z. For j different from i, a coefficient of del_j(w) is a coefficient of del_j(v) (the position of z in the tuple is fixed by j), so it is 0.
+- *Step 2.* This is the only use of (D3). The cases (\* not in X; \* in X and z not in X; X = {z, \*, y}) cover all sets with at most three points. The third case uses (ii) for the set S ∪ {z, y}.
+- *Step 3.* The map from B ∪ {\*} to B ∪ {z'} is an isomorphism by (i), the definition of Y, and the fact that a twin pair lies in one G_S-orbit of points. The embedding of Y that extends this map exists because Y is in the age and A is homogeneous ([R], Lemma 3.2 (b)).
+- *Step 4.* First, b'' with z'' inserted is a switch of a with z inserted, over D': the maps σ_j preserve the types of all pairs, also of the pairs with z'', and ρ fixes the points b''_j. Second, the map that sends b''_j to b_j and z'' to z' preserves the types of pairs; here Step 3 is used for the entries of a and of b, which lie in h(C_0) and differ from z. The formula for the cog is the expansion of the alternating sum by the position i.
+- *Step 5.* The support of w lies in the union of the supports of the cogs of Step 1, so the tuples I_z'(t) are mixed tuples and lie in Q.
+- The lemma does not need that every atom has one position. "The type of a pair" includes the unary relations of its two points, so (B) covers structures with unary relations.
+
+**[G], Lemma 4.2 (unique positions).** A switch x' of x over the set D of S and all atoms has the type of x over D minus {x}; x is not a partner of itself. So (i) holds, and (ii) holds because the pair is taken in a duo orbit. Each step lowers the sum over the atoms of (number of positions - 1).
+
+**[G], Lemma 4.3 (merging).** After the first step z\* is an atom at position i. This is allowed in [G], Lemma 4.1: z\* is not a partner of z_l, because it occurs only at position i. The slice at z_l does not change in the earlier steps. At the end the only atom at position i is z\*, and del_i of a balanced vector is 0, so the vector is 0. The words "the hypotheses of Lemma 4.1 for every atom z" mean: (H1), (B), (D3), and MS(S ∪ {z}, m - 1) for the atoms z at position i.
+
+---
+
+## 6. Computations
+
+All commands run in `/home/user/spaces_with_atoms/experiments/local-coefficients` after `cargo build --release --example gap1_metric`, as `RAYON_NUM_THREADS=2 timeout 300 ./target/release/examples/gap1_metric ARGUMENTS`. The program is `examples/gap1_metric.rs`; I read the functions behind all commands that this report uses. The outputs of this session are in the scratch folder `agents/e1c`, the outputs of the earlier session in `agents/e1` (both under `/tmp/claude-0/-home-user-spaces-with-atoms/b13a1395-573f-580d-92de-c2bd41f81c66/scratchpad/`). Where a line says "earlier session", I did not run the command again.
+
+What the program computes. The generators are the cogs of the pairs (a, b) of `twins`: b_i is directly above a_i, has the distance e_i in {1, 2} to a_i and the distances of a_i to all other points; these pairs lie in duo orbits by Lemma 3.3 (b). "Balanced vectors in S" is method A of the crate; "combinations of cogs with support in S" inside a window is method B (`window_trace`). A window is accepted only if `admits` holds (it is in the age), and `proof2` asserts that the certified space is contained in the balanced space; so equal dimensions give a certificate.
+
+### 6.1 The age and (H2)
+
+`check` (run in both sessions with the same lines; in this session it took 275 s, and the last line ends with "90.6 s"):
+```
+ordered metric space with distances 1..4
+  structures with 0, 1, ... points: [1, 1, 4, 52, 2030]
+  the same by a search through all tables: [1, 1, 4, 52, 2030]
+  closed under substructures up to 4 points: true
+  one-point amalgamation over bases with at most 3 points: amalgamation true, strong true
+  structures with 4 points: 2030; structures with 4 points whose triangles are metric: 2030
+  primitive on tuples of length 1: true (1 orbits, at most 9 orbitals, 0.0 s)
+  primitive on tuples of length 2: true (4 orbits, at most 1267 orbitals, 91.0 s)
+```
+`primitive 2` (this session):
+```
+ordered metric space with distances 1..4 | primitive on tuples of length 2: true (4 orbits, at most 1267 orbitals, 82.6 s)
+```
+The test of primitivity is exact for the orbits of the given length (`README.md` of the crate). (H2) for the length 1 also follows from Lemma 3.4.
+
+### 6.2 The octagon
+
+`octagon 2`, `octagon 3`, `octagon q` (this session; the three outputs agree up to the field name and the times). Output of `octagon 3`:
+```
+F_3 | generators: the four cogs with distances 1 or 2 between a_i and b_i | S = the octagon | balanced vectors in S: dimension 1 | v_8 balanced: true | combinations of cogs inside S: dimension 0
+  window with 13 points (E_0, ..., E_3 and y): combinations of cogs with support in S: dimension 1 | v_8 is such a combination: true
+  second window with 13 points (E'_i has the distance 2 to c_(2i)): combinations of cogs with support in S: dimension 1 | v_8 is such a combination: true
+  test of the instance (cog, S): local 1 | certified 0 (windows with at most 12 more points) | omega Some(1) | joint types 24868 | status Evans | 22.0 s
+F_3 | generators: one cog, with distance 2 between a_i and b_i | ... | combinations of cogs inside S: dimension 0
+  window with 13 points (E_0, ..., E_3 and y): combinations of cogs with support in S: dimension 0 | v_8 is such a combination: false
+  second window with 13 points (E'_i has the distance 2 to c_(2i)): combinations of cogs with support in S: dimension 1 | v_8 is such a combination: true
+  test of the instance (cog, S): local 1 | certified 0 (windows with at most 12 more points) | omega Some(1) | joint types 21462 | status Evans | 17.0 s
+F_3 | generators: one cog, with distance 1 between a_i and b_i | ... | combinations of cogs inside S: dimension 0
+  window with 13 points (E_0, ..., E_3 and y): combinations of cogs with support in S: dimension 0 | v_8 is such a combination: false
+  second window with 13 points (E'_i has the distance 2 to c_(2i)): combinations of cogs with support in S: dimension 0 | v_8 is such a combination: false
+```
+(The first word of each line, the name of the structure, is left out.) "Window with 13 points" is window A, "second window" is window B of Section 3.5.
+
+### 6.3 The command `run` (d = 2)
+
+Totals (the tables per orbit are in the output files):
+```
+run 2 2 5 300 all 1:     total: instances 1200 | balanced space not zero 33 | certificate 1182 | Evans 18 | counterexample 0 | undecided 0
+run 2 3 5 300 all 1:     total: instances 1200 | balanced space not zero 33 | certificate 1182 | Evans 18 | counterexample 0 | undecided 0
+run 2 2 7 60 graph 1:    total: instances 240 | balanced space not zero 58 | certificate 226 | Evans 11 | counterexample 0 | undecided 3
+run 2 3 7 60 graph 1:    total: instances 240 | balanced space not zero 58 | certificate 226 | Evans 11 | counterexample 0 | undecided 3   (earlier session)
+run 2 2 7 60 uniform 1:  total: instances 240 | balanced space not zero 48 | certificate 222 | Evans 18 | counterexample 0 | undecided 0   (earlier session)
+run 2 3 7 60 uniform 1:  total: instances 240 | balanced space not zero 48 | certificate 222 | Evans 18 | counterexample 0 | undecided 0
+```
+The undecided instances (all in the orbit with the distance 4):
+```
+| [[4]] | 60 | 14 | 9 | 46 | 11 | 0 | 3 | 183.4 |
+  first instance that is not exact or not decided: undecided: S = [[1], [4, 4], [4, 4, 1], [4, 4, 4, 4], [1, 2, 4, 4, 4], [4, 4, 2, 1, 4, 4]]; local 5 certified 2 omega Some(4) joint types 364135
+```
+
+### 6.4 The command `proof2` (d = 2)
+
+```
+proof2 2 5 300000 all 1:  total: instances 914008 | balanced space not zero 28716 | certificate by the window of the proof 28716 | not certified 0
+proof2 3 5 300000 all 1:  total: instances 914008 | balanced space not zero 28716 | certificate by the window of the proof 28716 | not certified 0
+proof2 2 7 60 graph 1:    total: instances 240 | balanced space not zero 58 | certificate by the window of the proof 58 | not certified 0
+proof2 3 7 60 graph 1:    total: instances 240 | balanced space not zero 58 | certificate by the window of the proof 58 | not certified 0
+proof2 2 8 2000 graph 1:  total: instances 8000 | balanced space not zero 2975 | certificate by the window of the proof 2975 | not certified 0   (earlier session)
+proof2 3 8 2000 graph 1:  total: instances 8000 | balanced space not zero 2975 | certificate by the window of the proof 2975 | not certified 0   (earlier session)
+proof2 2 8 2000 uniform 4: total: instances 8000 | balanced space not zero 2399 | certificate by the window of the proof 2399 | not certified 0  (earlier session)
+proof2 2 10 400 graph 3:  total: instances 1600 | balanced space not zero 794 | certificate by the window of the proof 794 | not certified 0   (earlier session)
+proof2 3 10 400 uniform 3: total: instances 1600 | balanced space not zero 899 | certificate by the window of the proof 899 | not certified 0   (earlier session)
+proof2 q 8 500 graph 2:   total: instances 2000 | balanced space not zero 746 | certificate by the window of the proof 746 | not certified 0   (earlier session)
+```
+In `proof2 2 7 60 graph 1` the row of the orbit with the distance 4 is `| 4 | 60 | 14 | 9 | 14 | 0 | 21 | 0.0 |`: all 14 instances with a balanced space that is not zero are certified, among them the three undecided instances of Section 6.3.
+
+### 6.5 Degree 3
+
+`box3 2 3` and `box3 2 4` (this session):
+```
+F_2 | d = 3 | orbit Q: distances (2, 2, 2) | generator: the one cog with distance 2 between a_i and b_i | S: x_i, x'_i with distance 3, i = 1, 2, 3 | balanced vectors in S: dimension 1 | combinations of cogs inside S: dimension 0 | window with 9 points: combinations of cogs with support in S: dimension 1
+  test of the instance (cog, S): local 1 | certified 1 (windows with at most 8 more points) | omega None | joint types 0 | status Certificate | 0.0 s
+```
+(The output for the distance 4 is the same with "distance 4".)
+`octagon3 2`, `octagon3 3`, `octagon3 q` (this session), for example over Q:
+```
+Q | d = 3 | orbit Q: distances (1, 2, 2) | generator: the one cog with distance 2 between a_i and b_i | S = the octagon with t and t', distance of t and t': 2 | balanced vectors in S: dimension 1 | combinations of cogs inside S: dimension 0 | window with 16 points: combinations of cogs with support in S: dimension 1
+Q | d = 3 | orbit Q: distances (1, 2, 2) | generator: the one cog with distance 2 between a_i and b_i | S = the octagon with t and t', distance of t and t': 4 | balanced vectors in S: dimension 1 | combinations of cogs inside S: dimension 0 | window with 16 points: combinations of cogs with support in S: dimension 1
+```
+`run 3 2 6 4 graph 1` and `run 3 3 6 4 graph 1` (earlier session): `total: instances 208 | balanced space not zero 0 | certificate 208 | Evans 0 | counterexample 0 | undecided 0`.
+`run 3 2 8 2 uniform 1` (this session): `total: instances 104 | balanced space not zero 0 | certificate 104 | Evans 0 | counterexample 0 | undecided 0`.
+`run 3 2 8 6 graph 1` (this session): `total: instances 312 | balanced space not zero 0 | certificate 312 | Evans 0 | counterexample 0 | undecided 0`.
+
+### 6.6 Simulations
+
+```
+merge 20000 1:     rounds 1 and 2 and the point z* | clique None | trials 20000 | new points 403578 | every new point gave a metric space of the age | after round 2 all atoms that are not partners had the distances of the normal form: true | the point z* existed: true
+stages 20000 1:    stages 0 to 4 | clique None | trials 20000 | new points 901800 | every new point gave a metric space of the age | at the end all atoms at one position had the same type over T: true
+```
+The program panics at the first failure, so these lines mean that no failure occurred.
+
+### 6.7 The structures U_n
+
+`check 4` (earlier session; the test of primitivity of length 2 did not finish in 300 s):
+```
+ordered metric space with distances 1..4, no 4 points at distance 1
+  structures with 0, 1, ... points: [1, 1, 4, 52, 2029]
+  the same by a search through all tables: [1, 1, 4, 52, 2029]
+  closed under substructures up to 4 points: true
+  one-point amalgamation over bases with at most 3 points: amalgamation true, strong true
+  structures with 4 points: 2029; structures with 4 points whose triangles are metric: 2030
+  primitive on tuples of length 1: true (1 orbits, at most 9 orbitals, 0.0 s)
+```
+`check 3` gives the same lines with the numbers [1, 1, 4, 51, 1951] (earlier session).
+Simulations with a forbidden clique (this session):
+```
+merge 20000 1 4:   rounds 1 and 2 and the point z* | clique Some(4) | trials 20000 | new points 403188 | every new point gave a metric space of the age | ... true | the point z* existed: true
+merge 20000 2 3:   rounds 1 and 2 and the point z* | clique Some(3) | trials 20000 | new points 403566 | every new point gave a metric space of the age | ... true | the point z* existed: true
+stages 20000 1 4:  stages 0 to 4 | clique Some(4) | trials 20000 | new points 899895 | every new point gave a metric space of the age | at the end all atoms at one position had the same type over T: true
+```
+`check 4` in this session gives the same lines and again stops (exit 124) during the test of primitivity of length 2.
+`run 2 2 7 40 graph 1 0 4` (U_4; both sessions, the same totals):
+```
+| [[4]] | 40 | 9 | 9 | 31 | 7 | 0 | 2 | 112.7 |
+  first instance that is not exact or not decided: undecided: S = [[1], [4, 4], [4, 4, 1], [4, 4, 4, 4], [1, 2, 4, 4, 4], [4, 4, 2, 1, 4, 4]]; local 5 certified 1 omega Some(4) joint types 331175
+total: instances 160 | balanced space not zero 37 | certificate 140 | Evans 18 | counterexample 0 | undecided 2
+```
+No counterexample. The two undecided instances are not certified by a window (the command `proof2` does not treat U_n); they are covered by Theorem 4.3. The status "Evans" for U_4 rests on the Ramsey property of U_4 (CITED, Section 4).
+
+---
+
+## 7. What I did not check
+
+- The library of the crate (`local_side`, `window_trace`, `run_instance`, `primitive_on_tuples`). I read the example program `gap1_metric.rs`, not the files under `src/`. The computations are tests; no proof of this report depends on them.
+- The proofs of the cited Ramsey theorems (Nešetřil; Nguyen Van Thé, Theorem 13; Aranda et al., Theorems 4.19 and 5.3). I read their statements and checked that the parameters fit. The earlier session found the two arXiv papers by a web search and saved copies; in this session I read the statements again in these copies (the memoir, p. 48; Aranda et al., Definitions 1.6, 3.1, 3.2, 4.1, Theorems 3.2, 3.3, 4.19, 5.3) and did not search again. The main results (Theorem 3.6, Corollary 3.9, Proposition 3.10, Theorem 4.3) do not use them.
+- EV, Corollary 1.5 and Theorem 2.8 (S12). They are used only in Proposition 1.1, Lemma 1.4, the second proof (Proposition 3.8 with Lemma 1.4), and the status "Evans" of the program.
+- [G], Lemma 1.1 (switches under (H1)) and the criterion of [G], Section 1.2, and [T], Section 6. I used them as stated. [G], Lemmas 4.1 to 4.3 I checked (Section 5).
+- (H2) for U with lengths at least 3. It is not needed: Theorem 3.6 gives the claim for every d, and by Corollary 1.3 the claim implies MS(S, 1), which gives the primitivity of G_S on orbits of points; I did not derive (H2) for longer tuples from it.
+- (H2) of length 2 for U_n (the test did not finish in the time limit). It is not needed for Theorem 4.3.
+- Whether U is a free amalgamation structure in some other language with the same automorphism group.
+- The structures with the distances 1, ..., δ, δ >= 5 (Section 3.7): OPEN.
+- Lemma 3.3 (b) is proved for pairs (a, b) with 2m distinct entries; pairs with common entries do not occur in duo orbits, and I did not treat them.
