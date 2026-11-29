@@ -20,7 +20,7 @@
 //! two points such that, for every structure c on two points and for x below
 //! or above, the three points x, a_i, b_i with c on {x, a_i}, c on {x, b_i}
 //! and t on {a_i, b_i} form a structure of the age. Such a pair lies in a
-//! duo orbit (report, Lemma 2.2).
+//! duo orbit (report, Lemma 2.1).
 //!
 //! Usage:
 //!   ramsey_r4 check THEORY [HEREDITARY] [BASE] [M]
@@ -38,6 +38,16 @@
 //!       position; default) or `one` (one cog)
 //!   ramsey_r4 orbits THEORY D
 //!       the orbits of D-tuples with their numbers
+//!   ramsey_r4 primitive THEORY M INDEX
+//!       the exact test of primitivity on the orbit number INDEX of M-tuples
+//!   ramsey_r4 cycle3 K FIELD [LIMIT]
+//!       the alternating cycle with 2K points of the orbit Q_3 of metric3c
+//!       (Proposition 5.4 of the report)
+//!
+//! Environment variables of `run`: SHORT_LIMIT, WINDOW_LIMIT, OMEGA_WINDOWS
+//! (smaller limits for method C), VERBOSE (one line per instance),
+//! TWIN_WINDOWS and TWIN_EXTRA (windows with near-twins of random points,
+//! tried before the test of the crate).
 //!
 //! THEORY: metric5 | metric6 | metric3c | poset-order | poset-graph | two-posets |
 //!         graph-order | three-orders
