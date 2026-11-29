@@ -23,7 +23,7 @@
 //! duo orbit (report, Lemma 2.2).
 //!
 //! Usage:
-//!   ramsey_r4 check THEORY
+//!   ramsey_r4 check THEORY [HEREDITARY] [BASE] [M]
 //!       the tests of the age (counts against a brute-force count, closure
 //!       under substructures, one-point amalgamation), the twin types, and
 //!       the exact test of primitivity on tuples of the lengths 1 and 2
@@ -39,15 +39,17 @@
 //!   ramsey_r4 orbits THEORY D
 //!       the orbits of D-tuples with their numbers
 //!
-//! THEORY: metric5 | metric6 | poset-order | poset-graph | two-posets |
-//!         graph-order
+//! THEORY: metric5 | metric6 | metric3c | poset-order | poset-graph | two-posets |
+//!         graph-order | three-orders
 //! FIELD: 2 | 3 | 5 | q
 
 use local_coefficients::field::{Field, Rng, F2, F3, F5, Q};
 use local_coefficients::instance::{run_instance, sample, Report, Settings, Status};
 use local_coefficients::local::{local_data, local_side, Generator, PointSet};
-use local_coefficients::primitive::primitive_on_tuples;
-use local_coefficients::structure::{mask_of, Structure};
+use local_coefficients::primitive::{primitive_on_tuples, Orbitals};
+use local_coefficients::linalg::Echelon;
+use local_coefficients::structure::{mask_of, subsets, Structure};
+use local_coefficients::window::window_trace;
 use local_coefficients::theory::{check_hereditary, check_one_point_amalgamation, random_window, sparse_window, types, Choice, Slot, Theory};
 use rayon::prelude::*;
 use std::time::Instant;
@@ -161,6 +163,64 @@ fn binary_extensions(theory : &dyn Binary, s : &Structure, pos : usize, first_on
     out
 }
 
+/// A near-twin of the point `x` of `s`: a new point directly above x (or
+/// directly below x) that has, for each other point q, the relations of x to
+/// q with probability about 1 - 1 / `rarity`. The result is a structure of
+/// the age, or `None`.
+fn near_twin_extension(theory : &dyn Binary, s : &Structure, x : usize, above : bool, rarity : usize, rng : &mut Rng) -> Option<(Structure, usize)> {
+    let pos = if above { x + 1 } else { x };
+    let base = s.with_new_point(pos);
+    let xb = if x < pos { x } else { x + 1 };
+    let old : Vec<usize> = (0..base.size()).filter(|&q| q != pos).collect();
+    let lists : Vec<Vec<Choice>> = old
+        .iter()
+        .map(|&q| {
+            let mut list = theory.pair_choices(pos, q);
+            for i in (1..list.len()).rev() {
+                list.swap(i, rng.below(i + 1));
+            }
+            if q != xb && rng.below(rarity) != 0 {
+                // The choice that copies the relations of x to q comes first.
+                let target = base.induced(&if xb < q { vec![xb, q] } else { vec![q, xb] });
+                if let Some(k) = list.iter().position(|c| {
+                    let mut t = base.clone();
+                    for (r, tuple) in c {
+                        t.set(*r, tuple, true);
+                    }
+                    t.induced(&if pos < q { vec![pos, q] } else { vec![q, pos] }) == target
+                }) {
+                    let c = list.remove(k);
+                    list.insert(0, c);
+                }
+            }
+            list
+        })
+        .collect();
+    let mut out = Vec::new();
+    let mut current = base.clone();
+    search(theory, &old, &lists, pos, 0, &mut current, &mut out, true);
+    out.into_iter().next().map(|u| (u, pos))
+}
+
+/// A window that contains `s` and `extra` near-twins of random points.
+fn twin_window(theory : &dyn Binary, s : &Structure, extra : usize, rarity : usize, rng : &mut Rng) -> (Structure, Vec<usize>) {
+    let mut current = s.clone();
+    let mut s_points : Vec<usize> = (0..s.size()).collect();
+    for _ in 0..extra {
+        let x = rng.below(current.size());
+        let above = rng.coin();
+        if let Some((next, pos)) = near_twin_extension(theory, &current, x, above, rarity, rng) {
+            for p in s_points.iter_mut() {
+                if *p >= pos {
+                    *p += 1;
+                }
+            }
+            current = next;
+        }
+    }
+    (current, s_points)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn search(theory : &dyn Binary, old : &[usize], lists : &[Vec<Choice>], pos : usize, i : usize, current : &mut Structure, out : &mut Vec<Structure>, stop_at_first : bool) -> bool {
     if i == old.len() {
@@ -255,9 +315,14 @@ macro_rules! binary_theory_methods {
 
 /// The generic metric space with the distances 1, ..., delta and a generic
 /// linear order. The relation number r - 1 holds for the pairs with the
-/// distance r.
+/// distance r. If `bounds` is (C_0, C_1), the triangles with an even
+/// perimeter p >= C_0 and with an odd perimeter p >= C_1 are forbidden (the
+/// class A^delta_(1, delta, C_0, C_1) of Definition 1.6 of Aranda et al.,
+/// Ramsey expansions of metrically homogeneous graphs, arXiv:1707.02612v7;
+/// K_1 = 1 and K_2 = delta forbid nothing).
 struct Metric {
     delta : usize,
+    bounds : Option<(usize, usize)>,
 }
 
 fn distance(s : &Structure, a : usize, b : usize, delta : usize) -> usize {
@@ -279,6 +344,9 @@ impl Metric {
 
 impl Theory for Metric {
     fn name(&self) -> &'static str {
+        if self.bounds == Some((8, 9)) && self.delta == 3 {
+            return "ordered metric space with distances 1..3 and no triangles 233, 333";
+        }
         match self.delta {
             5 => "ordered metric space with distances 1..5",
             6 => "ordered metric space with distances 1..6",
@@ -319,6 +387,12 @@ impl Theory for Metric {
                     if x > y + z || y > x + z || z > x + y {
                         return false;
                     }
+                    if let Some((c0, c1)) = self.bounds {
+                        let p = x + y + z;
+                        if (p % 2 == 0 && p >= c0) || (p % 2 == 1 && p >= c1) {
+                            return false;
+                        }
+                    }
                 }
             }
         }
@@ -332,6 +406,11 @@ impl Theory for Metric {
     /// arXiv:0804.1593, Theorem 13 (attributed to J. Nesetril, Metric spaces
     /// are Ramsey, European J. Combin. 28 (2007)) and the sentence after it,
     /// which names the distance sets {1, ..., m}.
+    /// With the bounds (C_0, C_1) = (8, 9) and delta = 3: the parameters
+    /// (3, 1, 3, 8, 9) are admissible and primitive (Aranda et al.,
+    /// arXiv:1707.02612v7, Table 1, row "No 5-anticycle", case (III), and
+    /// Definition 4.1), so the class of free orderings is Ramsey by Theorem
+    /// 4.19 there.
     fn is_ramsey(&self) -> bool {
         true
     }
@@ -505,14 +584,48 @@ impl Binary for GraphOrder {
     }
 }
 
+/// Three generic linear orders. Relations 0 and 1: the second and the third
+/// linear order.
+struct ThreeOrders;
+
+impl Theory for ThreeOrders {
+    fn name(&self) -> &'static str {
+        "three generic linear orders"
+    }
+
+    fn arities(&self) -> Vec<usize> {
+        vec![2, 2]
+    }
+
+    fn admits(&self, s : &Structure) -> bool {
+        linear_order(s, 0) && linear_order(s, 1)
+    }
+
+    /// M. Bodirsky, New Ramsey classes from old, Electron. J. Combin. 21(2)
+    /// (2014), #P2.22, Corollary 1.4, item 2.
+    fn is_ramsey(&self) -> bool {
+        true
+    }
+
+    binary_theory_methods!();
+}
+
+impl Binary for ThreeOrders {
+    fn pair_choices(&self, p : usize, q : usize) -> Vec<Choice> {
+        products(&[direction_choices(0, p, q), direction_choices(1, p, q)])
+    }
+}
+
 fn by_name(name : &str) -> Option<Box<dyn Binary>> {
     Some(match name {
-        "metric5" => Box::new(Metric { delta : 5 }),
-        "metric6" => Box::new(Metric { delta : 6 }),
+        "metric5" => Box::new(Metric { delta : 5, bounds : None }),
+        "metric3c" => Box::new(Metric { delta : 3, bounds : Some((8, 9)) }),
+        "metric6" => Box::new(Metric { delta : 6, bounds : None }),
         "poset-order" => Box::new(PosetOrder),
         "poset-graph" => Box::new(PosetGraph),
         "two-posets" => Box::new(TwoPosets),
         "graph-order" => Box::new(GraphOrder),
+        "three-orders" => Box::new(ThreeOrders),
         _ => return None,
     })
 }
@@ -634,20 +747,20 @@ fn cogs<F : Field>(theory : &dyn Theory, q : &Structure, kind : &str) -> Vec<Gen
 // ---------------------------------------------------------------------------
 // The commands.
 
-fn check(theory : &dyn Binary) {
+fn check(theory : &dyn Binary, hereditary : usize, base : usize, max_m : usize) {
     println!("{}", theory.name());
     let counts : Vec<usize> = (0..=4).map(|k| types(theory, k).len()).collect();
     println!("  structures with 0, ..., 4 points: {counts:?}");
     let brute : Vec<usize> = (0..=4).map(|k| brute_count(theory, k)).collect();
     println!("  the same by brute force:          {brute:?}");
-    println!("  closed under substructures up to 5 points: {}", check_hereditary(theory, 5));
-    let start = Instant::now();
-    let result = check_one_point_amalgamation(theory, 3);
-    println!("  one-point amalgamation over bases with at most 3 points: amalgamation {}, strong {} ({:.1} s)", result.amalgamation, result.strong, start.elapsed().as_secs_f64());
     let twins = twin_types(theory);
     println!("  twin types ({}): {:?}", twins.len(), twins);
     println!("  all structures on 2 points ({}): {:?}", types(theory, 2).len(), types(theory, 2));
-    for m in 1..=2 {
+    println!("  closed under substructures up to {hereditary} points: {}", check_hereditary(theory, hereditary));
+    let start = Instant::now();
+    let result = check_one_point_amalgamation(theory, base);
+    println!("  one-point amalgamation over bases with at most {base} points: amalgamation {}, strong {} ({:.1} s)", result.amalgamation, result.strong, start.elapsed().as_secs_f64());
+    for m in 1..=max_m {
         let start = Instant::now();
         let result = primitive_on_tuples(theory, m);
         println!("  primitive on tuples of length {m}: {} ({} orbits, at most {} orbitals, {:.1} s)", result.exotic.is_none(), result.orbits, result.orbitals, start.elapsed().as_secs_f64());
@@ -666,6 +779,8 @@ struct Totals {
     evans : usize,
     counterexample : usize,
     undecided : usize,
+    /// The certificates found by the windows with near-twins.
+    twin : usize,
     first_bad : Option<String>,
 }
 
@@ -678,6 +793,7 @@ impl Totals {
         self.evans += other.evans;
         self.counterexample += other.counterexample;
         self.undecided += other.undecided;
+        self.twin += other.twin;
         if self.first_bad.is_none() {
             self.first_bad = other.first_bad;
         }
@@ -747,14 +863,24 @@ fn random_structure(theory : &dyn Theory, name : &str, n : usize, kind : &str, r
 }
 
 #[allow(clippy::too_many_arguments)]
-fn run<F : Field>(theory : &dyn Theory, name : &str, d : usize, n : usize, count : usize, kind : &str, seed : u64, generator_kind : &str, limit : usize, orbits : Option<Vec<usize>>) {
+fn run<F : Field>(theory : &dyn Binary, name : &str, d : usize, n : usize, count : usize, kind : &str, seed : u64, generator_kind : &str, limit : usize, orbits : Option<Vec<usize>>) {
     let mut settings = Settings::new(d);
     settings.limit = limit;
+    // Optional smaller limits of method C, from the environment.
+    let from_env = |key : &str, default : usize| std::env::var(key).ok().map_or(default, |x| x.parse().expect("a number"));
+    settings.short_limit = from_env("SHORT_LIMIT", settings.short_limit);
+    settings.window_limit = from_env("WINDOW_LIMIT", settings.window_limit);
+    settings.omega_windows = from_env("OMEGA_WINDOWS", settings.omega_windows);
+    let verbose = std::env::var("VERBOSE").is_ok();
+    // TWIN_WINDOWS windows with TWIN_EXTRA (+0, +2, +4) near-twins each are
+    // tried before the test of the crate.
+    let twin_windows = from_env("TWIN_WINDOWS", 0);
+    let twin_extra = from_env("TWIN_EXTRA", 6);
     let mut rng = Rng::new(seed);
     let all = if kind == "all" { types(theory, n) } else { Vec::new() };
     let fixed : Vec<Structure> = if kind == "all" { sample(&all, count, &mut rng) } else { Vec::new() };
     println!("{} | d = {d} | {} | S: {} structures with {n} points ({kind}{}, seed {seed}) | generators: cogs ({generator_kind}) | limit {limit}", theory.name(), F::field_name(), count.min(if kind == "all" { all.len() } else { count }), if kind == "all" { format!(" of {}", all.len()) } else { ", balanced space not zero".to_string() });
-    println!("| orbit Q | cogs | instances | balanced space not zero | largest dimension | certificate | Evans | counterexample | undecided | seconds |");
+    println!("| orbit Q | cogs | instances | balanced space not zero | largest dimension | certificate (near-twin windows) | Evans | counterexample | undecided | seconds |");
     println!("|---|---|---|---|---|---|---|---|---|---|");
     let mut sum = Totals::default();
     for (index, q) in types(theory, d).into_iter().enumerate() {
@@ -784,7 +910,34 @@ fn run<F : Field>(theory : &dyn Theory, name : &str, d : usize, n : usize, count
             .par_iter()
             .enumerate()
             .map(|(i, s)| {
+                let begin = Instant::now();
+                // First the windows with near-twins (no assumption), if asked.
+                if twin_windows > 0 {
+                    let local = local_side(&data, s);
+                    let width = subsets(s.size(), d).len();
+                    let mut certified : Echelon<F> = Echelon::new(width);
+                    let mut rng = Rng::new(seed.wrapping_mul(7777).wrapping_add(i as u64) | 1);
+                    for w in 0..twin_windows {
+                        if certified.rank() == local.len() {
+                            break;
+                        }
+                        let extra = twin_extra + (w % 3) * 2;
+                        let (u, points) = twin_window(theory, s, extra, 2 + w % 4, &mut rng);
+                        for v in window_trace(&u, &points, &generators, d) {
+                            certified.insert(v);
+                        }
+                    }
+                    if certified.rank() == local.len() {
+                        if verbose {
+                            println!("    instance {i}: local {} certified by near-twin windows | {:.1} s", local.len(), begin.elapsed().as_secs_f64());
+                        }
+                        return Totals { instances : 1, largest : local.len(), nonzero : (!local.is_empty()) as usize, certificate : 1, twin : 1, ..Totals::default() };
+                    }
+                }
                 let report = one(theory, &generators, s, &settings, seed.wrapping_mul(1000).wrapping_add(i as u64));
+                if verbose {
+                    println!("    instance {i}: local {} certified {} omega {:?} joint types {} status {:?} | {:.1} s | S = {s:?}", report.local, report.certified, report.omega, report.joint_types, report.status, begin.elapsed().as_secs_f64());
+                }
                 let mut totals = Totals { instances : 1, largest : report.local, ..Totals::default() };
                 if report.local > 0 {
                     totals.nonzero = 1;
@@ -805,13 +958,14 @@ fn run<F : Field>(theory : &dyn Theory, name : &str, d : usize, n : usize, count
             })
             .reduce(Totals::default, Totals::merge);
         println!(
-            "| {index}: {:?} | {} | {} | {} | {} | {} | {} | {} | {} | {:.1} |",
+            "| {index}: {:?} | {} | {} | {} | {} | {} ({}) | {} | {} | {} | {:.1} |",
             q,
             generators.len(),
             totals.instances,
             totals.nonzero,
             totals.largest,
             totals.certificate,
+            totals.twin,
             totals.evans,
             totals.counterexample,
             totals.undecided,
@@ -822,16 +976,78 @@ fn run<F : Field>(theory : &dyn Theory, name : &str, d : usize, n : usize, count
         }
         sum = sum.merge(totals);
     }
-    println!("total: instances {} | balanced space not zero {} | certificate {} | Evans {} | counterexample {} | undecided {}", sum.instances, sum.nonzero, sum.certificate, sum.evans, sum.counterexample, sum.undecided);
+    println!("total: instances {} | balanced space not zero {} | certificate {} (near-twin windows {}) | Evans {} | counterexample {} | undecided {}", sum.instances, sum.nonzero, sum.certificate, sum.twin, sum.evans, sum.counterexample, sum.undecided);
+}
+
+/// The alternating cycle of M_3^c (the metric space with distances 1, 2, 3
+/// and no triangles 233, 333): points x_1 < ... < x_k < y_1 < ... < y_k,
+/// d(x_i, x_j) = 1 for cyclically adjacent i, j and 2 otherwise, the same
+/// for the y's, d(x_i, y_j) = 3 if j = i or j = i - 1 (cyclically) and 2
+/// otherwise. The balanced vector is the alternating sum of the 2k pairs at
+/// distance 3. The instance (cogs of Q_3, S) is tested.
+fn cycle3<F : Field>(k : usize, limit : usize) {
+    let theory = Metric { delta : 3, bounds : Some((8, 9)) };
+    let n = 2 * k;
+    let mut s = Structure::discrete(&theory.arities(), n);
+    let set = |s : &mut Structure, a : usize, b : usize, r : usize| {
+        s.set(r - 1, &[a, b], true);
+        s.set(r - 1, &[b, a], true);
+    };
+    let adjacent = |i : usize, j : usize| (i + 1) % k == j || (j + 1) % k == i;
+    for i in 0..k {
+        for j in 0..i {
+            let r = if adjacent(i, j) { 1 } else { 2 };
+            set(&mut s, i, j, r);
+            set(&mut s, k + i, k + j, r);
+        }
+        for j in 0..k {
+            let r = if j == i || (j + 1) % k == i { 3 } else { 2 };
+            set(&mut s, i, k + j, r);
+        }
+    }
+    assert!(theory.admits(&s), "the cycle is not in the age");
+    let q = types(&theory, 2).into_iter().find(|q| q.holds(2, &[0, 1])).expect("Q_3");
+    let generators = cogs::<F>(&theory, &q, "all");
+    let mut settings = Settings::new(2);
+    settings.limit = limit;
+    let data = local_data(&generators, 2, true);
+    let start = Instant::now();
+    let report = one(&theory, &generators, &s, &settings, 1);
+    println!("{} | {} | alternating cycle with {} points, orbit Q_3 | local {} | certified {} | omega {:?} | joint types {} | status {:?} | {:.1} s", theory.name(), F::field_name(), n, local_side(&data, &s).len(), report.certified, report.omega, report.joint_types, report.status, start.elapsed().as_secs_f64());
 }
 
 fn main() {
     let arguments : Vec<String> = std::env::args().skip(1).collect();
-    let usage = "usage: ramsey_r4 check THEORY | orbits THEORY D | run THEORY D FIELD N COUNT KIND [SEED] [GEN] [LIMIT] [ORBITS]";
+    let usage = "usage: ramsey_r4 check THEORY [HEREDITARY] [BASE] [M] | primitive THEORY M INDEX | cycle3 K FIELD [LIMIT] | orbits THEORY D | run THEORY D FIELD N COUNT KIND [SEED] [GEN] [LIMIT] [ORBITS]";
     match arguments.first().map(|s| s.as_str()) {
         Some("check") if arguments.len() >= 2 => {
             let theory = by_name(&arguments[1]).expect("unknown theory");
-            check(theory.as_ref());
+            let hereditary : usize = arguments.get(2).map_or(4, |x| x.parse().expect("HEREDITARY"));
+            let base : usize = arguments.get(3).map_or(2, |x| x.parse().expect("BASE"));
+            let max_m : usize = arguments.get(4).map_or(2, |x| x.parse().expect("M"));
+            check(theory.as_ref(), hereditary, base, max_m);
+        }
+        Some("primitive") if arguments.len() >= 4 => {
+            // The exact test of primitivity on one orbit of m-tuples.
+            let theory = by_name(&arguments[1]).expect("unknown theory");
+            let m : usize = arguments[2].parse().expect("M");
+            let index : usize = arguments[3].parse().expect("INDEX");
+            let p = types(theory.as_ref(), m).into_iter().nth(index).expect("no such orbit");
+            let start = Instant::now();
+            let mut orbitals = Orbitals::new(theory.as_ref(), &p);
+            let exotic = orbitals.exotic_relation();
+            println!("{} | orbit {index} of {m}-tuples: {p:?} | orbitals {} | only coordinate equivalences: {} | {:.1} s", theory.name(), orbitals.len(), exotic.is_none(), start.elapsed().as_secs_f64());
+        }
+        Some("cycle3") if arguments.len() >= 3 => {
+            let k : usize = arguments[1].parse().expect("K");
+            let limit : usize = arguments.get(3).map_or(300_000, |x| x.parse().expect("LIMIT"));
+            match arguments[2].as_str() {
+                "2" => cycle3::<F2>(k, limit),
+                "3" => cycle3::<F3>(k, limit),
+                "5" => cycle3::<F5>(k, limit),
+                "q" => cycle3::<Q>(k, limit),
+                _ => println!("{usage}"),
+            }
         }
         Some("orbits") if arguments.len() >= 3 => {
             let theory = by_name(&arguments[1]).expect("unknown theory");
@@ -851,7 +1067,7 @@ fn main() {
             let generator_kind = arguments.get(8).map_or("diag", |x| x.as_str());
             let limit : usize = arguments.get(9).map_or(300_000, |x| x.parse().expect("LIMIT"));
             let orbits : Option<Vec<usize>> = arguments.get(10).map(|x| x.split(',').map(|y| y.parse().expect("ORBITS")).collect());
-            let t = theory.as_ref() as &dyn Theory;
+            let t = theory.as_ref();
             match arguments[3].as_str() {
                 "2" => run::<F2>(t, name, d, n, count, kind, seed, generator_kind, limit, orbits),
                 "3" => run::<F3>(t, name, d, n, count, kind, seed, generator_kind, limit, orbits),
