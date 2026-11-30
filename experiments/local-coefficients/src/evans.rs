@@ -216,17 +216,20 @@ impl<'a, F : Field> OmegaSpan<'a, F> {
     /// each translate. The numbering of the orbits is the same as before.
     pub fn vanishes_on_all_translates(&mut self, generators : &[Generator<F>], f : &SparseRow<F>) -> bool {
         let (theory, s) = (self.theory, self.s);
-        let mut vanishes = true;
         for g in generators {
             for j in 0..=g.support.size() {
-                search_joint_types(theory, s, &g.support, j, false, &mut |joint| {
+                // The search stops at the first translate on which `f` is
+                // not zero. Then its result is false.
+                let all_zero = search_joint_types(theory, s, &g.support, j, false, &mut |joint| {
                     let row = self.omega.row(g, &joint.u, &joint.s_points, &joint.b_points);
-                    vanishes = sparse_dot(f, &row).is_zero();
-                    vanishes
+                    sparse_dot(f, &row).is_zero()
                 });
+                if !all_zero {
+                    return false;
+                }
             }
         }
-        vanishes
+        true
     }
 
     /// For measurements: the number of free coordinates in the normal forms
@@ -392,6 +395,23 @@ mod tests {
         compare::<F2>(&OrderedGraph, 2, 4);
         compare::<F3>(&TwoOrders, 2, 5);
         compare::<F2>(&TwoOrders, 1, 6);
+    }
+
+    /// The second pass finds a function that is not zero on a translate of an
+    /// early block of the search, even if the function is zero on all later
+    /// translates. Here (Q, <), d = 1, the generator is one point and S is one
+    /// point; the translate at the point of S comes first in the search.
+    #[test]
+    fn second_pass_remembers_failures() {
+        let point = &types(&Ord, 1)[0];
+        let atom = Generator::new(point, &[(0b1, Q::one())]);
+        let mut span = OmegaSpan::new(&Ord, point, 1);
+        assert!(span.add_joint_types(&[atom.clone()], false, None, usize::MAX));
+        // The function that is 1 at the point of S and 0 at the other orbits.
+        let f : SparseRow<Q> = [(0u32, Q::one())].into_iter().collect();
+        assert!(!span.vanishes_on_all_translates(&[atom.clone()], &f));
+        // The zero function is zero on all translates.
+        assert!(span.vanishes_on_all_translates(&[atom], &SparseRow::new()));
     }
 
     /// Every vector outside the result has a separating function, which is
