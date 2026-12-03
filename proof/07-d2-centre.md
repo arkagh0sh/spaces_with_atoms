@@ -265,7 +265,7 @@ The other steps do not use the order or the parts. ∎
 
 **Corollary 5.6. COMPUTED (conditions), then PROVED (consequence), under (H1).** Let 3 <= δ <= 14, and let C_0 > 2δ + 3 be even. For the bipartite class A^δ_(∞,0,C_0,2δ+1) of [ABH], Section 6, with C_ev = the set of even distances, the conditions (P^ev_*), (P_r) and (CH^ev_r) hold for every r (48 distinct classes; COMPUTED). So, if A' has (H1), then BLin_F(Q) = Cog_F(Q) for every orbit of points and of increasing pairs, and W = W^ for d <= 2.
 
-I did not find an explicit statement of strong amalgamation for the expanded bipartite classes in [ABH]; [ABH], Theorem 6.9 gives a completion of connected partial structures that have a completion. So (H1) is an assumption here (it is a hypothesis of R4 anyway). In these classes T = {2}, and no colour is universal, which is why the start set is C_ev (COMPUTED: with "all colours" as the start set, (CH_r) fails for every r).
+I did not find an explicit statement of strong amalgamation for the expanded bipartite classes in [ABH]; [ABH], Theorem 6.9 gives a completion of connected partial structures that have a completion. So (H1) is an assumption here (it is a hypothesis of R4 anyway). In these classes T = {2}, and no colour is universal, which is why the start set is C_ev (by hand: (ρ, ρ, c) has an even perimeter only if c is even, so N_ρ contains no odd colour; so (CH_r) with the start set "all colours" fails for every r, as the program also finds).
 
 **Remark 5.7 (classes of the catalogue that this report does not cover).**
 - Henson constraints ([ABH], Theorems 5.3 and 6.12 with S not empty): the age is not determined by triangles, so Fact F1 needs an extra check, and the twin colour 1 can fail (as for U_n in [E1], Lemma 4.1 (c)). [E1], Theorem 4.3 treats U_n (δ = 4, no n-clique) for every d. The other cases are OPEN.
@@ -330,19 +330,19 @@ Negative controls: `MUTATE=1` (truncation at 5 instead of 4 in M_5) gives failur
 
 ### 7.3 `conditions DMAX UMAX`: the conditions of Theorem 4.2
 
-For each class the program computes T, the universal colours (N_ρ = all colours), (P_*), and for each r the condition (P_r) and a shortest chain (CH_r) by breadth-first search. The path search for (P_r) first tries points 0, s, 2s, ... (s in T) on a line or on a cycle of length L <= 3δ + 3 with the cycle metric, and then a depth-first search (iterative deepening up to 2δ + 2 steps for the Cherlin classes). Output for δ = 3 (verbose; a chain is printed as the list of (ρ_i, t_i), and "cone" means k = 0):
+For each class the program computes T, the universal colours (N_ρ = all colours), (P_*), and for each r the condition (P_r) and a shortest chain (CH_r) by breadth-first search. The path search for (P_r) first tries points 0, s, 2s, ... (s in T) on a line or on a cycle of length L <= 3δ + 3 with the cycle metric, and then a depth-first search (iterative deepening up to 2δ + 2 steps for the Cherlin classes). Every structure that the search returns is checked again by an independent function (`verify_path`: colours in N_r, all triangles allowed, twin colours on consecutive points, the colour c between the end points). Output for δ = 3 (verbose; a chain is printed as the list of (ρ_i, t_i), and "cone" means k = 0):
 ```
-M_3^c: twin colours [1], universal colours [2] | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, 2 rounds [(2, 1), (1, 3)];
-[III] A^3_(1,2,10,9): twin colours [2], universal colours [2] | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, 1 rounds [(2, 3)];
-[III] A^3_(1,2,10,11): twin colours [2], universal colours [2] | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, 1 rounds [(2, 3)];
-[III] A^3_(1,3,8,9): twin colours [1], universal colours [2] | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, 2 rounds [(2, 1), (1, 3)];
-[III] A^3_(1,3,10,9): twin colours [1, 2], universal colours [2] | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, 1 rounds [(2, 1)];
-[III] A^3_(1,3,10,11): twin colours [1, 2], universal colours [2, 3] | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, cone;
-[III] A^3_(2,2,10,9): twin colours [2], universal colours [2] | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, 1 rounds [(2, 1)];
-[III] A^3_(2,2,10,11): twin colours [2], universal colours [2] | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, 1 rounds [(2, 1)];
-[III] A^3_(2,3,10,9): twin colours [2], universal colours [2] | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, 1 rounds [(2, 1)];
-[III] A^3_(2,3,10,11): twin colours [2], universal colours [2, 3] | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, cone;
-[III] A^3_(3,3,10,11): twin colours [2], universal colours [3] | r=1: P, 2 rounds [(3, 2), (2, 1)]; r=2: P, 1 rounds [(3, 1)]; r=3: P, cone;
+M_3^c: twin colours [1], universal colours [2], P_* true | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, 2 rounds [(2, 1), (1, 3)];
+[III] A^3_(1,2,10,9): twin colours [2], universal colours [2], P_* true | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, 1 rounds [(2, 3)];
+[III] A^3_(1,2,10,11): twin colours [2], universal colours [2], P_* true | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, 1 rounds [(2, 3)];
+[III] A^3_(1,3,8,9): twin colours [1], universal colours [2], P_* true | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, 2 rounds [(2, 1), (1, 3)];
+[III] A^3_(1,3,10,9): twin colours [1, 2], universal colours [2], P_* true | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, 1 rounds [(2, 1)];
+[III] A^3_(1,3,10,11): twin colours [1, 2], universal colours [2, 3], P_* true | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, cone;
+[III] A^3_(2,2,10,9): twin colours [2], universal colours [2], P_* true | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, 1 rounds [(2, 1)];
+[III] A^3_(2,2,10,11): twin colours [2], universal colours [2], P_* true | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, 1 rounds [(2, 1)];
+[III] A^3_(2,3,10,9): twin colours [2], universal colours [2], P_* true | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, 1 rounds [(2, 1)];
+[III] A^3_(2,3,10,11): twin colours [2], universal colours [2, 3], P_* true | r=1: P, 1 rounds [(2, 1)]; r=2: P, cone; r=3: P, cone;
+[III] A^3_(3,3,10,11): twin colours [2], universal colours [3], P_* true | r=1: P, 2 rounds [(3, 2), (2, 1)]; r=2: P, 1 rounds [(3, 1)]; r=3: P, cone;
 ```
 (The ten Cherlin classes are the primitive rows of [ABH], Table 1; A^3_(1,3,8,9) is M_3^c.) The metric classes:
 ```
@@ -350,13 +350,11 @@ U_5: twin colours [1, 2], universal colours [3, 4, 5], P_* true | r=1: P, 2 roun
 U_8: ... r=1: P, 3 rounds [(4, 3), (3, 2), (2, 1)]; r=2: P, 1 rounds [(4, 2)]; r=3: P, 1 rounds [(4, 1)]; r=4 to r=8: P, cone;
 U_60: ... P_* true | r=1:29 r=2:14 r=3:9 r=4:7 r=5:5 r=6:4 r=7:4 r=8:3 r=9:3 r=10:2 ... r=15 to r=29:1 r=30 to r=60:0
 ```
-Summary of `conditions 14 60` (5 seconds):
+The command `conditions 14 60` takes 5 seconds. In its output every line of U_1, ..., U_60 has "P_* true", the letter P for every r, and a chain for every r (no line contains "P?" or "-"); every line of M_3^c and of the Cherlin classes has "P_* true" (2053 lines in all). Its last line is:
 ```
-60 metric classes U_1, ..., U_60: (P_*), (P_r) and (CH_r) hold for every r
 Cherlin primitive classes with delta <= 14: 1992 distinct classes, conditions hold for all r in 1992; not for: []
-(P_*) true for all 2053 classes
 ```
-Numbers of distinct primitive classes: δ = 3: 10, 4: 20, 5: 33, 6: 53, 7: 77, 8: 105, 9: 145, 10: 189, 11: 237, 12: 303, 13: 373, 14: 449. (Several parameter sets give the same set of triangles; the program counts the distinct sets.) Without the cycle structures, the depth-first search alone did not find (P_r) for a few classes with δ in {9, 10} and K_1 >= 9 within its budget; the command `path 9 9 9 28 29 0 1 9` prints the cycle structure 0, 2, ..., 18 on the cycle of length 19.
+Numbers of distinct primitive classes: δ = 3: 10, 4: 20, 5: 33, 6: 53, 7: 77, 8: 105, 9: 145, 10: 189, 11: 237, 12: 303, 13: 373, 14: 449. (Several parameter sets give the same set of triangles; the program counts the distinct sets.) Without the cycle structures, the depth-first search alone did not find (P_r) for a few classes with δ in {9, 10} and K_1 >= 9 within its budget; the command `path 9 9 9 28 29 0 1 9` prints the cycle structure 0, 2, ..., 18 on the cycle of length 19. The command `conditions 20 1` (δ <= 20) did not finish within 600 seconds; so the computed range is δ <= 14.
 
 ### 7.4 `simA RUNS SEED DMAX`: the centre algorithm on random vectors
 

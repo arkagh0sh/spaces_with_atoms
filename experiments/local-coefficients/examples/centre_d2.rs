@@ -661,6 +661,42 @@ fn random_instance(cl : &Class, r : usize, n : usize, rng : &mut Rng) -> Option<
 /// consecutive points, and colour c between z_0 and z_k. Iterative deepening
 /// on k; the colours of a new point are tried in the order of a line.
 fn find_path(cl : &Class, nr : &[bool], tw : &[usize], c : usize, maxlen : usize) -> Option<Vec<Vec<usize>>> {
+    let res = find_path_raw(cl, nr, tw, c, maxlen);
+    if let Some(m) = &res {
+        assert!(verify_path(cl, nr, tw, c, m), "the path search returned a wrong structure");
+    }
+    res
+}
+
+/// Independent check of a structure for (P_r): colours in N_r, all
+/// triangles allowed, twin colours on consecutive points, colour c between
+/// the first and the last point.
+fn verify_path(cl : &Class, nr : &[bool], tw : &[usize], c : usize, m : &[Vec<usize>]) -> bool {
+    let n = m.len();
+    if n < 2 || m[0][n - 1] != c {
+        return false;
+    }
+    for a in 0..n {
+        for b in 0..n {
+            if a != b && (m[a][b] != m[b][a] || m[a][b] == 0 || m[a][b] > cl.k || !nr[m[a][b]]) {
+                return false;
+            }
+        }
+        if a + 1 < n && !tw.contains(&m[a][a + 1]) {
+            return false;
+        }
+        for b in a + 1..n {
+            for e in b + 1..n {
+                if !cl.allowed(m[a][b], m[b][e], m[a][e]) {
+                    return false;
+                }
+            }
+        }
+    }
+    true
+}
+
+fn find_path_raw(cl : &Class, nr : &[bool], tw : &[usize], c : usize, maxlen : usize) -> Option<Vec<Vec<usize>>> {
     if !nr[c] {
         return None;
     }
@@ -759,6 +795,9 @@ fn find_path(cl : &Class, nr : &[bool], tw : &[usize], c : usize, maxlen : usize
                 let d = (a as i64 - b as i64).unsigned_abs() as usize * st;
                 if len == 0 { d } else { let d = d % len; d.min(len - d) }
             };
+            if dist(0, 1) != st {
+                continue; // the consecutive points must have the twin colour st
+            }
             for k in 1..=maxlen {
                 let d0 = dist(0, k);
                 if d0 != c {
