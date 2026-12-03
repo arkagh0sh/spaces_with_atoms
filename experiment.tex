@@ -1827,8 +1827,9 @@
   \cref{conj:local-coefficients} holds, for every $d$ and every field,
   for four structures: the universal homogeneous permutation, the
   generic partial order with a linear extension, and two kinds of
-  ordered metric spaces (\cref{cor:four-structures}). The proof has
-  three parts.
+  ordered metric spaces (\cref{cor:four-structures}). \Cref{sec:centre}
+  extends this to more structures (\cref{thm:centre-structures}). The
+  proof has four parts.
   \begin{enumerate}[label=(\arabic*)]
   \item \Cref{sec:cogs,sec:criterion} reduce the conclusion to a
     statement on one orbit at a time: every balanced vector is a
@@ -1840,6 +1841,9 @@
     merging.
   \item \Cref{sec:permutation,sec:poset,sec:metric} apply these tools
     to the four structures.
+  \item \Cref{sec:centre} applies the same tools in a different order:
+    it chooses the point of the merging first. This gives a uniform
+    proof for binary structures that are determined by triples.
   \end{enumerate}
   The proofs do not use that the age of the structure is a Ramsey
   class. \Cref{sec:four}
@@ -4821,6 +4825,949 @@
   \item Hence the four structures satisfy the hypotheses of
     \cref{conj:ramsey} for every $d$, by proofs, and
     \cref{cor:four-structures} confirms its conclusion for them.
+  \end{enumerate}
+\end{rmk}
+
+\section{The centre method}\label{sec:centre}
+
+\begin{rmk}\label{rmk:centre}
+  This section gives a second method to prove that every balanced
+  vector is a linear combination of cogs. It works for binary
+  structures that are determined by triples (cf.\ \cref{defn:pair-types}).
+  \begin{enumerate}[label=(\arabic*)]
+  \item The method chooses the point of the merging first. Fix a
+    position $i$ and a point $w$ in the $S$-orbit of the $i$-th entries
+    of the tuples of $Q$. We call $w$ the \emph{centre}. Slice
+    replacements move the atoms, one at a time, until every atom $y$
+    at a position $j \neq i$ has, to $w$, the type of the pair of
+    positions $j$ and $i$ of $Q$. Then $w$ satisfies the hypotheses of
+    \cref{lem:merging}.
+  \item A move of an atom is possible if and only if some structures
+    on three points embed into $\A$ (\cref{lem:centre-realise}). These
+    structures contain only $w$, the moved atom, and a point of $S$ or
+    a partner of the moved atom. So the problem becomes a
+    reconfiguration problem for a constraint problem on the graph of
+    partners (\cref{defn:centre-instance}). For the classes of
+    \cref{defn:component-classes}, a lemma on integer constraints
+    solves it (\cref{lem:unit-steps,prop:centre-components}).
+  \item The main results are \cref{thm:centre,thm:centre-structures}.
+    They give new proofs for the universal homogeneous permutation, for
+    the generic partial order with a linear extension and for $\Uord$.
+    They also cover many structures that the earlier sections do not
+    cover (\cref{eg:centre-structures}). The proofs do not use that the
+    age of the structure is a Ramsey class.
+  \end{enumerate}
+  The results of this section come from the file
+  \texttt{proof/\allowbreak 07-\allowbreak G1-\allowbreak binary.md} of the repository of this
+  note. The file \texttt{proof/\allowbreak 07-\allowbreak G1-\allowbreak binary-\allowbreak check.md}
+  contains an independent check.
+\end{rmk}
+
+\begin{defn}\label{defn:binary-class}
+  Let $L$ be a finite set of relation symbols, each of arity $1$ or
+  $2$. An \emph{$L$-structure} is a structure
+  $\mathbb Y = (Y, (R_\ell)_{\ell \in L})$ in which $R_\ell$ has the
+  arity of $\ell$. Substructures, isomorphisms, types of pairs and
+  $1$-types are defined as in
+  \cref{defn:substructure,defn:isomorphic-structures,defn:pair-types}.
+  \begin{enumerate}[label=(\arabic*)]
+  \item A \emph{binary class} is a class $\mathcal C$ of finite
+    $L$-structures with the following properties: $\mathcal C$ is
+    closed under isomorphism and under substructures; and a finite
+    $L$-structure $\mathbb Y$ is in $\mathcal C$ if
+    $\mathbb Y|_Z \in \mathcal C$ for every set $Z \subseteq Y$ with at
+    most three elements.
+  \item A \emph{type of pairs} of $\mathcal C$ is the type of a pair
+    $(u, v)$ of distinct elements of some $\mathbb Y \in \mathcal C$.
+    Its \emph{$1$-types} are the $1$-types of $u$ and of $v$.
+  \item A type $\tau$ of pairs of $\mathcal C$ is a \emph{twin type} if
+    its two $1$-types are equal and the following holds for every type
+    $\rho$ of pairs of $\mathcal C$ whose second $1$-type is the
+    $1$-type of $\tau$: the $L$-structure on three elements $c, u, v$
+    in which $(c, u)$ and $(c, v)$ have the type $\rho$ and $(u, v)$
+    has the type $\tau$ is in $\mathcal C$.
+  \item Let $\mathcal C_1$ and $\mathcal C_2$ be binary classes for
+    disjoint sets $L_1$ and $L_2$ of symbols. Their \emph{free
+    superposition} $\mathcal C_1 \wedge \mathcal C_2$ is the class of
+    all finite $(L_1 \cup L_2)$-structures $\mathbb Y$ such that the
+    reduct of $\mathbb Y$ to $L_l$ is in $\mathcal C_l$ for
+    $l \in \{1, 2\}$. The \emph{reduct} to $L_l$ keeps the relations
+    with symbols in $L_l$ and forgets the others.
+  \end{enumerate}
+  In~(3), the structure on $c, u, v$ is well defined. Every relation
+  has arity at most $2$, so a structure on three elements is given by
+  the $1$-types of its elements and the types of its pairs.
+\end{defn}
+
+\begin{defn}\label{defn:component-classes}
+  We use the following classes of finite structures.
+  \begin{enumerate}[label=(\arabic*)]
+  \item $\mathsf L$: the finite linear orders $(Y, <)$.
+  \item $\mathsf P$: the finite partial orders $(Y, \sqsubset)$.
+  \item $\mathsf E$: the finite structures $(Y, <, \sqsubset)$ such
+    that $<$ is a linear order, $\sqsubset$ is a partial order, and
+    $x \sqsubset y$ implies $x < y$. These are the finite structures of
+    entry~\ref{row:poset-extension} of \cref{tab:list}.
+  \item $\mathsf G$: the finite graphs $(Y, E)$.
+  \item $\mathsf M_\delta$, for $\delta \in \{2, 3, \dots\}$: the
+    finite structures $(Y, D_1, \dots, D_\delta)$ with the properties
+    of \cref{defn:metric}~(1), with the distances $1, \dots, \delta$ in
+    place of $1, 2, 3, 4$ and without the order. We write $d(x, y)$ as
+    there.
+  \item $\mathsf M_3^{\mathrm c}$: the members of $\mathsf M_3$ that
+    have no three elements with the distances $2, 3, 3$ and no three
+    elements with the distances $3, 3, 3$.
+  \end{enumerate}
+  These are binary classes, since their conditions speak about at most
+  three elements. They have no relations of arity $1$, so all elements
+  of their structures have the same $1$-type. A triple $(a, b, c)$ of
+  numbers in $\{1, 2, 3\}$ is \emph{allowed} if $a \le b + c$,
+  $b \le a + c$, $c \le a + b$ and $a + b + c \le 7$. A member of
+  $\mathsf M_3$ is in $\mathsf M_3^{\mathrm c}$ if and only if the
+  distances of every three of its elements form an allowed triple,
+  since the triples with sum at least $8$ are $(2, 3, 3)$ and
+  $(3, 3, 3)$ up to order.
+\end{defn}
+
+\begin{lem}\label{lem:component-classes}
+  \begin{enumerate}[label=(\arabic*)]
+  \item A free superposition of finitely many binary classes is a
+    binary class. Let $\mathcal C$ be one of the classes of
+    \cref{defn:component-classes}, or a free superposition of finitely
+    many of them for disjoint sets of symbols. Then $\mathcal C$
+    contains a structure with $k$ elements for every $k \geq 1$. It
+    also has the following property~(SA$'$): for all
+    $\mathbb B_1, \mathbb B_2 \in \mathcal C$ that induce the same
+    structure on $B_1 \cap B_2$, there is a structure in $\mathcal C$
+    on $B_1 \cup B_2$ that induces $\mathbb B_1$ and $\mathbb B_2$.
+  \item In $\mathsf L$, $\mathsf P$, $\mathsf E$ and $\mathsf G$,
+    every type of pairs is a twin type. In $\mathsf M_\delta$, the
+    distances $1$ and $2$ are twin types. In $\mathsf M_3^{\mathrm c}$,
+    the distance $1$ is a twin type.
+  \item Let $\tau_1$ and $\tau_2$ be twin types of binary classes
+    $\mathcal C_1$ and $\mathcal C_2$ for disjoint sets of symbols.
+    Then the type of pairs of $\mathcal C_1 \wedge \mathcal C_2$ whose
+    reducts are $\tau_1$ and $\tau_2$ is a twin type.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  (1) A structure is in $\mathcal C_1 \wedge \mathcal C_2$ if and only
+  if its two reducts are in $\mathcal C_1$ and in $\mathcal C_2$. The
+  reduct of a substructure is the substructure of the reduct. So the
+  free superposition is a binary class. For every $k \geq 1$, the
+  classes contain the following structures on $\{1, \dots, k\}$: the
+  usual order, the empty partial order, the usual order with the empty
+  partial order, the graph without edges, and all distances equal to
+  $2$. We now show~(SA$'$). Let $B_0 = B_1 \cap B_2$.
+  \begin{itemize}
+  \item $\mathsf L$: as in the step ``The linear order'' of the proof
+    of \cref{lem:poset-extension}, there is a linear order on
+    $B_1 \cup B_2$ that extends both linear orders.
+  \item $\mathsf E$: the steps ``The linear order'', ``The partial
+    order'' and ``The shortcut'' of the proof of
+    \cref{lem:poset-extension}, with $T_1 = B_1$, $U = B_2$ and
+    $f_1(S) = B_0$, give such a structure.
+  \item $\mathsf P$: let $\sqsubset_l$ be the partial order of
+    $\mathbb B_l$, and let $L_0$ be a linear order on $B_0$ that
+    contains $\sqsubset_1$ on $B_0$. The transitive closure of
+    $\sqsubset_l \cup L_0$ on $B_l$ is irreflexive. Indeed, in a cycle
+    of steps in $\sqsubset_l$ and in $L_0$, every run of steps in
+    $\sqsubset_l$ between two steps in $L_0$ starts and ends in $B_0$.
+    So it can be replaced by one step in $L_0$, since $L_0$ contains
+    $\sqsubset_l$ on $B_0$. A cycle with steps in $L_0$ only, or in
+    $\sqsubset_l$ only, is impossible. Extend the transitive closure to
+    a linear order $L_l$ on $B_l$. Then $L_1$ and $L_2$ agree with $L_0$
+    on $B_0$. By the case $\mathsf E$, the structures
+    $(B_l, L_l, \sqsubset_l)$ have an amalgam in $\mathsf E$. Forget
+    its linear order.
+  \item $\mathsf G$: take no edges between $B_1 \setminus B_0$ and
+    $B_2 \setminus B_0$.
+  \item $\mathsf M_\delta$: the proof of \cref{lem:metric-facts}~(1)
+    works with $4$ replaced by $\delta$ and without the order.
+  \item $\mathsf M_3^{\mathrm c}$: Section~3.3 of the file
+    \texttt{05-\allowbreak refutation-\allowbreak ramsey.md} in the
+    directory \texttt{proof} of the repository of this note proves
+    this. The file
+    \texttt{06-\allowbreak check-\allowbreak unchecked.md} in the same
+    directory checks this proof.
+  \item A free superposition: take structures as above for the reducts
+    on $B_1 \cup B_2$, and combine them.
+  \end{itemize}
+
+  (2) We check the definition of a twin type. Let $c$ have the type
+  $\rho$ to $u$ and to $v$.
+  \begin{itemize}
+  \item $\mathsf L$: if $c$ is below $u$ and $v$, or above both, then
+    $\{c, u, v\}$ is linearly ordered for both orders of $u$ and $v$.
+  \item $\mathsf P$: the element $c$ is below both $u$ and $v$, or above
+    both, or incomparable to both. Let $u \sqsubset v$. If
+    $c \sqsubset u$, then $c \sqsubset v$. If $v \sqsubset c$, then
+    $u \sqsubset c$. So $\sqsubset$ is transitive on $\{c, u, v\}$. The
+    other cases are the same.
+  \item $\mathsf E$: the conditions of $\mathsf L$ and $\mathsf P$ hold
+    by the two cases above, and the condition ``$x \sqsubset y$ implies
+    $x < y$'' holds on each pair, since each type of pairs is a type of
+    pairs of $\mathsf E$.
+  \item $\mathsf G$: every graph on three elements is in $\mathsf G$.
+  \item $\mathsf M_\delta$: the triple $(e, r, r)$ satisfies the
+    triangle inequality for every $r \ge 1$ if and only if $e \le 2$.
+  \item $\mathsf M_3^{\mathrm c}$: the triple $(1, r, r)$ is allowed
+    for every $r \in \{1, 2, 3\}$.
+  \end{itemize}
+
+  (3) The structure of \cref{defn:binary-class}~(3) for
+  $\mathcal C_1 \wedge \mathcal C_2$ has the reducts of the same form
+  for $\mathcal C_1$ and for $\mathcal C_2$. These reducts are in
+  $\mathcal C_1$ and in $\mathcal C_2$.
+\end{proof}
+
+\begin{defn}\label{defn:centre-instance}
+  Let $\mathcal C$ be a binary class.
+  \begin{enumerate}[label=(\arabic*)]
+  \item An \emph{instance} is a triple $(\Sigma, i, H)$ with the
+    following properties. The structure $\Sigma \in \mathcal C$ has
+    the universe $S \cup \{1, \dots, m\}$, where $m \geq 2$ and $S$ is
+    a finite set disjoint from $\{1, \dots, m\}$. Further,
+    $i \in \{1, \dots, m\}$, and $H$ is a finite graph on a set $V$
+    with a map $\mathrm{pos} \colon V \to \{1, \dots, m\}$ such that
+    $\mathrm{pos}(x) \neq \mathrm{pos}(p)$ for all adjacent
+    $x, p \in V$. For distinct
+    $j, k \in S \cup \{1, \dots, m\}$, we denote by $\tau_{jk}$ the
+    type of $(j, k)$ in $\Sigma$.
+  \item Let $w$ be a new symbol. A \emph{value} of $x \in V$ is a type
+    of pairs of $\mathcal C$ whose $1$-types are the $1$-types of
+    $\mathrm{pos}(x)$ and of $i$ in $\Sigma$. We think of a value of
+    $x$ as the type of $(x, w)$. An \emph{assignment} $h$ gives a value
+    $h(x)$ to every $x \in V$.
+  \item An assignment $h$ is \emph{locally consistent} if the following
+    structures on three elements are in $\mathcal C$:
+    \begin{enumerate}[label=(\alph*)]
+    \item for every $x \in V$ and every $s \in S$: the structure on
+      $x, s, w$ in which $(x, s)$ has the type
+      $\tau_{\mathrm{pos}(x) s}$, $(s, w)$ has the type $\tau_{s i}$,
+      and $(x, w)$ has the type $h(x)$;
+    \item for all adjacent $x, p \in V$: the structure on $x, p, w$ in
+      which $(x, p)$ has the type
+      $\tau_{\mathrm{pos}(x) \mathrm{pos}(p)}$, $(x, w)$ has the type
+      $h(x)$, and $(p, w)$ has the type $h(p)$.
+    \end{enumerate}
+  \item The \emph{target} of $x \in V$ with $\mathrm{pos}(x) \neq i$ is
+    $t(x) = \tau_{\mathrm{pos}(x) i}$.
+  \item The class $\mathcal C$ is \emph{twin-centre-reconfigurable at
+    $i$ for $\Sigma$} if, for every graph $H$ as in~(1) and every
+    locally consistent assignment $h$, there are locally consistent
+    assignments $h = h_0, h_1, \dots, h_N$ with the following
+    properties:
+    \begin{enumerate}[label=(\alph*)]
+    \item for every $k \in \{1, \dots, N\}$, the assignments $h_k$ and
+      $h_{k-1}$ differ at exactly one $x \in V$;
+    \item $h_N(x) = t(x)$ for every $x \in V$ with
+      $\mathrm{pos}(x) \neq i$;
+    \item (\emph{twin steps}) if $h_k$ and $h_{k-1}$ differ at $x$, then
+      there is a twin type $\tau_0$ of $\mathcal C$, with the $1$-type of
+      $\mathrm{pos}(x)$, such that the structure on three elements
+      $x, x', w$ in which $(x, w)$ has the type $h_{k-1}(x)$, $(x', w)$
+      has the type $h_k(x)$ and $(x, x')$ has the type $\tau_0$ is in
+      $\mathcal C$;
+    \item (\emph{twin end}) $h_N(x)$ is a twin type of $\mathcal C$ for
+      every $x \in V$ with $\mathrm{pos}(x) = i$.
+    \end{enumerate}
+    We call such a sequence a \emph{path to the target}. The class
+    $\mathcal C$ is \emph{twin-centre-reconfigurable} if it is
+    twin-centre-reconfigurable at every $i$ for every $\Sigma$.
+  \end{enumerate}
+\end{defn}
+
+\begin{lem}\label{lem:unit-steps}
+  Let $V$ be a finite set. Let $\Phi$ be a finite set of conditions on
+  functions $x \colon V \to \mathbb Z$, $a \mapsto x_a$, of the
+  following three kinds, with integers $l_a$, $u_a$ and $c$:
+  \begin{enumerate}[label=(\alph*)]
+  \item bounds $l_a \le x_a \le u_a$;
+  \item differences $x_b - x_a \le c$, for $a \ne b$;
+  \item sums $x_a + x_b \ge c$.
+  \end{enumerate}
+  Suppose that $c_1 + \dots + c_r > 0$ for every cyclic sequence of
+  conditions $x_{a_2} - x_{a_1} \le c_1$,
+  $x_{a_3} - x_{a_2} \le c_2$, \dots, $x_{a_1} - x_{a_r} \le c_r$ of
+  kind~(b) in $\Phi$. Let $h, t \colon V \to \mathbb Z$ satisfy $\Phi$.
+  Then there are functions $h = x^0, x^1, \dots, x^N = t$ that satisfy
+  $\Phi$ such that, for every $k$, the functions $x^k$ and $x^{k-1}$
+  differ at exactly one element of $V$, and there by $1$.
+\end{lem}
+
+\begin{proof}
+  The path goes from $h$ up to the maximum $g$ of $h$ and $t$, and then
+  down to $t$. Let $g_a = \max(h_a, t_a)$. Then $g$ satisfies $\Phi$:
+  it satisfies~(a); for a condition $x_b - x_a \le c$, if
+  $g_b = h_b$, then $g_b - g_a \le h_b - h_a \le c$, and in the same
+  way if $g_b = t_b$; and $g$ satisfies~(c), since $g \geq h$.
+
+  \emph{Up.} Let $x$ satisfy $\Phi$, with $h \le x \le g$ and
+  $x \neq g$. Let
+  \[
+    A' = \{a \in V \mid x_a < g_a\}.
+  \]
+  We claim that
+  $x + e_a$ satisfies $\Phi$ for some $a \in A'$, where $e_a$ is $1$
+  at $a$ and $0$ elsewhere. Suppose not. Let $a \in A'$. The function
+  $x + e_a$ satisfies~(a), since $x_a + 1 \le g_a \le u_a$. It
+  satisfies~(c) and every condition $x_b - x_a \le c$. So it violates
+  a condition $x_a - x_b \le c$, and $x_a - x_b = c$. Then
+  \[
+    x_b = x_a - c < g_a - c \le g_b,
+  \]
+  so $b \in A'$. Hence every
+  element of $A'$ has a successor in $A'$ along such an equality. Since
+  $A'$ is finite, there is a cycle $a_1, \dots, a_r$ with
+  $x_{a_k} - x_{a_{k+1}} = c_k$ for every $k$, with indices modulo
+  $r$. The sum of these equations gives $c_1 + \dots + c_r = 0$. This
+  contradicts the hypothesis. So we go from $h$ to $g$ by steps
+  $+e_a$.
+
+  \emph{Down.} Let $x$ satisfy $\Phi$, with $t \le x \le g$ and
+  $x \neq t$. Let
+  \[
+    A' = \{a \in V \mid x_a > t_a\}.
+  \]
+  Suppose that
+  $x - e_a$ violates a condition of $\Phi$ for every $a \in A'$. Let
+  $a \in A'$. The function $x - e_a$ satisfies~(a), since
+  $x_a - 1 \ge t_a \ge l_a$, and it satisfies~(c), since
+  $x - e_a \ge t$. So it violates a condition $x_b - x_a \le c$, and
+  $x_b - x_a = c$. Then
+  \[
+    x_b = x_a + c > t_a + c \ge t_b,
+  \]
+  so $b \in A'$. As before, a cycle of such equalities contradicts the
+  hypothesis. So we go from $g$ to $t$ by steps $-e_a$.
+\end{proof}
+
+\begin{prop}\label{prop:centre-components}
+  The classes $\mathsf L$, $\mathsf P$, $\mathsf E$, $\mathsf G$,
+  $\mathsf M_\delta$ for $\delta \in \{2, 3, \dots\}$, and
+  $\mathsf M_3^{\mathrm c}$ are twin-centre-reconfigurable.
+\end{prop}
+
+\begin{proof}
+  Let $(\Sigma, i, H)$ be an instance, and let $h$ be a locally
+  consistent assignment. For $x \in V$ we write $j = \mathrm{pos}(x)$.
+  In each case we give a path to the target. In the cases
+  $\mathsf L$, $\mathsf P$, $\mathsf E$ and $\mathsf M_\delta$, we
+  encode the values by integers. Then ``locally consistent'' means
+  ``satisfies a set $\Phi$ of conditions as in \cref{lem:unit-steps}'',
+  and a step of the lemma changes the value of one vertex.
+
+  \emph{The class $\mathsf L$.} Let $\ell_x = 0$ if $x < w$ and
+  $\ell_x = 1$ if $w < x$. Let $x, p$ be adjacent, with
+  $\mathrm{pos}(x) < \mathrm{pos}(p)$ in $\Sigma$. The structure in~(b)
+  of \cref{defn:centre-instance}~(3) is a linear order if and only if
+  not $p < w < x$, i.e., if and only if $\ell_x - \ell_p \le 0$. The
+  conditions~(a) are the same with an element $s \in S$ in place of
+  $p$, and $s$ has a fixed relation to $w$. So they are bounds.
+
+  \emph{The class $\mathsf P$.} Let $\pi_x = -1$ if $x \sqsubset w$,
+  $\pi_x = 0$ if $x$ and $w$ are incomparable, and $\pi_x = 1$ if
+  $w \sqsubset x$. Let $x, p$ be adjacent.
+  \begin{itemize}
+  \item If $\mathrm{pos}(x) \sqsubset \mathrm{pos}(p)$ in $\Sigma$, then
+    the structure is a partial order if and only if
+    $\pi_x - \pi_p \le 0$. Indeed, $p \sqsubset w$ forces
+    $x \sqsubset w$, $w \sqsubset x$ forces $w \sqsubset p$, and the
+    six pairs $(\pi_x, \pi_p)$ with $\pi_x \le \pi_p$ give partial
+    orders.
+  \item If $\mathrm{pos}(x)$ and $\mathrm{pos}(p)$ are incomparable in
+    $\Sigma$, then the structure is a partial order if and only if
+    $\pi_x - \pi_p \le 1$ and $\pi_p - \pi_x \le 1$. Indeed, the only
+    forbidden chains are $x \sqsubset w \sqsubset p$ and
+    $p \sqsubset w \sqsubset x$.
+  \end{itemize}
+  The conditions~(a) are bounds, as in the case $\mathsf L$.
+
+  \emph{The class $\mathsf E$.} We encode the value of $x$ by the pair
+  $(\ell_x, \pi_x)$, as above. The four possible values satisfy
+  $\pi_x - \ell_x \le 0$ and $\ell_x - \pi_x \le 1$, since
+  $x \sqsubset w$ implies $x < w$ and $w \sqsubset x$ implies $w < x$.
+  The structure on three elements is in $\mathsf E$ if and only if its
+  linear order is linear and its partial order is a partial order,
+  since the condition ``$x \sqsubset y$ implies $x < y$'' holds for
+  each pair by the choice of the values. So the conditions are those
+  of $\mathsf L$ for the variables $\ell$, those of $\mathsf P$ for the
+  variables $\pi$, and the two conditions inside each vertex.
+
+  \emph{The cycles.} In the cases $\mathsf L$, $\mathsf P$ and
+  $\mathsf E$, every condition of kind~(b) has $c \ge 0$. So a cyclic
+  sequence with $c_1 + \dots + c_r \le 0$ uses only conditions with
+  $c = 0$. Read such a condition $x_b - x_a \le 0$ as a step from the
+  variable $x_a$ to the variable $x_b$. The steps go from $\ell_p$ to
+  $\ell_x$ with $\mathrm{pos}(x) < \mathrm{pos}(p)$, from $\pi_p$ to
+  $\pi_x$ with $\mathrm{pos}(x) \sqsubset \mathrm{pos}(p)$, and from
+  $\ell_x$ to $\pi_x$. In $\mathsf E$, the relation
+  $\mathrm{pos}(x) \sqsubset \mathrm{pos}(p)$ implies
+  $\mathrm{pos}(x) < \mathrm{pos}(p)$. So no step goes from a variable
+  $\pi$ to a variable $\ell$. Along the steps between variables
+  $\ell$, the position strictly decreases in the order $<$ of
+  $\Sigma$. Along the steps between variables $\pi$, it strictly
+  decreases in the partial order $\sqsubset$ of $\Sigma$. Hence there is no such
+  cycle, and the hypothesis of \cref{lem:unit-steps} holds.
+
+  \emph{The target in the cases $\mathsf L$, $\mathsf P$ and
+  $\mathsf E$.} Let $t(x)$ be the target if $j \neq i$, and let
+  $t(x) = h(x)$ if $j = i$. Then $t$ is locally consistent. If
+  $j \neq i$, the structures in~(a), and in~(b) for a partner at a
+  position other than $i$, are copies of substructures of $\Sigma$.
+  Let $x, p$ be adjacent with $\mathrm{pos}(p) = i$ and $j \neq i$.
+  Then $(x, p)$ and $(x, w)$ have the same type $\tau_{ji}$, and
+  $t(p) = h(p)$ is a twin type by \cref{lem:component-classes}~(2). So
+  the structure is in the class. The conditions at a vertex at
+  position~$i$ alone are those of $h$. By \cref{lem:unit-steps}, there
+  is a path from $h$ to $t$ that satisfies~(a) and~(b) of
+  \cref{defn:centre-instance}~(5). It satisfies the twin end, by
+  \cref{lem:component-classes}~(2).
+
+  \emph{Twin steps in the cases $\mathsf L$, $\mathsf P$ and
+  $\mathsf E$.}
+  \begin{itemize}
+  \item $\mathsf L$: if $\ell_x$ changes from $0$ to $1$, take
+    $\tau_0$ to be the type of $(x, x')$ with $x < x'$. Then
+    $x < w < x'$ is a linear order. If $\ell_x$ changes from $1$ to
+    $0$, take the type with $x' < x$.
+  \item $\mathsf P$: $\pi_x$ changes by $1$. Take $\tau_0$ to be the
+    type of an incomparable pair. Then the structure on $x, x', w$ is a
+    partial order, by the case of incomparable elements above.
+  \item $\mathsf E$: if $\ell_x$ changes, then $\pi_x = 0$ before and
+    after the step. Take $\tau_0$ such that $x$ and $x'$ are
+    incomparable, with $x < x'$ if $\ell_x$ changes from $0$ to $1$, and
+    $x' < x$ otherwise. Then the linear order on $x, x', w$ is linear,
+    and the three elements are pairwise incomparable. If $\pi_x$
+    changes, then $\ell_x$ does not change. Take $\tau_0$ such that
+    $x < x'$ and $x$ and $x'$ are incomparable. The linear order is
+    linear, since $x$ and $x'$ lie on the same side of $w$. The partial
+    order is a partial order, as in the case $\mathsf P$.
+  \end{itemize}
+
+  \emph{The class $\mathsf G$.} Every graph on three elements is in
+  $\mathsf G$. So every assignment is locally consistent, and every
+  type of pairs is a twin type. Change the value of every vertex at a
+  position other than $i$ to its target, one vertex at a time. Every
+  step is a twin step.
+
+  \emph{The class $\mathsf M_\delta$.} Let $r_x$ be the distance of the
+  value of $x$, so $1 \le r_x \le \delta$. Let $x, p$ be adjacent, and
+  let $q = d_\Sigma(j, \mathrm{pos}(p))$. Condition~(b) says that
+  $(r_x, r_p, q)$ satisfies the triangle inequality:
+  $r_x - r_p \le q$, $r_p - r_x \le q$ and $r_x + r_p \ge q$.
+  Conditions~(a) give bounds. So the conditions have the three kinds of
+  \cref{lem:unit-steps}. Every condition of kind~(b) has $c = q \ge 1$,
+  so every cycle has a positive sum. Let $t(x) = d_\Sigma(j, i)$ if
+  $j \neq i$, and let $t(x) = 2$ if $j = i$. Then $t$ is locally
+  consistent: the structures for positions other than $i$ are copies of
+  substructures of $\Sigma$; for adjacent $x, p$ with
+  $\mathrm{pos}(p) = i$, the triple is $(q, q, 2)$ with
+  $q = d_\Sigma(j, i)$, and $2 \le 2q$; for $\mathrm{pos}(p) = i$ and
+  $s \in S$, the triple is $(d, d, 2)$ with $d = d_\Sigma(i, s)$. By
+  \cref{lem:unit-steps}, there is a path from $h$ to $t$ with steps of
+  size $1$. For a twin step take $\tau_0 = 2$: the triple of $x, x', w$
+  is $(2, r, r')$ with $|r - r'| = 1$, and it satisfies the triangle
+  inequality. The twin end holds, since $2$ is a twin type.
+
+  \emph{The class $\mathsf M_3^{\mathrm c}$.} The path goes through an
+  assignment that depends only on $\Sigma$ and $H$. We use three facts
+  on allowed triples (cf.\ \cref{defn:component-classes}).
+  \begin{itemize}
+  \item[(F1)] The triple $(2, b, c)$ is allowed if and only if
+    $(b, c) \neq (3, 3)$.
+  \item[(F2)] If $(3, b, c)$ is allowed, then $(b, c) \neq (3, 3)$.
+  \item[(F3)] The triple $(r, 3, 3)$ is allowed if and only if
+    $r = 1$.
+  \end{itemize}
+  Call a position $j$ \emph{pinned} if
+  $d_\Sigma(i, s) = d_\Sigma(j, s) = 3$ for some $s \in S$. By~(F3)
+  and~(a), every vertex at a pinned position has the value $1$ in every
+  locally consistent assignment. We change $h$ in two stages.
+  \begin{enumerate}[label=(\Alph*)]
+  \item As long as some vertex $x$ has the value $3$, change its value
+    to $2$. The new assignment is locally consistent. Indeed, for every
+    partner $p$ of $x$, the triple $(3, h(p), q)$ is allowed, so
+    $(h(p), q) \neq (3, 3)$ by~(F2). For every $s \in S$, the triple
+    $(3, d_\Sigma(i, s), d_\Sigma(j, s))$ is allowed, so these two
+    numbers are not both $3$. By~(F1), the triples with the value $2$
+    at $x$ are allowed.
+  \item Now no vertex has the value $3$. Change the value of every
+    vertex at a position that is not pinned from $1$ to $2$. This is
+    locally consistent by~(F1), since no partner has the value $3$ and
+    the position is not pinned.
+  \end{enumerate}
+  The result $c^*$ has the value $2$ at the positions that are not
+  pinned and the value $1$ at the pinned positions. Let
+  $t(x) = d_\Sigma(j, i)$ if $j \neq i$, and $t(x) = 1$ if $j = i$.
+  Then $t$ is locally consistent: the triples for positions other than
+  $i$ are triples of $\Sigma$, and the other triples are $(q, q, 1)$
+  and $(d, d, 1)$, which are allowed. The stages (A) and (B) also lead
+  from $t$ to $c^*$. Every assignment on these paths is locally
+  consistent, so the reverse of the path from $t$ to $c^*$ is a path
+  from $c^*$ to $t$. Together we get a path from $h$ to $t$. Every step
+  changes a value between $3$ and $2$ or between $2$ and $1$. For a
+  twin step take $\tau_0 = 1$: the triples $(1, 3, 2)$ and $(1, 2, 1)$
+  are allowed. The twin end holds, since $t(x) = 1$ for $j = i$, and
+  $1$ is a twin type.
+\end{proof}
+
+\begin{lem}\label{lem:centre-superposition}
+  Let $\mathcal C_1$ and $\mathcal C_2$ be binary classes for disjoint
+  sets of symbols. Suppose that every $1$-type of $\mathcal C_1$ and
+  of $\mathcal C_2$ is the $1$-type of a twin type. Let $\Sigma$ and
+  $i$ be as in \cref{defn:centre-instance}~(1) for
+  $\mathcal C_1 \wedge \mathcal C_2$, and let $\Sigma_l$ be the reduct
+  of $\Sigma$ for $\mathcal C_l$. If $\mathcal C_l$ is
+  twin-centre-reconfigurable at $i$ for $\Sigma_l$, for
+  $l \in \{1, 2\}$, then $\mathcal C_1 \wedge \mathcal C_2$ is
+  twin-centre-reconfigurable at $i$ for $\Sigma$. Moreover, every
+  $1$-type of $\mathcal C_1 \wedge \mathcal C_2$ is the $1$-type of a
+  twin type.
+\end{lem}
+
+\begin{proof}
+  A value for $\mathcal C_1 \wedge \mathcal C_2$ is a pair of values
+  for $\mathcal C_1$ and $\mathcal C_2$. So an assignment $h$ is a pair
+  $(h_1, h_2)$ of assignments for the reducts. A structure on three
+  elements is in $\mathcal C_1 \wedge \mathcal C_2$ if and only if its
+  reducts are in $\mathcal C_1$ and $\mathcal C_2$. So $h$ is locally
+  consistent if and only if $h_1$ and $h_2$ are, and the targets are
+  the pairs of the targets. First follow a path to the target for
+  $h_1$, with the second component fixed. Then follow a path to the
+  target for $h_2$, with the first component fixed. Every step is
+  locally consistent.
+
+  We check the twin steps. Let a step change the first component of
+  the value of $x$, with the twin type $\tau_{0,1}$ of $\mathcal C_1$.
+  Let $\tau_{0,2}$ be a twin type of $\mathcal C_2$ with the
+  $\mathcal C_2$-$1$-type of $x$. In the structure on $x, x', w$, the
+  pairs $(x, w)$ and $(x', w)$ have the same $\mathcal C_2$-type. So
+  the $\mathcal C_2$-reduct is in $\mathcal C_2$, since $\tau_{0,2}$
+  is a twin type. Hence the structure is in
+  $\mathcal C_1 \wedge \mathcal C_2$. By
+  \cref{lem:component-classes}~(3), the pair
+  $(\tau_{0,1}, \tau_{0,2})$ is a twin type. The steps in the second
+  component are the same. At the end, the value of a vertex at position
+  $i$ is a pair of twin types, so it is a twin type by
+  \cref{lem:component-classes}~(3). The last claim also follows from
+  \cref{lem:component-classes}~(3).
+\end{proof}
+
+\begin{conv}\label{conv:centre}
+  In the rest of this section, $\A$ is binary, determined by triples
+  and has no algebraicity. We denote by $\mathcal K_\A$ the class of
+  the finite structures of the type of $\A$ that embed into $\A$. It
+  is a binary class.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $Q$ be an $S$-orbit of length $m \geq 2$, and let
+    $\tuple{a} \in Q$. We may assume that $S$ and $\{1, \dots, m\}$ are
+    disjoint. We denote by $\Sigma_Q$ the structure on
+    $S \cup \{1, \dots, m\}$ for which the map that fixes $S$ and sends
+    $j$ to $a_j$ is an isomorphism onto
+    $\A|_{S \cup \{a_1, \dots, a_m\}}$. It does not depend on
+    $\tuple{a}$, since $Q$ is an $S$-orbit.
+  \item Let $v \in \BLin_\F(Q)$ be a vector in which every atom has
+    exactly one position. The \emph{graph of partners} $H_v$ has the
+    atoms of $v$ as vertices, the map $\mathrm{pos}$ that gives the
+    position of an atom, and an edge between $x$ and $p$ if $p$ is a
+    partner of $x$. This relation is symmetric: $x$ and $p$ are entries
+    of one tuple of $v$, at different positions. So $(\Sigma_Q, i, H_v)$
+    is an instance for $\mathcal K_\A$, for every
+    $i \in \{1, \dots, m\}$.
+  \end{enumerate}
+\end{conv}
+
+\begin{lem}\label{lem:centre-realise}
+  Let $Q$ be an $S$-orbit of length $m \geq 2$, let $\tuple{a} \in Q$,
+  and let $v \in \BLin_\F(Q)$ be a vector in which every atom has
+  exactly one position. Let $i \in \{1, \dots, m\}$, and let $w$ be a
+  point in the $S$-orbit of $a_i$ that is not an atom of $v$. For an
+  atom $x$ of $v$, let $h_w(x)$ be the type of $(x, w)$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The assignment $h_w$ of the instance $(\Sigma_Q, i, H_v)$ is
+    locally consistent.
+  \item Let $y$ be an atom of $v$, and let $P$ be the set of partners
+    of $y$. Let $h'$ be a locally consistent assignment that differs
+    from $h_w$ only at $y$. Let $\tau_0$ be a twin type of
+    $\mathcal K_\A$ such that the structure on three elements
+    $y, y', w$ in which $(y, w)$ has the type $h_w(y)$, $(y', w)$ has
+    the type $h'(y)$ and $(y, y')$ has the type $\tau_0$ is in
+    $\mathcal K_\A$. Then there is a point $y' \in \A$ that is not in
+    $S$, not an atom of $v$ and different from $w$, such that $(y', b)$
+    has the type of $(y, b)$ for every $b \in S \cup P$, the pair
+    $(y', w)$ has the type $h'(y)$, and $(y, y')$ has the type
+    $\tau_0$.
+  \item Suppose that $h_w(x) = t(x)$ for every atom $x$ with
+    $\mathrm{pos}(x) \neq i$. Let $z$ be an atom of $v$ at position
+    $i$. Then $(w, b)$ has the type of $(z, b)$ for every $b$ in $S$ or
+    in the set of partners of $z$.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  The proof checks substructures with at most three elements.
+
+  (1) Let $x$ be an atom at position $j$. It is the $j$-th entry of
+  some tuple of $Q$, and $Q$ is an $S$-orbit. So $(x, s)$ has the type
+  $\tau_{js}$ for $s \in S$. Since $w$ is in the $S$-orbit of $a_i$,
+  the pair $(s, w)$ has the type $\tau_{si}$. A partner $p$ of $x$ lies
+  with $x$ in a tuple of $Q$, so $(x, p)$ has the type
+  $\tau_{j \mathrm{pos}(p)}$. Hence the structures in~(a) and~(b) of
+  \cref{defn:centre-instance}~(3) are isomorphic to
+  $\A|_{\{x, s, w\}}$ and $\A|_{\{x, p, w\}}$.
+
+  (2) Let $B = S \cup P \cup \{y, w\}$, and let $\ast$ be a new
+  element. Let $\mathbb Y$ be the finite structure of the type of $\A$
+  on $B \cup \{\ast\}$ that induces $\A|_B$ on $B$ and in which $\ast$
+  has the $1$-type of $y$, the pair $(\ast, b)$ has the type of
+  $(y, b)$ for $b \in S \cup P$, the pair $(\ast, w)$ has the type
+  $h'(y)$, and $(y, \ast)$ has the type $\tau_0$. This defines
+  $\mathbb Y$, since $\A$ is binary. Let $Z \subseteq B \cup \{\ast\}$
+  have at most three elements and contain $\ast$. We show that
+  $\mathbb Y|_Z$ embeds into $\A$.
+  \begin{itemize}
+  \item If $Z \subseteq S \cup P \cup \{\ast\}$, then $\mathbb Y|_Z$
+    is isomorphic to $\A|_{Z'}$, where $Z'$ is $Z$ with $y$ in place of
+    $\ast$.
+  \item The pairs $\{\ast, w\}$ and $\{\ast, y\}$ have types of
+    $\mathcal K_\A$.
+  \item For $s \in S$, the structure on $\{\ast, s, w\}$ is the
+    structure in~(a) for $h'$ and $y$.
+  \item For $p \in P$, the structure on $\{\ast, p, w\}$ is the
+    structure in~(b) for $h'$ and the edge $\{y, p\}$, since
+    $h'(p) = h_w(p)$ is the type of $(p, w)$.
+  \item For $b \in S \cup P$, in the structure on $\{\ast, y, b\}$ the
+    element $b$ has the same type to $y$ and to $\ast$, and $(y, \ast)$
+    has the twin type $\tau_0$.
+  \item The structure on $\{\ast, y, w\}$ is in $\mathcal K_\A$ by the
+    hypothesis.
+  \end{itemize}
+  Since $\A$ is determined by triples, $\mathbb Y$ embeds into $\A$. By
+  \cref{lem:extension}~(2), some embedding of $\mathbb Y$ into $\A$
+  fixes every element of $B$ and maps $\ast$ to a point $y'$ that is
+  not in $S$, not an atom of $v$ and different from $w$.
+
+  (3) For $b \in S$, the pairs $(w, b)$ and $(z, b)$ have the type
+  $\tau_{ib}$, since $w$ and $z$ lie in the $S$-orbit of $a_i$. Let $p$
+  be a partner of $z$, at a position $j \neq i$. Then $(p, w)$ has the
+  type $t(p) = \tau_{ji}$, and $(p, z)$ has the type $\tau_{ji}$, since
+  $p$ and $z$ lie in a tuple of $Q$.
+\end{proof}
+
+\begin{lem}\label{lem:twin-type-pair}
+  Let $X \subseteq \A$ be a finite set, let $z \in \A \setminus X$,
+  and let $z'$ be in the orbit of $z$ over $X$ (cf.\
+  \cref{defn:primitive-stabilisers}). Suppose that the type of
+  $(z, z')$ is a twin type of $\mathcal K_\A$. Then $(z, z')$ is a twin
+  pair over $X$.
+\end{lem}
+
+\begin{proof}
+  We use \cref{defn:twin-pair}. Let $D \supseteq X \cup \{z\}$ be a
+  finite set, and let $\ast$ be a new element. Let $\mathbb Y$ be the
+  structure on $D \cup \{\ast\}$ that induces $\A|_D$ on $D$ and in
+  which $\ast$ has the $1$-type of $z$, the pair $(\ast, c)$ has the
+  type of $(z, c)$ for $c \in D \setminus \{z\}$, and $(z, \ast)$ has
+  the type of $(z, z')$. Every substructure of $\mathbb Y$ with at most
+  three elements embeds into $\A$. Without $\ast$, it is a substructure
+  of $\A$. With $\ast$ and without $z$, it is isomorphic to a
+  substructure of $\A$, by the map that sends $\ast$ to $z$. The
+  structure on $\{z, \ast\}$ has the type of $(z, z')$. In the
+  structure on $\{c, z, \ast\}$, the element $c$ has the same type to
+  $z$ and to $\ast$, and $(z, \ast)$ has a twin type. Since $\A$ is
+  determined by triples, $\mathbb Y$ embeds into $\A$. By
+  \cref{lem:extension}~(1), some embedding fixes every element of $D$.
+  Let $z''$ be the image of $\ast$. The map that fixes
+  $D \setminus \{z\}$ and sends $z$ to $z''$ preserves the types of
+  pairs and the $1$-type of $z$. By \cref{lem:binary}, it extends to a
+  $\pi \in \Aut(\A)$. Then $\pi$ fixes every element of
+  $D \setminus \{z\}$, and $\pi(z) = z'' \neq z$. The map that fixes
+  $X \cup \{z\}$ and sends $z'$ to $z''$ also preserves the types of
+  pairs: $(z'', b)$ has the type of $(z, b)$ and of $(z', b)$ for
+  $b \in X$, and $(z, z'')$ has the type of $(z, z')$. By
+  \cref{lem:binary}, it extends to an element of $\Aut(\A/X)$. So
+  $(z, \pi(z))$ lies in the orbit of $(z, z')$ under $\Aut(\A/X)$.
+  Since $D$ is arbitrary, $(z, z')$ is a twin pair over $X$.
+\end{proof}
+
+\begin{lem}\label{lem:twin-chains}
+  Let $X \subseteq \A$ be a finite set, let $a \in \A \setminus X$, and
+  let $R$ be the orbit of $a$ over $X$. Suppose that any two elements
+  $x, y \in R$ are joined by a chain $x = x_0, x_1, \dots, x_n = y$ in
+  $R$ such that $(x_{l-1}, x_l)$ or $(x_l, x_{l-1})$ is a twin pair over
+  $X$, for every $l \in \{1, \dots, n\}$. We identify a tuple $(b)$
+  with the point $b$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item With $S = X$, we have $\BLin_\F(R) = \Cog_\F(R)$.
+  \item The group $\Aut(\A/X)$ is primitive on $R$.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  (1) For a twin pair $(b, b')$ over $X$, the pair lies in a duo orbit,
+  and its cog is $b - b'$, as in the proof of \cref{lem:degree-one}. So
+  $x - y$ is a sum of cogs and negatives of cogs, for all $x, y \in R$.
+  By \cref{eg:balanced}~(1), $\BLin_\F(R)$ is the set of the vectors
+  whose coefficients sum to $0$. These vectors are linear combinations
+  of differences $x - y$.
+
+  (2) Let $\sim$ be an $X$-invariant equivalence relation on $R$ that
+  is not equality. Take $a' \sim b'$ with $a' \neq b'$. Let $(z, z')$
+  be a twin pair over $X$ with $z \in R$, and take $g \in \Aut(\A/X)$
+  with $g(z) = a'$. Then $(a', g(z'))$ is a twin pair over $X$. By
+  \cref{defn:twin-pair} for the set $D = X \cup \{a', b'\}$, there is a
+  $\pi \in \Aut(\A)$ that fixes every element of $X \cup \{b'\}$, with
+  $\pi(a') \neq a'$, such that $(a', \pi(a'))$ lies in the orbit of
+  $(a', g(z'))$ under $\Aut(\A/X)$. Then
+  $\pi(a') \sim \pi(b') = b' \sim a'$, since $\sim$ is $X$-invariant.
+  Some element of $\Aut(\A/X)$ maps $(a', \pi(a'))$ to $(z, z')$. So
+  $z \sim z'$. Hence every twin pair over $X$ with first entry in $R$ is
+  related by $\sim$. By the chains, $\sim$ is $R \times R$.
+\end{proof}
+
+\begin{thm}\label{thm:centre}
+  Let $\A$ be as in \cref{conv:centre}. Suppose that the following two
+  conditions hold.
+  \begin{itemize}
+  \item[(TC)] For every finite set $X \subseteq \A$ and every
+    $a \in \A \setminus X$, the orbit of $a$ over $X$ satisfies the
+    hypothesis of \cref{lem:twin-chains}.
+  \item[(R)] For every finite set $S \subseteq \A$, every $m \geq 2$
+    and every $S$-orbit $Q$ of length $m$, the class $\mathcal K_\A$ is
+    twin-centre-reconfigurable at some $i$ for $\Sigma_Q$.
+  \end{itemize}
+  Then $\BLin_\F(Q) = \Cog_\F(Q)$ for every finite set $S \subseteq \A$,
+  every $m \geq 1$ and every $S$-orbit $Q$ of length $m$. So, for every
+  $d$, every equivariant subspace $W \subseteq \Lin_\F \binom{\A}{d}$
+  satisfies $W = \widehat W$. Moreover, $\A$ has least supports.
+\end{thm}
+
+\begin{proof}
+  The proof is an induction on $m$, for all finite sets $S$ at the same
+  time. For $m = 1$, the claim is \cref{lem:twin-chains}~(1) with
+  $X = S$. Let $m \geq 2$, and suppose that
+  $\BLin_\F(Q') = \Cog_\F(Q')$ for every finite set $S'$ and every
+  $S'$-orbit $Q'$ of length $m - 1$. By \cref{lem:twin-extension}~(3),
+  $\A$ has twin extensions. Let $v \in \BLin_\F(Q)$. By
+  \cref{lem:unique-positions}, we may assume that every atom of $v$ has
+  exactly one position. Let $i$ be as in~(R), and let
+  $\tuple{a} \in Q$. Since $\A$ has no algebraicity, the $S$-orbit of
+  $a_i$ is infinite. Choose a point $w$ in it that is not an atom of
+  $v$. By \cref{lem:centre-realise}~(1), $h_w$ is locally consistent.
+  Take a path to the target $h_w = h_0, h_1, \dots, h_N$ for the
+  instance $(\Sigma_Q, i, H_v)$.
+
+  We realise the steps by slice replacements. Let $v_0 = v$. Suppose
+  that $v_{k-1} \in \BLin_\F(Q)$ satisfies $v - v_{k-1} \in \Cog_\F(Q)$,
+  that every atom of $v_{k-1}$ has exactly one position, that $w$ is
+  not an atom of $v_{k-1}$, and that a bijection between the atoms of
+  $v$ and of $v_{k-1}$ preserves $\mathrm{pos}$ and the edges of the
+  graphs of partners and carries $h_{k-1}$ to $h_w$. Let the step $k$
+  change the value of the atom $y$ of $v_{k-1}$, with the twin type
+  $\tau_0$ of the twin step. Let $P$ be the set of partners of $y$ in
+  $v_{k-1}$. Take $y'$ as in \cref{lem:centre-realise}~(2), applied to
+  $v_{k-1}$. The point $y'$ lies in the $S$-orbit of $y$, by
+  \cref{lem:binary}. By \cref{lem:twin-type-pair}, $(y, y')$ is a twin
+  pair over $S$. The point $y'$ is not in $S \cup P \cup \{y\}$, and
+  $(y', b)$ has the type of $(y, b)$ for every $b \in S \cup P$. So the
+  hypotheses of \cref{lem:slice-replacement} hold. Let
+  $v_k = v_{k-1} - I_y(\omega) + I_{y'}(\omega)$, where $\omega$ is the
+  slice of $v_{k-1}$ at $(\mathrm{pos}(y), y)$. Then
+  $v_k \in \BLin_\F(Q)$ and $v_{k-1} - v_k \in \Cog_\F(Q)$. The tuples
+  of $v_k$ are the tuples of $v_{k-1}$ with $y'$ in place of $y$, since
+  $y$ has only one position and $y'$ is not an atom of $v_{k-1}$. So
+  $v_k$ satisfies the assumptions above for $k$, with $y'$ in place of
+  $y$.
+
+  At the end, $h_w(x) = t(x)$ for every atom $x$ of $v_N$ with
+  $\mathrm{pos}(x) \neq i$. By \cref{lem:centre-realise}~(3), the point
+  $z^* = w$ satisfies~(i) of \cref{lem:merging} for $v_N$. Let $z$ be
+  an atom of $v_N$ at position $i$. The type of $(z, w)$ is a twin type,
+  by the twin end, and $w$ lies in the $S$-orbit of $z$. By
+  \cref{lem:twin-type-pair}, $(z, w)$ is a twin pair over $S$. So~(ii)
+  of \cref{lem:merging} holds. The point $w$ is not in $S$ and not an
+  atom of $v_N$. By \cref{lem:merging}, $v_N \in \Cog_\F(Q)$. Hence
+  $v \in \Cog_\F(Q)$.
+
+  The second claim follows from \cref{prop:reconstruction}. By~(TC)
+  and \cref{lem:twin-chains}~(2), the group $\Aut(\A/X)$ is primitive
+  on the orbit of every $a \in \A \setminus X$ over $X$, for every
+  finite set $X$. By \cref{lem:least-supports-primitive}, $\A$ has least
+  supports up to every length.
+\end{proof}
+
+\begin{lem}\label{lem:centre-chains}
+  Let $\mathcal K = \mathcal C_1 \wedge \dots \wedge \mathcal C_r$,
+  where every $\mathcal C_l$ is one of the classes of
+  \cref{defn:component-classes}, for disjoint sets of symbols. Let $\A$
+  be a homogeneous structure whose finite substructures are, up to
+  isomorphism, the members of $\mathcal K$, and suppose that $\A$ has
+  no algebraicity. Then $\A$ satisfies~(TC) of \cref{thm:centre}.
+\end{lem}
+
+\begin{proof}
+  By \cref{lem:component-classes}~(1), $\mathcal K$ is a binary class.
+  So $\A$ is binary and determined by triples. Call $\mathcal C_l$ a
+  \emph{metric component} if it is $\mathsf M_\delta$ or
+  $\mathsf M_3^{\mathrm c}$, and write $d_l$ for its distance. Let $X$
+  be finite, and let $x \neq y$ lie in one orbit over $X$. Since there
+  are no relations of arity $1$, two points $u, u' \notin X$ lie in
+  one orbit over $X$ if and only if $(u, b)$ and $(u', b)$ have the
+  same type for every $b \in X$, by \cref{lem:binary}.
+
+  \emph{A tool.} Let $u \neq y$ be a point in the orbit of $x$ over
+  $X$, let $Z = X \cup \{u, y\}$, and let $\mathcal C_{l_0}$ be a metric
+  component. For $b \in Z$, let $\varrho(b)$ be a distance, such that
+  $\varrho(b) = d_{l_0}(u, b)$ for $b \in X$, the distance
+  $\varrho(u)$ is a twin type of $\mathcal C_{l_0}$, and the reduct of
+  $\A|_Z$ for $\mathcal C_{l_0}$, extended by a new element $\ast$ with
+  the distances $\varrho(b)$ to $b \in Z$, is in $\mathcal C_{l_0}$.
+  We claim: there is a point $z \notin Z$ in the orbit of $x$ over $X$
+  such that $d_{l_0}(z, b) = \varrho(b)$ for $b \in Z$, such that
+  $(z, y)$ has the type of $(u, y)$ in every component other than
+  $\mathcal C_{l_0}$, and such that $(u, z)$ is a twin pair over $X$.
+  Indeed, let $\mathbb Y$ be the structure on $Z \cup \{\ast\}$ that
+  induces $\A|_Z$, whose reduct for $\mathcal C_{l_0}$ is as above,
+  and whose reduct for every other component $\mathcal C_l$ is as
+  follows: $(\ast, b)$ has the type of $(u, b)$ for
+  $b \in Z \setminus \{u\}$, and $(u, \ast)$ has a twin type of
+  $\mathcal C_l$ (cf.\ \cref{lem:component-classes}~(2)). As in the
+  proof of \cref{lem:twin-type-pair}, every substructure of this reduct
+  with at most three elements is in $\mathcal C_l$. So $\mathbb Y$ is in
+  $\mathcal K$. By \cref{lem:extension}~(2), some embedding of
+  $\mathbb Y$ fixes every element of $Z$ and maps $\ast$ to a point
+  $z \notin Z$. The point $z$ lies in the orbit of $u$ over $X$, and
+  the type of $(u, z)$ is a twin type of $\mathcal K$, by
+  \cref{lem:component-classes}~(3). By \cref{lem:twin-type-pair},
+  $(u, z)$ is a twin pair over $X$.
+
+  \emph{The chain.} We start with $u = x$. We treat the metric
+  components one after the other. Each step replaces $u$ by the point
+  $z$ of the tool. It adds a twin pair to the chain and does not
+  change the type of $(u, y)$ in the components other than
+  $\mathcal C_{l_0}$. Every point $u$ of the chain lies in the orbit of
+  $x$ over $X$. So $d_{l_0}(u, b) = d_{l_0}(y, b)$ for $b \in X$. Let
+  $D = d_{l_0}(u, y)$ and $c(b) = d_{l_0}(u, b)$ for $b \in X$. In each
+  case below, the triples of distances with $\ast$ and two points of
+  $X$ are triples of $\A|_{X \cup \{u\}}$, except in the second case,
+  where we list them.
+  \begin{itemize}
+  \item $\mathcal C_{l_0} = \mathsf M_\delta$ and $D \geq 3$: let
+    $\varrho(b) = c(b)$ for $b \in X$, $\varrho(u) = 2$ and
+    $\varrho(y) = D - 2$. The new triples are $(2, c(b), c(b))$,
+    $(D - 2, c(b), c(b))$ and $(2, D - 2, D)$. They satisfy the triangle
+    inequality, since $D \le 2 c(b)$ by the triangle on $u, b, y$. The
+    new value of $D$ is $D - 2$. Repeat until $D \le 2$.
+  \item $\mathcal C_{l_0} = \mathsf M_3^{\mathrm c}$ and $D = 3$: the
+    triple $(3, c(b), c(b))$ is allowed, so $c(b) = 2$ for every
+    $b \in X$. Let $\varrho(b) = 2$ for $b \in X$, $\varrho(u) = 1$ and
+    $\varrho(y) = 2$. The new triples $(2, 2, d_{l_0}(b, b'))$,
+    $(2, 1, 2)$, $(2, 2, 2)$ and $(1, 2, 3)$ are allowed. The new value
+    of $D$ is $2$.
+  \item $\mathcal C_{l_0} = \mathsf M_3^{\mathrm c}$ and $D = 2$: let
+    $\varrho(b) = c(b)$ for $b \in X$ and $\varrho(u) = \varrho(y) = 1$.
+    The new triples $(1, c(b), c(b))$ and $(1, 1, 2)$ are allowed. The
+    new value of $D$ is $1$.
+  \end{itemize}
+  After these steps, $d_{l_0}(u, y)$ is a twin type of
+  $\mathcal C_{l_0}$, and the later steps do not change it. At the end,
+  the type of $(u, y)$ is a twin type in every metric component, and in
+  every other component by \cref{lem:component-classes}~(2). By
+  \cref{lem:component-classes}~(3), it is a twin type of $\mathcal K$.
+  By \cref{lem:twin-type-pair}, $(u, y)$ is a twin pair over $X$. This
+  completes the chain.
+\end{proof}
+
+\begin{thm}\label{thm:centre-structures}
+  Let $\mathcal K = \mathcal C_1 \wedge \dots \wedge \mathcal C_r$,
+  where every $\mathcal C_l$ is one of the classes of
+  \cref{defn:component-classes}, for disjoint sets of symbols, and
+  $\mathcal C_1$ is $\mathsf L$ or $\mathsf E$. Then there is a
+  homogeneous structure $\A$ whose finite substructures are, up to
+  isomorphism, the members of $\mathcal K$. Let $<$ be the linear order
+  of $\mathcal C_1$. Then $\A$ has no algebraicity and least supports.
+  For every field $\F$ and every $d$, every equivariant subspace
+  $W \subseteq \Lin_\F \binom{\A}{d}$ satisfies $W = \widehat W$.
+\end{thm}
+
+\begin{proof}
+  By \cref{lem:component-classes}~(1) and \cref{thm:fraisse-existence},
+  the structure $\A$ exists. It is binary and determined by triples,
+  since $\mathcal K$ is a binary class. The property~(SA$'$) gives the
+  property~(SA) of \cref{lem:amalgamation-class}. So $\A$ has no
+  algebraicity. By \cref{lem:centre-chains}, $\A$ satisfies~(TC). Every
+  class of \cref{defn:component-classes} has one $1$-type, and it has a
+  twin type by \cref{lem:component-classes}~(2). By
+  \cref{prop:centre-components} and \cref{lem:centre-superposition},
+  applied $r - 1$ times, $\mathcal K$ is twin-centre-reconfigurable. So
+  $\A$ satisfies~(R). \Cref{thm:centre} gives the claims.
+\end{proof}
+
+\begin{eg}\label{eg:centre-structures}
+  \Cref{thm:centre-structures} applies to the following structures.
+  \begin{enumerate}[label=(\arabic*)]
+  \item $\mathsf L \wedge \mathsf L$: the universal homogeneous
+    permutation (entry~\ref{row:permutation} of \cref{tab:list}; cf.\
+    \cref{thm:permutation}).
+  \item $\mathsf E$: the generic partial order with a linear extension
+    (entry~\ref{row:poset-extension}; cf.\ \cref{thm:poset}).
+  \item $\mathsf L \wedge \mathsf G$: the random ordered graph
+    (entry~\ref{row:ordered-graph}; cf.\ \cref{rmk:conj-known}).
+  \item $\mathsf L \wedge \mathsf M_\delta$, for every $\delta \geq 2$:
+    the generic ordered metric space with the distances
+    $1, \dots, \delta$. For $\delta = 4$, this is $\Uord$ (cf.\
+    \cref{thm:metric}).
+  \item $\mathsf L \wedge \mathsf M_3^{\mathrm c}$: the generic ordered
+    metric space with the distances $1, 2, 3$ and without the triangles
+    $(2, 3, 3)$ and $(3, 3, 3)$.
+  \item $\mathsf L \wedge \mathsf P$: the generic partial order with an
+    independent generic linear order.
+  \item $\mathsf E \wedge \mathsf L$, $\mathsf E \wedge \mathsf G$,
+    $\mathsf E \wedge \mathsf E$, $\mathsf L \wedge \mathsf G \wedge
+    \mathsf L$ and $\mathsf L \wedge \mathsf L \wedge \mathsf L$: the
+    structures PL, PG, 2P, GL and L3 of the file
+    \texttt{proof/\allowbreak 05-\allowbreak refutation-\allowbreak ramsey.md} of the
+    repository of this note.
+  \end{enumerate}
+  The structures in~(4) for $\delta \ne 4$, (5), (6) and~(7) are not
+  covered by the earlier sections or by \cite{YBK26} and \cite{Pon26}.
+\end{eg}
+
+\begin{rmk}\label{rmk:centre-remarks}
+  \begin{enumerate}[label=(\arabic*)]
+  \item The proofs of this section do not use the Ramsey property. The
+    structure of \cref{eg:centre-structures}~(6) is not a Ramsey
+    structure (file \texttt{proof/\allowbreak 02-\allowbreak gaps.md}, Remark~4.7,
+    checked in \texttt{proof/\allowbreak 06-\allowbreak check-\allowbreak unchecked.md}). So
+    \cref{thm:centre-structures} confirms the conclusion of
+    \cref{conj:local-coefficients} for a structure to which
+    \cref{conj:ramsey} does not apply.
+  \item The file \texttt{proof/\allowbreak 06-\allowbreak least-\allowbreak supports.md},
+    Theorem~3.1, gives another form of slice replacement. Suppose that
+    $\A$ is binary and has no algebraicity, and that $\Aut(\A/(S \cup
+    P))$ is primitive on the orbit of $y$ over $S \cup P$. Then the
+    conclusion of \cref{lem:slice-replacement} holds for every point
+    $y'$ such that $(y', b)$ has the type of $(y, b)$ for every
+    $b \in S \cup P$. The point $y'$ need not form a twin pair with $y$.
+    With this form, the twin steps and the twin end in
+    \cref{defn:centre-instance}~(5) are not needed.
+  \item The method needs that $\A$ is determined by triples. The second
+    counterexample in the file of \cref{rmk:conj-false} is binary, has
+    no algebraicity and has least supports, but it is not determined
+    by triples. For it, no sequence of moves leads to a vector that one
+    point can merge (file \texttt{proof/\allowbreak 07-\allowbreak G1-\allowbreak binary.md},
+    Section~5).
+  \item The same file proves the property of
+    \cref{defn:centre-instance}~(5) for more classes: the triangle-free
+    graphs, the metric
+    spaces of $\mathsf M_\delta$ without the triangle $(1, 1, 1)$, and
+    the classes with neutral colours of Remark~3.11 of the file
+    \texttt{proof/\allowbreak 03-\allowbreak example-\allowbreak G1.md}.
+  \item We do not know whether every binary class with~(SA$'$) is
+    twin-centre-reconfigurable.
   \end{enumerate}
 \end{rmk}
 
