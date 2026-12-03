@@ -993,6 +993,161 @@
   So $C'$ has a least support.
 \end{proof}
 
+\begin{defn}\label{defn:primitive-stabilisers}
+  Let $\A$ be a relational structure, and let $S \subseteq \A$ be a
+  finite set.
+  \begin{enumerate}[label=(\arabic*)]
+  \item We denote by $\Aut(\A/S)$ the set of all $\pi \in \Aut(\A)$
+    such that $\pi(b) = b$ for every $b \in S$.
+  \item Let $a \in \A \setminus S$. The \emph{orbit of $a$ over $S$}
+    is the set $\{\pi(a) \mid \pi \in \Aut(\A/S)\}$.
+  \item Let $R$ be the orbit of an element over $S$. An equivalence
+    relation $\sim$ on $R$ is \emph{$S$-invariant} if
+    $\pi(x) \sim \pi(y)$ for every $\pi \in \Aut(\A/S)$ and all
+    $x, y \in R$ with $x \sim y$. The group $\Aut(\A/S)$ is
+    \emph{primitive on $R$} if every $S$-invariant equivalence relation
+    on $R$ is equality or $R \times R$.
+  \item Let $\tuple{a} = (a_1, \dots, a_k)$ be a tuple, and let
+    $j \in \{1, \dots, k\}$. We write
+    $\tuple{a}^{-j} = (a_1, \dots, a_{j-1}, a_{j+1}, \dots, a_k)$.
+    For a tuple $\tuple{c} = (c_1, \dots, c_{k-1})$ and an element
+    $y \in \A$, we write
+    $\tuple{c}^{+j}(y) = (c_1, \dots, c_{j-1}, y, c_j, \dots,
+    c_{k-1})$. For every $\pi \in \Aut(\A)$, we have
+    $\pi(\tuple{a})^{-j} = \pi(\tuple{a}^{-j})$ and
+    $\pi(\tuple{c}^{+j}(y)) = \pi(\tuple{c})^{+j}(\pi(y))$.
+  \end{enumerate}
+\end{defn}
+
+\begin{lem}\label{lem:fibres}
+  Let $\tuple{a} = (a_1, \dots, a_k) \in \A^k$, let $O$ be the orbit
+  of $\tuple{a}$, let $j \in \{1, \dots, k\}$, let
+  $\tuple{c} = \tuple{a}^{-j}$, and let $X$ be the set of the entries
+  of $\tuple{c}$. Suppose that $a_j \notin X$. Then, for every
+  $y \in \A$, the tuple $\tuple{c}^{+j}(y)$ is in $O$ if and only if
+  $y$ is in the orbit of $a_j$ over $X$.
+\end{lem}
+
+\begin{proof}
+  Let $y \in \A$ with $\tuple{c}^{+j}(y) \in O$. Then some
+  $\pi \in \Aut(\A)$ satisfies $\pi(\tuple{a}) = \tuple{c}^{+j}(y)$.
+  So $\pi$ maps the entry at each position of $\tuple{a}$ to the entry
+  at the same position of $\tuple{c}^{+j}(y)$. Hence
+  $\pi \in \Aut(\A/X)$ and $\pi(a_j) = y$. Conversely, let
+  $\pi \in \Aut(\A/X)$. Then
+  $\pi(\tuple{a}) = \tuple{c}^{+j}(\pi(a_j))$, and this tuple is in
+  $O$.
+\end{proof}
+
+\begin{lem}\label{lem:least-supports-primitive}
+  Suppose that one of the relations of $\A$ is a linear order $<$, and
+  that $\A$ has no algebraicity. Let $d \in \{1, 2, \dots\}$. The
+  following are equivalent:
+  \begin{enumerate}[label=(\alph*)]
+  \item $\A$ has least supports up to length $d$;
+  \item for every set $S \subseteq \A$ with at most $d - 1$ elements
+    and every $a \in \A \setminus S$, the group $\Aut(\A/S)$ is
+    primitive on the orbit of $a$ over $S$.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  By \cref{lem:least-supports-coordinates}, (a) holds if and only if
+  $\A$ has only coordinate equivalences up to length $d$. We use (a) in
+  this form.
+
+  \emph{From (a) to (b).} The proof turns an $S$-invariant equivalence
+  relation into an invariant equivalence relation on an orbit of
+  tuples. Let $S$ have $k - 1 \le d - 1$ elements, let
+  $a \in \A \setminus S$, let $R$ be the orbit of $a$ over $S$, and
+  let $\sim$ be an $S$-invariant equivalence relation on $R$. Let
+  $\tuple{a}$ be the tuple of the elements of $S \cup \{a\}$ in
+  increasing order, let $O$ be the orbit of $\tuple{a}$, and let $j$ be
+  the position of $a$ in $\tuple{a}$. Let
+  $\tuple{c}_0 = \tuple{a}^{-j}$, and let
+  $O' = \{\tuple{b}^{-j} \mid \tuple{b} \in O\}$. For
+  $\tuple{c} \in O'$, let
+  $R(\tuple{c}) = \{y \in \A \mid \tuple{c}^{+j}(y) \in O\}$. By
+  \cref{lem:fibres}, $R(\tuple{c}_0) = R$.
+  \begin{enumerate}[label=(\roman*)]
+  \item Let $\tuple{c} \in O'$, and let $\pi \in \Aut(\A)$ with
+    $\pi(\tuple{c}_0) = \tuple{c}$. Since $\pi$ maps $O$ onto $O$, we
+    have $\pi(R) = R(\tuple{c})$. For $y, y' \in R(\tuple{c})$, let
+    $y \sim_{\tuple{c}} y'$ if $\pi^{-1}(y) \sim \pi^{-1}(y')$. This
+    does not depend on $\pi$: if $\pi'(\tuple{c}_0) = \tuple{c}$, then
+    $\pi^{-1} \pi' \in \Aut(\A/S)$, and $\sim$ is $S$-invariant. So
+    $\sim_{\tuple{c}}$ is an equivalence relation on $R(\tuple{c})$,
+    and $\sim_{\tuple{c}_0}$ is $\sim$. For every
+    $\sigma \in \Aut(\A)$, $y \sim_{\tuple{c}} y'$ implies
+    $\sigma(y) \sim_{\sigma(\tuple{c})} \sigma(y')$.
+  \item For $\tuple{b}, \tuple{e} \in O$, let
+    $\tuple{b} \mathrel{E} \tuple{e}$ if
+    $\tuple{b}^{-j} = \tuple{e}^{-j}$ and
+    $b_j \sim_{\tuple{b}^{-j}} e_j$. By~(i), $E$ is an invariant
+    equivalence relation on $O$.
+  \item By~(a), $E$ is ``$J$-equal'' for some set $J$, since $O$ is
+    the orbit of a tuple of length $k \le d$ with increasing entries.
+    Suppose that $\sim$ is not equality. Then some $E$-related tuples
+    differ at position $j$. So $j \notin J$. Then any two tuples of
+    $O$ that agree outside position $j$ are $J$-equal, so they are
+    $E$-related. Hence $\sim_{\tuple{c}_0}$, which is $\sim$, is
+    $R \times R$.
+  \end{enumerate}
+  So $\sim$ is equality or $R \times R$. This direction does not use
+  no algebraicity.
+
+  \emph{From (b) to (a).} By induction on $m \in \{0, \dots, d\}$, we
+  show the following: every invariant equivalence relation $E$ on the
+  orbit $O$ of a tuple $(a_1, \dots, a_m)$ with $a_1 < \dots < a_m$ is
+  ``$J$-equal'' for some set $J$. For $m = 0$, the orbit $O$ has one
+  element. Let $m \geq 1$. If $E$ is equality, then it is
+  ``$\{1, \dots, m\}$-equal''. Otherwise, take
+  $\tuple{a}, \tuple{b} \in O$ with $\tuple{a} \neq \tuple{b}$ and
+  $\tuple{a} \mathrel{E} \tuple{b}$.
+  \begin{enumerate}[label=(\roman*)]
+  \item We find $E$-related tuples that differ at exactly one
+    position. The tuples $\tuple{a}$ and $\tuple{b}$ do not have the
+    same set of entries, since both have increasing entries and
+    $\tuple{a} \neq \tuple{b}$. By symmetry, let $a_j$ not be an entry
+    of $\tuple{b}$. Let $Y$ be the set of the entries of $\tuple{b}$
+    and of $\tuple{a}^{-j}$. Then $a_j \notin Y$. Since $\A$ has no
+    algebraicity, some $\pi \in \Aut(\A/Y)$ satisfies
+    $\pi(a_j) \neq a_j$. Then
+    $\pi(\tuple{a}) \mathrel{E} \pi(\tuple{b}) = \tuple{b}
+    \mathrel{E} \tuple{a}$, and $\pi(\tuple{a})$ differs from
+    $\tuple{a}$ exactly at position $j$.
+  \item We show that position $j$ is free. Let
+    $O' = \{\tuple{e}^{-j} \mid \tuple{e} \in O\}$. It is the orbit of
+    $\tuple{a}^{-j}$. For $\tuple{c} \in O'$, let
+    $R(\tuple{c}) = \{y \in \A \mid \tuple{c}^{+j}(y) \in O\}$, and
+    let $X(\tuple{c})$ be the set of the entries of $\tuple{c}$. By
+    \cref{lem:fibres}, $R(\tuple{c})$ is the orbit of an element over
+    $X(\tuple{c})$, and $X(\tuple{c})$ has $m - 1 \le d - 1$
+    elements. For $y, y' \in R(\tuple{c})$, let
+    $y \approx_{\tuple{c}} y'$ if
+    $\tuple{c}^{+j}(y) \mathrel{E} \tuple{c}^{+j}(y')$. This is an
+    $X(\tuple{c})$-invariant equivalence relation on $R(\tuple{c})$.
+    By~(i), it is not equality for $\tuple{c} = \tuple{a}^{-j}$. Every
+    $\tuple{c} \in O'$ is $\sigma(\tuple{a}^{-j})$ for some
+    $\sigma \in \Aut(\A)$, and $\sigma$ maps the relation
+    $\approx_{\tuple{a}^{-j}}$ to $\approx_{\tuple{c}}$. So
+    $\approx_{\tuple{c}}$ is not equality for any $\tuple{c} \in O'$.
+    By~(b), it is $R(\tuple{c}) \times R(\tuple{c})$. So any two
+    tuples of $O$ that agree outside position $j$ are $E$-related.
+  \item For $\tuple{c}, \tuple{e} \in O'$, let
+    $\tuple{c} \mathrel{E'} \tuple{e}$ if
+    $\tuple{c}^{+j}(y) \mathrel{E} \tuple{e}^{+j}(y')$ for some
+    $y \in R(\tuple{c})$ and some $y' \in R(\tuple{e})$. By~(ii), this
+    then holds for all such $y$ and $y'$. So $E'$ is an invariant
+    equivalence relation on $O'$. By the induction hypothesis, $E'$ is
+    ``$J'$-equal'' for some set $J' \subseteq \{1, \dots, m - 1\}$.
+    Let $J$ be the set of the positions of $\tuple{a}$ other than $j$
+    that correspond to the positions in $J'$. Then $E$ is
+    ``$J$-equal''.
+  \end{enumerate}
+  So $\A$ has only coordinate equivalences up to length $d$.
+\end{proof}
+
 \begin{eg}\label{eg:least-supports}
   We identify a tuple $(a) \in \A^1$ with the element $a \in \A$.
   \begin{enumerate}[label=(\arabic*)]
@@ -1644,8 +1799,9 @@
     satisfy the new hypothesis, by \cref{eg:ramsey-class}. The two
     other counterexamples in the file of \cref{rmk:conj-false} do not
     satisfy it either. The file \texttt{proof/02-gaps.md} of the
-    repository of this note contains a proof of this claim. Nobody has
-    checked this proof yet.
+    repository of this note contains a proof of this claim. The file
+    \texttt{proof/02-gaps-check-B.md} contains an independent check of
+    this proof.
   \item By \cref{rmk:experiment}, the seven structures in the first
     two parts of \cref{tab:experiment} satisfy the new hypothesis.
     They have no algebraicity, and they have least supports up to
@@ -1708,8 +1864,9 @@
   homogeneous, and one of its relations is a linear order~$<$. Let
   $S \subseteq \A$ be a finite set.
   \begin{enumerate}[label=(\arabic*)]
-  \item We denote by $\Aut(\A/S)$ the set of all $\pi \in \Aut(\A)$
-    such that $\pi(b) = b$ for every $b \in S$.
+  \item As in \cref{defn:primitive-stabilisers}, $\Aut(\A/S)$ is
+    the set of all $\pi \in \Aut(\A)$ such that $\pi(b) = b$ for
+    every $b \in S$.
   \item For a set $X \subseteq \A$ and $m \in \{0, 1, \dots\}$, we
     denote by $\binom{X}{m}$ the set of all tuples
     $(a_1, \dots, a_m) \in X^m$ with $a_1 < \dots < a_m$. For
@@ -2683,13 +2840,145 @@
   $d_0 = 1$, (b) is equivalent to~(c).
 \end{proof}
 
+\begin{thm}\label{thm:imprimitive}
+  Let $k \geq 1$, let $X \subseteq \A$ be a finite set with $k - 1$
+  elements, and let $a \in \A \setminus X$. Suppose that
+  $\Aut(\A/X)$ is not primitive on the orbit of $a$ over $X$ (cf.\
+  \cref{defn:primitive-stabilisers}). Then some equivariant subspace
+  $W \subseteq \Lin_\F \binom{\A}{k}$ satisfies $W \neq \widehat W$.
+\end{thm}
+
+\begin{proof}
+  The proof copies \cref{eg:counterexample} into the fibres of an orbit
+  of tuples. Let $R$ be the orbit of $a$ over $X$, and let $\sim$ be an
+  $X$-invariant equivalence relation on $R$ that is neither equality
+  nor $R \times R$. Define $\tuple{a}$, $O$, $j$, $\tuple{c}_0$, $O'$,
+  the sets $R(\tuple{c})$ and the relations $\sim_{\tuple{c}}$ as in
+  the proof of \cref{lem:least-supports-primitive}, from (a) to (b),
+  with $S = X$. So $O$ is the orbit of a tuple in $\binom{\A}{k}$, the
+  element $a$ is at position $j$ of $\tuple{a}$, and
+  $R(\tuple{c}_0) = R$.
+
+  \emph{Three tuples.} The group $\Aut(\A/X)$ maps $R$ onto $R$, and
+  it maps the class of $a$ onto every other class of $\sim$. Since
+  $\sim$ is not equality, the class of $a$ has an element $a' \neq a$.
+  Since $\sim$ is not $R \times R$, the class of $a$ is not $R$. So
+  some $a'' \in R$ satisfies $a'' \not\sim a$. Let
+  $\tuple{t} = \tuple{c}_0^{+j}(a)$, $\tuple{t}' =
+  \tuple{c}_0^{+j}(a')$ and $\tuple{t}'' = \tuple{c}_0^{+j}(a'')$.
+  These tuples are in $O$, by \cref{lem:fibres}.
+
+  \emph{Two subspaces.} Let $f = \tuple{t} - \tuple{t}'$, and let $W$
+  be the linear span of the vectors $\pi(f)$ with $\pi \in \Aut(\A)$.
+  It is an equivariant subspace. Let $U$ be the set of all
+  $v \in \Lin_\F \binom{\A}{k}$ such that $v(\tuple{b}) = 0$ for every
+  $\tuple{b} \notin O$ and
+  \[
+    \sum_{y \in C} v\bigl(\tuple{c}^{+j}(y)\bigr) = 0
+  \]
+  for every $\tuple{c} \in O'$ and every class $C$ of
+  $\sim_{\tuple{c}}$. These sums are finite. The set $U$ is a linear
+  subspace. It is equivariant: every $\sigma \in \Aut(\A)$ maps $O$
+  onto $O$, and it maps every class of $\sim_{\tuple{c}}$ onto a class
+  of $\sim_{\sigma(\tuple{c})}$. The vector $f$ is in $U$, since
+  $a \sim a'$. So $W \subseteq U$. Let $u = \tuple{t} - \tuple{t}''$.
+  The class of $a$ with respect to $\sim_{\tuple{c}_0}$ does not
+  contain $a''$. So the sum of $u$ over this class is $1$, and
+  $u \notin U$. Hence $u \notin W$.
+
+  \emph{The vector $u$ is in $\widehat W$.} Let
+  $m \in \{0, \dots, k\}$, let $Q$ be the orbit of a tuple in
+  $\binom{\A}{m}$, and let $\tuple{b} \in Q$. Let
+  $(O_1, \iota) \in I_k(Q)$. If $O_1 \neq O$, then
+  $u_{O_1, \iota}(\tuple{b}) = 0$. For $O_1 = O$, we have
+  \[
+    u_{O, \iota}(\tuple{b}) = [\tuple{t} \circ \iota = \tuple{b}] -
+    [\tuple{t}'' \circ \iota = \tuple{b}],
+  \]
+  where $[\,\cdot\,]$ is $1$ if the condition holds and $0$ otherwise.
+  We distinguish four cases.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Neither $a$ nor $a''$ is an entry of $\tuple{b}$. If
+    $\tuple{t} \circ \iota = \tuple{b}$, then $j$ is not in the image
+    of $\iota$. Then $\tuple{t}'' \circ \iota = \tuple{t} \circ \iota$,
+    since $\tuple{t}$ and $\tuple{t}''$ agree outside position $j$. The
+    same holds with $\tuple{t}$ and $\tuple{t}''$ exchanged. So
+    $u{\restriction_Q}(\tuple{b}) = 0$. This case contains $m = 0$.
+  \item Both $a$ and $a''$ are entries of $\tuple{b}$. No tuple
+    $\tuple{t} \circ \iota$ or $\tuple{t}'' \circ \iota$ contains both
+    elements. So $u{\restriction_Q}(\tuple{b}) = 0$.
+  \item The element $a$ is an entry of $\tuple{b}$, and $a''$ is not.
+    Then $\tuple{t}'' \circ \iota \neq \tuple{b}$ for every $\iota$.
+    So $u_{O, \iota}(\tuple{b}) = [\tuple{t} \circ \iota =
+    \tuple{b}]$ for every $\iota$. The element $a$ is not an entry of
+    $\tuple{t}'$. So $f_{O, \iota}(\tuple{b}) = [\tuple{t} \circ \iota
+    = \tuple{b}]$ as well, and $f_{O_1, \iota}(\tuple{b}) = 0$ for
+    $O_1 \neq O$. Hence $u{\restriction_Q}(\tuple{b}) =
+    f{\restriction_Q}(\tuple{b}) \in E_Q$.
+  \item The element $a''$ is an entry of $\tuple{b}$, and $a$ is not.
+    Some $\pi \in \Aut(\A/X)$ maps $a$ to $a''$. It fixes
+    $\tuple{c}_0$. So $\pi(f) = \tuple{t}'' -
+    \tuple{c}_0^{+j}(\pi(a'))$, and $\pi(a') \neq a''$. As in~(3),
+    $u{\restriction_Q}(\tuple{b}) = -\pi(f){\restriction_Q}(\tuple{b})$.
+    By \cref{lem:local-closure}~(2), $E_Q$ is a linear subspace. So
+    $u{\restriction_Q}(\tuple{b}) \in E_Q$.
+  \end{enumerate}
+  Hence $u \in \widehat W$, and $u \notin W$.
+\end{proof}
+
+\begin{cor}\label{cor:least-supports-necessary}
+  Suppose that $\A$ has no algebraicity, and let
+  $d_0 \in \{1, 2, \dots\}$. Suppose that, for every
+  $d \in \{0, \dots, d_0\}$, every equivariant subspace
+  $W \subseteq \Lin_\F \binom{\A}{d}$ satisfies $W = \widehat W$.
+  Then $\A$ has least supports up to length $d_0$. By
+  \cref{thm:criterion}, the same conclusion holds if
+  $\BLin_\F(Q) = \Cog_\F(Q)$ for every $m \in \{1, \dots, d_0\}$ and
+  every orbit $Q$ of a tuple in $\binom{\A}{m}$.
+\end{cor}
+
+\begin{proof}
+  Let $X \subseteq \A$ have at most $d_0 - 1$ elements, and let
+  $a \in \A \setminus X$. By \cref{thm:imprimitive} for
+  $k = |X| + 1 \le d_0$, the group $\Aut(\A/X)$ is primitive on the
+  orbit of $a$ over $X$. By \cref{lem:least-supports-primitive}, $\A$
+  has least supports up to length $d_0$.
+\end{proof}
+
+\begin{cor}\label{cor:least-failing-length}
+  Suppose that $\A$ has no algebraicity. Let $d \in \{1, 2, \dots\}$,
+  and suppose that $\A$ has least supports up to length $d - 1$, but
+  not up to length $d$. Then some equivariant subspace
+  $W \subseteq \Lin_\F \binom{\A}{d}$ satisfies $W \neq \widehat W$.
+\end{cor}
+
+\begin{proof}
+  By \cref{lem:least-supports-primitive} for $d$, there are a set
+  $X \subseteq \A$ with at most $d - 1$ elements and an
+  $a \in \A \setminus X$ such that $\Aut(\A/X)$ is not primitive on
+  the orbit of $a$ over $X$. If $d = 1$, then $X = \emptyset$. If
+  $d \geq 2$, then \cref{lem:least-supports-primitive} for $d - 1$
+  shows that $X$ has $d - 1$ elements. In both cases,
+  \cref{thm:imprimitive} for $k = d$ gives $W$.
+\end{proof}
+
 \begin{rmk}\label{rmk:criterion}
   \Cref{thm:criterion} has no hypothesis on least supports. Its proof
-  uses no algebraicity only to find a duo orbit. For $d \le 1$, the
-  hypothesis of \cref{conj:local-coefficients} on least supports is
-  necessary and sufficient, by \cref{cor:degree-one}. This agrees with
+  uses no algebraicity only to find a duo orbit. The hypothesis of
+  \cref{conj:local-coefficients} on least supports is necessary in the
+  following sense. If the conclusion holds for all $d \le d_0$, then
+  $\A$ has least supports up to length $d_0$, by
+  \cref{cor:least-supports-necessary}. If least supports fail first at
+  length $d$, then the conclusion fails for $d$, by
+  \cref{cor:least-failing-length}. For $d \le 1$, the hypothesis is
+  also sufficient, by \cref{cor:degree-one}. This agrees with
   \cref{eg:counterexample}. For $d = 2$, least supports up to length
-  $2$ are not sufficient, by \cref{rmk:conj-false}.
+  $2$ are not sufficient, by \cref{rmk:conj-false}. The results
+  \cref{lem:least-supports-primitive,thm:imprimitive,cor:least-supports-necessary,cor:least-failing-length}
+  come from the file \texttt{proof/\allowbreak 06-least-supports.md}
+  of the repository of this note. The file
+  \texttt{proof/\allowbreak 06-least-supports-check.md} contains an
+  independent check.
 \end{rmk}
 
 \section{Slice replacement and merging}\label{sec:slices}
@@ -4467,7 +4756,8 @@
   equivariant subspace $W \subseteq \Lin_\F \binom{\A}{d}$ satisfies
   $W = \widehat W$. So the conclusion of
   \cref{conj:local-coefficients} and of \cref{conj:ramsey} holds for
-  $\A$, for every $d$ and every field.
+  $\A$, for every $d$ and every field. Moreover, $\A$ has least
+  supports (cf.\ \cref{defn:least-supports}).
 \end{cor}
 
 \begin{proof}
@@ -4475,7 +4765,10 @@
   and let $Q$ be an orbit of a tuple in $\binom{\A}{m}$. By \cref{thm:permutation}, \cref{thm:poset} and
   \cref{thm:metric}, applied with $S = \emptyset$, we have
   $\BLin_\F(Q) = \Cog_\F(Q)$. So the claim follows from
-  \cref{prop:reconstruction}.
+  \cref{prop:reconstruction}. The structure $\A$ has no algebraicity,
+  by \cref{lem:permutation-facts}~(1), \cref{lem:poset-facts}~(1) and
+  \cref{lem:metric-facts}~(1). So $\A$ has least supports up to every
+  length, by \cref{cor:least-supports-necessary}.
 \end{proof}
 
 \begin{rmk}\label{rmk:four-structures}
@@ -4515,30 +4808,19 @@
   \item The four structures have no algebraicity, by
     \cref{lem:permutation-facts}~(1), \cref{lem:poset-facts}~(1) and
     \cref{lem:metric-facts}~(1).
-  \item The four structures have least supports up to length $1$.
-    This follows from \cref{cor:degree-one}, since
-    \cref{thm:permutation,thm:poset,thm:metric} for $S = \emptyset$
-    and $m = 1$ give~(b) of \cref{cor:degree-one}. For longer tuples,
-    only computations are known. By \cref{rmk:experiment-results}~(1),
-    the universal homogeneous permutation has least supports up to
-    length $3$, and the generic partial order with a linear extension
-    has least supports up to length $2$. The program
+  \item The four structures have least supports, by
+    \cref{cor:four-structures}. Computations agree with this for short
+    tuples. By \cref{rmk:experiment-results}~(1), the program finds
+    only coordinate equivalences up to length $3$ for the universal
+    homogeneous permutation, and up to length $2$ for the generic
+    partial order with a linear extension. The program
     \texttt{examples/\allowbreak gap1\_metric.rs} in the directory of
     \cref{rmk:experiment} finds that $\Uord$ has only coordinate
     equivalences up to length $2$ (file
-    \texttt{proof/\allowbreak 03-example-G1.md}, Section~6.1). So
-    $\Uord$ has least supports up to length $2$, by
-    \cref{lem:least-supports-coordinates}. For $\Uord_n$, this test for
-    length $2$ did not finish (same file, Section~6.7). We know no
-    proof for lengths $2$ and more.
+    \texttt{proof/\allowbreak 03-example-G1.md}, Section~6.1).
   \item Hence the four structures satisfy the hypotheses of
-    \cref{conj:ramsey} for $d \le 1$, by proofs. By the computations
-    in~(4), the universal homogeneous permutation satisfies them for
-    $d \le 3$, and the generic partial order with a linear extension
-    and $\Uord$ satisfy them for $d \le 2$. For these $d$,
-    \cref{cor:four-structures} confirms \cref{conj:ramsey}. The
-    conclusion of \cref{cor:four-structures} holds for every $d$ and
-    does not depend on these computations.
+    \cref{conj:ramsey} for every $d$, by proofs, and
+    \cref{cor:four-structures} confirms its conclusion for them.
   \end{enumerate}
 \end{rmk}
 
