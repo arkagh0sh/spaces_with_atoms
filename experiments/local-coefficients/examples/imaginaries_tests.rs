@@ -41,7 +41,8 @@
 //!   imaginaries_tests run THEORY D FIELD K S [SEED] [LIMIT]
 //!   imaginaries_tests sample THEORY D FIELD K S COUNT [SEED] [LIMIT]
 //! THEORY: ce, nested, nested3, crel, oe (n = omega), fc3 (n = 3), fc2 (n = 2),
-//! ord, paired (Q x {0, 1} with pairs: algebraicity).
+//! ord, paired (Q x {0, 1} with pairs: algebraicity), ceo (ce with a generic
+//! linear order).
 //! FIELD: 2, 3, 5. K: largest number of points of a generator. S: largest
 //! number of points of S. `run` tests all generators up to a scalar factor;
 //! `sample` tests COUNT random generators with K points.
@@ -448,6 +449,111 @@ impl Theory for CRelation {
     }
 }
 
+/// The free superposition of the convexly ordered equivalence relation with
+/// a generic linear order: finite (X, E, <, ≺), where E is an equivalence
+/// relation with <-convex classes and ≺ is an arbitrary linear order.
+/// Relation 0 is E on distinct points, relation 1 is ≺ (strict). Ramsey by
+/// Bodirsky, New Ramsey classes from old, Theorem 1.3.
+struct ConvexWithOrder;
+
+impl ConvexWithOrder {
+    fn all_extensions(&self, s : &Structure, pos : usize) -> Vec<Structure> {
+        let n = s.size();
+        let convex = NestedConvex(1);
+        // The structure without relation 1, extended as a convexly ordered
+        // equivalence relation.
+        let mut reduct = Structure::discrete(&[2], n);
+        for a in 0..n {
+            for b in 0..n {
+                if s.holds(0, &[a, b]) {
+                    reduct.set(0, &[a, b], true);
+                }
+            }
+        }
+        let new = |q : usize| if q >= pos { q + 1 } else { q };
+        // The ranks of the old points in ≺.
+        let rank : Vec<usize> = (0..n).map(|a| (0..n).filter(|&b| s.holds(1, &[b, a])).count()).collect();
+        let mut out = Vec::new();
+        for e in convex.all_extensions(&reduct, pos) {
+            for k in 0..=n {
+                let mut c = s.with_new_point(pos);
+                for a in 0..n + 1 {
+                    for b in 0..n + 1 {
+                        if e.holds(0, &[a, b]) {
+                            c.set(0, &[a, b], true);
+                        }
+                    }
+                }
+                for q in 0..n {
+                    if rank[q] < k {
+                        c.set(1, &[new(q), pos], true);
+                    } else {
+                        c.set(1, &[pos, new(q)], true);
+                    }
+                }
+                if self.admits(&c) {
+                    out.push(c);
+                }
+            }
+        }
+        out
+    }
+}
+
+impl Theory for ConvexWithOrder {
+    fn name(&self) -> &'static str {
+        "(Q^2, E, <_lex) with a generic linear order"
+    }
+
+    fn arities(&self) -> Vec<usize> {
+        vec![2, 2]
+    }
+
+    fn admits(&self, s : &Structure) -> bool {
+        if !is_equivalence(s, 0) || !is_convex(s, 0) {
+            return false;
+        }
+        let n = s.size();
+        for a in 0..n {
+            if s.holds(1, &[a, a]) {
+                return false;
+            }
+            for b in 0..n {
+                if a != b && s.holds(1, &[a, b]) == s.holds(1, &[b, a]) {
+                    return false;
+                }
+                for c in 0..n {
+                    if s.holds(1, &[a, b]) && s.holds(1, &[b, c]) && !s.holds(1, &[a, c]) {
+                        return false;
+                    }
+                }
+            }
+        }
+        true
+    }
+
+    fn slots(&self, s : &Structure, p : usize) -> Vec<Slot> {
+        let mut slots : Vec<Slot> = (0..s.size()).filter(|&q| q != p).map(|q| equivalence_slot(p, q, 1)).collect();
+        for q in (0..s.size()).filter(|&q| q != p) {
+            slots.push(vec![vec![(1, vec![p, q])], vec![(1, vec![q, p])]]);
+        }
+        slots
+    }
+
+    fn is_ramsey(&self) -> bool {
+        true
+    }
+
+    fn restricted_extensions(&self, s : &Structure, pos : usize, _first_only : &dyn Fn(&[usize]) -> bool) -> Vec<Structure> {
+        self.all_extensions(s, pos)
+    }
+
+    fn random_extension(&self, s : &Structure, pos : usize, rng : &mut Rng) -> Option<Structure> {
+        let all = self.all_extensions(s, pos);
+        (!all.is_empty()).then(|| all[rng.below(all.len())].clone())
+    }
+}
+
 /// The extensions of `s` by a new point at `pos`, by brute force over the
 /// slots, as the default method of the trait computes them.
 fn brute_extensions(theory : &dyn Theory, s : &Structure, pos : usize) -> Vec<Structure> {
@@ -491,6 +597,7 @@ fn theory_by_name(name : &str) -> Box<dyn Theory> {
         "fc3" => Box::new(FiniteClasses(3)),
         "ord" => Box::new(Ord),
         "paired" => Box::new(PairedOrder),
+        "ceo" => Box::new(ConvexWithOrder),
         _ => panic!("unknown theory {name}"),
     }
 }
@@ -866,9 +973,12 @@ fn features(theory_name : &str, p : &PairType, d : usize) -> Vec<(String, bool)>
         if theory_name == "crel" {
             continue;
         }
-        let relations = p.u.arities().len();
-        for r in 0..relations {
-            out.push((format!("[x{}]{}", i + 1, if relations > 1 { (r + 1).to_string() } else { String::new() }), a == b || p.u.holds(r, &[a, b])));
+        // The binary relations that are equivalence relations: E (ce, oe,
+        // fc2, fc3, ceo), E_1 and E_2 (nested), the pairs (paired).
+        let arities = p.u.arities().to_vec();
+        let binary : Vec<usize> = (0..arities.len()).filter(|&r| arities[r] == 2 && !(theory_name == "ceo" && r == 1)).collect();
+        for &r in &binary {
+            out.push((format!("[x{}]{}", i + 1, if binary.len() > 1 { (r + 1).to_string() } else { String::new() }), a == b || p.u.holds(r, &[a, b])));
         }
     }
     if theory_name == "crel" && d == 2 {
@@ -1078,7 +1188,7 @@ fn header() {
 // ---------------------------------------------------------------------------
 
 fn check() {
-    let theories : Vec<(&str, Box<dyn Theory>)> = ["ce", "nested", "crel", "fc3"].iter().map(|n| (*n, theory_by_name(n))).collect();
+    let theories : Vec<(&str, Box<dyn Theory>)> = ["ce", "nested", "crel", "fc3", "ceo"].iter().map(|n| (*n, theory_by_name(n))).collect();
     for (name, theory) in &theories {
         // The direct construction of the extensions agrees with the brute
         // force over the slots.
@@ -1102,10 +1212,68 @@ fn check() {
     }
 }
 
+/// The structure (Q, E, <) on points with the given class labels.
+fn with_classes(labels : &[usize]) -> Structure {
+    let mut s = Structure::discrete(&[2], labels.len());
+    for a in 0..labels.len() {
+        for b in 0..labels.len() {
+            if a != b && labels[a] == labels[b] {
+                s.set(0, &[a, b], true);
+            }
+        }
+    }
+    s
+}
+
+/// The instance of [11c], Proposition 8.6, for (Q, E, <) with infinitely many
+/// classes and d = 2 over F_2: the generator g = (x, y) + (y', x) + (x, w) +
+/// (w', x) with y' < w' < x < y < w, y' and y in one class, w' and w in one
+/// class, x in a third class; S = {q0 < q1 < q2} with q0, q2 in one class;
+/// v = (q1, q2) + (q0, q1). The program computes W^eq ∩ V_S with its own
+/// sorts and tests whether v lies in it, in the windows and in the bound of
+/// Evans (an upper bound for this structure, which is not Ramsey).
+fn oe_instance() {
+    let theory = OrderedEquivalence;
+    let d = 2;
+    let mut catalog = Catalog::new(&theory, d);
+    let sorts = catalog.sorts();
+    let tables = Tables { catalog : &catalog, sorts : &sorts, known : Mutex::new(HashMap::new()) };
+    let x = with_classes(&[0, 1, 2, 0, 1]);
+    let pair = |a : usize, b : usize| -> PointSet { mask_of(&[a, b]) };
+    let g = Generator::new(&x, &[(pair(2, 3), F2::one()), (pair(0, 2), F2::one()), (pair(2, 4), F2::one()), (pair(1, 2), F2::one())]);
+    let s = with_classes(&[0, 1, 0]);
+    let columns = subsets(3, 2);
+    let mut v = vec![F2::zero(); columns.len()];
+    for set in [pair(1, 2), pair(0, 1)] {
+        v[columns.iter().position(|c| *c == set).unwrap()] = F2::one();
+    }
+    let generators = vec![g];
+    let spaces = coefficient_spaces(&tables, &generators);
+    let eq = imaginary_closure(&tables, &spaces, &s);
+    let eq_span = span(&eq, columns.len());
+    let hat = local_side(&local_data(&generators, d, true), &s);
+    println!("[11c], Proposition 8.6: dim Ŵ ∩ V_S = {}, dim W^eq ∩ V_S = {}, v in W^eq ∩ V_S: {}", hat.len(), eq.len(), eq_span.contains(&v));
+    let mut rng = Rng::new(5);
+    let mut certified : Echelon<F2> = Echelon::new(columns.len());
+    for extra in [2, 4, 6, 8, 10, 12] {
+        for _ in 0..20 {
+            let (u, s_points) = random_window(&theory, &s, extra, &mut rng);
+            for row in window_trace(&u, &s_points, &generators, d) {
+                certified.insert(row);
+            }
+        }
+    }
+    let mut omega : OmegaSpan<F2> = OmegaSpan::new(&theory, &s, d);
+    let complete = omega.add_joint_types(&generators, false, None, 5_000_000);
+    let bound = span(&omega.basis(), columns.len());
+    println!("windows: dim {} , v certified: {}; Evans bound (complete: {complete}): dim {}, v in it: {}", certified.rank(), certified.contains(&v), bound.rank(), bound.contains(&v));
+}
+
 fn main() {
     let args : Vec<String> = std::env::args().collect();
     match args.get(1).map(|s| s.as_str()) {
         Some("check") => check(),
+        Some("oe-instance") => oe_instance(),
         Some("sorts") => {
             let d : usize = args[3].parse().unwrap();
             print_sorts(&args[2], d);
