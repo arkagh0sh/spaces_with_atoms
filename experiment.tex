@@ -1658,6 +1658,9 @@
     \cref{cor:four-structures}, the conclusion also holds for
     entries~\ref{row:permutation} and~\ref{row:poset-extension}, for
     every $d$ and every field.
+  \item \Cref{cor:ramsey-main} proves the conclusion of
+    \cref{conj:ramsey} for every $d$ and every field, if $\A$ has
+    least supports for tuples of every length.
   \end{enumerate}
 \end{rmk}
 
@@ -2001,8 +2004,9 @@
   $(a, b) \in \mathbb Q^2$ with $a < b$. By \cref{eg:orbits},
   $\Delta_+$ is the orbit of $(0, 1)$. We show that $\Delta_+$ is a
   duo orbit. Let $(a, b) \in \Delta_+$, and let $D \ni a$ be finite.
-  Choose $b' > a$ such that no element of $D$ lies between $a$ and
-  $b'$. The map that fixes every element of $D \setminus \{a\}$ and
+  Choose $b' \notin D$ with $b' > a$ such that no element of $D$ lies
+  between $a$ and $b'$. The map that fixes every element of
+  $D \setminus \{a\}$ and
   maps $a$ to $b'$ preserves $<$. Since $\Ord$ is homogeneous, it
   extends to an automorphism $\pi_1$. So $b'$ with $\pi_1$ is a switch
   of $a$ over $D$, and $(a, b') \in \Delta_+$. The cog of $(a, b)$ is
@@ -4542,6 +4546,1023 @@
   \end{enumerate}
 \end{rmk}
 
+\chapter{Ramsey structures with least supports}\label{chap:ramsey}
+
+\begin{rmk}\label{rmk:chap-ramsey}
+  This chapter proves the conclusion of \cref{conj:ramsey} for every
+  $d$ and every field, if three conditions hold: the age of $\A$ is a
+  Ramsey class, $\A$ has no algebraicity, and $\A$ has least supports
+  (\cref{cor:ramsey-main}). The last condition is the hypothesis on
+  least supports of \cref{conj:ramsey} for all lengths at once. By
+  \cref{prop:reconstruction}, it is enough to show that every balanced
+  vector $v$ of an $S$-orbit $Q$ is a linear combination of cogs
+  (\cref{thm:ramsey-main}). The proof has three steps.
+  \Cref{eg:ramsey-main} follows them for one vector.
+  \begin{enumerate}[label=(\arabic*)]
+  \item \emph{Move one atom.} Let $z$ be an atom of $v$. We choose a
+    new point $z'$ and an automorphism $h$ that maps $z$ to $z'$ and
+    fixes the other atoms. If $z'$ is chosen well, then $h(v) - v$ is
+    a linear combination of cogs
+    (\cref{lem:generic-slice-replacement}). A \emph{twin rule} chooses
+    $z'$ (\cref{defn:twin-rule}).
+  \item \emph{Reach all automorphisms.} Let $K$ be the set of all
+    $\pi \in \Aut(\A/S)$ such that $\pi(v) - v$ is a linear
+    combination of cogs. This set is a group. By~(1), for every atom
+    $z$, the group $K$ contains an automorphism that moves $z$ and
+    fixes the other atoms. Since $\A$ has least supports,
+    $K = \Aut(\A/S)$ (\cref{lem:support}).
+  \item \emph{Use a fixed point.} By~(2), every automorphism in
+    $\Aut(\A/S)$ fixes $v$ up to a linear combination of cogs. Since
+    $\Aut(\A/S)$ is extremely amenable, this implies that $v$ is a
+    linear combination of cogs (\cref{lem:fixed-classes}).
+  \end{enumerate}
+  The groups $\Aut(\A/X)$ are extremely amenable, since the age of
+  $\A$ is a Ramsey class (\cref{thm:kpt}). Step~(1) uses this to find
+  twin rules, and Step~(3) uses it directly.
+  \Cref{eg:fixed-classes-fails} shows that the conclusion of
+  \cref{lem:fixed-classes}, which Step~(3) uses, fails for a structure
+  whose age is not a Ramsey class. \Cref{eg:support-fails} shows that
+  the conclusion of \cref{lem:support}, which Step~(2) uses, fails for
+  a structure without least supports. Unlike the proofs of
+  \cref{chap:proofs}, the proof needs no explicit one-point extensions
+  and no merging (cf.\ \cref{rmk:four-structures}~(1) and
+  \cref{lem:merging}). Step~(1) develops an idea of the
+  file \texttt{proof/\allowbreak 03-example-G2.md} of the repository
+  of this note. Step~(3) follows the proofs of
+  \cite[Proposition~2.5 and Theorem~2.8]{Eva26}. The files
+  \texttt{proof/\allowbreak 08-check-A.md} to
+  \texttt{proof/\allowbreak 08-check-D.md} of the repository of this
+  note contain four independent checks of this chapter, and the file
+  \texttt{proof/\allowbreak 08-check-chapter4.md} contains their
+  judgement.
+\end{rmk}
+
+\section{Extremely amenable groups}\label{sec:extremely-amenable}
+
+\begin{conv}\label{conv:topology}
+  In this chapter, $\F$, $\A$ and $S$ are as in
+  \cref{conv:parameters}.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $\Gamma$ be a subgroup of $\Aut(\A)$. A set
+    $\mathcal U \subseteq \Gamma$ is \emph{open} if, for every
+    $\pi \in \mathcal U$, there is a finite set $D \subseteq \A$ such
+    that $\mathcal U$ contains every $\pi' \in \Gamma$ with
+    $\pi'(c) = \pi(c)$ for every $c \in D$. With these open sets,
+    $\Gamma$ is a topological group (cf.\ \cite[Section~4]{KPT05}).
+  \item We denote by $\mathbb T$ the group $\mathbb R / \mathbb Z$ of
+    the real numbers modulo the integers. With its usual topology,
+    $\mathbb T$ is a compact Hausdorff space, and its addition is
+    continuous.
+  \item A product of topological spaces has the product topology. A
+    product of compact Hausdorff spaces is compact, by the theorem of
+    Tychonoff, and it is Hausdorff. A finite set has the discrete
+    topology, and it is a compact Hausdorff space.
+  \end{enumerate}
+\end{conv}
+
+\begin{defn}[{\cite[Section~1.3]{Eva26}}; cf.\
+  {\cite[Section~1]{KPT05}}]\label{defn:extremely-amenable}
+  Let $\Gamma$ be a topological group, and let $Y$ be a topological
+  space. An \emph{action} of $\Gamma$ on $Y$ is a map
+  $(\pi, y) \mapsto \pi \cdot y$ from $\Gamma \times Y$ to $Y$ such
+  that $1 \cdot y = y$ and
+  $(\pi \pi') \cdot y = \pi \cdot (\pi' \cdot y)$ for all
+  $\pi, \pi' \in \Gamma$ and all $y \in Y$. The action is
+  \emph{continuous} if this map is continuous. A point $y \in Y$ is a
+  \emph{fixed point} of the action if $\pi \cdot y = y$ for every
+  $\pi \in \Gamma$. The group $\Gamma$ is \emph{extremely amenable} if
+  every continuous action of $\Gamma$ on a non-empty compact Hausdorff
+  space has a fixed point.
+\end{defn}
+
+\begin{eg}\label{eg:extremely-amenable}
+  The group $\Aut(\Ord)$ is extremely amenable, by
+  \cref{eg:ramsey-class}~(1) and \cref{thm:kpt} below. The group
+  $\Gamma$ of all permutations of $\mathbb N$, i.e., the group
+  $\Aut(\Eq)$, with the open sets defined as in
+  \cref{conv:topology}~(1), is not
+  extremely amenable. To see this, let $Y$ be the set of all linear
+  orders on $\mathbb N$. We view a linear order $L$ as the function
+  from $\mathbb N^2$ to $\{0, 1\}$ that is $1$ at $(a, b)$ if and only
+  if $a \mathrel{L} b$. Then $Y$ is a closed subset of the compact
+  Hausdorff space $\{0, 1\}^{\mathbb N^2}$, since each condition for a
+  linear order speaks about at most three elements. The usual order of
+  $\mathbb N$ is in $Y$. So $Y$ is a non-empty compact Hausdorff space.
+  For $\pi \in \Gamma$ and
+  $L \in Y$, let $\pi \cdot L$ be the linear order in which $\pi(a)$
+  is smaller than $\pi(b)$ if and only if $a \mathrel{L} b$. This is a
+  continuous action. It has no fixed point. Indeed, let $L \in Y$, let
+  $a \mathrel{L} b$, and let $\pi$ exchange $a$ and $b$. Then $b$ is
+  smaller than $a$ in $\pi \cdot L$, so $\pi \cdot L \neq L$.
+\end{eg}
+
+\begin{thm}[{\cite[Theorem~4.8]{KPT05}} and
+  {\cite[Lemma~13]{BPT13}}; cf.\
+  {\cite[Theorems~1.7 and~1.8]{Eva26}}]\label{thm:kpt}
+  Suppose that the age of $\A$ is a Ramsey class (cf.\
+  \cref{defn:ramsey-class}). Then the group $\Aut(\A/X)$ is extremely
+  amenable for every finite set $X \subseteq \A$.
+\end{thm}
+
+\begin{proof}
+  We explain how the claim follows from the two cited results. The
+  structure $\A$ is countable and homogeneous, and one of its relations
+  is a linear order (cf.\
+  \cref{defn:relational-structure,conv:homogeneous,conv:linear-order}).
+  So the class of all finite structures that are isomorphic to
+  $\A|_B$ for a non-empty finite set $B \subseteq \A$ is a
+  Fra\"iss\'e order class in the sense of \cite{KPT05}, and $\A$ is its
+  Fra\"iss\'e limit. This class has the Ramsey property of
+  \cite[Section~3]{KPT05} if and only if the age of $\A$ is a Ramsey
+  class. Indeed, the substructures of $\A|_C$ that are isomorphic to
+  $\A|_B$ are the structures $\A|_{B'}$ for the copies $B'$ of $\A|_B$
+  in $\A|_C$. Also, the cases of \cref{defn:ramsey-class} with $k = 1$,
+  with $B = \emptyset$, or with no copy of $\A|_B$ in $\A|_D$ hold with
+  $C = D$. By the implication from~(ii) to~(i) of
+  \cite[Theorem~4.8]{KPT05}, the group $\Aut(\A)$ is extremely
+  amenable. Let $X \subseteq \A$ be a finite set. The subgroup
+  $\Aut(\A/X)$ is an open subset of $\Aut(\A)$: in
+  \cref{conv:topology}~(1), take $D = X$. The open sets of
+  $\Aut(\A/X)$ in \cref{conv:topology}~(1) are the intersections of
+  $\Aut(\A/X)$ with the open sets of $\Aut(\A)$. By
+  \cite[Lemma~13]{BPT13}, an open subgroup of an extremely amenable
+  group is extremely amenable.
+\end{proof}
+
+\begin{lem}[cf.\ {\cite[Proposition~2.5 and Theorem~2.8]{Eva26}}]\label{lem:fixed-classes}
+  Let $X \subseteq \A$ be a finite set such that $\Aut(\A/X)$ is
+  extremely amenable. Let $Q$ be an $X$-orbit of length $m$, and let
+  $U \subseteq \Lin_\F Q$ be an $X$-equivariant subspace. Let
+  $v \in \Lin_\F Q$ be a vector such that
+  \[
+    \sum_{\tuple{a} \in Q} v(\tuple{a}) = 0
+    \quad\text{and}\quad
+    \pi(v) - v \in U \text{ for every } \pi \in \Aut(\A/X).
+  \]
+  Then $v \in U$.
+\end{lem}
+
+\begin{proof}
+  The idea is as follows. If $v \notin U$, then some additive function
+  $\chi$ from $\Lin_\F Q$ to $\mathbb T$ vanishes on $U$ but not at
+  $v$. The functions of this kind with a fixed value at $v$ form a
+  compact space, and $\Aut(\A/X)$ acts on it. For every
+  $\lambda \in \F$, a fixed point $\chi$ has one value on all vectors
+  $\lambda \cdot \tuple{a}$ with $\tuple{a} \in Q$. Then
+  $\chi(v) = 0$, since the coefficients of $v$
+  sum to $0$. This is a contradiction. We use $\mathbb T$ in place of
+  $\F$, since $\F$ with the discrete topology is not compact if $\F$
+  is infinite.
+
+  We now give the details. Suppose that $v \notin U$. Let
+  $\Gamma = \Aut(\A/X)$ and $M = \Lin_\F Q$.
+
+  \emph{Step 1: one function.} We first find a function
+  $\chi_0 \colon M \to \mathbb T$ and a $\theta \in \mathbb T$ with
+  $\theta \neq 0$ such that $\chi_0(u + u') = \chi_0(u) + \chi_0(u')$
+  for all $u, u' \in M$, $\chi_0(u) = 0$ for every $u \in U$, and
+  $\chi_0(v) = \theta$. Since $U$ is a linear subspace and
+  $v \notin U$, there is a linear function $f \colon M \to \F$ with
+  $f(u) = 0$ for every $u \in U$ and $f(v) = 1$. Let $P$ be the
+  smallest subfield of $\F$. Either $P$ has $p$ elements for a prime
+  number $p$, or $P$ is isomorphic to $\mathbb Q$. In the first case,
+  let $\psi_1 \colon P \to \mathbb T$ map the sum of $k$ copies of $1$
+  to $k/p + \mathbb Z$. In the second case, let $\psi_1$ map the
+  rational number $q$ to $q/2 + \mathbb Z$. In both cases,
+  $\psi_1(x + y) = \psi_1(x) + \psi_1(y)$ for all $x, y \in P$, and
+  $\psi_1(1) \neq 0$. The field $\F$ is a vector space over $P$. So
+  there is a function $g \colon \F \to P$ that is linear over $P$ with
+  $g(1) = 1$. Let $\chi_0 = \psi_1 \circ g \circ f$ and
+  $\theta = \psi_1(1)$.
+
+  \emph{Step 2: the space.} Let $Y$ be the set of all functions
+  $\chi \colon M \to \mathbb T$ such that:
+  \begin{enumerate}[label=(y\arabic*)]
+  \item $\chi(u + u') = \chi(u) + \chi(u')$ for all $u, u' \in M$;
+  \item $\chi(u) = 0$ for every $u \in U$;
+  \item $\chi(v) = \theta$.
+  \end{enumerate}
+  By Step~1, $\chi_0 \in Y$. The set $\mathbb T^M$ of all functions
+  from $M$ to $\mathbb T$ is a compact Hausdorff space
+  (\cref{conv:topology}). For every $u \in M$, the map
+  $\chi \mapsto \chi(u)$ from $\mathbb T^M$ to $\mathbb T$ is
+  continuous. The addition of $\mathbb T$ is continuous, and
+  $\mathbb T$ is Hausdorff. So each of the conditions in (y1), (y2) and
+  (y3) holds on a closed subset of $\mathbb T^M$. Hence $Y$ is closed,
+  and $Y$ is
+  a non-empty compact Hausdorff space.
+
+  \emph{Step 3: the action.} For $\pi \in \Gamma$ and
+  $\chi \in \mathbb T^M$, let $\pi \cdot \chi$ be the function with
+  \[
+    (\pi \cdot \chi)(u) = \chi(\pi^{-1}(u))
+    \quad\text{for every } u \in M.
+  \]
+  This is an action of $\Gamma$ on $\mathbb T^M$. We show that
+  $\pi \cdot \chi \in Y$ for every $\chi \in Y$. Condition (y1) holds
+  for $\pi \cdot \chi$, since the map $u \mapsto \pi^{-1}(u)$ is
+  linear. Condition (y2) holds, since $\pi^{-1}(u) \in U$ for every
+  $u \in U$. For (y3), note that $\pi^{-1}(v) - v \in U$. So, by (y1)
+  and (y2),
+  \[
+    (\pi \cdot \chi)(v) = \chi(v) + \chi(\pi^{-1}(v) - v) = \theta.
+  \]
+  We show that the action is continuous. It is enough to show that,
+  for every $u \in M$, the map $(\pi, \chi) \mapsto \chi(\pi^{-1}(u))$
+  is continuous. Let $\pi \in \Gamma$, let $D$ be the set of atoms of
+  $u$, and let $D' = \pi^{-1}(D)$. Let $\pi' \in \Gamma$ agree with
+  $\pi$ on $D'$. Then $\pi'^{-1}$ agrees with $\pi^{-1}$ on $D$, so
+  $\pi'^{-1}(u) = \pi^{-1}(u)$. The set $\mathcal N$ of these $\pi'$ is
+  open, and it contains $\pi$. On the open set
+  $\mathcal N \times \mathbb T^M$, the map is
+  $(\pi', \chi) \mapsto \chi(\pi^{-1}(u))$, which is continuous.
+
+  \emph{Step 4: a fixed point.} Since $\Gamma$ is extremely amenable,
+  there is a $\chi \in Y$ with $\pi \cdot \chi = \chi$ for every
+  $\pi \in \Gamma$. So $\chi(\pi(u)) = \chi(u)$ for every
+  $\pi \in \Gamma$ and every $u \in M$. Fix a tuple
+  $\tuple{a}_0 \in Q$. Let $\tuple{a} \in Q$ and $\lambda \in \F$.
+  Since $Q$ is an $X$-orbit, some $\pi \in \Gamma$ maps $\tuple{a}$ to
+  $\tuple{a}_0$. So
+  $\chi(\lambda \cdot \tuple{a}) = \chi(\lambda \cdot \tuple{a}_0)$.
+  By (y1),
+  \[
+    \chi(v)
+    = \sum_{\tuple{a}} \chi(v(\tuple{a}) \cdot \tuple{a})
+    = \sum_{\tuple{a}} \chi(v(\tuple{a}) \cdot \tuple{a}_0)
+    = \chi\Bigl(\Bigl(\sum_{\tuple{a}} v(\tuple{a})\Bigr) \cdot
+      \tuple{a}_0\Bigr)
+    = \chi(0) = 0,
+  \]
+  where $\tuple{a}$ ranges over the tuples with
+  $v(\tuple{a}) \neq 0$. This contradicts (y3), since
+  $\theta \neq 0$. So $v \in U$.
+\end{proof}
+
+\begin{eg}\label{eg:fixed-classes-fails}
+  We show that the conclusion of \cref{lem:fixed-classes} fails for
+  the structure \mbox{$\A_1 = (A, R, <)$} of \cref{rmk:conj-false} and
+  $X = \emptyset$. So $\Aut(\A_1)$ is not extremely amenable. Let $D$,
+  $\varphi$ and $W$ be as in \cref{rmk:conj-false}. The relation $R$
+  holds only for triples of distinct elements. So all pairs $(a, b)$
+  with $a < b$ have the same type, and
+  \mbox{$Q = \binom{\A_1}{2}$} is one orbit, since $\A_1$ is
+  homogeneous. The set $W$ is an equivariant subspace of
+  $\Lin_\F Q$.
+
+  For $a < b < c$ in $A$, let
+  \[
+    t(a, b, c) = (b, c) - (a, c) + (a, b).
+  \]
+  The coefficients of $t(a, b, c)$ sum to $1$, and
+  $t(a, b, c) \in D$. Choose $a < b < c$ with $(a, b, c) \in R$. By
+  \cref{rmk:conj-false}, $\varphi(t(a, b, c)) = 1$. Choose
+  $p < a' < b' < c'$ in $A$ such that the circular order $R$ on
+  $\{p, a', b', c'\}$ is $C_L$ for the linear order
+  \mbox{$p \mathrel{L} c' \mathrel{L} b' \mathrel{L} a'$}. Such points
+  exist, since every finite set with a linear order and a circular
+  order is isomorphic to a finite substructure of $\A_1$ (cf.\
+  \cref{rmk:conj-false}). The triples $(a', b', c')$,
+  $(p, b', c')$, $(p, a', c')$ and $(p, a', b')$ are not in $C_L$. So
+  $(a', b', c') \notin R$, and
+  \[
+    \varphi(t(a', b', c')) = 0 - 0 + 0 = 0.
+  \]
+  Let $v = t(a, b, c) - t(a', b', c')$. The coefficients of $v$ sum to
+  $0$, and $v \in D$. The value $\varphi(v)$ does not depend on the
+  choice of the point below the atoms (cf.\ \cref{rmk:conj-false}). So
+  $\varphi$ is linear on $D$, and $\varphi(v) = 1 - 0 = 1$. Hence
+  $v \notin W$.
+
+  Let $\pi \in \Aut(\A_1)$. The condition that defines $D$ is
+  invariant, so $\pi(v) \in D$. Let $q$ be below every atom of $v$.
+  Then $\pi(q)$ is below every atom of $\pi(v)$, and
+  \[
+    \varphi(\pi(v))
+    = \sum_{(a'', b'')} v(a'', b'') \cdot
+      [(\pi(q), \pi(a''), \pi(b'')) \in R]
+    = \varphi(v),
+  \]
+  where $[\ldots]$ is $1$ if the condition holds and $0$ otherwise,
+  and $(a'', b'')$ ranges over the pairs with $v(a'', b'') \neq 0$. So
+  $\pi(v) - v \in W$. Thus $v$ satisfies the hypotheses of
+  \cref{lem:fixed-classes} for $U = W$, but $v \notin W$. By
+  \cref{lem:fixed-classes}, the group $\Aut(\A_1)$ is not extremely
+  amenable. By \cite[Theorem~4.8]{KPT05}, this agrees with
+  \cref{eg:ramsey-class}~(2).
+\end{eg}
+
+\section{Least supports and stabilisers}\label{sec:supports-stabilisers}
+
+\begin{lem}[cf.\ {\cite[Section~1.3]{Eva26}} and
+  {\cite[Fact~9.2]{BKL14}}]\label{lem:support}
+  Suppose that $\A$ has least supports (cf.\
+  \cref{defn:least-supports}). Let $T \subseteq \A \setminus S$ be a
+  finite set, and let $K$ be a subgroup of $\Aut(\A)$ that contains
+  $\Aut(\A/S \cup T)$. Suppose that, for every $z \in T$, there is an
+  $h \in K$ such that $h(z) \neq z$ and $h(c) = c$ for every
+  $c \in (S \cup T) \setminus \{z\}$. Then $K$ contains $\Aut(\A/S)$.
+\end{lem}
+
+\begin{proof}
+  The idea is as follows. The group $K$ is the stabiliser of a class
+  $C$ of an invariant equivalence relation. The least support of $C$
+  contains no point of $T$, since $K$ moves each point of $T$ and fixes
+  the others. So the least support is a subset of $S$, and every
+  automorphism that fixes $S$ is in $K$.
+
+  We now give the details. Let $n$ be the number of elements of
+  $S \cup T$, let $\tuple{c} \in \A^n$ be a tuple whose entries are the
+  elements of $S \cup T$, each once, and let $O$ be the orbit of
+  $\tuple{c}$.
+
+  \emph{Step 1: the relation.} For $\pi, \pi' \in \Aut(\A)$, we put
+  $\pi(\tuple{c}) \sim \pi'(\tuple{c})$ if $\pi^{-1} \pi' \in K$. We
+  show that this is well defined. Let $\rho, \rho' \in \Aut(\A)$ with
+  $\rho(\tuple{c}) = \pi(\tuple{c})$ and
+  $\rho'(\tuple{c}) = \pi'(\tuple{c})$. Then $\rho^{-1} \pi$ and
+  $\pi'^{-1} \rho'$ fix every entry of $\tuple{c}$. So they are in
+  $\Aut(\A/S \cup T)$, and so in $K$. We have
+  \[
+    \rho^{-1} \rho' =
+    (\rho^{-1} \pi) (\pi^{-1} \pi') (\pi'^{-1} \rho').
+  \]
+  Since $K$ is a group, $\rho^{-1} \rho' \in K$ if and only if
+  $\pi^{-1} \pi' \in K$. The relation $\sim$ is an equivalence
+  relation on $O$, since $K$ is a group. It is invariant (cf.\
+  \cref{defn:least-supports}), since
+  $(\sigma \pi)^{-1} (\sigma \pi') = \pi^{-1} \pi'$ for every
+  $\sigma \in \Aut(\A)$.
+
+  \emph{Step 2: the class of $\tuple{c}$.} Let $C$ be the class of
+  $\tuple{c}$ with respect to $\sim$. Let $\pi \in \Aut(\A)$. By the
+  definition of $\sim$, we have $\pi \in K$ if and only if
+  $\pi(\tuple{c}) \in C$. By \cref{rmk:supports}~(1), $\pi(C)$ is the
+  class of $\pi(\tuple{c})$. So
+  \begin{equation}\label{eq:support-class}
+    \pi \in K \quad\text{if and only if}\quad \pi(C) = C.
+  \end{equation}
+
+  \emph{Step 3: the least support.} Since $\A$ has least supports, $C$
+  has a least support $Y$. By \cref{rmk:supports}~(2), the set
+  $S \cup T$ supports $C$. So $Y \subseteq S \cup T$. Let $z \in T$,
+  and let $h \in K$ be as in the hypothesis. By
+  \eqref{eq:support-class}, $h(C) = C$. By \cref{rmk:supports}~(3),
+  the set $h(S \cup T)$ supports $h(C) = C$. So
+  $Y \subseteq h(S \cup T)$. The point $z$ is not in $h(S \cup T)$:
+  we have $h(z) \neq z$, and $h(c) = c \neq z$ for every other
+  $c \in S \cup T$. So $z \notin Y$. Hence $Y \subseteq S$.
+
+  \emph{Step 4: conclusion.} Let $\pi \in \Aut(\A/S)$. Then $\pi$
+  fixes every element of $Y$. Since $Y$ supports $C$, we have
+  $\pi(C) = C$. By \eqref{eq:support-class}, $\pi \in K$.
+\end{proof}
+
+\begin{eg}\label{eg:support-fails}
+  We show that the conclusion of \cref{lem:support} fails for the
+  structure $\A = (\mathbb Q, E, <)$ of
+  entry~\ref{row:ordered-equivalence} of \cref{tab:list}, with $n$
+  classes for some \mbox{$2 \leq n \leq \omega$}. By
+  \cref{eg:least-supports}~(2), this structure does not have least
+  supports. Let $S = \emptyset$. Let $a < b$ be elements of one class
+  $C$ of $E$, and let $T = \{a, b\}$. Let $K$ be the set of all
+  $\pi \in \Aut(\A)$ with $\pi(C) = C$. It is a subgroup of
+  $\Aut(\A)$, and it contains $\Aut(\A/T)$.
+
+  We first find an element of $K$ that moves $a$ and fixes $b$. The
+  class $C$ is dense, so it contains an element $a' \neq a$ with
+  $a' < b$. The map with $a \mapsto a'$ and $b \mapsto b$ is an
+  isomorphism from $\A|_T$ to $\A|_{\{a', b\}}$, since
+  $a' \mathrel{E} b$ and $a' < b$. Since $\A$ is homogeneous, it
+  extends to an automorphism $h$. The set $h(C)$ is the class of
+  $h(b) = b$, i.e., $h(C) = C$. So $h \in K$. In the same way, some
+  element of $K$ moves $b$ and fixes $a$. So $K$ satisfies all
+  hypotheses of \cref{lem:support} except the hypothesis on least
+  supports. This group $K$ is not the group $K$ of the proof of
+  \cref{thm:ramsey-main}.
+
+  We now show that $K \neq \Aut(\A)$. Since $n \geq 2$, there is an
+  element $c$ outside $C$. Some automorphism $\pi$ maps $a$ to $c$,
+  since $\A$ is homogeneous. Then $\pi(C)$ is the class of $c$, so
+  $\pi \notin K$. This agrees with \cref{eg:counterexample}, where the
+  conclusion of \cref{conj:local-coefficients} fails for this
+  structure.
+\end{eg}
+
+\section{Twin rules}\label{sec:twin-rules}
+
+\begin{defn}\label{defn:twin-rule}
+  Let $z \in \A \setminus S$. A \emph{twin rule for $z$ over $S$} is a
+  function $\tau$ that maps every finite set $D \subseteq \A$ with
+  $S \cup \{z\} \subseteq D$ to a set
+  $\tau(D) \subseteq \A \setminus D$, such that the following holds
+  for all such sets $D$ and $D'$:
+  \begin{enumerate}[label=(t\arabic*)]
+  \item there is a point $y \in \A \setminus D$ such that
+    \[
+      \tau(D) = \{\rho(y) \mid \rho \in \Aut(\A/D)\};
+    \]
+  \item for every $z' \in \tau(D)$, there is a $\pi \in \Aut(\A)$ with
+    $\pi(z) = z'$ and $\pi(c) = c$ for every
+    $c \in D \setminus \{z\}$;
+  \item if $D \subseteq D'$, then $\tau(D') \subseteq \tau(D)$;
+  \item $\tau(\sigma(D)) = \sigma(\tau(D))$ for every
+    $\sigma \in \Aut(\A/S \cup \{z\})$, where
+    $\sigma(D) = \{\sigma(c) \mid c \in D\}$.
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}\label{eg:twin-rule}
+  Let $\A = \Ord$, $S = \emptyset$ and $z \in \mathbb Q$. For a finite
+  set $D \ni z$, let $\tau(D)$ be the set of all $y \in \mathbb Q$
+  such that $z < y$, and $y < c$ for every $c \in D$ with $z < c$. So
+  $\tau(D)$ is the open interval between $z$ and the next element of
+  $D$, or the set of all $y > z$ if $z$ is the largest element of $D$
+  (cf.\ \cref{fig:twin-rule}). Then $\tau$ is a twin rule for $z$ over
+  $\emptyset$. The set $\tau(D)$ contains no element of $D$. It is not
+  empty, since $\mathbb Q$ is dense and has no largest element. For
+  (t1) and (t2), note that a map between finite
+  subsets of $\mathbb Q$ that preserves $<$ extends to an automorphism,
+  since $\Ord$ is homogeneous. Let $y, y' \in \tau(D)$. The map that
+  fixes $D$ and sends $y$ to $y'$ preserves $<$, and so does the map
+  that fixes $D \setminus \{z\}$ and sends $z$ to $y$. Also, every
+  $\rho \in \Aut(\Ord/D)$ maps $\tau(D)$ to $\tau(D)$. Condition (t3)
+  holds, since a larger set $D$ gives more conditions on $y$.
+  Condition (t4) holds, since $\sigma$ fixes $z$ and preserves $<$.
+\end{eg}
+
+\begin{eg}\label{eg:twin-rule-graph}
+  Let $\A = (A, E, <)$ be the random ordered graph
+  (entry~\ref{row:ordered-graph} of \cref{tab:list}), and let
+  $z \in \A \setminus S$. For a finite set
+  $D \supseteq S \cup \{z\}$, let $\tau(D)$ be the set of all
+  $y \in \A \setminus D$ such that:
+  \begin{enumerate}[label=(\roman*)]
+  \item $z < y$, and $y < c$ for every $c \in D$ with $z < c$;
+  \item for every $c \in D \setminus \{z\}$, we have
+    $(y, c) \in E$ if and only if $(z, c) \in E$;
+  \item $(y, z) \notin E$.
+  \end{enumerate}
+  Then $\tau$ is a twin rule for $z$ over $S$. The structure $\A$ is
+  binary (cf.\ \cref{defn:pair-types}). So, by \cref{lem:binary}, a
+  map between finite sets that is injective and preserves the types of
+  all pairs and the $1$-types extends to an automorphism. We check
+  the conditions of \cref{defn:twin-rule}.
+  \begin{itemize}
+  \item (t1): The set $\tau(D)$ is not empty. Indeed, the finite
+    ordered graph on $D \cup \{\ast\}$ with the relations
+    (i)--(iii) for $\ast$ is in the age of $\A$, so it embeds into $\A$
+    over $D$, by \cref{lem:extension}~(1). All points of $\tau(D)$
+    have the same relations to all points of $D$. So, for
+    $y, y' \in \tau(D)$, the map that fixes $D$ and sends $y$ to $y'$
+    extends to some $\rho \in \Aut(\A/D)$. Every
+    $\rho \in \Aut(\A/D)$ maps $\tau(D)$ into $\tau(D)$.
+  \item (t2): Let $z' \in \tau(D)$. By~(i), no point of $D$ lies
+    between $z$ and $z'$. So, for $c \in D \setminus \{z\}$, we have
+    $c < z$ if and only if $c < z'$. With~(ii), the map that fixes
+    $D \setminus \{z\}$ and sends $z$ to $z'$ extends to an
+    automorphism.
+  \item (t3): The conditions for a larger set $D$ contain the
+    conditions for a smaller set.
+  \item (t4): Every $\sigma \in \Aut(\A/S \cup \{z\})$ fixes $z$ and
+    preserves $<$ and $E$.
+  \end{itemize}
+  If we replace~(iii) by ``$(y, z) \in E$'', we obtain another twin
+  rule. So a twin rule chooses one way in which $z$ and its copies are
+  related. For a structure with relations of arity $3$ or more, such an
+  explicit choice can be hard to find. \Cref{lem:twin-rule-exists}
+  shows that a twin rule always exists if $\A$ has no algebraicity and
+  $\Aut(\A/S \cup \{z\})$ is extremely amenable.
+\end{eg}
+
+\begin{lem}\label{lem:twin-rule-exists}
+  Suppose that $\A$ has no algebraicity. Let
+  $z \in \A \setminus S$, and suppose that the group
+  $\Aut(\A/S \cup \{z\})$ is extremely amenable. Then there is a twin
+  rule for $z$ over $S$.
+\end{lem}
+
+\begin{proof}
+  The idea is as follows. The functions with (t1), (t2) and (t3) form
+  a compact space, on which $\Aut(\A/S \cup \{z\})$ acts. A fixed point
+  of this action satisfies (t4).
+
+  We now give the details. Let $\Gamma = \Aut(\A/S \cup \{z\})$, and
+  let $\mathcal D$ be the set of all finite sets $D \subseteq \A$ that
+  contain $S \cup \{z\}$.
+
+  \emph{Step 1: the space.} For $D \in \mathcal D$, let $\Omega_D$ be
+  the set of all sets $\{\rho(y) \mid \rho \in \Aut(\A/D)\}$ with
+  $y \in \A \setminus D$. These sets are subsets of
+  $\A \setminus D$. The set $\Omega_D$ is finite, by
+  \cref{lem:finitely-many-orbits} for $k = 1$. It is not empty, since
+  $\A$ is infinite and $D$ is finite. Let $Y$ be the product
+  of the sets $\Omega_D$ over all $D \in \mathcal D$. It is a compact
+  Hausdorff space (\cref{conv:topology}). An element of $Y$ is a
+  function $\tau$ with $\tau(D) \in \Omega_D$ for every
+  $D \in \mathcal D$, i.e., a function with (t1). Let $Y_0$ be the set
+  of all $\tau \in Y$ with (t2) and (t3). For fixed sets $D$ and $D'$,
+  each of these conditions speaks about the values $\tau(D)$ and
+  $\tau(D')$ only. So it holds on a closed subset of $Y$. Hence $Y_0$
+  is closed.
+
+  \emph{Step 2: $Y_0$ is not empty.} Since $Y$ is compact, it is
+  enough to show that finitely many of the conditions in (t2) and (t3)
+  hold together for some $\tau \in Y$. Finitely many conditions speak
+  about finitely many sets $D_1, \dots, D_r \in \mathcal D$. Let $D^*$
+  be the union of these sets. Since $\A$ has no algebraicity, there is
+  a $\pi^* \in \Aut(\A/D^* \setminus \{z\})$ with
+  $\pi^*(z) \notin D^*$. Let $z^* = \pi^*(z)$. Choose $\tau \in Y$
+  with $\tau(D_k) = \{\rho(z^*) \mid \rho \in \Aut(\A/D_k)\}$ for
+  every $k$. We check (t2) for $D_k$. Let $z' \in \tau(D_k)$, and let
+  $\rho \in \Aut(\A/D_k)$ with $\rho(z^*) = z'$. Then $\rho \pi^*$
+  maps $z$ to $z'$, and it fixes every point of
+  $D_k \setminus \{z\}$. We check (t3) for $D_k \subseteq D_l$. Then
+  $\Aut(\A/D_l) \subseteq \Aut(\A/D_k)$. So
+  $\tau(D_l) \subseteq \tau(D_k)$.
+
+  \emph{Step 3: the action.} For $\sigma \in \Gamma$ and
+  $\tau \in Y$, let $\sigma \cdot \tau$ be the function with
+  \[
+    (\sigma \cdot \tau)(D) = \sigma(\tau(\sigma^{-1}(D)))
+    \quad\text{for every } D \in \mathcal D.
+  \]
+  This is well defined. Indeed, $\sigma^{-1}(D) \in \mathcal D$, since
+  $\sigma$ fixes $S \cup \{z\}$. Also
+  $\sigma \rho \sigma^{-1} \in \Aut(\A/D)$ for every
+  $\rho \in \Aut(\A/\sigma^{-1}(D))$, and conversely. So $\sigma$ maps
+  the elements of $\Omega_{\sigma^{-1}(D)}$ to elements of
+  $\Omega_D$. This is an action of $\Gamma$ on $Y$. We show that
+  $\sigma \cdot \tau \in Y_0$ for every $\tau \in Y_0$. For (t2), let
+  $z' \in (\sigma \cdot \tau)(D)$. Then $z' = \sigma(z'')$ for some
+  $z'' \in \tau(\sigma^{-1}(D))$. By (t2) for $\tau$, there is a
+  $\pi \in \Aut(\A)$ that maps $z$ to $z''$ and fixes every point of
+  $\sigma^{-1}(D) \setminus \{z\}$. Then $\sigma \pi \sigma^{-1}$ maps
+  $z$ to $z'$ and fixes every point of $D \setminus \{z\}$, since
+  $\sigma(z) = z$. For (t3), let $D \subseteq D'$. Then
+  $\sigma^{-1}(D) \subseteq \sigma^{-1}(D')$. So
+  $\tau(\sigma^{-1}(D')) \subseteq \tau(\sigma^{-1}(D))$, and
+  $(\sigma \cdot \tau)(D') \subseteq (\sigma \cdot \tau)(D)$.
+
+  We show that the action is continuous. It is enough to show that,
+  for every $D \in \mathcal D$, the map
+  $(\sigma, \tau) \mapsto (\sigma \cdot \tau)(D)$ is continuous. Let
+  $\sigma \in \Gamma$ and $D_0 = \sigma^{-1}(D)$. Let
+  $\sigma' \in \Gamma$ agree with $\sigma$ on $D_0$. Then
+  $\sigma'^{-1}(D) = D_0$, and
+  $\sigma^{-1} \sigma' \in \Aut(\A/D_0)$. So
+  $\sigma'(\omega) = \sigma(\sigma^{-1} \sigma'(\omega)) =
+  \sigma(\omega)$ for every $\omega \in \Omega_{D_0}$. Hence
+  $(\sigma' \cdot \tau')(D) = \sigma(\tau'(D_0))$ for every
+  $\tau' \in Y$. The set $\mathcal N$ of these $\sigma'$ is open, and
+  it contains $\sigma$. On the open set $\mathcal N \times Y$, the map
+  is $(\sigma', \tau') \mapsto \sigma(\tau'(D_0))$. It is continuous,
+  since the map $\tau' \mapsto \tau'(D_0)$ is continuous and
+  $\Omega_{D_0}$ is discrete.
+
+  \emph{Step 4: a fixed point.} By Steps~1, 2 and~3, $Y_0$ is a
+  non-empty compact Hausdorff space with a continuous action of
+  $\Gamma$. Since $\Gamma$ is extremely amenable, there is a
+  $\tau \in Y_0$ with $\sigma \cdot \tau = \tau$ for every
+  $\sigma \in \Gamma$. Let $\sigma \in \Gamma$ and
+  $D \in \mathcal D$. Then
+  $\tau(\sigma(D)) = (\sigma \cdot \tau)(\sigma(D)) =
+  \sigma(\tau(D))$. This is (t4). So $\tau$ is a twin rule for $z$
+  over $S$.
+\end{proof}
+
+\begin{lem}\label{lem:twin-rule-pairs}
+  Let $z \in \A \setminus S$, let $\tau$ be a twin rule for $z$ over
+  $S$, let $D \subseteq \A$ be a finite set with
+  $S \cup \{z\} \subseteq D$, and let $z' \in \tau(D)$. Then
+  $(z, z')$ is a twin pair over $S$ (cf.\ \cref{defn:twin-pair}).
+\end{lem}
+
+\begin{proof}
+  We check the condition of \cref{defn:twin-pair}. By (t2), some
+  $\pi \in \Aut(\A)$ maps $z$ to $z'$ and fixes every point of
+  $D \setminus \{z\}$. It fixes every point of $S$. So $z'$ lies in
+  the $S$-orbit of $z$. Let $D_1 \subseteq \A$ be a finite set with
+  $S \cup \{z\} \subseteq D_1$. Choose $z'' \in \tau(D_1)$. By (t2),
+  some $\pi_1 \in \Aut(\A)$ maps $z$ to $z''$ and fixes every point of
+  $D_1 \setminus \{z\}$. We have $z'' \neq z$, since
+  $\tau(D_1) \subseteq \A \setminus D_1$. By (t3), the points $z'$ and
+  $z''$ are in $\tau(S \cup \{z\})$. By (t1), some
+  $\rho \in \Aut(\A/S \cup \{z\})$ maps $z''$ to $z'$. It maps
+  $(z, z'')$ to $(z, z')$. So $(z, \pi_1(z))$ lies in the orbit of
+  $(z, z')$ under $\Aut(\A/S)$.
+\end{proof}
+
+\begin{lem}\label{lem:twin-rule-cogs}
+  Let $Q$ be an $S$-orbit of length $m \geq 2$, let
+  $i \in \{1, \dots, m\}$, and let $z \in \A$ be a point with
+  $z = c_i$ for some $\tuple{c} \in Q$. Let $\Theta$ and the maps
+  $I_y$ be as in \cref{defn:slice}. Let $\tau$ be a twin rule for $z$
+  over $S$. Let $(\tuple{a}, \tuple{b})$ be an element of a duo orbit
+  $\Delta$ of $\Theta$, with respect to $S \cup \{z\}$. Let
+  $D_0 \subseteq \A$ be a finite set that contains $S \cup \{z\}$ and
+  the entries of $\tuple{a}$ and $\tuple{b}$, and let
+  $z' \in \tau(D_0)$. Then $(I_z(\tuple{a}), I_{z'}(\tuple{b}))$ lies
+  in a duo orbit of $Q$, and
+  \begin{equation}\label{eq:twin-rule-cog}
+    \cog(I_z(\tuple{a}), I_{z'}(\tuple{b})) =
+    I_z(\cog(\tuple{a}, \tuple{b})) -
+    I_{z'}(\cog(\tuple{a}, \tuple{b})).
+  \end{equation}
+\end{lem}
+
+\begin{proof}
+  The proof follows Step~3 of the proof of
+  \cref{lem:slice-replacement}, with the twin rule in place of the
+  twin extension. The main point is part~(b) below. A switch of
+  $I_z(\tuple{a})$ must move each entry $a_j$ to a copy and fix the
+  copy $z''$ of $z$. The automorphism that moves $a_j$ comes from the
+  duo orbit $\Delta$, and it may move $z''$. Condition~(t4) says that
+  every automorphism $\sigma$ that fixes $S \cup \{z\}$ maps the choice
+  $\tau(D)$ to the choice $\tau(\sigma(D))$. With~(t1), this allows us
+  to correct the automorphism such that it fixes $z''$.
+
+  Let $\hat a = I_z(\tuple{a})$ and $\hat b = I_{z'}(\tuple{b})$, and
+  let $\hat\Delta$ be the orbit of $(\hat a, \hat b)$ under
+  $\Aut(\A/S)$. Write $\tuple{a} = (a_1, \dots, a_{m-1})$.
+
+  (a) We show that $\hat a$ and $\hat b$ are in $Q$. By
+  \cref{lem:slice}, $\Theta$ is an $(S \cup \{z\})$-orbit of length
+  $m - 1$, the tuples $I_z(\tuple{a})$ and $I_z(\tuple{b})$ are in
+  $Q$, and $z$ is not an entry of $\tuple{b}$. By (t2), some
+  $\pi \in \Aut(\A)$ maps $z$ to $z'$ and fixes every point of
+  $D_0 \setminus \{z\}$. It fixes $S$ and the entries of $\tuple{b}$.
+  So $\pi \in \Aut(\A/S)$, and $\pi(I_z(\tuple{b})) = \hat b$. Hence
+  $\hat b \in Q$.
+
+  (b) We construct a switch of $\hat a$. Let $D'$ be a finite set with
+  $S \cup \hat a \subseteq D'$. Then
+  $S \cup \{z\} \cup \tuple{a} \subseteq D'$. Since $\Delta$ is a duo
+  orbit, there is a switch
+  $\tuple{b}'' = (b''_1, \dots, b''_{m-1})$ with
+  $\pi''_1, \dots, \pi''_{m-1}$ of $\tuple{a}$ over $D'$, with respect
+  to $S \cup \{z\}$, such that $(\tuple{a}, \tuple{b}'') \in \Delta$.
+  By \cref{lem:switch}~(2), the points $b''_j$ are pairwise distinct
+  and not in $D'$. Let $D'' = D' \cup \tuple{b}''$. Choose
+  $z'' \in \tau(D'')$. Then $z'' \notin D''$. By (t2), some
+  $\rho \in \Aut(\A)$ maps $z$ to $z''$ and fixes every point of
+  $D'' \setminus \{z\}$. Let $\hat b'' = I_{z''}(\tuple{b}'')$. We
+  show that $\hat b''$ is a switch of $\hat a$ over $D'$.
+  \begin{itemize}
+  \item For position $i$, we take $\rho$. It fixes every point of
+    $D' \setminus \{z\}$, it maps $z$ to $z'' \neq z$, and it fixes
+    the entries of $\tuple{b}''$, which are in
+    $D'' \setminus \{z\}$.
+  \item Consider a position of $\hat a$ with an entry $a_j$ of
+    $\tuple{a}$. Let
+    \[
+      D_1 = D'' \setminus \{a_j\}
+      \quad\text{and}\quad
+      D_2 = D'' \setminus \{b''_j\}.
+    \]
+    Both sets contain $S \cup \{z\}$, since $a_j$ and $b''_j$ are not in
+    $S \cup \{z\}$. By (t3), $z'' \in \tau(D_1)$ and
+    $z'' \in \tau(D_2)$. By (sw1), $\pi''_j$ fixes every point of
+    $D' \setminus \{a_j\}$. This set contains $S \cup \{z\}$. So
+    $\pi''_j \in \Aut(\A/S \cup \{z\})$. The automorphism $\pi''_j$
+    maps $a_j$ to $b''_j$, by (sw2), and it fixes every $b''_k$ with
+    $k \neq j$, by (sw3). So $\pi''_j(D_2) = D_1$. By (t4),
+    \[
+      \pi''_j(z'') \in \pi''_j(\tau(D_2)) = \tau(\pi''_j(D_2)) =
+      \tau(D_1).
+    \]
+    By (t1), some $\kappa_j \in \Aut(\A/D_1)$ maps $\pi''_j(z'')$ to
+    $z''$. Let $\hat\pi_j = \kappa_j \pi''_j$. It fixes every point of
+    $D' \setminus \{a_j\}$. It maps $a_j$ to
+    $\kappa_j(b''_j) = b''_j \neq a_j$. It fixes $b''_k$ for every
+    $k \neq j$, and it fixes $z''$.
+  \end{itemize}
+  So $\hat b''$, with $\rho$ and the automorphisms $\hat\pi_j$, is a
+  switch of $\hat a$ over $D'$.
+
+  (c) We show that $(\hat a, \hat b'') \in \hat\Delta$. Since
+  $(\tuple{a}, \tuple{b}'')$ and $(\tuple{a}, \tuple{b})$ are in
+  $\Delta$, some $g \in \Aut(\A/S \cup \{z\})$ fixes $\tuple{a}$ and
+  maps $\tuple{b}''$ to $\tuple{b}$. Let
+  $D_3 = S \cup \{z\} \cup \tuple{a} \cup \tuple{b}$. Then
+  $D_3 \subseteq g(D'')$ and $D_3 \subseteq D_0$. By (t4) and (t3),
+  \[
+    g(z'') \in g(\tau(D'')) = \tau(g(D'')) \subseteq \tau(D_3),
+    \quad\text{and}\quad
+    z' \in \tau(D_0) \subseteq \tau(D_3).
+  \]
+  By (t1), some $\kappa \in \Aut(\A/D_3)$ maps $g(z'')$ to $z'$. The
+  automorphism $\kappa g$ is in $\Aut(\A/S)$. It fixes $z$ and the
+  entries of $\tuple{a}$, so it fixes $\hat a$. It maps $\tuple{b}''$
+  to $\tuple{b}$ and $z''$ to $z'$, so it maps $\hat b''$ to $\hat b$.
+
+  By (a), (b), (c) and \cref{lem:duo-orbit-one-pair}, $\hat\Delta$ is
+  a duo orbit of $Q$. We now show~\eqref{eq:twin-rule-cog}. Let $K$ be
+  a set of positions of $Q$, and let $K' = \delta_i^{-1}(K)$ be the
+  corresponding set of positions of $\Theta$. If $i \notin K$, then
+  $\mixed{\hat a}{\hat b}{K} =
+  I_z(\mixed{\tuple{a}}{\tuple{b}}{K'})$ and $|K| = |K'|$. If
+  $i \in K$, then $\mixed{\hat a}{\hat b}{K} =
+  I_{z'}(\mixed{\tuple{a}}{\tuple{b}}{K'})$ and $|K| = |K'| + 1$. This
+  gives~\eqref{eq:twin-rule-cog}.
+\end{proof}
+
+\begin{lem}\label{lem:generic-slice-replacement}
+  Suppose that $\A$ has no algebraicity. Let $Q$ be an $S$-orbit of
+  length $m \geq 1$, let $v \in \BLin_\F(Q)$, let $T$ be the set of
+  atoms of $v$, and let $z \in T$. Suppose that the group
+  $\Aut(\A/S \cup \{z\})$ is extremely amenable. If $m \geq 2$,
+  suppose also that $\BLin_\F(\Theta) = \Cog_\F(\Theta)$ for every
+  $(S \cup \{z\})$-orbit $\Theta$ of length $m - 1$. Then there is an
+  $h \in \Aut(\A/S)$ such that
+  \[
+    h(z) \neq z, \qquad
+    h(c) = c \text{ for every } c \in T \setminus \{z\}, \qquad
+    h(v) - v \in \Cog_\F(Q).
+  \]
+\end{lem}
+
+\begin{proof}
+  We move $z$ to a point that a twin rule chooses. Then $h(v) - v$ is
+  a sum of differences of slices, and \cref{lem:twin-rule-cogs} writes
+  these as linear combinations of cogs. \Cref{eg:generic-slice-replacement}
+  shows the proof for one vector. By \cref{lem:twin-rule-exists},
+  there is a twin rule $\tau$ for $z$ over $S$.
+
+  \emph{The case $m = 1$.} We identify $(a)$ with $a$. Let
+  $D_0 = S \cup T$, and let $z' \in \tau(D_0)$. By (t2), some
+  $h \in \Aut(\A)$ maps $z$ to $z'$ and fixes every point of
+  $D_0 \setminus \{z\}$. So $h \in \Aut(\A/S)$, $h$ fixes every point
+  of $T \setminus \{z\}$, and $h(z) = z' \neq z$. We have
+  $h(v) - v = v(z) \cdot (z' - z)$. By \cref{lem:twin-rule-pairs},
+  $(z, z')$ is a twin pair over $S$, i.e., it lies in a duo orbit of
+  the $S$-orbit of $z$. This $S$-orbit is $Q$, and
+  $\cog(z, z') = z - z'$. So $h(v) - v \in \Cog_\F(Q)$.
+
+  \emph{The case $m \geq 2$.} Let $J$ be the set of the positions of
+  $z$ in $v$ (cf.\ \cref{defn:slice}). For $i \in J$, let $\Theta_i$
+  and $I^i_y$ be the set $\Theta$ and the map $I_y$ of
+  \cref{defn:slice} for the position $i$, and let $w_i$ be the slice
+  of $v$ at $(i, z)$. By \cref{lem:slice}, $\Theta_i$ is an
+  $(S \cup \{z\})$-orbit of length $m - 1$, and $w_i$ is balanced. By
+  the hypothesis,
+  \[
+    w_i = \sum_r \alpha_{i,r} \cdot
+    \cog(\tuple{a}^{i,r}, \tuple{b}^{i,r}),
+  \]
+  with $\alpha_{i,r} \in \F$ and with pairs
+  $(\tuple{a}^{i,r}, \tuple{b}^{i,r})$ in duo orbits of $\Theta_i$,
+  with respect to $S \cup \{z\}$. Let $D_0$ be the union of
+  $S \cup T$ and of the sets of the entries of all tuples
+  $\tuple{a}^{i,r}$ and $\tuple{b}^{i,r}$. Let $z' \in \tau(D_0)$. By
+  (t2), some $h \in \Aut(\A)$ maps $z$ to $z'$ and fixes every point
+  of $D_0 \setminus \{z\}$. So $h \in \Aut(\A/S)$, $h$ fixes every
+  point of $T \setminus \{z\}$, and $h(z) = z' \neq z$.
+
+  We compute $h(v) - v$. Let $\tuple{c}$ be a tuple with
+  $v(\tuple{c}) \neq 0$. Its entries are in $T$. If $z$ is not an
+  entry of $\tuple{c}$, then $h(\tuple{c}) = \tuple{c}$. Otherwise,
+  $z$ is the entry of $\tuple{c}$ at exactly one position $i$, since
+  the entries of $\tuple{c}$ are distinct. Then $i \in J$,
+  $\tuple{c} = I^i_z(\tuple{t})$ for the tuple
+  $\tuple{t} = \tuple{c} \circ \delta_i$, and
+  $h(\tuple{c}) = I^i_{z'}(\tuple{t})$. By \cref{lem:slice}~(1), the
+  map $I^i_z$ is a bijection from $\Theta_i$ to the set of all tuples
+  of $Q$ with $z$ at position $i$, and $w_i(\tuple{t}) = v(\tuple{c})$.
+  So the sum of all terms $v(\tuple{c}) \cdot \tuple{c}$ with $c_i = z$
+  is $I^i_z(w_i)$, and $h$ maps this sum to $I^i_{z'}(w_i)$. Hence
+  \[
+    h(v) - v = \sum_{i \in J} \bigl(I^i_{z'}(w_i) - I^i_z(w_i)\bigr).
+  \]
+  By \cref{lem:twin-rule-cogs}, for every $i \in J$,
+  \[
+    I^i_z(w_i) - I^i_{z'}(w_i) = \sum_r \alpha_{i,r} \cdot
+    \cog\bigl(I^i_z(\tuple{a}^{i,r}),
+    I^i_{z'}(\tuple{b}^{i,r})\bigr),
+  \]
+  and this vector is in $\Cog_\F(Q)$. So $h(v) - v \in \Cog_\F(Q)$.
+\end{proof}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}[
+      dot/.style={circle, fill, inner sep=1.3pt},
+      arr/.style={-{Stealth[length=2.2mm]}, thick}]
+    \draw[line width=3.5pt, black!18] (3.08,0) -- (4.92,0);
+    \draw[-{Stealth[length=2.2mm]}] (0.3,0) -- (6.2,0);
+    \node[dot, label=below:{$1$}] at (1,0) {};
+    \node[dot, label=below:{$2$}] at (2,0) {};
+    \node[dot, label=below:{$3$}] (z) at (3,0) {};
+    \node[dot, label=below:{$\tfrac{7}{2}$}] (zz) at (4,0) {};
+    \node[dot, label=below:{$4$}] at (5,0) {};
+    \draw[arr] (z) to[bend left=60] node[midway, above] {$h$} (zz);
+    \node at (4.5,-0.95) {$\tau(D_0)$};
+    \draw[thin] (4.5,-0.75) -- (4.5,-0.1);
+  \end{tikzpicture}
+  \caption{The choice of $z'$ in \cref{eg:generic-slice-replacement}.
+    The twin rule of \cref{eg:twin-rule} gives the open interval
+    $\tau(D_0)$ between $3$ and $4$ (shaded). The automorphism $h$ maps
+    $3$ to $z' = 7/2$ and fixes $1$, $2$ and~$4$.}\label{fig:twin-rule}
+\end{figure}
+
+\begin{eg}\label{eg:generic-slice-replacement}
+  We follow the proof of \cref{lem:generic-slice-replacement} for one
+  vector. Let $\A = \Ord$, $S = \emptyset$ and
+  $Q = \binom{\A}{2}$. Let
+  \[
+    v = (1, 3) - (1, 4) - (2, 3) + (2, 4),
+  \]
+  the balanced vector of \cref{eg:balanced}~(2) with
+  $a_1, a_2, a_3, a_4 = 1, 2, 3, 4$. So $T = \{1, 2, 3, 4\}$. Let
+  $z = 3$, and let $\tau$ be the twin rule of \cref{eg:twin-rule}.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The atom $3$ has the position $2$ only, so $J = \{2\}$. The
+    slice of $v$ at $(2, 3)$ is $w = (1) - (2)$ (cf.\
+    \cref{eg:slice}). The set $\Theta$ of all $(c)$ with $c < 3$ is the
+    $\{3\}$-orbit of $(1)$. We identify $(c)$ with $c$. The orbit of
+    $(1, 2)$ under $\Aut(\Ord/\{3\})$ consists of the pairs $(c, c')$
+    with $c < c' < 3$. Let $D \supseteq \{1, 3\}$ be finite, and choose
+    $c' \notin D$ with $c' > 1$ such that no element of $D$ lies between
+    $1$ and $c'$. Then $c' < 3$, since $3 \in D$. As in
+    \cref{eg:duo-orbit}, $c'$ is a switch of $1$ over $D$. By
+    \cref{lem:duo-orbit-one-pair}, the orbit of $(1, 2)$
+    is a duo orbit of $\Theta$ with respect to $\{3\}$. So
+    $w = \cog(1, 2)$.
+  \item Let $D_0 = \{1, 2, 3, 4\}$. Then $\tau(D_0)$ is the open
+    interval between $3$ and $4$. We choose $z' = 7/2$. Let
+    $h \in \Aut(\Ord)$ fix $1$, $2$ and $4$, and map $3$ to $7/2$
+    (cf.\ \cref{fig:twin-rule}). Then
+    \[
+      h(v) = (1, \tfrac{7}{2}) - (1, 4) - (2, \tfrac{7}{2}) + (2, 4).
+    \]
+  \item So
+    \[
+      h(v) - v = (1, \tfrac{7}{2}) - (2, \tfrac{7}{2}) - (1, 3) +
+      (2, 3) = -\cog\bigl((1, 3), (2, \tfrac{7}{2})\bigr).
+    \]
+    By \cref{lem:twin-rule-cogs}, the pair
+    $\bigl((1, 3), (2, \tfrac{7}{2})\bigr)$ lies in a duo orbit of
+    $Q$. Hence $h(v) - v \in \Cog_\F(Q)$.
+  \end{enumerate}
+  In the same way, for every atom $z$ of $v$, the twin rule of
+  \cref{eg:twin-rule} for $z$ gives an automorphism that maps $z$ to a
+  point $z' > z$, fixes the other atoms, and changes $v$ by a linear
+  combination of cogs. No atom of $v$ lies between $z$ and $z'$.
+\end{eg}
+
+\section{The main theorem}\label{sec:ramsey-main}
+
+\begin{thm}\label{thm:ramsey-main}
+  Suppose that the age of $\A$ is a Ramsey class (cf.\
+  \cref{defn:ramsey-class}), that $\A$ has no algebraicity, and that
+  $\A$ has least supports (cf.\ \cref{defn:least-supports}). Let
+  $S \subseteq \A$ be a finite set, let $m \geq 1$, and let $Q$ be an
+  $S$-orbit of length $m$. Then $\BLin_\F(Q) = \Cog_\F(Q)$.
+\end{thm}
+
+\begin{proof}
+  The proof is an induction on $m$. Step~2 below is Step~(1) of
+  \cref{rmk:chap-ramsey}, Steps~1 and~3 are Step~(2), and Step~4 is
+  Step~(3). The induction hypothesis is the claim for
+  $m - 1$ and for every finite set in place of $S$. So let
+  $m \geq 1$. If $m \geq 2$, suppose that
+  $\BLin_\F(\Theta) = \Cog_\F(\Theta)$ for every finite set
+  $X \subseteq \A$ and every $X$-orbit $\Theta$ of length $m - 1$. By
+  \cref{lem:cogs}, $\Cog_\F(Q) \subseteq \BLin_\F(Q)$. Let
+  $v \in \BLin_\F(Q)$, and let $T$ be the set of atoms of $v$. Then
+  $T$ is a finite subset of $\A \setminus S$. Let $K$ be the set of
+  all $\pi \in \Aut(\A/S)$ such that $\pi(v) - v \in \Cog_\F(Q)$.
+
+  \emph{Step 1: $K$ is a group that contains
+  $\Aut(\A/S \cup T)$.} The identity is in $K$. Let
+  $\pi, \pi' \in K$. By \cref{lem:cogs}, $\Cog_\F(Q)$ is an
+  $S$-equivariant subspace. So the vectors
+  \begin{align*}
+    \pi \pi'(v) - v &= \pi(\pi'(v) - v) + (\pi(v) - v)
+    \quad\text{and} \\
+    \pi^{-1}(v) - v &= -\pi^{-1}(\pi(v) - v)
+  \end{align*}
+  are in $\Cog_\F(Q)$. So $K$ is a group. Let
+  $\pi \in \Aut(\A/S \cup T)$. Then $\pi$ fixes every tuple
+  $\tuple{c}$ with $v(\tuple{c}) \neq 0$. So $\pi(v) - v = 0$, and
+  $\pi \in K$.
+
+  \emph{Step 2: $K$ moves every atom.} Let $z \in T$. By
+  \cref{thm:kpt}, the group $\Aut(\A/S \cup \{z\})$ is extremely
+  amenable. By \cref{lem:generic-slice-replacement} and, if
+  $m \geq 2$, the induction hypothesis for the set $S \cup \{z\}$,
+  there is an $h \in K$ with
+  $h(z) \neq z$ and $h(c) = c$ for every
+  $c \in (S \cup T) \setminus \{z\}$.
+
+  \emph{Step 3: $K = \Aut(\A/S)$.} This follows from Steps~1 and~2 and
+  \cref{lem:support}.
+
+  \emph{Step 4: conclusion.} Since $m \geq 1$ and $v$ is balanced, the
+  coefficients of $v$ sum to $0$. Indeed, the only element $\iota$ of
+  $\Inj(0, m)$ is the empty function, and
+  $v_\iota() = \sum_{\tuple{a} \in Q} v(\tuple{a})$ is $0$ by
+  \cref{lem:projections}~(3). By \cref{thm:kpt}, $\Aut(\A/S)$ is
+  extremely amenable. By Step~3, $\pi(v) - v \in \Cog_\F(Q)$ for every
+  $\pi \in \Aut(\A/S)$. By \cref{lem:fixed-classes}, applied to
+  $X = S$ and $U = \Cog_\F(Q)$, we get $v \in \Cog_\F(Q)$.
+\end{proof}
+
+\begin{eg}\label{eg:ramsey-main}
+  We follow the proof of \cref{thm:ramsey-main} for $\A = \Ord$,
+  $S = \emptyset$ and the vector $v$ of
+  \cref{eg:generic-slice-replacement}. The age of $\Ord$ is a Ramsey
+  class (\cref{eg:ramsey-class}~(1)), $\Ord$ has no algebraicity
+  (\cref{eg:no-algebraicity}), and $\Ord$ has least supports
+  \cite[Corollary~9.5]{BKL14}. Indeed, the classes of an invariant
+  equivalence relation on an orbit form a nominal set in the sense of
+  \cite[Definition~4.3]{BKL14}, and a finite set supports a class in
+  the sense of \cite{BKL14} if and only if it supports the class in the
+  sense of \cref{defn:least-supports}.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The group $K$ contains every automorphism that fixes $1$, $2$,
+    $3$ and $4$.
+  \item By \cref{eg:generic-slice-replacement}, for each atom $z$ of
+    $v$, the group $K$ contains an automorphism that moves $z$ and fixes
+    the three other atoms.
+  \item By \cref{lem:support}, $K = \Aut(\Ord)$. So $\pi(v) - v$ is a
+    linear combination of cogs for every automorphism $\pi$.
+  \item By \cref{lem:fixed-classes}, $v \in \Cog_\F(Q)$.
+  \end{enumerate}
+  In this example, we can also see the conclusion directly. Let $\Delta$
+  be the orbit of $\bigl((1, 3), (2, 4)\bigr)$. It consists of the
+  pairs $\bigl((a_1, a_2), (b_1, b_2)\bigr)$ with
+  $a_1 < b_1 < a_2 < b_2$. Let $D \supseteq \{1, 3\}$ be finite. Choose
+  $b_1 \notin D$ and $b_2 \notin D$ with $b_1 > 1$ and $b_2 > 3$ such
+  that no element of $D$ lies between $1$ and $b_1$ or between $3$ and
+  $b_2$. Then $b_1 < 3$, since $3 \in D$. The map that fixes
+  $(D \setminus \{1\}) \cup \{b_2\}$ and sends $1$ to $b_1$ preserves
+  $<$. So does the map that fixes $(D \setminus \{3\}) \cup \{b_1\}$
+  and sends $3$ to $b_2$. Since $\Ord$ is homogeneous, they extend to
+  automorphisms $\pi_1$ and $\pi_2$. So $(b_1, b_2)$ with $\pi_1$ and
+  $\pi_2$ is a switch of $(1, 3)$ over $D$, and
+  $\bigl((1, 3), (b_1, b_2)\bigr) \in \Delta$. By
+  \cref{lem:duo-orbit-one-pair}, $\Delta$ is a duo orbit. So
+  $v = \cog\bigl((1, 3), (2, 4)\bigr)$ is a cog. The proof of
+  \cref{thm:ramsey-main} needs no such formula. This is why it works
+  for all structures with the three properties.
+\end{eg}
+
+\begin{cor}\label{cor:ramsey-main}
+  Suppose that the age of $\A$ is a Ramsey class, that $\A$ has no
+  algebraicity, and that $\A$ has least supports. Let
+  $d \in \{0, 1, \dots\}$. Then every equivariant subspace
+  $W \subseteq \Lin_\F \binom{\A}{d}$ satisfies $W = \widehat W$. So
+  the conclusion of \cref{conj:ramsey} holds for $\A$, for every $d$
+  and every field.
+\end{cor}
+
+\begin{proof}
+  By \cref{thm:ramsey-main} for $S = \emptyset$, we have
+  $\BLin_\F(Q) = \Cog_\F(Q)$ for every $m \geq 1$ and every orbit $Q$
+  of a tuple in $\binom{\A}{m}$. So the claim follows from
+  \cref{prop:reconstruction}.
+\end{proof}
+
+\begin{rmk}\label{rmk:ramsey-main}
+  We compare \cref{cor:ramsey-main} with \cref{conj:ramsey} and with
+  \cref{chap:proofs}.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The hypothesis that $\A$ has least supports concerns tuples of
+    every finite length. For one number $d$, \cref{conj:ramsey}
+    assumes least supports only up to length $d$. The proof of
+    \cref{thm:ramsey-main} applies \cref{lem:support} to a tuple whose
+    entries are the points of $S$ and the atoms of a balanced vector. A
+    balanced vector of pairs can have any number of atoms. So the proof
+    uses least supports for tuples of every length, also for $d = 2$.
+    We do not know whether least supports up to length $d$ are enough
+    for one $d$.
+  \item The proof uses that the age is a Ramsey class at two places.
+    Step~2 of the proof of \cref{thm:ramsey-main} uses that
+    $\Aut(\A/S \cup \{z\})$ is extremely amenable, to find a twin
+    rule. Step~4 uses that $\Aut(\A/S)$ is extremely amenable. For the
+    structure $\A_1$ of \cref{rmk:conj-false}, the group $\Aut(\A_1)$
+    is not extremely amenable, and the conclusion of
+    \cref{lem:fixed-classes} fails for $X = \emptyset$
+    (\cref{eg:fixed-classes-fails}).
+  \item By \cref{eg:ramsey-main}, \cref{cor:ramsey-main} gives
+    \cite[Theorem~8.14]{YBK26} again for $\Ord$. To apply
+    \cref{cor:ramsey-main} to another structure, one must prove that it
+    has least supports for tuples of every length. For the four
+    structures of \cref{chap:proofs}, this note proves least supports
+    up to length $1$ only (\cref{rmk:four-structures}~(4)). Some
+    structures of \cref{tab:list} do not have least supports up to
+    length $1$ (\cref{eg:least-supports}~(2) and
+    \cref{rmk:counterexample-general}).
+  \item The proofs of \cref{chap:proofs} assume neither that the age
+    is a Ramsey class nor that the structure has least supports. But
+    they need explicit one-point extensions for each structure, and
+    they use merging (cf.\ \cref{rmk:four-structures}~(1) and
+    \cref{lem:merging}). The proof of this chapter is the same for all
+    structures with the three properties.
+  \end{enumerate}
+\end{rmk}
+
 \begin{thebibliography}{99}
 
 \bibitem{ABH17}
@@ -4572,6 +5593,11 @@
   \newblock Automata theory in nominal sets.
   \newblock \emph{Logical Methods in Computer Science}, 10(3:4):1--44,
   2014.
+
+\bibitem{BPT13}
+  M.~Bodirsky, M.~Pinsker, and T.~Tsankov.
+  \newblock Decidability of definability.
+  \newblock \emph{Journal of Symbolic Logic}, 78(4):1036--1054, 2013.
 
 \bibitem{Cam03}
   P.~J. Cameron.
