@@ -12,8 +12,9 @@ in [11a] (marked "[11a]"; nobody has checked [11a]). CITED: the statement is
 at the place given. COMPUTED: a program checked it (exactly, or on finitely
 many instances, as stated). OPEN: not known to me.
 
-**Status of this file.** Written in one session (first version). Nobody has
-checked it.
+**Status of this file.** Finished (first version, written in one session).
+Nobody has checked it. The program is
+`experiments/local-coefficients/examples/imaginaries_reconstruction.rs`.
 
 ---
 
@@ -218,7 +219,7 @@ of c_l(v), which is 0. Since ψ_* is injective, the class sums vanish. ∎
 coefficients c_k(v), v ∈ N_{k+1}, can span a proper subspace of
 BLin^eq_F(I_k). For (Q, E, <) with n = ω and d = 2 they lie in ker ∂ for the
 sort Z of unordered pairs of classes, while BLin^eq_F(Z) is the larger space of
-all vectors with sum 0 (Section 8.3). Theorem 3.4 uses the actual components;
+all vectors with sum 0 (Section 8.4, the step Z). Theorem 3.4 uses the actual components;
 Corollary 3.6 uses BLin^eq.
 
 ---
@@ -1102,7 +1103,24 @@ each instance without certificate, the bound of Section 9.4):
 | F_2 | 154 | 3 | 0 | 3 |
 
 The three proved counterexamples over F_2 are the generator g_3 of
-Proposition 8.6 (4) with three structures S. RUN3_PLACEHOLDER
+Proposition 8.6 (4) with three structures S.
+
+Run 3 (over F_3: 12 random generators of each size 2, 3, 4; all S with 2 or 3
+points; the bound of Section 9.4 for every instance without certificate):
+182 instances, 9 with W^eq ∩ V_S < Ŵ ∩ V_S, 152 certified by windows, 30 not
+certified (from 9 different generators). For all 30, the complete search gives
+a bound of Section 9.4 equal to W^eq ∩ V_S. (The same run over F_5 and F_2 was
+too slow to finish in this session.)
+
+Commands (in `experiments/local-coefficients`): Run 1 is
+`ATTEMPTS=8 LARGEST=10 cargo run --release --example imaginaries_reconstruction 8`
+(about 5 seconds; it also prints Sections 9.1 to 9.3); Run 2 is
+`ONLY=eq3 MAXK=3 MAXS=3 EXPANDED=1 ATTEMPTS=8 LARGEST=10 cargo run --release --example imaginaries_reconstruction 40`
+and the same with `ONLY=eq5` and `ONLY=eq2`; Run 3 is
+`ONLY=eq3 MAXK=4 MAXS=3 EXPANDED=1 ATTEMPTS=8 LARGEST=10 cargo run --release --example imaginaries_reconstruction 12`
+(about 40 minutes); the counterexamples alone:
+`COUNTEREXAMPLE=1 cargo run --release --example imaginaries_reconstruction`.
+The seeds are fixed.
 
 - For the Ramsey structure (Q^2, E, <_lex), every instance has
   W ∩ V_S = W^eq ∩ V_S, and many have W^eq ∩ V_S < Ŵ ∩ V_S. This agrees with
@@ -1135,7 +1153,11 @@ Proposition 8.6 (4) with three structures S. RUN3_PLACEHOLDER
    W = W^eq depends on the characteristic? OPEN. In Proposition 8.6 the hidden
    invariant comes from an orbit with a finite group of G-automorphisms (H of
    order 2), which (AD) excludes.
-5. **Remarks for the note** (suggestions only; I did not edit
+5. **Further cases.** The levels d ≥ 3 for (Q, E, <) and for (Q^2, E, <_lex)
+   were not studied. Whether the age of the expansion (Q, E, <, <') of Section
+   9.4 is a Ramsey class was not verified; with it, the computations of
+   Section 9.5 would decide exactly.
+6. **Remarks for the note** (suggestions only; I did not edit
    `experiment.tex`). (a) After `prop:reconstruction`: the reconstruction step
    carries over to imaginary local coefficients with extractable vectors as
    cogs (Theorem 3.4, Corollary 3.6). (b) After `eg:counterexample`: for
