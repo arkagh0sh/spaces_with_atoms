@@ -87,7 +87,7 @@ We use two facts on Aut(Q, <).
 
 *Step 1.* H ∩ N contains G_a ∩ N, which is Stab(s_1) at r_1, Stab(s_2) at r_2, and Aut(Q, <) at every other r. So H ∩ N = L x Π_{r ≠ r_1, r_2} Aut(Q, <), and by (a) and (b), L = L_1 x L_2 with L_i ∈ {Stab(s_i), Aut(Q, <)}.
 
-*Step 2.* H̄ contains Ḡ_a = Aut(Q, <)_{r_1, r_2}, so by (a) it is the pointwise stabiliser of a subset of {r_1, r_2}. If H̄ moves r_i, choose h ∈ H with f_h(r_i) ≠ r_i. Then H ⊇ h G_a h^(-1) = G_{h(a)}, and G_{h(a)} ∩ N is Aut(Q, <) at r_i. So L_i = Aut(Q, <).
+*Step 2.* H̄ contains Ḡ_a = Aut(Q, <)_{r_1, r_2}, so by (a) it is the pointwise stabiliser of a subset of {r_1, r_2}. Suppose that H̄ moves r_i, and let j ≠ i. Choose h ∈ H with r_i ∉ {f_h(r_1), f_h(r_2)}. This is possible: if H̄ = Aut(Q, <)_{r_j}, take any h with f_h(r_i) ≠ r_i, since then f_h(r_j) = r_j ≠ r_i; if H̄ = Aut(Q, <), take h such that f_h maps r_1 and r_2 to points above r_2. Then H ⊇ h G_a h^(-1) = G_{h(a)}, and G_{h(a)} ∩ N is Aut(Q, <) at r_i, since no entry of h(a) lies in I_{r_i}. So L_i = Aut(Q, <). (The first version of this step chose h only with f_h(r_i) ≠ r_i. That is not enough: f_h(r_j) = r_i is possible.)
 
 *Step 3.* Let e be the imaginary that keeps, at each coordinate i: the point a_i if L_i = Stab(s_i) (then H̄ fixes r_i by Step 2); the class [a_i] if L_i = Aut(Q, <) and H̄ fixes r_i; nothing if H̄ moves r_i. By Lemma 2.2 (1), H' = G_e contains G_a, H̄' = H̄ and H' ∩ N = H ∩ N.
 
@@ -371,6 +371,16 @@ So my program confirms, with its own sorts, that the vector v of [11c] lies in W
 |---|---|---|---|---|---|---|---|---|
 | `run ceo 2 2 3 3 21` | F_2 | all, ≤ 3; ≤ 3 | 2800 | 40 | 2800 (2754; 46) | 0 | 0 | 89.4 |
 | `run ceo 2 3 3 3 22` | F_3 | all, ≤ 3; ≤ 3 | 6832 | 64 | 6832 (6469; 363) | 0 | 0 | 98.1 |
+| `sample ceo 2 2 3 4 40 23` | F_2 | 40 random, 3; ≤ 4 | 8800 | 318 | 8800 (8124; 676) | 0 | 0 | 138.4 |
+| `run ceo 1 3 3 4 24` (d = 1) | F_3 | all, ≤ 3; ≤ 4 | 23 205 | 1504 | 23 205 (11 779; 11 426) | 0 | 0 | 216.5 |
+
+**R9. CE, d = 3.** `sorts ce 3` (336 seconds, one thread): four orbits of 3-sets, namely Q_NNN (three classes; 245 orbitals), the two orbits with one pair in a class (87 orbitals each), and Q_EEE (one class; 65 orbitals). They carry 27, 15, 15 and 9 invariant equivalence relations. Every relation is described exactly by the points and classes of the entries that it keeps: 27 = 3^3 on Q_NNN (point, class or nothing at each coordinate); 15 = 3 x 5 when two entries share a class (the 5 relations of Lemma 2.3 (2) on these two entries); 9 = 7 + 2 on Q_EEE (a non-empty set of the three points, the class, or nothing). So the pattern of Lemma 2.3 persists at d = 3. There are 66 sorts, with |J| between 1 and 12.
+
+| command | field | generators; S | instances | W^eq < Ŵ | W = W^eq (windows; Evans) | W ≠ W^eq proved | undecided | seconds |
+|---|---|---|---|---|---|---|---|---|
+| `run ce 3 2 4 4 31` | F_2 | all, ≤ 4; ≤ 4 | 1104 | 5 | 1104 (1103; 1) | 0 | 0 | 343.1 |
+
+The first instance with W^eq ∩ V_S < Ŵ ∩ V_S: the generator (x_0, x_1, x_2) + (x_0, x_1, x_3) over F_2 on four points x_0 < x_1 < x_2 < x_3, where x_2 and x_3 lie in one class and x_0, x_1 in two other classes, and S with four points in four classes.
 
 (More runs are added below when they finish.)
 

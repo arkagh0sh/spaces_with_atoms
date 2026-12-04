@@ -52,7 +52,7 @@ use local_coefficients::field::{Field, Fp, Rng, F2, F3};
 use local_coefficients::instance::{all_generators, random_generator};
 use local_coefficients::linalg::{nullspace, span, Echelon};
 use local_coefficients::local::{local_data, local_side, Generator, PointSet};
-use local_coefficients::structure::{mask_of, points_of, subsets, Structure};
+use local_coefficients::structure::{for_each_tuple, mask_of, points_of, subsets, Structure};
 use local_coefficients::theories::{Ord, OrderedEquivalence, PairedOrder};
 use local_coefficients::theory::{check_hereditary, check_one_point_amalgamation, joint_types, random_window, search_joint_types_where, types, Slot, Theory};
 use local_coefficients::window::window_trace;
@@ -554,6 +554,299 @@ impl Theory for ConvexWithOrder {
     }
 }
 
+/// Copies the relations `from..from + count` of `s` into the relations
+/// `to..to + count` of `out`, which has the same points.
+fn copy_relations(s : &Structure, out : &mut Structure, from : usize, to : usize, count : usize) {
+    for k in 0..count {
+        for t in s.tuples(from + k) {
+            out.set(to + k, &t, true);
+        }
+    }
+}
+
+/// Whether relation `r` is a strict linear order.
+fn is_strict_linear_order(s : &Structure, r : usize) -> bool {
+    let n = s.size();
+    for a in 0..n {
+        if s.holds(r, &[a, a]) {
+            return false;
+        }
+        for b in 0..n {
+            if a != b && s.holds(r, &[a, b]) == s.holds(r, &[b, a]) {
+                return false;
+            }
+            for c in 0..n {
+                if s.holds(r, &[a, b]) && s.holds(r, &[b, c]) && !s.holds(r, &[a, c]) {
+                    return false;
+                }
+            }
+        }
+    }
+    true
+}
+
+/// The free superposition of a base theory with a generic linear order ≺,
+/// which is the last relation (binary, strict). If the age of the base is a
+/// strong amalgamation class with the Ramsey property and a finite signature,
+/// then the age of the superposition is a Ramsey class (Bodirsky, New Ramsey
+/// classes from old, Theorem 1.3, with the class of finite linear orders as
+/// the second class).
+struct WithOrder {
+    base : Box<dyn Theory>,
+    name : &'static str,
+}
+
+impl WithOrder {
+    fn new(base : Box<dyn Theory>) -> Self {
+        let name : &'static str = Box::leak(format!("{} with a generic linear order", base.name()).into_boxed_str());
+        WithOrder { base, name }
+    }
+
+    fn order_index(&self) -> usize {
+        self.base.arities().len()
+    }
+
+    fn reduct(&self, s : &Structure) -> Structure {
+        let arities = self.base.arities();
+        let mut r = Structure::discrete(&arities, s.size());
+        copy_relations(s, &mut r, 0, 0, arities.len());
+        r
+    }
+
+    fn all_extensions(&self, s : &Structure, pos : usize) -> Vec<Structure> {
+        let n = s.size();
+        let o = self.order_index();
+        let reduct = self.reduct(s);
+        let new = |q : usize| if q >= pos { q + 1 } else { q };
+        // The ranks of the old points in ≺.
+        let rank : Vec<usize> = (0..n).map(|a| (0..n).filter(|&b| s.holds(o, &[b, a])).count()).collect();
+        let mut out = Vec::new();
+        for e in self.base.extensions(&reduct, pos) {
+            for k in 0..=n {
+                let mut c = s.with_new_point(pos);
+                copy_relations(&e, &mut c, 0, 0, o);
+                for q in 0..n {
+                    if rank[q] < k {
+                        c.set(o, &[new(q), pos], true);
+                    } else {
+                        c.set(o, &[pos, new(q)], true);
+                    }
+                }
+                out.push(c);
+            }
+        }
+        out
+    }
+}
+
+impl Theory for WithOrder {
+    fn name(&self) -> &'static str {
+        self.name
+    }
+
+    fn arities(&self) -> Vec<usize> {
+        let mut a = self.base.arities();
+        a.push(2);
+        a
+    }
+
+    fn admits(&self, s : &Structure) -> bool {
+        is_strict_linear_order(s, self.order_index()) && self.base.admits(&self.reduct(s))
+    }
+
+    fn slots(&self, s : &Structure, p : usize) -> Vec<Slot> {
+        let o = self.order_index();
+        let mut slots = self.base.slots(&self.reduct(s), p);
+        for q in (0..s.size()).filter(|&q| q != p) {
+            slots.push(vec![vec![(o, vec![p, q])], vec![(o, vec![q, p])]]);
+        }
+        slots
+    }
+
+    fn is_ramsey(&self) -> bool {
+        self.base.is_ramsey()
+    }
+
+    fn restricted_extensions(&self, s : &Structure, pos : usize, _first_only : &dyn Fn(&[usize]) -> bool) -> Vec<Structure> {
+        self.all_extensions(s, pos)
+    }
+
+    fn random_extension(&self, s : &Structure, pos : usize, rng : &mut Rng) -> Option<Structure> {
+        let all = self.all_extensions(s, pos);
+        (!all.is_empty()).then(|| all[rng.below(all.len())].clone())
+    }
+}
+
+/// The blow-up B[Q] of a base theory B at level 1 ([11a], Definition 5.1 with
+/// d = 1; the relations R_t there are definable from the relations here, and
+/// conversely): every point of B becomes a dense convex class. Relation 0 is
+/// the equivalence relation E (same class, distinct points). Relation k + 1
+/// is relation k of the base: it holds on a tuple if the classes of the
+/// entries are pairwise distinct and relation k holds on the tuple of the
+/// classes. (The base relations of the theories used here hold only on tuples
+/// of distinct points.) If the age of B is a Ramsey class, so is the age of
+/// B[Q] ([11a], Proposition 5.2 (3)).
+struct BlowUp {
+    base : Box<dyn Theory>,
+    name : &'static str,
+}
+
+impl BlowUp {
+    fn new(base : Box<dyn Theory>) -> Self {
+        let name : &'static str = Box::leak(format!("blow-up of ({}) at level 1", base.name()).into_boxed_str());
+        BlowUp { base, name }
+    }
+
+    /// The classes of a structure whose relation 0 is a convex equivalence
+    /// relation, as intervals (lo, hi), in increasing order.
+    fn classes(s : &Structure) -> Vec<(usize, usize)> {
+        let n = s.size();
+        let mut out = Vec::new();
+        let mut lo = 0;
+        while lo < n {
+            let mut hi = lo;
+            while hi + 1 < n && s.holds(0, &[lo, hi + 1]) {
+                hi += 1;
+            }
+            out.push((lo, hi));
+            lo = hi + 1;
+        }
+        out
+    }
+
+    fn class_of(classes : &[(usize, usize)], n : usize) -> Vec<usize> {
+        (0..n).map(|q| classes.iter().position(|&(lo, hi)| lo <= q && q <= hi).unwrap()).collect()
+    }
+
+    /// The structure of the base on the classes (one representative each).
+    fn quotient(&self, s : &Structure) -> Structure {
+        let reps : Vec<usize> = Self::classes(s).iter().map(|&(lo, _)| lo).collect();
+        let arities = self.base.arities();
+        let mut q = Structure::discrete(&arities, reps.len());
+        for (k, &a) in arities.iter().enumerate() {
+            for_each_tuple(reps.len(), a, |t| {
+                let image : Vec<usize> = t.iter().map(|&i| reps[i]).collect();
+                if s.holds(k + 1, &image) {
+                    q.set(k, t, true);
+                }
+            });
+        }
+        q
+    }
+
+    /// The structure with n points, the given classes (numbered in increasing
+    /// order of their points) and the given structure on the classes.
+    fn build(&self, n : usize, class_of : &[usize], quotient : &Structure) -> Structure {
+        let mut arities = vec![2];
+        arities.extend(self.base.arities());
+        let mut c = Structure::discrete(&arities, n);
+        for a in 0..n {
+            for b in 0..n {
+                if a != b && class_of[a] == class_of[b] {
+                    c.set(0, &[a, b], true);
+                }
+            }
+        }
+        for (k, &ar) in self.base.arities().iter().enumerate() {
+            for_each_tuple(n, ar, |t| {
+                let cl : Vec<usize> = t.iter().map(|&x| class_of[x]).collect();
+                let distinct = (0..cl.len()).all(|i| (i + 1..cl.len()).all(|j| cl[i] != cl[j]));
+                if distinct && quotient.holds(k, &cl) {
+                    c.set(k + 1, t, true);
+                }
+            });
+        }
+        c
+    }
+
+    fn all_extensions(&self, s : &Structure, pos : usize) -> Vec<Structure> {
+        let n = s.size();
+        let classes = Self::classes(s);
+        let old_class = Self::class_of(&classes, n);
+        let quotient = self.quotient(s);
+        let new = |q : usize| if q >= pos { q + 1 } else { q };
+        let mut out = Vec::new();
+        // The new point joins a class: it must be next to the class.
+        for (i, &(lo, hi)) in classes.iter().enumerate() {
+            if lo <= pos && pos <= hi + 1 {
+                let mut class_of = vec![0usize; n + 1];
+                for q in 0..n {
+                    class_of[new(q)] = old_class[q];
+                }
+                class_of[pos] = i;
+                out.push(self.build(n + 1, &class_of, &quotient));
+            }
+        }
+        // The new point forms a new class: it must not split a class.
+        if classes.iter().all(|&(lo, hi)| pos <= lo || pos > hi) {
+            let qpos = classes.iter().filter(|&&(_, hi)| hi < pos).count();
+            for e in self.base.extensions(&quotient, qpos) {
+                let mut class_of = vec![0usize; n + 1];
+                for q in 0..n {
+                    let c = old_class[q];
+                    class_of[new(q)] = if c < qpos { c } else { c + 1 };
+                }
+                class_of[pos] = qpos;
+                out.push(self.build(n + 1, &class_of, &e));
+            }
+        }
+        out
+    }
+}
+
+impl Theory for BlowUp {
+    fn name(&self) -> &'static str {
+        self.name
+    }
+
+    fn arities(&self) -> Vec<usize> {
+        let mut a = vec![2];
+        a.extend(self.base.arities());
+        a
+    }
+
+    fn admits(&self, s : &Structure) -> bool {
+        if !is_equivalence(s, 0) || !is_convex(s, 0) {
+            return false;
+        }
+        let quotient = self.quotient(s);
+        if !self.base.admits(&quotient) {
+            return false;
+        }
+        let class_of = Self::class_of(&Self::classes(s), s.size());
+        self.build(s.size(), &class_of, &quotient) == *s
+    }
+
+    /// Valid slots (every structure comes from exactly one choice), but with
+    /// one binary slot for each tuple; used only by the sparse windows.
+    fn slots(&self, s : &Structure, p : usize) -> Vec<Slot> {
+        let n = s.size();
+        let mut slots : Vec<Slot> = (0..n).filter(|&q| q != p).map(|q| vec![vec![], vec![(0, vec![p, q]), (0, vec![q, p])]]).collect();
+        for (k, &ar) in self.base.arities().iter().enumerate() {
+            for_each_tuple(n, ar, |t| {
+                let distinct = (0..t.len()).all(|i| (i + 1..t.len()).all(|j| t[i] != t[j]));
+                if distinct && t.contains(&p) {
+                    slots.push(vec![vec![], vec![(k + 1, t.to_vec())]]);
+                }
+            });
+        }
+        slots
+    }
+
+    fn is_ramsey(&self) -> bool {
+        self.base.is_ramsey()
+    }
+
+    fn restricted_extensions(&self, s : &Structure, pos : usize, _first_only : &dyn Fn(&[usize]) -> bool) -> Vec<Structure> {
+        self.all_extensions(s, pos)
+    }
+
+    fn random_extension(&self, s : &Structure, pos : usize, rng : &mut Rng) -> Option<Structure> {
+        let all = self.all_extensions(s, pos);
+        (!all.is_empty()).then(|| all[rng.below(all.len())].clone())
+    }
+}
+
 /// The extensions of `s` by a new point at `pos`, by brute force over the
 /// slots, as the default method of the trait computes them.
 fn brute_extensions(theory : &dyn Theory, s : &Structure, pos : usize) -> Vec<Structure> {
@@ -598,6 +891,13 @@ fn theory_by_name(name : &str) -> Box<dyn Theory> {
         "ord" => Box::new(Ord),
         "paired" => Box::new(PairedOrder),
         "ceo" => Box::new(ConvexWithOrder),
+        "ceo2" => Box::new(WithOrder::new(Box::new(WithOrder::new(Box::new(NestedConvex(1)))))),
+        "crelo" => Box::new(WithOrder::new(Box::new(CRelation))),
+        "nestedo" => Box::new(WithOrder::new(Box::new(NestedConvex(2)))),
+        "ceq" => Box::new(BlowUp::new(Box::new(NestedConvex(1)))),
+        "crelq" => Box::new(BlowUp::new(Box::new(CRelation))),
+        "pairedq" => Box::new(BlowUp::new(Box::new(PairedOrder))),
+        "ordq" => Box::new(BlowUp::new(Box::new(Ord))),
         _ => panic!("unknown theory {name}"),
     }
 }
@@ -967,25 +1267,53 @@ fn imaginary_closure<F : Field>(tables : &Tables, spaces : &[Echelon<F>], s : &S
 /// (i-th entries related by relation r or equal).
 fn features(theory_name : &str, p : &PairType, d : usize) -> Vec<(String, bool)> {
     let mut out = Vec::new();
+    let arities = p.u.arities().to_vec();
+    // The relations that are not equivalence relations on points: the generic
+    // orders, and the lifted pairs of `pairedq` (treated below).
+    let skip = |r : usize| match theory_name {
+        "ceo" | "crelo" => r == 1,
+        "nestedo" => r == 2,
+        "ceo2" => r == 1 || r == 2,
+        "pairedq" => r == 2,
+        _ => false,
+    };
     for i in 0..d {
         let (a, b) = (p.first[i], p.second[i]);
         out.push((format!("x{}", i + 1), a == b));
-        if theory_name == "crel" {
+        if theory_name == "crel" || theory_name == "crelo" {
             continue;
         }
         // The binary relations that are equivalence relations: E (ce, oe,
-        // fc2, fc3, ceo), E_1 and E_2 (nested), the pairs (paired).
-        let arities = p.u.arities().to_vec();
-        let binary : Vec<usize> = (0..arities.len()).filter(|&r| arities[r] == 2 && !(theory_name == "ceo" && r == 1)).collect();
+        // fc2, fc3, ceo, ceq, crelq, pairedq), E_1 and E_2 (nested, ceq), the
+        // pairs (paired).
+        let binary : Vec<usize> = (0..arities.len()).filter(|&r| arities[r] == 2 && !skip(r)).collect();
         for &r in &binary {
             out.push((format!("[x{}]{}", i + 1, if binary.len() > 1 { (r + 1).to_string() } else { String::new() }), a == b || p.u.holds(r, &[a, b])));
         }
+        if theory_name == "pairedq" {
+            // Same class or partner classes.
+            out.push((format!("<x{}>", i + 1), a == b || p.u.holds(0, &[a, b]) || p.u.holds(2, &[a, b])));
+        }
     }
-    if theory_name == "crel" && d == 2 {
+    if (theory_name == "crel" || theory_name == "crelo") && d == 2 {
         // The meet of the two entries: same meet if the clusters agree.
         let ca = CRelation::cluster(&p.u, p.first[0], p.first[1]);
         let cb = CRelation::cluster(&p.u, p.second[0], p.second[1]);
         out.push(("meet".to_string(), ca == cb));
+    }
+    if theory_name == "crelq" && d == 2 {
+        // The meet of the classes of the two entries (the class itself if
+        // the entries are in one class): compare the sets of points below it.
+        let cluster = |x : usize, y : usize| -> u32 {
+            let u = &p.u;
+            let n = u.size();
+            let same = |s : usize, t : usize| s == t || u.holds(0, &[s, t]);
+            if same(x, y) {
+                return (0..n).filter(|&z| same(z, x)).fold(0, |m, z| m | (1 << z));
+            }
+            (0..n).filter(|&z| same(z, x) || same(z, y) || !u.holds(1, &[z, x, y])).fold(0, |m, z| m | (1 << z))
+        };
+        out.push(("meet".to_string(), cluster(p.first[0], p.first[1]) == cluster(p.second[0], p.second[1])));
     }
     out
 }
@@ -1188,12 +1516,18 @@ fn header() {
 // ---------------------------------------------------------------------------
 
 fn check() {
-    let theories : Vec<(&str, Box<dyn Theory>)> = ["ce", "nested", "crel", "fc3", "ceo"].iter().map(|n| (*n, theory_by_name(n))).collect();
+    let names : Vec<String> = match std::env::var("THEORIES") {
+        Ok(list) => list.split(',').map(|s| s.to_string()).collect(),
+        Err(_) => ["ce", "nested", "crel", "fc3", "ceo"].iter().map(|s| s.to_string()).collect(),
+    };
+    let theories : Vec<(&str, Box<dyn Theory>)> = names.iter().map(|n| (n.as_str(), theory_by_name(n))).collect();
     for (name, theory) in &theories {
         // The direct construction of the extensions agrees with the brute
-        // force over the slots.
+        // force over the slots (for the blow-ups only on small structures,
+        // since their slots are many).
         let mut agree = true;
-        for size in 0..=4 {
+        let brute_max = if name.ends_with('q') { 2 } else { 4 };
+        for size in 0..=brute_max {
             for s in types(theory.as_ref(), size) {
                 for pos in 0..=size {
                     let mut a = theory.extensions(&s, pos);
