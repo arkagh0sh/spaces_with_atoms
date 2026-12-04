@@ -1,0 +1,1134 @@
+//! Task X of the work on imaginaries: tests and refutation attempts
+//! (`proof/11d-imaginaries-tests.md`).
+//!
+//! The program computes the imaginary local closure W^eq of
+//! `proof/11a-imaginaries-d1.md` (Definition 1.4) from the structure alone,
+//! for every d, without a list of the imaginary sorts written by hand.
+//!
+//! 1. The orbits O of d-sets are the structures with d points. A *pair type*
+//!    between two orbits O and O' is a joint type of their structures: the
+//!    orbit of a pair (a, a') with a in O and a' in O'. Pair types compose by
+//!    amalgamation (as in `src/primitive.rs`).
+//! 2. An invariant equivalence relation on O is a set of pair types of (O, O)
+//!    that contains the identity and is closed under converse and
+//!    composition. The program lists all of them. A *sort* is a pair (O, ~).
+//!    Every imaginary orbit I with J_d(I) non-empty is isomorphic to a sort
+//!    (Lemma 1.7 (2) of 11a), and the condition of W^eq at I is the
+//!    condition at the sort (Lemma 1.7 (3) of 11a). So the sorts suffice.
+//! 3. The G-maps p : O' -> O/~ are the sets graph = ~ o rho, where rho is a
+//!    pair type of (O, O') with rho o rho^(-1) contained in ~; then
+//!    p(a') = [a] for every a with (a, a') in rho. Two pair types give the
+//!    same map if and only if they give the same graph. This is J_d(O/~).
+//! 4. Let x be a finite structure and a' a d-set of x. For a map (O', graph)
+//!    in J_d(O/~), the imaginary e = p(a') is the class of a tuple a of an
+//!    extension y of x with (a, a') in rho (an amalgam). The coefficient of a
+//!    vector u on x at e, at the map (O'', graph'') of J_d(O/~), is the sum of
+//!    u(b) over the d-sets b of x in O'' with (a, b) in graph''.
+//! 5. E_(O/~) is spanned by the coefficients of the generators at the
+//!    imaginaries p(a') with a' in their supports. The conditions on V_S are
+//!    the coefficients at the imaginaries p(a') with a' in S, composed with
+//!    the linear functions that vanish on E_(O/~).
+//!
+//! W ∩ V_S is bounded from below by translates in windows (method B of the
+//! README) and decided by the criterion of Evans (method C; exact for a
+//! Ramsey structure, an upper bound for every structure). Every vector found
+//! is checked to lie in W^eq ∩ V_S, and W^eq ∩ V_S is checked to lie in the
+//! local closure Ŵ ∩ V_S of the note.
+//!
+//! Usage:
+//!   imaginaries_tests check
+//!   imaginaries_tests sorts THEORY D
+//!   imaginaries_tests run THEORY D FIELD K S [SEED] [LIMIT]
+//!   imaginaries_tests sample THEORY D FIELD K S COUNT [SEED] [LIMIT]
+//! THEORY: ce, nested, nested3, crel, oe (n = omega), fc3 (n = 3), fc2 (n = 2),
+//! ord, paired (Q x {0, 1} with pairs: algebraicity).
+//! FIELD: 2, 3, 5. K: largest number of points of a generator. S: largest
+//! number of points of S. `run` tests all generators up to a scalar factor;
+//! `sample` tests COUNT random generators with K points.
+
+use local_coefficients::evans::OmegaSpan;
+use local_coefficients::field::{Field, Fp, Rng, F2, F3};
+use local_coefficients::instance::{all_generators, random_generator};
+use local_coefficients::linalg::{nullspace, span, Echelon};
+use local_coefficients::local::{local_data, local_side, Generator, PointSet};
+use local_coefficients::structure::{mask_of, points_of, subsets, Structure};
+use local_coefficients::theories::{Ord, OrderedEquivalence, PairedOrder};
+use local_coefficients::theory::{check_hereditary, check_one_point_amalgamation, joint_types, random_window, search_joint_types_where, types, Slot, Theory};
+use local_coefficients::window::window_trace;
+use rayon::prelude::*;
+use std::collections::{BTreeSet, HashMap};
+use std::sync::Mutex;
+
+type F5 = Fp<5>;
+
+// ---------------------------------------------------------------------------
+// Theories
+// ---------------------------------------------------------------------------
+
+/// Whether relation `r` is an equivalence relation on distinct points.
+fn is_equivalence(s : &Structure, r : usize) -> bool {
+    let n = s.size();
+    for a in 0..n {
+        if s.holds(r, &[a, a]) {
+            return false;
+        }
+        for b in 0..n {
+            if s.holds(r, &[a, b]) != s.holds(r, &[b, a]) {
+                return false;
+            }
+            if a == b || !s.holds(r, &[a, b]) {
+                continue;
+            }
+            for c in 0..n {
+                if c != a && c != b && s.holds(r, &[b, c]) && !s.holds(r, &[a, c]) {
+                    return false;
+                }
+            }
+        }
+    }
+    true
+}
+
+/// Whether the classes of relation `r` are intervals of the order.
+fn is_convex(s : &Structure, r : usize) -> bool {
+    let n = s.size();
+    for a in 0..n {
+        for c in a + 2..n {
+            if s.holds(r, &[a, c]) && (a + 1..c).any(|b| !s.holds(r, &[a, b])) {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+/// Sets relation `r` between the new point `p` of `out` and every point of
+/// the class of `q` (q itself included).
+fn join_class(out : &mut Structure, r : usize, p : usize, q : usize) {
+    for t in 0..out.size() {
+        if t != p && (t == q || out.holds(r, &[t, q])) {
+            out.set(r, &[p, t], true);
+            out.set(r, &[t, p], true);
+        }
+    }
+}
+
+/// The slot "the new point p and the old point q are related by the
+/// relations in the choice".
+fn equivalence_slot(p : usize, q : usize, levels : usize) -> Slot {
+    // Choice t: the relations 0..t hold? For nested relations, E_1 is relation
+    // 0 and E_2 is relation 1, and E_1 implies E_2. So the choices are: none,
+    // the coarsest only, ..., all.
+    let mut slot : Slot = vec![vec![]];
+    for t in (0..levels).rev() {
+        let mut choice = Vec::new();
+        for r in t..levels {
+            choice.push((r, vec![p, q]));
+            choice.push((r, vec![q, p]));
+        }
+        slot.push(choice);
+    }
+    slot
+}
+
+/// k nested convex equivalence relations E_1 (relation 0, finest), ...,
+/// E_k (relation k - 1, coarsest) on a dense order: the lexicographic
+/// product Q^(k+1). For k = 1 this is the convexly ordered equivalence
+/// relation (Q^2, E, <_lex).
+struct NestedConvex(usize);
+
+impl NestedConvex {
+    /// The extensions of `s` by a new point at `pos`. The new point joins the
+    /// class of a neighbour at some level, or no class. Convexity forces: if
+    /// both neighbours are in one class of a relation, the new point joins it.
+    fn all_extensions(&self, s : &Structure, pos : usize) -> Vec<Structure> {
+        let k = self.0;
+        let n = s.size();
+        let base = s.with_new_point(pos);
+        let p = pos;
+        // The neighbours in the numbering of `base`.
+        let left = (pos > 0).then(|| pos - 1);
+        let right = (pos < n).then(|| pos + 1);
+        let mut out = Vec::new();
+        // Candidates: no relation; or, for a neighbour q and an index r in
+        // 0..k, the classes of q for the relations r, ..., k - 1. By convexity,
+        // a class of the new point that contains an old point contains a
+        // neighbour; by nestedness, the relations of the new point to q are
+        // those of index at least some r. So every extension is a candidate.
+        let mut candidates : Vec<Structure> = vec![base.clone()];
+        for q in [left, right].into_iter().flatten() {
+            for r in 0..k {
+                let mut c = base.clone();
+                for t in r..k {
+                    join_class(&mut c, t, p, q);
+                }
+                candidates.push(c);
+            }
+        }
+        for c in candidates {
+            if self.admits(&c) && !out.contains(&c) {
+                out.push(c);
+            }
+        }
+        out
+    }
+}
+
+impl Theory for NestedConvex {
+    fn name(&self) -> &'static str {
+        match self.0 {
+            1 => "(Q^2, E, <_lex), convexly ordered equivalence relation",
+            2 => "(Q^3, E_1, E_2, <_lex), two nested convex equivalence relations",
+            _ => "nested convex equivalence relations",
+        }
+    }
+
+    fn arities(&self) -> Vec<usize> {
+        vec![2; self.0]
+    }
+
+    fn admits(&self, s : &Structure) -> bool {
+        let k = self.0;
+        for r in 0..k {
+            if !is_equivalence(s, r) || !is_convex(s, r) {
+                return false;
+            }
+        }
+        // E_1 is contained in E_2, and so on.
+        let n = s.size();
+        for r in 0..k.saturating_sub(1) {
+            for a in 0..n {
+                for b in 0..n {
+                    if s.holds(r, &[a, b]) && !s.holds(r + 1, &[a, b]) {
+                        return false;
+                    }
+                }
+            }
+        }
+        true
+    }
+
+    fn slots(&self, s : &Structure, p : usize) -> Vec<Slot> {
+        (0..s.size()).filter(|&q| q != p).map(|q| equivalence_slot(p, q, self.0)).collect()
+    }
+
+    /// k = 1: Kechris, Pestov and Todorcevic, Theorem 6.6 and Corollary 6.8.
+    /// k >= 2: the argument of their Theorem 6.6, applied k times (see the
+    /// report).
+    fn is_ramsey(&self) -> bool {
+        true
+    }
+
+    /// The direct construction. It ignores `first_only`, which only sparse
+    /// searches use; this program does not use sparse searches.
+    fn restricted_extensions(&self, s : &Structure, pos : usize, _first_only : &dyn Fn(&[usize]) -> bool) -> Vec<Structure> {
+        self.all_extensions(s, pos)
+    }
+
+    fn random_extension(&self, s : &Structure, pos : usize, rng : &mut Rng) -> Option<Structure> {
+        let all = self.all_extensions(s, pos);
+        (!all.is_empty()).then(|| all[rng.below(all.len())].clone())
+    }
+}
+
+/// (Q, E, <) with at most n classes (n finite): entry 30 of the table of the
+/// note, with n dense classes. Not Ramsey.
+struct FiniteClasses(usize);
+
+fn class_count(s : &Structure) -> usize {
+    let n = s.size();
+    (0..n).filter(|&a| (0..a).all(|b| !s.holds(0, &[a, b]))).count()
+}
+
+impl Theory for FiniteClasses {
+    fn name(&self) -> &'static str {
+        match self.0 {
+            2 => "(Q, E, <) with 2 dense classes",
+            3 => "(Q, E, <) with 3 dense classes",
+            _ => "(Q, E, <) with n dense classes",
+        }
+    }
+
+    fn arities(&self) -> Vec<usize> {
+        vec![2]
+    }
+
+    fn admits(&self, s : &Structure) -> bool {
+        is_equivalence(s, 0) && class_count(s) <= self.0
+    }
+
+    fn slots(&self, s : &Structure, p : usize) -> Vec<Slot> {
+        (0..s.size()).filter(|&q| q != p).map(|q| equivalence_slot(p, q, 1)).collect()
+    }
+
+    fn is_ramsey(&self) -> bool {
+        false
+    }
+
+    fn random_extension(&self, s : &Structure, pos : usize, rng : &mut Rng) -> Option<Structure> {
+        let all = self.extensions(s, pos);
+        (!all.is_empty()).then(|| all[rng.below(all.len())].clone())
+    }
+}
+
+/// The convexly ordered binary branching C-relation: finite structures
+/// (Y; C, <), where Y is the set of leaves of a finite rooted binary tree,
+/// C(a; b, c) says that a, b, c are distinct and the youngest common
+/// ancestor of b and c is a proper descendant of that of a and b, and the
+/// leaves below every node form an interval of <. Relation 0 (arity 3) is C
+/// on distinct points; C(a; b, c) is stored at (a, b, c) and (a, c, b).
+struct CRelation;
+
+impl CRelation {
+    /// The leaves below the youngest common ancestor of x and y: x, y and
+    /// the points z with not C(z; x, y).
+    fn cluster(s : &Structure, x : usize, y : usize) -> u32 {
+        let mut m = (1u32 << x) | (1u32 << y);
+        for z in 0..s.size() {
+            if z != x && z != y && !s.holds(0, &[z, x, y]) {
+                m |= 1 << z;
+            }
+        }
+        m
+    }
+
+    /// The clusters of the tree of `s`: the leaf sets below its nodes.
+    fn clusters(s : &Structure) -> Vec<u32> {
+        let n = s.size();
+        let mut out : Vec<u32> = Vec::new();
+        if n == 0 {
+            return out;
+        }
+        out.push(((1u64 << n) - 1) as u32);
+        for x in 0..n {
+            out.push(1 << x);
+            for y in x + 1..n {
+                out.push(Self::cluster(s, x, y));
+            }
+        }
+        out.sort();
+        out.dedup();
+        out
+    }
+
+    fn set_c(s : &mut Structure, a : usize, b : usize, c : usize) {
+        s.set(0, &[a, b, c], true);
+        s.set(0, &[a, c, b], true);
+    }
+
+    /// The extensions of `s` by a new leaf at `pos`: one for each edge of the
+    /// tree (the edge above each cluster), if the order allows it.
+    fn all_extensions(&self, s : &Structure, pos : usize) -> Vec<Structure> {
+        let n = s.size();
+        let base = s.with_new_point(pos);
+        if n == 0 {
+            return vec![base];
+        }
+        let p = pos;
+        let new = |q : usize| if q >= pos { q + 1 } else { q };
+        let mut out = Vec::new();
+        for cluster in Self::clusters(s) {
+            let inside = |q : usize| (cluster >> q) & 1 == 1;
+            let k = (0..n).find(|&q| inside(q)).unwrap();
+            let mut c = base.clone();
+            for x in 0..n {
+                for y in x + 1..n {
+                    let (nx, ny) = (new(x), new(y));
+                    match (inside(x), inside(y)) {
+                        (true, true) => Self::set_c(&mut c, p, nx, ny),
+                        (true, false) => Self::set_c(&mut c, ny, p, nx),
+                        (false, true) => Self::set_c(&mut c, nx, p, ny),
+                        (false, false) => {
+                            // As for the point k of the cluster.
+                            if s.holds(0, &[k, x, y]) {
+                                Self::set_c(&mut c, p, nx, ny);
+                            } else if s.holds(0, &[x, k, y]) {
+                                Self::set_c(&mut c, nx, p, ny);
+                            } else {
+                                Self::set_c(&mut c, ny, p, nx);
+                            }
+                        }
+                    }
+                }
+            }
+            if self.admits(&c) {
+                out.push(c);
+            }
+        }
+        out
+    }
+}
+
+impl Theory for CRelation {
+    fn name(&self) -> &'static str {
+        "convexly ordered binary branching C-relation"
+    }
+
+    fn arities(&self) -> Vec<usize> {
+        vec![3]
+    }
+
+    fn admits(&self, s : &Structure) -> bool {
+        let n = s.size();
+        let c = |a : usize, b : usize, d : usize| s.holds(0, &[a, b, d]);
+        for a in 0..n {
+            for b in 0..n {
+                for d in 0..n {
+                    let distinct = a != b && a != d && b != d;
+                    if !distinct {
+                        if c(a, b, d) {
+                            return false;
+                        }
+                        continue;
+                    }
+                    if c(a, b, d) != c(a, d, b) {
+                        return false;
+                    }
+                    if a < b && b < d {
+                        let count = usize::from(c(a, b, d)) + usize::from(c(b, a, d)) + usize::from(c(d, a, b));
+                        if count != 1 {
+                            return false;
+                        }
+                    }
+                    // Convexity: the outlier is not between the two others.
+                    if c(a, b, d) && ((b < a && a < d) || (d < a && a < b)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        // (C3): C(a; b, d) implies C(a; e, d) or C(e; b, d).
+        for a in 0..n {
+            for b in 0..n {
+                for d in 0..n {
+                    if !c(a, b, d) {
+                        continue;
+                    }
+                    for e in 0..n {
+                        if e == a || e == b || e == d {
+                            continue;
+                        }
+                        if !c(a, e, d) && !c(e, b, d) {
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+        true
+    }
+
+    fn slots(&self, s : &Structure, p : usize) -> Vec<Slot> {
+        let others : Vec<usize> = (0..s.size()).filter(|&q| q != p).collect();
+        let mut slots = Vec::new();
+        for (i, &x) in others.iter().enumerate() {
+            for &y in &others[i + 1..] {
+                slots.push(vec![
+                    vec![(0, vec![p, x, y]), (0, vec![p, y, x])],
+                    vec![(0, vec![x, p, y]), (0, vec![x, y, p])],
+                    vec![(0, vec![y, p, x]), (0, vec![y, x, p])],
+                ]);
+            }
+        }
+        slots
+    }
+
+    /// Bodirsky, arXiv:1201.0856, Example 8.1.8 (Milliken's tree theorem).
+    fn is_ramsey(&self) -> bool {
+        true
+    }
+
+    fn restricted_extensions(&self, s : &Structure, pos : usize, _first_only : &dyn Fn(&[usize]) -> bool) -> Vec<Structure> {
+        self.all_extensions(s, pos)
+    }
+
+    fn random_extension(&self, s : &Structure, pos : usize, rng : &mut Rng) -> Option<Structure> {
+        let all = self.all_extensions(s, pos);
+        (!all.is_empty()).then(|| all[rng.below(all.len())].clone())
+    }
+}
+
+/// The extensions of `s` by a new point at `pos`, by brute force over the
+/// slots, as the default method of the trait computes them.
+fn brute_extensions(theory : &dyn Theory, s : &Structure, pos : usize) -> Vec<Structure> {
+    let base = s.with_new_point(pos);
+    let slots = theory.slots(&base, pos);
+    let mut out = Vec::new();
+    let mut choice = vec![0usize; slots.len()];
+    loop {
+        let mut candidate = base.clone();
+        for (slot, &c) in slots.iter().zip(&choice) {
+            for (r, tuple) in &slot[c] {
+                candidate.set(*r, tuple, true);
+            }
+        }
+        if theory.admits(&candidate) {
+            out.push(candidate);
+        }
+        let mut i = 0;
+        loop {
+            if i == slots.len() {
+                return out;
+            }
+            choice[i] += 1;
+            if choice[i] < slots[i].len() {
+                break;
+            }
+            choice[i] = 0;
+            i += 1;
+        }
+    }
+}
+
+fn theory_by_name(name : &str) -> Box<dyn Theory> {
+    match name {
+        "ce" => Box::new(NestedConvex(1)),
+        "nested" => Box::new(NestedConvex(2)),
+        "nested3" => Box::new(NestedConvex(3)),
+        "crel" => Box::new(CRelation),
+        "oe" => Box::new(OrderedEquivalence),
+        "fc2" => Box::new(FiniteClasses(2)),
+        "fc3" => Box::new(FiniteClasses(3)),
+        "ord" => Box::new(Ord),
+        "paired" => Box::new(PairedOrder),
+        _ => panic!("unknown theory {name}"),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Pair types, relations, sorts and G-maps
+// ---------------------------------------------------------------------------
+
+type Key = (Structure, u32, u32);
+
+/// The orbit of a pair (a, a'): the structure on the points of both tuples,
+/// and the positions of the entries of a and of a' in it.
+#[derive(Clone, Debug)]
+struct PairType {
+    u : Structure,
+    first : Vec<usize>,
+    second : Vec<usize>,
+}
+
+/// A G-map from the orbit `source` to a sort O/~: its graph, a set of pair
+/// types of (O, source), and one pair type `rep` in the graph with the
+/// fewest points.
+#[derive(Clone, Debug)]
+struct Map {
+    source : usize,
+    graph : BTreeSet<usize>,
+    rep : usize,
+}
+
+/// A sort O/~ with its G-maps J_d(O/~).
+#[derive(Clone, Debug)]
+struct Sort {
+    orbit : usize,
+    relation : BTreeSet<usize>,
+    maps : Vec<Map>,
+}
+
+struct Catalog<'a> {
+    theory : &'a dyn Theory,
+    d : usize,
+    orbits : Vec<Structure>,
+    pairs : HashMap<(usize, usize), Vec<PairType>>,
+    index : HashMap<(usize, usize), HashMap<Key, usize>>,
+    cache : HashMap<(usize, usize, usize, usize, usize), Vec<usize>>,
+}
+
+fn mark(points : &[usize], tuple : &[usize]) -> u32 {
+    points.iter().enumerate().filter(|(_, p)| tuple.contains(p)).fold(0u32, |m, (i, _)| m | (1 << i))
+}
+
+impl<'a> Catalog<'a> {
+    fn new(theory : &'a dyn Theory, d : usize) -> Self {
+        let orbits = types(theory, d);
+        let mut pairs = HashMap::new();
+        let mut index = HashMap::new();
+        for o1 in 0..orbits.len() {
+            for o2 in 0..orbits.len() {
+                let mut list = Vec::new();
+                let mut map = HashMap::new();
+                for joint in joint_types(theory, &orbits[o1], &orbits[o2]) {
+                    let key = (joint.u.clone(), mask_of(&joint.s_points), mask_of(&joint.b_points));
+                    map.insert(key, list.len());
+                    list.push(PairType { u : joint.u, first : joint.s_points, second : joint.b_points });
+                }
+                pairs.insert((o1, o2), list);
+                index.insert((o1, o2), map);
+            }
+        }
+        Catalog { theory, d, orbits, pairs, index, cache : HashMap::new() }
+    }
+
+    fn orbit_of(&self, p : &Structure) -> usize {
+        self.orbits.iter().position(|q| q == p).expect("an orbit of d-sets")
+    }
+
+    /// The pair type of (a, b) in the structure y: (orbit of a, orbit of b,
+    /// index).
+    fn type_of(&self, y : &Structure, a : &[usize], b : &[usize]) -> (usize, usize, usize) {
+        let mut points : Vec<usize> = a.iter().chain(b).copied().collect();
+        points.sort();
+        points.dedup();
+        let o1 = self.orbit_of(&y.induced(a));
+        let o2 = self.orbit_of(&y.induced(b));
+        let key = (y.induced(&points), mark(&points, a), mark(&points, b));
+        (o1, o2, self.index[&(o1, o2)][&key])
+    }
+
+    fn identity(&self, o : usize) -> usize {
+        self.pairs[&(o, o)].iter().position(|p| p.first == p.second).expect("the identity")
+    }
+
+    fn converse(&self, o1 : usize, o2 : usize, t : usize) -> usize {
+        let p = &self.pairs[&(o1, o2)][t];
+        self.index[&(o2, o1)][&(p.u.clone(), mask_of(&p.second), mask_of(&p.first))]
+    }
+
+    /// The pair types of the pairs (a, c) with (a, b) of type t12 and (b, c)
+    /// of type t23 for some b.
+    fn compose_uncached(&self, o1 : usize, o2 : usize, o3 : usize, t12 : usize, t23 : usize) -> Vec<usize> {
+        let d = self.d;
+        let p12 = &self.pairs[&(o1, o2)][t12];
+        let p23 = &self.pairs[&(o2, o3)][t23];
+        let mut found : BTreeSet<usize> = BTreeSet::new();
+        let same_middle = |sp : &[usize], bp : &[usize]| (0..d).all(|t| sp[p12.second[t]] == bp[p23.first[t]]);
+        for j in 0..=p23.u.size() - d {
+            search_joint_types_where(self.theory, &p12.u, &p23.u, j, false, &same_middle, &mut |joint| {
+                let a : Vec<usize> = p12.first.iter().map(|&x| joint.s_points[x]).collect();
+                let c : Vec<usize> = p23.second.iter().map(|&x| joint.b_points[x]).collect();
+                let (_, _, t) = self.type_of(&joint.u, &a, &c);
+                found.insert(t);
+                true
+            });
+        }
+        found.into_iter().collect()
+    }
+
+    fn compose(&mut self, o1 : usize, o2 : usize, o3 : usize, t12 : usize, t23 : usize) -> Vec<usize> {
+        let key = (o1, o2, o3, t12, t23);
+        if let Some(known) = self.cache.get(&key) {
+            return known.clone();
+        }
+        let result = self.compose_uncached(o1, o2, o3, t12, t23);
+        self.cache.insert(key, result.clone());
+        result
+    }
+
+    fn compose_sets(&mut self, o1 : usize, o2 : usize, o3 : usize, r12 : &BTreeSet<usize>, r23 : &BTreeSet<usize>) -> BTreeSet<usize> {
+        let mut out = BTreeSet::new();
+        for &a in r12 {
+            for &b in r23 {
+                out.extend(self.compose(o1, o2, o3, a, b));
+            }
+        }
+        out
+    }
+
+    /// The smallest invariant equivalence relation on the orbit o that
+    /// contains the given pair types.
+    fn closure(&mut self, o : usize, generators : &BTreeSet<usize>) -> BTreeSet<usize> {
+        let n = self.pairs[&(o, o)].len();
+        let mut relation = generators.clone();
+        relation.insert(self.identity(o));
+        for &i in generators {
+            relation.insert(self.converse(o, o, i));
+        }
+        let mut done : BTreeSet<(usize, usize)> = BTreeSet::new();
+        loop {
+            if relation.len() == n {
+                return relation;
+            }
+            let pair = relation.iter().flat_map(|&i| relation.iter().map(move |&k| (i, k))).find(|pair| !done.contains(pair));
+            let Some((i, k)) = pair else {
+                return relation;
+            };
+            done.insert((i, k));
+            for x in self.compose(o, o, o, i, k) {
+                relation.insert(x);
+                let c = self.converse(o, o, x);
+                relation.insert(c);
+            }
+        }
+    }
+
+    /// All invariant equivalence relations on the orbit o. Every such
+    /// relation is the join of the relations generated by its pair types.
+    fn all_relations(&mut self, o : usize) -> Vec<BTreeSet<usize>> {
+        let n = self.pairs[&(o, o)].len();
+        let mut relations : Vec<BTreeSet<usize>> = Vec::new();
+        for t in 0..n {
+            let r = self.closure(o, &BTreeSet::from([t]));
+            if !relations.contains(&r) {
+                relations.push(r);
+            }
+        }
+        let mut first = 0;
+        while first < relations.len() {
+            for second in 0..first {
+                let union : BTreeSet<usize> = relations[first].union(&relations[second]).copied().collect();
+                let join = self.closure(o, &union);
+                if !relations.contains(&join) {
+                    relations.push(join);
+                }
+            }
+            first += 1;
+        }
+        relations.sort_by_key(|r| r.len());
+        relations
+    }
+
+    /// All sorts O/~ with their G-maps from orbits of d-sets.
+    fn sorts(&mut self) -> Vec<Sort> {
+        let mut out = Vec::new();
+        for o in 0..self.orbits.len() {
+            for relation in self.all_relations(o) {
+                let mut maps : Vec<Map> = Vec::new();
+                for o2 in 0..self.orbits.len() {
+                    for t in 0..self.pairs[&(o, o2)].len() {
+                        let back = self.converse(o, o2, t);
+                        let fibre = self.compose(o, o2, o, t, back);
+                        if !fibre.iter().all(|x| relation.contains(x)) {
+                            continue;
+                        }
+                        let graph = self.compose_sets(o, o, o2, &relation, &BTreeSet::from([t]));
+                        if maps.iter().any(|m| m.source == o2 && m.graph == graph) {
+                            continue;
+                        }
+                        let rep = *graph.iter().min_by_key(|&&x| self.pairs[&(o, o2)][x].u.size()).unwrap();
+                        maps.push(Map { source : o2, graph, rep });
+                    }
+                }
+                out.push(Sort { orbit : o, relation, maps });
+            }
+        }
+        out
+    }
+
+    /// An extension y of x that contains a tuple a of the orbit o with (a, a2)
+    /// of the pair type `rep` of (o, o2). It returns y, the points of the copy
+    /// of x in y, and the points of a.
+    fn representative(&self, x : &Structure, a2 : &[usize], o : usize, o2 : usize, rep : usize) -> (Structure, Vec<usize>, Vec<usize>) {
+        let d = self.d;
+        let p = &self.pairs[&(o, o2)][rep];
+        let mut result = None;
+        let accept = |sp : &[usize], bp : &[usize]| (0..d).all(|i| sp[a2[i]] == bp[p.second[i]]);
+        // First the amalgams in which the points of a outside a2 are new
+        // points (they exist under strong amalgamation); for a structure with
+        // algebraicity, also amalgams that identify some of them with points
+        // of x. Every amalgam gives a tuple a with (a, a2) of type `rep`.
+        for j in (0..=p.u.size() - d).rev() {
+            search_joint_types_where(self.theory, x, &p.u, j, false, &accept, &mut |joint| {
+                let a : Vec<usize> = p.first.iter().map(|&q| joint.b_points[q]).collect();
+                result = Some((joint.u.clone(), joint.s_points.clone(), a));
+                false
+            });
+            if result.is_some() {
+                break;
+            }
+        }
+        result.expect("amalgamation gives a representative")
+    }
+
+    /// For the imaginary [a] of the sort (a a tuple of y, of the orbit of the
+    /// sort), and for each map of the sort: the d-sets b of x (as masks over
+    /// the points of x) that the map sends to [a].
+    fn fibres(&self, sort : &Sort, y : &Structure, a : &[usize], x : &Structure, x_points : &[usize]) -> Vec<Vec<PointSet>> {
+        let mut out = vec![Vec::new(); sort.maps.len()];
+        for b in subsets(x.size(), self.d) {
+            let ob = self.orbit_of(&x.induced_mask(b));
+            if !sort.maps.iter().any(|m| m.source == ob) {
+                continue;
+            }
+            let bp : Vec<usize> = points_of(b).iter().map(|&i| x_points[i]).collect();
+            let (_, _, t) = self.type_of(y, a, &bp);
+            for (k, m) in sort.maps.iter().enumerate() {
+                if m.source == ob && m.graph.contains(&t) {
+                    out[k].push(b);
+                }
+            }
+        }
+        out
+    }
+
+    /// For the structure x: for every sort, the list of (a', fibres) over the
+    /// maps m of the sort and the d-sets a' of x in the source of m. Each entry
+    /// gives the imaginary local coefficient at m(a') as a linear function of
+    /// a vector on x.
+    fn table(&self, sorts : &[Sort], x : &Structure) -> Vec<Vec<(PointSet, Vec<Vec<PointSet>>)>> {
+        let d = self.d;
+        let mut out = Vec::new();
+        for sort in sorts {
+            let mut entries = Vec::new();
+            for m in &sort.maps {
+                for a2 in subsets(x.size(), d) {
+                    if self.orbit_of(&x.induced_mask(a2)) != m.source {
+                        continue;
+                    }
+                    let (y, xp, a) = self.representative(x, &points_of(a2), sort.orbit, m.source, m.rep);
+                    entries.push((a2, self.fibres(sort, &y, &a, x, &xp)));
+                }
+            }
+            out.push(entries);
+        }
+        out
+    }
+}
+
+type Table = Vec<Vec<(PointSet, Vec<Vec<PointSet>>)>>;
+
+/// The tables of the structures that occur, computed once.
+struct Tables<'a, 'b> {
+    catalog : &'b Catalog<'a>,
+    sorts : &'b [Sort],
+    known : Mutex<HashMap<Structure, std::sync::Arc<Table>>>,
+}
+
+impl<'a, 'b> Tables<'a, 'b> {
+    fn get(&self, x : &Structure) -> std::sync::Arc<Table> {
+        if let Some(t) = self.known.lock().unwrap().get(x) {
+            return t.clone();
+        }
+        let t = std::sync::Arc::new(self.catalog.table(self.sorts, x));
+        self.known.lock().unwrap().insert(x.clone(), t.clone());
+        t
+    }
+}
+
+/// The spaces E_(O/~) of the subspace generated by the generators.
+fn coefficient_spaces<F : Field>(tables : &Tables, generators : &[Generator<F>]) -> Vec<Echelon<F>> {
+    let mut spaces : Vec<Echelon<F>> = tables.sorts.iter().map(|s| Echelon::new(s.maps.len())).collect();
+    for g in generators {
+        let table = tables.get(&g.support);
+        let value = |b : PointSet| g.coefficients.iter().find(|(s, _)| *s == b).map_or(F::zero(), |(_, v)| v.clone());
+        for (k, entries) in table.iter().enumerate() {
+            for (a2, fibres) in entries {
+                if value(*a2).is_zero() {
+                    continue;
+                }
+                let vector : Vec<F> = fibres.iter().map(|bs| bs.iter().fold(F::zero(), |sum, &b| sum.add(&value(b)))).collect();
+                spaces[k].insert(vector);
+            }
+        }
+    }
+    spaces
+}
+
+/// A basis of W^eq ∩ V_S. The coordinates are the d-sets of S in the order of
+/// `subsets`.
+fn imaginary_closure<F : Field>(tables : &Tables, spaces : &[Echelon<F>], s : &Structure) -> Vec<Vec<F>> {
+    let d = tables.catalog.d;
+    let columns = subsets(s.size(), d);
+    let position : HashMap<PointSet, usize> = columns.iter().enumerate().map(|(i, &b)| (b, i)).collect();
+    let table = tables.get(s);
+    let mut rows : Vec<Vec<F>> = Vec::new();
+    for (k, entries) in table.iter().enumerate() {
+        let width = tables.sorts[k].maps.len();
+        let functions = nullspace(spaces[k].rows(), width);
+        if functions.is_empty() {
+            continue;
+        }
+        for (_, fibres) in entries {
+            for lambda in &functions {
+                let mut row = vec![F::zero(); columns.len()];
+                for (j, bs) in fibres.iter().enumerate() {
+                    if lambda[j].is_zero() {
+                        continue;
+                    }
+                    for b in bs {
+                        row[position[b]] = row[position[b]].add(&lambda[j]);
+                    }
+                }
+                if row.iter().any(|x| !x.is_zero()) {
+                    rows.push(row);
+                }
+            }
+        }
+    }
+    let independent = span(&rows, columns.len());
+    nullspace(independent.rows(), columns.len())
+}
+
+// ---------------------------------------------------------------------------
+// Printing the sorts
+// ---------------------------------------------------------------------------
+
+/// Names of features of a pair type (a, a') of tuples of one orbit, for the
+/// structures with equivalence relations: "x_i" (same i-th entry) and "[x_i]_r"
+/// (i-th entries related by relation r or equal).
+fn features(theory_name : &str, p : &PairType, d : usize) -> Vec<(String, bool)> {
+    let mut out = Vec::new();
+    for i in 0..d {
+        let (a, b) = (p.first[i], p.second[i]);
+        out.push((format!("x{}", i + 1), a == b));
+        if theory_name == "crel" {
+            continue;
+        }
+        let relations = p.u.arities().len();
+        for r in 0..relations {
+            out.push((format!("[x{}]{}", i + 1, if relations > 1 { (r + 1).to_string() } else { String::new() }), a == b || p.u.holds(r, &[a, b])));
+        }
+    }
+    if theory_name == "crel" && d == 2 {
+        // The meet of the two entries: same meet if the clusters agree.
+        let ca = CRelation::cluster(&p.u, p.first[0], p.first[1]);
+        let cb = CRelation::cluster(&p.u, p.second[0], p.second[1]);
+        out.push(("meet".to_string(), ca == cb));
+    }
+    out
+}
+
+fn print_sorts(theory_name : &str, d : usize) {
+    let theory = theory_by_name(theory_name);
+    let mut catalog = Catalog::new(theory.as_ref(), d);
+    let sorts = catalog.sorts();
+    println!("{} , d = {}: {} orbits of d-sets", theory.name(), d, catalog.orbits.len());
+    for (o, p) in catalog.orbits.iter().enumerate() {
+        println!("  orbit {o}: {p:?}; {} pair types (orbitals)", catalog.pairs[&(o, o)].len());
+    }
+    for (k, sort) in sorts.iter().enumerate() {
+        let o = sort.orbit;
+        // The features that hold for all pair types of the relation, and
+        // whether the relation is the set of all pair types with these
+        // features.
+        let list = &catalog.pairs[&(o, o)];
+        let names : Vec<String> = features(theory_name, &list[0], d).into_iter().map(|(n, _)| n).collect();
+        let common : Vec<usize> = (0..names.len()).filter(|&f| sort.relation.iter().all(|&t| features(theory_name, &list[t], d)[f].1)).collect();
+        let defined : BTreeSet<usize> = (0..list.len()).filter(|&t| common.iter().all(|&f| features(theory_name, &list[t], d)[f].1)).collect();
+        let name : Vec<String> = common.iter().map(|&f| names[f].clone()).collect();
+        let exact = defined == sort.relation;
+        let sources : Vec<String> = sort.maps.iter().map(|m| format!("O{}({} types)", m.source, m.graph.len())).collect();
+        println!("  sort {k}: orbit {o}, relation with {} orbitals, keeps {{{}}}{}; |J| = {}: {}", sort.relation.len(), name.join(", "), if exact { "" } else { " (NOT described by these features)" }, sort.maps.len(), sources.join(" "));
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Instances
+// ---------------------------------------------------------------------------
+
+#[derive(Default, Debug, Clone)]
+struct Counts {
+    instances : usize,
+    eq_proper : usize,
+    exact_windows : usize,
+    exact_evans : usize,
+    counter : usize,
+    undecided : usize,
+    hat_counter : usize,
+}
+
+/// The outcome of one instance.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Outcome {
+    ExactWindows,
+    ExactEvans,
+    Counterexample,
+    Undecided,
+}
+
+fn test_instance<F : Field>(theory : &dyn Theory, tables : &Tables, g : &Generator<F>, s : &Structure, seed : u64, limit : usize) -> (bool, Outcome, bool, usize, usize, usize) {
+    let d = tables.catalog.d;
+    let width = subsets(s.size(), d).len();
+    let generators = vec![g.clone()];
+    let spaces = coefficient_spaces(tables, &generators);
+    let eq = imaginary_closure(tables, &spaces, s);
+    let hat = local_side(&local_data(&generators, d, true), s);
+    let hat_span = span(&hat, width);
+    for v in &eq {
+        assert!(hat_span.contains(v), "W^eq ∩ V_S is not contained in Ŵ ∩ V_S");
+    }
+    let eq_span = span(&eq, width);
+    let proper = eq.len() < hat.len();
+    let mut rng = Rng::new(seed);
+    let all : Vec<usize> = (0..s.size()).collect();
+    let mut certified : Echelon<F> = Echelon::new(width);
+    let add = |vectors : Vec<Vec<F>>, certified : &mut Echelon<F>| {
+        for v in vectors {
+            assert!(eq_span.contains(&v), "a combination of translates is outside W^eq ∩ V_S");
+            certified.insert(v);
+        }
+    };
+    add(window_trace(s, &all, &generators, d), &mut certified);
+    for extra in [2, 3, 4, 6, 8] {
+        for _ in 0..4 {
+            if certified.rank() == eq.len() {
+                break;
+            }
+            let (u, s_points) = random_window(theory, s, extra, &mut rng);
+            add(window_trace(&u, &s_points, &generators, d), &mut certified);
+        }
+    }
+    if certified.rank() == eq.len() {
+        return (proper, Outcome::ExactWindows, proper, eq.len(), hat.len(), certified.rank());
+    }
+    let mut omega : OmegaSpan<F> = OmegaSpan::new(theory, s, d);
+    let complete = omega.add_joint_types(&generators, false, None, limit);
+    let basis = omega.basis();
+    for v in &basis {
+        assert!(eq_span.contains(v), "the bound of Evans is outside W^eq ∩ V_S");
+    }
+    let hat_counter = complete && basis.len() < hat.len();
+    if complete && basis.len() < eq.len() {
+        return (proper, Outcome::Counterexample, hat_counter, eq.len(), hat.len(), basis.len());
+    }
+    if theory.is_ramsey() && complete && basis.len() == eq.len() {
+        return (proper, Outcome::ExactEvans, proper, eq.len(), hat.len(), basis.len());
+    }
+    (proper, Outcome::Undecided, hat_counter, eq.len(), hat.len(), certified.rank())
+}
+
+fn describe<F : Field>(g : &Generator<F>, s : &Structure) -> String {
+    format!("generator on {:?}, coefficients {:?}; S = {:?}", g.support, g.coefficients.iter().map(|(a, x)| (points_of(*a), x.to_string())).collect::<Vec<_>>(), s)
+}
+
+fn run_instances<F : Field>(theory : &dyn Theory, d : usize, generators : Vec<Generator<F>>, max_s : usize, seed : u64, limit : usize, label : &str) {
+    let start = std::time::Instant::now();
+    let mut catalog = Catalog::new(theory, d);
+    let sorts = catalog.sorts();
+    let tables = Tables { catalog : &catalog, sorts : &sorts, known : Mutex::new(HashMap::new()) };
+    let structures : Vec<Structure> = (d..=max_s).flat_map(|k| types(theory, k)).collect();
+    let jobs : Vec<(usize, usize)> = (0..generators.len()).flat_map(|i| (0..structures.len()).map(move |j| (i, j))).collect();
+    let results : Vec<(usize, usize, (bool, Outcome, bool, usize, usize, usize))> = jobs
+        .par_iter()
+        .map(|&(i, j)| {
+            let r = test_instance(theory, &tables, &generators[i], &structures[j], seed ^ ((i as u64) << 20) ^ (j as u64), limit);
+            (i, j, r)
+        })
+        .collect();
+    let mut counts = Counts::default();
+    let mut first_counter : Option<String> = None;
+    let mut first_undecided : Option<String> = None;
+    let mut first_proper : Option<String> = None;
+    for (i, j, (proper, outcome, hat_counter, eq, hat, lower)) in results {
+        counts.instances += 1;
+        counts.eq_proper += usize::from(proper);
+        counts.hat_counter += usize::from(hat_counter);
+        match outcome {
+            Outcome::ExactWindows => counts.exact_windows += 1,
+            Outcome::ExactEvans => counts.exact_evans += 1,
+            Outcome::Counterexample => {
+                counts.counter += 1;
+                if first_counter.is_none() {
+                    first_counter = Some(format!("{} (dim W^eq ∩ V_S = {eq}, dim Ŵ ∩ V_S = {hat}, Evans bound {lower})", describe(&generators[i], &structures[j])));
+                }
+            }
+            Outcome::Undecided => {
+                counts.undecided += 1;
+                if first_undecided.is_none() {
+                    first_undecided = Some(format!("{} (dim W^eq ∩ V_S = {eq}, lower bound {lower})", describe(&generators[i], &structures[j])));
+                }
+            }
+        }
+        if proper && first_proper.is_none() {
+            first_proper = Some(format!("{} (dim W^eq ∩ V_S = {eq}, dim Ŵ ∩ V_S = {hat})", describe(&generators[i], &structures[j])));
+        }
+    }
+    println!(
+        "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {:.1} |",
+        theory.name(),
+        d,
+        F::field_name(),
+        label,
+        counts.instances,
+        counts.eq_proper,
+        counts.exact_windows + counts.exact_evans,
+        counts.counter,
+        counts.undecided,
+        counts.hat_counter,
+        start.elapsed().as_secs_f64()
+    );
+    if std::env::var("VERBOSE").is_ok() {
+        println!("  windows: {}, Evans: {}", counts.exact_windows, counts.exact_evans);
+        if let Some(t) = first_proper {
+            println!("  first instance with W^eq ∩ V_S < Ŵ ∩ V_S: {t}");
+        }
+    }
+    if let Some(t) = first_counter {
+        println!("  first counterexample to W = W^eq: {t}");
+    }
+    if let Some(t) = first_undecided {
+        println!("  first undecided instance: {t}");
+    }
+}
+
+fn run_field<F : Field>(theory : &dyn Theory, d : usize, max_k : usize, max_s : usize, seed : u64, limit : usize, sample : Option<usize>) {
+    let generators : Vec<Generator<F>> = match sample {
+        None => (1..=max_k).flat_map(|k| all_generators::<F>(theory, d, k)).collect(),
+        Some(count) => {
+            let mut rng = Rng::new(seed);
+            (0..count).map(|_| random_generator::<F>(theory, d, max_k, &mut rng)).filter(|g| !g.is_zero()).collect()
+        }
+    };
+    let label = match sample {
+        None => format!("all, <= {max_k} points; S <= {max_s} points"),
+        Some(c) => format!("{c} random, {max_k} points; S <= {max_s} points"),
+    };
+    run_instances(theory, d, generators, max_s, seed, limit, &label);
+}
+
+fn header() {
+    println!("| structure | d | field | generators; S | instances | W^eq < Ŵ | W = W^eq | W ≠ W^eq proved | undecided | W ≠ Ŵ proved | seconds |");
+    println!("|---|---|---|---|---|---|---|---|---|---|---|");
+}
+
+// ---------------------------------------------------------------------------
+// Checks
+// ---------------------------------------------------------------------------
+
+fn check() {
+    let theories : Vec<(&str, Box<dyn Theory>)> = ["ce", "nested", "crel", "fc3"].iter().map(|n| (*n, theory_by_name(n))).collect();
+    for (name, theory) in &theories {
+        // The direct construction of the extensions agrees with the brute
+        // force over the slots.
+        let mut agree = true;
+        for size in 0..=4 {
+            for s in types(theory.as_ref(), size) {
+                for pos in 0..=size {
+                    let mut a = theory.extensions(&s, pos);
+                    let mut b = brute_extensions(theory.as_ref(), &s, pos);
+                    a.sort();
+                    b.sort();
+                    if a != b {
+                        agree = false;
+                    }
+                }
+            }
+        }
+        let counts : Vec<usize> = (1..=6).map(|k| types(theory.as_ref(), k).len()).collect();
+        let a = check_one_point_amalgamation(theory.as_ref(), 4);
+        println!("{name}: extensions agree with brute force: {agree}; hereditary: {}; amalgamation: {}; strong amalgamation: {}; structures with 1..6 points: {counts:?}", check_hereditary(theory.as_ref(), 6), a.amalgamation, a.strong);
+    }
+}
+
+fn main() {
+    let args : Vec<String> = std::env::args().collect();
+    match args.get(1).map(|s| s.as_str()) {
+        Some("check") => check(),
+        Some("sorts") => {
+            let d : usize = args[3].parse().unwrap();
+            print_sorts(&args[2], d);
+        }
+        Some(command @ ("run" | "sample")) => {
+            let theory = theory_by_name(&args[2]);
+            let d : usize = args[3].parse().unwrap();
+            let field : usize = args[4].parse().unwrap();
+            let max_k : usize = args[5].parse().unwrap();
+            let max_s : usize = args[6].parse().unwrap();
+            let (sample, rest) = if command == "sample" { (Some(args[7].parse::<usize>().unwrap()), 8) } else { (None, 7) };
+            let seed : u64 = args.get(rest).map_or(1, |x| x.parse().unwrap());
+            let limit : usize = args.get(rest + 1).map_or(5_000_000, |x| x.parse().unwrap());
+            header();
+            match field {
+                2 => run_field::<F2>(theory.as_ref(), d, max_k, max_s, seed, limit, sample),
+                3 => run_field::<F3>(theory.as_ref(), d, max_k, max_s, seed, limit, sample),
+                5 => run_field::<F5>(theory.as_ref(), d, max_k, max_s, seed, limit, sample),
+                _ => panic!("field 2, 3 or 5"),
+            }
+        }
+        _ => {
+            println!("usage: imaginaries_tests check | sorts THEORY D | run THEORY D FIELD K S [SEED] [LIMIT] | sample THEORY D FIELD K S COUNT [SEED] [LIMIT]");
+        }
+    }
+}

@@ -18,14 +18,30 @@
 //! coordinate equal" vanish) that are not in BLin^loc: none of them may lie in
 //! the span of the cogs, since every cog lies in BLin^loc.
 //!
+//! It also records whether the support of each tested vector (split by
+//! Xi-classes) satisfies the pivot property (P) of the report: some position i
+//! such that the minimal blocks of the i-th entries over their partners have a
+//! common point in the infinite structure. The same test is made for random
+//! subsets of Q_T, as a control of the test itself.
+//!
 //! Models (finite windows of homogeneous structures):
-//!   ce K     the convexly ordered equivalence relation, with K extra generic
-//!            linear orders (K = 0: KPT Theorem 6.6; K >= 1: free superposition)
-//!   crel G   the convexly ordered binary branching C-relation; G = 1 adds a
-//!            generic graph
+//!   ce K       the convexly ordered equivalence relation, with K extra generic
+//!              linear orders (K = 0: KPT Theorem 6.6; K >= 1: free
+//!              superposition, Bodirsky, EJC 21(2) 2014, Theorem 1.3)
+//!   cepat 2    as ce 2, with T built around four classes and a pattern of the
+//!              two extra orders in which no position is extremal in both
+//!              (CLASSES is the noise of the values of the extra orders)
+//!   permpat 1  the universal homogeneous permutation (one class, one extra
+//!              order), with T built around the pattern 2413 (CLASSES is the
+//!              noise); a structure with least supports, as a control
+//!   crel G     the convexly ordered binary branching C-relation; G = 1 adds a
+//!              generic graph (CLASSES is the depth of the binary tree and
+//!              PER_CLASS the size of T)
 //!
 //! Usage: imaginary_main_step MODEL K M CLASSES PER_CLASS EXTRA TRIALS SEED FIELD
-//!   (for crel, CLASSES is the depth of the binary tree and PER_CLASS the size of T)
+//!   FIELD is 2, 3 or q. Environment: ONLY_KEY=k1,k2,... restricts the test to
+//!   one orbit (its type key); SHOW_KEYS, DEBUG_PIVOT and DEBUG_RANDOM print
+//!   details to the standard error.
 use local_coefficients::field::{Field, Fp, Rng, F2, Q};
 use local_coefficients::linalg::{nullspace, Quotient, SparseRow};
 use std::collections::{BTreeMap, BTreeSet};
@@ -40,6 +56,12 @@ trait Model {
     /// Whether y lies in the minimal block of z over the finite set x
     /// (with y != z and y, z not in x).
     fn in_block(&self, z : usize, y : usize, x : &[usize]) -> bool;
+    /// A key of the Xi-class of a tuple (Xi = R_1 v ... v R_m), for the models
+    /// where it is known; tuples with equal keys lie in one Xi-class.
+    fn xi_key(&self, a : &[usize]) -> Vec<i64>;
+    /// Whether the minimal blocks of the points z over the sets x, for the given
+    /// pairs (z, x), have a common point in the infinite structure.
+    fn common_point(&self, rows : &[(usize, Vec<usize>)]) -> bool;
 }
 
 /// The convexly ordered equivalence relation with k extra generic orders. A
@@ -52,6 +74,52 @@ struct Ce {
 }
 
 impl Model for Ce {
+    fn xi_key(&self, a : &[usize]) -> Vec<i64> {
+        a.iter().map(|&x| self.class[x] as i64).collect()
+    }
+    fn common_point(&self, rows : &[(usize, Vec<usize>)]) -> bool {
+        // All points in one class; then the open intervals cut out by the
+        // other points must intersect, in the order inside the class and in
+        // every extra order. The class is dense and the extra orders are
+        // generic, so this is also sufficient.
+        let c = self.class[rows[0].0];
+        if rows.iter().any(|(z, _)| self.class[*z] != c) {
+            return false;
+        }
+        let interval = |key : &dyn Fn(usize) -> i64, z : usize, x : &[usize], only_class : bool| -> (i64, i64) {
+            let mut lo = i64::MIN;
+            let mut hi = i64::MAX;
+            for &p in x {
+                if only_class && self.class[p] != c {
+                    continue;
+                }
+                let v = key(p);
+                if v < key(z) {
+                    lo = lo.max(v);
+                } else {
+                    hi = hi.min(v);
+                }
+            }
+            (lo, hi)
+        };
+        let mut orders : Vec<(Box<dyn Fn(usize) -> i64 + '_>, bool)> = vec![(Box::new(|p : usize| self.pos[p] as i64), true)];
+        for r in &self.ranks {
+            orders.push((Box::new(move |p : usize| r[p] as i64), false));
+        }
+        for (key, only_class) in &orders {
+            let mut lo = i64::MIN;
+            let mut hi = i64::MAX;
+            for (z, x) in rows {
+                let (l, h) = interval(key.as_ref(), *z, x, *only_class);
+                lo = lo.max(l);
+                hi = hi.min(h);
+            }
+            if lo >= hi {
+                return false;
+            }
+        }
+        true
+    }
     fn n(&self) -> usize {
         self.class.len()
     }
@@ -114,7 +182,50 @@ impl CRel {
     }
 }
 
+impl CRel {
+    /// The cone K_x(z): the prefix of z of length max lcp(z, p) + 1.
+    fn cone(&self, z : usize, x : &[usize]) -> (u32, u64) {
+        let len = x.iter().map(|&p| self.lcp(z, p) + 1).max().unwrap_or(0);
+        let prefix = if len == 0 { 0 } else { self.bits[z] >> (self.depth - len) };
+        (len, prefix)
+    }
+}
+
 impl Model for CRel {
+    fn xi_key(&self, a : &[usize]) -> Vec<i64> {
+        let mut key = Vec::new();
+        for j in 0..a.len() {
+            let (len, prefix) = self.cone(a[j], &without(a, j));
+            key.push(len as i64);
+            key.push(prefix as i64);
+        }
+        key
+    }
+    fn common_point(&self, rows : &[(usize, Vec<usize>)]) -> bool {
+        // The cones are nested or disjoint; they must all contain the deepest.
+        let cones : Vec<(u32, u64)> = rows.iter().map(|(z, x)| self.cone(*z, x)).collect();
+        let &(dl, dp) = cones.iter().max_by_key(|c| c.0).unwrap();
+        for &(l, p) in &cones {
+            if (dp >> (dl - l)) != p {
+                return false;
+            }
+        }
+        if let Some(adj) = &self.adj {
+            // The required adjacency to each partner must be consistent.
+            let mut need : BTreeMap<usize, bool> = BTreeMap::new();
+            for (z, x) in rows {
+                for &p in x {
+                    if let Some(&e) = need.get(&p) {
+                        if e != adj[*z][p] {
+                            return false;
+                        }
+                    }
+                    need.insert(p, adj[*z][p]);
+                }
+            }
+        }
+        true
+    }
     fn n(&self) -> usize {
         self.bits.len()
     }
@@ -234,6 +345,42 @@ fn ce_pattern_window(per_class : usize, extra : usize, noise : usize, rng : &mut
     (Ce { class, pos, ranks }, t)
 }
 
+/// A window of the universal homogeneous permutation (one class, one extra
+/// order), built around the pattern 2413, in which no position is extremal in
+/// both orders. This structure has least supports; it is a control for the pivot
+/// property (P).
+fn perm_pattern_window(per_pos : usize, extra : usize, noise : usize, rng : &mut Rng) -> (Ce, usize) {
+    let centre1 = [1usize, 2, 3, 4];
+    let centre2 = [2usize, 4, 1, 3];
+    let scale = 40usize;
+    let mut v1 = Vec::new();
+    let mut v2 = Vec::new();
+    for j in 0..4 {
+        for _ in 0..per_pos {
+            v1.push(centre1[j] * scale * 4 + rng.below(2 * noise + 1) * 4);
+            v2.push(centre2[j] * scale * 4 + rng.below(2 * noise + 1) * 4);
+        }
+    }
+    let t = v1.len();
+    for _ in 0..extra {
+        v1.push(rng.below(6 * scale * 4));
+        v2.push(rng.below(6 * scale * 4));
+    }
+    let n = v1.len();
+    let rank_of = |v : &Vec<usize>| -> Vec<usize> {
+        let mut idx : Vec<usize> = (0..n).collect();
+        idx.sort_by_key(|&i| (v[i], i));
+        let mut r = vec![0; n];
+        for (k, &i) in idx.iter().enumerate() {
+            r[i] = k;
+        }
+        r
+    };
+    let pos = rank_of(&v1);
+    let ranks = vec![rank_of(&v2)];
+    (Ce { class : vec![1; n], pos, ranks }, t)
+}
+
 /// A window of the C-relation: `t` random leaves of T, then `extra` more.
 fn crel_window(graph : bool, depth : u32, t : usize, extra : usize, rng : &mut Rng) -> (CRel, usize) {
     let mut seen = BTreeSet::new();
@@ -305,6 +452,11 @@ struct Counts {
     balanced_extra : usize,
     control_failures : usize,
     cogs : usize,
+    parts : usize,
+    parts_without_pivot : usize,
+    certified_without_pivot : usize,
+    random_parts : usize,
+    random_parts_without_pivot : usize,
 }
 
 fn test_orbit<F : Field>(model : &dyn Model, t : usize, m : usize, key : &[i64], counts : &mut Counts) {
@@ -408,9 +560,113 @@ fn test_orbit<F : Field>(model : &dyn Model, t : usize, m : usize, key : &[i64],
         row
     };
     counts.loc_dim += loc.len();
-    for v in &loc {
-        if quotient.contains(&lift(v)) {
+    // Besides the basis, test random combinations of it (larger supports). They
+    // lie in the span of the cogs if the basis does; here only the pivot
+    // property of their supports is recorded.
+    let mut tested : Vec<Vec<F>> = loc.clone();
+    let mut rng = Rng::new(q_t.len() as u64 * 7919 + loc.len() as u64);
+    for _ in 0..20 {
+        let mut v = vec![F::zero(); q_t.len()];
+        for b in &loc {
+            let c = F::random(&mut rng);
+            for i in 0..q_t.len() {
+                v[i] = v[i].add(&c.mul(&b[i]));
+            }
+        }
+        if v.iter().any(|x| !x.is_zero()) {
+            tested.push(v);
+        }
+    }
+    let basis_len = loc.len();
+    // Random subsets of Q_T (not supports of balanced vectors): pivot property.
+    {
+        let mut rs = Rng::new(q_t.len() as u64 * 104729 + 17);
+        for _ in 0..50 {
+            let f : Vec<usize> = (0..q_t.len()).filter(|_| rs.coin()).collect();
+            if f.is_empty() {
+                continue;
+            }
+            let mut parts : BTreeMap<Vec<i64>, Vec<usize>> = BTreeMap::new();
+            for &i in &f {
+                parts.entry(model.xi_key(&q_t[i])).or_default().push(i);
+            }
+            for part in parts.values() {
+                counts.random_parts += 1;
+                let mut found = false;
+                for pos in 0..m {
+                    let mut rows : BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
+                    for &i in part {
+                        rows.entry(q_t[i][pos]).or_default().extend(without(&q_t[i], pos));
+                    }
+                    let rows : Vec<(usize, Vec<usize>)> = rows.into_iter().map(|(z, x)| (z, x.into_iter().collect())).collect();
+                    if model.common_point(&rows) {
+                        found = true;
+                        break;
+                    }
+                }
+                if !found {
+                    counts.random_parts_without_pivot += 1;
+                }
+                if std::env::var("DEBUG_RANDOM").is_ok() && part.len() >= 6 && counts.random_parts < 3 {
+                    eprintln!("random part with {} tuples; pivot {}", part.len(), found);
+                    for &i in part {
+                        eprintln!("  tuple {:?} type {:?}", q_t[i], model.tuple_type(&q_t[i]));
+                    }
+                    for pos in 0..m {
+                        let mut rows : BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
+                        for &i in part {
+                            rows.entry(q_t[i][pos]).or_default().extend(without(&q_t[i], pos));
+                        }
+                        let rows : Vec<(usize, Vec<usize>)> = rows.into_iter().map(|(z, x)| (z, x.into_iter().collect())).collect();
+                        eprintln!("  position {}: rows {:?} common {}", pos, rows, model.common_point(&rows));
+                    }
+                }
+            }
+        }
+    }
+    for (index_v, v) in tested.iter().enumerate() {
+        let is_basis = index_v < basis_len;
+        let certified = quotient.contains(&lift(v));
+        if certified && is_basis {
             counts.certified += 1;
+        }
+        // Split the support by Xi-classes, and test the pivot property (P).
+        let mut parts : BTreeMap<Vec<i64>, Vec<usize>> = BTreeMap::new();
+        for (i, x) in v.iter().enumerate() {
+            if !x.is_zero() {
+                parts.entry(model.xi_key(&q_t[i])).or_default().push(i);
+            }
+        }
+        let mut no_pivot = false;
+        for part in parts.values() {
+            counts.parts += 1;
+            let mut found = false;
+            for pos in 0..m {
+                let mut rows : BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
+                for &i in part {
+                    let a = &q_t[i];
+                    rows.entry(a[pos]).or_default().extend(without(a, pos));
+                }
+                let rows : Vec<(usize, Vec<usize>)> = rows.into_iter().map(|(z, x)| (z, x.into_iter().collect())).collect();
+                if model.common_point(&rows) {
+                    found = true;
+                    break;
+                }
+            }
+            if !found {
+                counts.parts_without_pivot += 1;
+                no_pivot = true;
+            }
+            if std::env::var("DEBUG_PIVOT").is_ok() && !is_basis && part.len() > 8 {
+                eprintln!("part with {} tuples, pivot found: {}", part.len(), found);
+                for pos in 0..m {
+                    let zs : BTreeSet<usize> = part.iter().map(|&i| q_t[i][pos]).collect();
+                    eprintln!("  position {}: {} rows", pos, zs.len());
+                }
+            }
+        }
+        if no_pivot && certified {
+            counts.certified_without_pivot += 1;
         }
     }
     // Control: balanced vectors outside BLin^loc must not be in the span.
@@ -446,6 +702,10 @@ fn run<F : Field>(args : &[String]) {
                 let (w, t) = ce_pattern_window(per_class, extra, classes, &mut rng);
                 (Box::new(w), t)
             }
+            "permpat" => {
+                let (w, t) = perm_pattern_window(per_class, extra, classes, &mut rng);
+                (Box::new(w), t)
+            }
             "crel" => {
                 let (w, t) = crel_window(k == 1, classes as u32, per_class, extra, &mut rng);
                 (Box::new(w), t)
@@ -455,11 +715,20 @@ fn run<F : Field>(args : &[String]) {
         let tpoints : Vec<usize> = (0..t).collect();
         let keys : BTreeSet<Vec<i64>> = increasing_tuples(model.as_ref(), &tpoints, m).iter().map(|a| model.tuple_type(a)).collect();
         for key in keys {
+            if let Ok(want) = std::env::var("ONLY_KEY") {
+                let w : Vec<i64> = want.split(',').map(|x| x.parse().unwrap()).collect();
+                if w != key {
+                    continue;
+                }
+            }
+            if std::env::var("SHOW_KEYS").is_ok() {
+                eprintln!("orbit key {:?}", key);
+            }
             test_orbit::<F>(model.as_ref(), t, m, &key, &mut total);
         }
     }
-    println!("{} k={} m={} field={}: orbits {}, dim BLin^loc n Lin(Q_T) total {}, certified {}, cogs inserted {}, balanced vectors outside BLin^loc {}, of them in the cog span {}",
-        model_name, k, m, F::field_name(), total.orbits, total.loc_dim, total.certified, total.cogs, total.balanced_extra, total.control_failures);
+    println!("{} k={} m={} field={}: orbits {}, dim BLin^loc n Lin(Q_T) total {}, certified {}, cogs inserted {}, balanced vectors outside BLin^loc {}, of them in the cog span {}; Xi-parts {}, parts without a pivot {}, certified vectors with such a part {}; random subsets: parts {}, without a pivot {}",
+        model_name, k, m, F::field_name(), total.orbits, total.loc_dim, total.certified, total.cogs, total.balanced_extra, total.control_failures, total.parts, total.parts_without_pivot, total.certified_without_pivot, total.random_parts, total.random_parts_without_pivot);
 }
 
 fn main() {
