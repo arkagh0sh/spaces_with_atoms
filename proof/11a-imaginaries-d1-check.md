@@ -4,7 +4,7 @@ This file is a referee check of the report `proof/11a-imaginaries-d1.md` ("the r
 
 References are as in the report: [KPT] = `scratchpad/dl/kpt/kpt.txt`, [BPT] = `scratchpad/dl/bpt/bpt.txt` (arXiv:1012.2381v4), [Ev] = `scratchpad/dl/evans/evans.txt`, [BKL] = `scratchpad/dl/bkl/bkl.txt`, [09] = `proof/09-least-supports.md`, [04] = `proof/04-refutation-nonfree.md`, [02] = `proof/02-gaps.md`. Here `scratchpad` is `/tmp/claude-0/-home-user-spaces-with-atoms/b13a1395-573f-580d-92de-c2bd41f81c66/scratchpad`. Numbers such as "Lemma 2.5" refer to the report. Labels such as `lem:extraction` are labels of the note.
 
-**Status of this file.** Finished. A first run was interrupted after Section 0. This second run did all checks again and wrote Sections 1 to 10. The verdicts of the first run are confirmed; the nits N1, N2 and N3 are new.
+**Status of this file.** A first run was interrupted after Section 0. A second run did all checks again and wrote Sections 1 to 10. The verdicts of the first run are confirmed; the nits N1, N2 and N3 are new. A third run (Section 11) re-verifies the places of the note and of the cited papers on which the proofs depend, and reruns the programs. Third run: finished.
 
 ---
 
@@ -341,3 +341,61 @@ I asked whether an argument of the report, unchanged, proves something known to 
 | the total order symmetry admits least supports | [BKL], Corollary 9.5 | yes | Ex. 5.5 | correct |
 | the conjecture holds for Ord, every d | [YBK], Theorem 8.14, via `rmk:conj-known` | the note's record | Ex. 5.5 | correctly marked CITED |
 | Lemma 2.2 for S = ∅, E = F with primitivity | [09], Lemma 1.7 (1), Corollary 1.8 | yes | comment after Lemma 2.2 | correct |
+
+---
+
+## 11. Third run: re-verification
+
+The third run started from this file. It did not trust the verdicts above. It re-read the places of the note and of the cited papers on which the proofs of the report depend, it re-derived the main proofs, it reran all programs, and it ran one more global check.
+
+### 11.1 Places of the note on which the proofs depend
+
+I read each place in `experiment.tex` and compared it with its use in the report.
+
+| place in the note | what it says (as used) | used in the report | verdict |
+|---|---|---|---|
+| `defn:no-algebraicity` | for finite S and a ∉ S, the orbit of a under Aut(A/S) is infinite | Prop. 1.8 (2), Lemma 1.10 (2), Prop. 5.2 (1), (6) | used correctly |
+| `defn:least-supports`, `lem:least-supports-coordinates` (1) | Aut(A)-invariant relations on orbits of tuples of length at most d; least supports imply coordinate equivalences | Prop. 1.8 (3) | used correctly; only G-invariant relations (S = ∅) are needed there |
+| `rmk:supports` (1), (2), (4) | classes move to classes; the entries of a tuple support its class; two relations with a common class are equal | Def. 1.2, Remark 1.3 (b), Def. 3.1 (disjointness of the sorts) | used correctly |
+| `defn:local-coefficients`, `defn:instance`, `conv:local-coefficients` | I_d(Q) is the set of pairs (O, ι) with O ∘ ι ⊆ Q, ι increasing; Ŵ uses the orbits (S = ∅) of length at most d | Example 1.5 (a), Prop. 1.8 | used correctly |
+| `defn:balanced` (3) | BLin_E(Q) is the set of v with v_ι = 0 for all ι ∈ Inj(m − 1, m) = {δ_1, …, δ_m} | Lemma 1.10 | used correctly |
+| `defn:switch`, `lem:switch` (1), (3) | (sw1) π_j fixes D minus {a_j}; a composition of the π_k, k ∈ K, **in any order**, maps a to the mixed tuple (a \| b)_K | Lemma 2.1, Steps 2 and 3 | used correctly; "in any order" is in the statement of `lem:switch` (3) |
+| `defn:duo-orbit` (1) | for **every** pair (a', b') of Δ and every finite D ⊇ S ∪ a' there is a switch b'' of a' over D with (a', b'') ∈ Δ | Lemma 2.1, Step 2 (D = S ∪ a ∪ a') | used correctly |
+| `lem:cogs` (1), (3) | a ≠ b for a duo pair; π(cog(a, b)) = cog(π(a), π(b)) | Lemma 2.1, Step 4; Lemma 2.2 (2) | used correctly |
+| `lem:switches-exist` | under no algebraicity every S-orbit has a duo orbit | Lemma 2.2 (2); Prop. 5.2 (5) | used correctly; this is the only place where no algebraicity enters Lemma 2.2 |
+| `defn:twin-pair` | (z, z') is a twin pair over S iff z' is in the S-orbit of z and for every finite D ⊇ S ∪ {z} some π fixes D minus {z}, moves z and has (z, π(z)) in the Aut(A/S)-orbit of (z, z') | Lemma 3.7 (4) | used correctly |
+| `lem:extraction` (1), (2), `lem:minimality` | for an orbit Q (S = ∅) and V ⊆ Lin_F Q equivariant and non-zero, Cog_F(Q) ⊆ V; **no hypothesis of no algebraicity** | Prop. 4.3, Prop. 4.7 (4), Prop. 5.2 (5) | used correctly; in Prop. 5.2 (5) the vector w may have atoms on several orbits, and `lem:extraction` (2) with m = m' = 1 kills the other orbits |
+| `lem:degree-one`, `cor:degree-one` | under no algebraicity, BLin = Cog on an orbit of points iff it is primitive; least supports up to length 1 iff W = Ŵ for d ≤ 1 | Remark 6.1, Remark 4.9, Section 6.2 (2) | used correctly |
+| `rmk:counterexample-general` | one orbit of points, an invariant equivalence relation with at least two classes and a class with two elements give W ≠ Ŵ for W = ker σ | Prop. 4.4 (4), Prop. 4.7 (4) | used correctly |
+| `conj:ramsey`, `rmk:ramsey-main` (1) | the conjecture assumes least supports **up to length d** only; the note says: "We do not know whether least supports up to length d are enough for one d" | Corollary 5.3 (last claim), Remark 5.4 | used correctly; the claim of Remark 5.4 about the open case is accurate |
+| `thm:kpt` | states only "Ramsey implies Aut(A/X) extremely amenable"; its proof explains that the Ramsey property of [KPT] for the age is equivalent to `defn:ramsey-class` | Lemma 2.3 (direction Ramsey ⇒ EA); Prop. 5.2 (3) and Ex. 4.8 (direction EA ⇒ Ramsey, taken from [KPT], Theorem 4.8, (i) ⇒ (ii), with the translation in the proof of `thm:kpt`) | used correctly |
+
+### 11.2 Citations re-read
+
+I read each cited statement again in the downloaded texts (`scratchpad/dl`).
+- [KPT] (`kpt.txt`): Theorem 4.8 (line 1109; for a Fraïssé order class K, Aut(Flim K) is extremely amenable iff K has the Ramsey property); Section 6 (A), the paragraph on type (iv) EQ_n, n ≥ 2 (the limit has exactly n dense classes, and Aut acts continuously and without fixed point on the finite set of classes); Theorem 6.4 (line 1302); Theorem 6.5 (line 1318); Theorem 6.6 (line 1338) and its proof (Θ is a topological isomorphism with Aut(Q, <) ⋉ Aut(Q, <)^Q); Lemma 6.7 (line 1352; (ii) closed normal subgroup N with N and G/N extremely amenable; (iii) arbitrary products); Corollary 6.8 (line 1382). All as cited.
+- [BPT] (`bpt.txt`, line 381): Lemma 13, an open subgroup of an extremely amenable group is extremely amenable. [Ev] (`evans.txt`): Theorem 1.8 (line 346) is this lemma; Lemma 3.13 (line 860) is the statement on finite-dimensional subquotients; Section 1.3 has the paragraphs "Permutation groups" (line 194) and "Model theory" (line 229). [BKL] (`bkl.txt`, line 1363): Corollary 9.5, "The total order symmetry admits least supports". All as cited.
+
+### 11.3 Re-derivation of the main proofs
+
+I re-derived the following proofs line by line, without using Sections 1 to 10 above. I found no new error.
+- *Theorem 3.3.* Lemma 3.4 (the one-element type is minimal, since a G-map from a one-element sort has a G-fixed image; so it can be put last, and I_k has two or more elements for k < N); Lemma 3.7 (1) (finitely many G-orbits on X × X, and the exhaustion Y_1 ⊆ Y_2 ⊆ … of the countable set P_x); Lemma 3.8 (1) (the element y ≈ x, y ≠ x, lies in P_x by (D1)); Lemma 3.9 (I_k/≈ is isomorphic to the sort Q_i/~', where ~' is the preimage of ≈); Lemma 3.10 (an atom y ∉ Y of c_l(w_0), l ≥ k, defines x; the map g(y) ↦ g(x) is a G-map I_l → I_k; it is bijective since l ≥ k; so l = k, I_l = I_k and y = x by (D1); the group acts on F^{J_1(I_l)} ⊗ Lin_F I_l by id ⊗ π, by the formula of Lemma 1.6 (1)); the induction (N_1 = {0}; the case k = N; the case k < N).
+- *Proposition 5.2 and Corollary 5.3.* (1) The map g on the entries is well defined and preserves the relations of B because k_0 ≥ 2 is at least every arity of B; the automorphism is σ(h) composed with an element of N. (3) G/N ≅ Aut(B) as topological groups, since σ is a continuous section of ρ. (4) The element φ ∈ N with φ_x = id and φ_y(s) ≠ s. (6) For an imaginary orbit I of A with J_1(I) ≠ ∅, N acts on I either trivially (then every map in J_1(I) factors through the fibres, the action of G on I factors through ρ, and (O × Q, p' ∘ q_O) ↦ (O, p') is a bijection onto J_d of the corresponding imaginary orbit of B, with equal push-forwards) or not (then every map in J_1(I) is bijective, J_1(I) has one element by no algebraicity of A, and E^eq_I = F for q^(-1)(W_1) ⊇ ker q). This works also when B has algebraicity. Corollary 5.3 follows, and its last claim follows from Prop. 1.8 (3).
+- *Lemma 2.5* (with Lemma 2.4) and *Lemma 2.3*; *Prop. 4.4* (the counterexample W_T for 3 ≤ n < ω, recomputed by hand for every field: a point a, respectively a − b with [a] ≠ [b], lies in W_T^eq and not in W_T); *Prop. 4.7* and *Example 4.8* (the lists of invariant relations and the descriptions of definability).
+
+The errors E1, E2, the gap G1 and the nits N1, N2, N3 of Section 0 are confirmed. I add one remark to E2. The sentence after Lemma 2.3 suggests that (AD) for Y = ∅ suffices for what follows. Lemma 2.5 really needs (AD) for a one-element set Y = {e}: the proof uses that the finite class e of x is a G_e-orbit (an element g ∈ G with g(x) = y lies in G_e), and e is not a G-orbit in general.
+
+### 11.4 Programs rerun
+
+All three programs (four runs) give exactly the tables above (same instances, same counts, same first counterexample):
+- `cargo run --release --example imaginaries_d1 3 5` (6 s) and `… 4 4` (8 s): the 16 rows of Section 7 of the report;
+- `cargo run --release --example check11a_paired_d1 3 4` (6 s): the table of Section 8;
+- `cargo run --release --example check11a_paired_convex_d1 2 3` (12 s): the table of Section 8.2, the counts [2, 9, 40, 178, 792], and "amalgamation true, strong amalgamation false".
+
+### 11.5 One more global check: Lemma 3.10 without (D1)
+
+Lemma 3.10 uses (D1) essentially, and without (D1) its conclusion is false. Let A = (Q, E, <) with n = 2, let F have characteristic other than 2, and let W = W_T. The sort X of the two classes C, C' has the twin pair (C, C'): P_C = {⋆}, and an automorphism that exchanges the classes moves C. Its coefficient space is E_X = {(s, s) : s ∈ F} (Prop. 4.4 (1), (2)). Let λ = (1, 1). A vector w with c_X(w) = λ ⊗ (C − C') would have (s_C(w), s_{C'}(w)) = (1, 1) at C and (s_{C'}(w), s_C(w)) = (−1, −1) at C'. This is impossible since 1 ≠ −1. In the proof of Lemma 3.10, the element C' of the support of c_X(w_0) defines C, so π may move it, and w_0 − π(w_0) has the coefficient (λ − λ') ⊗ (C − C'), with λ' the exchanged pair, which is 0 here. So the proof does not extend to n = 2, as Remark 3.12 (a) says. The conclusion W = W^eq for n = 2 holds by the direct computation of Prop. 4.4 (2). In the induction of Theorem 3.3 for n = 2, the coefficient u = c_X(v) of a vector v ∈ W_T^eq ∩ N_{k+1} is 0 anyway: Σ v = 0 and (s_C(v), s_{C'}(v)) ∈ E_X force s_C(v) = s_{C'}(v) = 0. No argument of the report proves a false statement here.
+
+### 11.6 Result of the third run
+
+The verdicts of Section 0 and the table of verdicts stand. Every claim with status PROVED is correct, except the first sentence of Proposition 4.3 and one sentence of its proof (E1, correct after repair), and the claim "can fail" in the remark after Lemma 1.10 (G1, correct after the repair of Lemma 1.1 above). The sentence after Lemma 2.3 (E2) and the nits N1, N2, N3 are presentation issues. The status OPEN of question F(3) for d = 1 under the Ramsey property and no algebraicity is honest. The counterexample (Q, E, <) with 3 ≤ n < ω is correct for every field.

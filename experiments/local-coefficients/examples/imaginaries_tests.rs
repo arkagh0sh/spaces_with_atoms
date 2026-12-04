@@ -42,7 +42,10 @@
 //!   imaginaries_tests sample THEORY D FIELD K S COUNT [SEED] [LIMIT]
 //! THEORY: ce, nested, nested3, crel, oe (n = omega), fc3 (n = 3), fc2 (n = 2),
 //! ord, paired (Q x {0, 1} with pairs: algebraicity), ceo (ce with a generic
-//! linear order).
+//! linear order), ceo2 (two generic orders), crelo, nestedo (crel, nested with
+//! a generic order), grid (Q x Q with rows and columns: algebraicity), and the
+//! blow-ups at level 1 ceq, crelq, pairedq, ordq, gridq (every point becomes a
+//! dense convex class).
 //! FIELD: 2, 3, 5. K: largest number of points of a generator. S: largest
 //! number of points of S. `run` tests all generators up to a scalar factor;
 //! `sample` tests COUNT random generators with K points.
@@ -554,6 +557,145 @@ impl Theory for ConvexWithOrder {
     }
 }
 
+/// The grid Q x Q with the lexicographic order <, relation 0 = "same first
+/// coordinate" (the rows; a convex equivalence relation) and relation 1 =
+/// "smaller second coordinate" (strict). The columns (same second coordinate)
+/// are the pairs of distinct points with neither relation 1 nor its converse.
+/// Aut = Aut(Q, <) x Aut(Q, <), acting coordinatewise. The structure is
+/// homogeneous (a partial isomorphism induces order-preserving partial maps
+/// on both coordinates) and has algebraicity: the point (r, s) is definable
+/// from (r, s') and (r', s). Its age is a Ramsey class, since Aut is
+/// extremely amenable (Kechris, Pestov and Todorcevic, Theorem 6.5 and Lemma
+/// 6.7) and the age is a Fraïssé order class (their Theorem 4.8).
+struct Grid;
+
+impl Grid {
+    /// The column level of each point: the number of points with a smaller
+    /// second coordinate.
+    fn column_levels(s : &Structure) -> Vec<usize> {
+        let n = s.size();
+        (0..n).map(|a| (0..n).filter(|&b| s.holds(1, &[b, a])).count()).collect()
+    }
+
+    fn all_extensions(&self, s : &Structure, pos : usize) -> Vec<Structure> {
+        let n = s.size();
+        let new = |q : usize| if q >= pos { q + 1 } else { q };
+        // The rows of the new point: join the row of a neighbour, or a new row.
+        let mut row_choices : Vec<Option<usize>> = vec![None];
+        if pos > 0 {
+            row_choices.push(Some(pos - 1));
+        }
+        if pos < n {
+            row_choices.push(Some(pos));
+        }
+        // The columns: the distinct levels of the old points, in increasing
+        // order; the new point is in one of these columns, or in a new column
+        // in one of the gaps.
+        let levels = Self::column_levels(s);
+        let mut distinct : Vec<usize> = levels.clone();
+        distinct.sort();
+        distinct.dedup();
+        let mut out = Vec::new();
+        for row in &row_choices {
+            // column choice: (2 * j + 1) = the existing column j; 2 * j = the
+            // gap below column j (j = 0..=k).
+            for choice in 0..(2 * distinct.len() + 1) {
+                let mut c = s.with_new_point(pos);
+                if let Some(q) = row {
+                    // q is an old point (old numbering).
+                    for t in 0..n {
+                        if t == *q || s.holds(0, &[t, *q]) {
+                            c.set(0, &[pos, new(t)], true);
+                            c.set(0, &[new(t), pos], true);
+                        }
+                    }
+                }
+                for t in 0..n {
+                    let j = distinct.iter().position(|&l| l == levels[t]).unwrap();
+                    // compare the column of t (2 * j + 1) with the choice
+                    let ct = 2 * j + 1;
+                    if ct < choice {
+                        c.set(1, &[new(t), pos], true);
+                    } else if ct > choice {
+                        c.set(1, &[pos, new(t)], true);
+                    }
+                }
+                if self.admits(&c) && !out.contains(&c) {
+                    out.push(c);
+                }
+            }
+        }
+        out
+    }
+}
+
+impl Theory for Grid {
+    fn name(&self) -> &'static str {
+        "the grid (Q x Q, rows, columns, <_lex)"
+    }
+
+    fn arities(&self) -> Vec<usize> {
+        vec![2, 2]
+    }
+
+    fn admits(&self, s : &Structure) -> bool {
+        if !is_equivalence(s, 0) || !is_convex(s, 0) {
+            return false;
+        }
+        let n = s.size();
+        for a in 0..n {
+            if s.holds(1, &[a, a]) {
+                return false;
+            }
+            for b in 0..n {
+                if a == b {
+                    continue;
+                }
+                // relation 1 is a strict order
+                if s.holds(1, &[a, b]) && s.holds(1, &[b, a]) {
+                    return false;
+                }
+                // in one row, the second coordinates increase with <
+                if s.holds(0, &[a, b]) && a < b && !s.holds(1, &[a, b]) {
+                    return false;
+                }
+                for c in 0..n {
+                    if s.holds(1, &[a, b]) && s.holds(1, &[b, c]) && !s.holds(1, &[a, c]) {
+                        return false;
+                    }
+                    // incomparability (same column or equal) is transitive
+                    let inc = |x : usize, y : usize| !s.holds(1, &[x, y]) && !s.holds(1, &[y, x]);
+                    if c != a && c != b && inc(a, b) && inc(b, c) && !inc(a, c) {
+                        return false;
+                    }
+                }
+            }
+        }
+        true
+    }
+
+    fn slots(&self, s : &Structure, p : usize) -> Vec<Slot> {
+        let mut slots : Vec<Slot> = (0..s.size()).filter(|&q| q != p).map(|q| equivalence_slot(p, q, 1)).collect();
+        for q in (0..s.size()).filter(|&q| q != p) {
+            slots.push(vec![vec![], vec![(1, vec![p, q])], vec![(1, vec![q, p])]]);
+        }
+        slots
+    }
+
+    fn is_ramsey(&self) -> bool {
+        true
+    }
+
+    fn restricted_extensions(&self, s : &Structure, pos : usize, _first_only : &dyn Fn(&[usize]) -> bool) -> Vec<Structure> {
+        self.all_extensions(s, pos)
+    }
+
+    fn random_extension(&self, s : &Structure, pos : usize, rng : &mut Rng) -> Option<Structure> {
+        let all = self.all_extensions(s, pos);
+        (!all.is_empty()).then(|| all[rng.below(all.len())].clone())
+    }
+}
+
 /// Copies the relations `from..from + count` of `s` into the relations
 /// `to..to + count` of `out`, which has the same points.
 fn copy_relations(s : &Structure, out : &mut Structure, from : usize, to : usize, count : usize) {
@@ -898,6 +1040,8 @@ fn theory_by_name(name : &str) -> Box<dyn Theory> {
         "crelq" => Box::new(BlowUp::new(Box::new(CRelation))),
         "pairedq" => Box::new(BlowUp::new(Box::new(PairedOrder))),
         "ordq" => Box::new(BlowUp::new(Box::new(Ord))),
+        "grid" => Box::new(Grid),
+        "gridq" => Box::new(BlowUp::new(Box::new(Grid))),
         _ => panic!("unknown theory {name}"),
     }
 }
@@ -1275,6 +1419,8 @@ fn features(theory_name : &str, p : &PairType, d : usize) -> Vec<(String, bool)>
         "nestedo" => r == 2,
         "ceo2" => r == 1 || r == 2,
         "pairedq" => r == 2,
+        "grid" => r == 1,
+        "gridq" => r == 1 || r == 2,
         _ => false,
     };
     for i in 0..d {
@@ -1289,6 +1435,15 @@ fn features(theory_name : &str, p : &PairType, d : usize) -> Vec<(String, bool)>
         let binary : Vec<usize> = (0..arities.len()).filter(|&r| arities[r] == 2 && !skip(r)).collect();
         for &r in &binary {
             out.push((format!("[x{}]{}", i + 1, if binary.len() > 1 { (r + 1).to_string() } else { String::new() }), a == b || p.u.holds(r, &[a, b])));
+        }
+        if theory_name == "grid" {
+            // Same column (or equal).
+            out.push((format!("|x{}|", i + 1), !p.u.holds(1, &[a, b]) && !p.u.holds(1, &[b, a])));
+        }
+        if theory_name == "gridq" {
+            // Same row of classes, same column of classes (or same class).
+            out.push((format!("row(x{})", i + 1), a == b || p.u.holds(0, &[a, b]) || p.u.holds(1, &[a, b])));
+            out.push((format!("col(x{})", i + 1), !p.u.holds(2, &[a, b]) && !p.u.holds(2, &[b, a])));
         }
         if theory_name == "pairedq" {
             // Same class or partner classes.
