@@ -4,7 +4,7 @@ Status of this file: run 1, complete (Sections 0 to 9). Nobody has checked it.
 
 **Question.** Let A⁻ be a countable homogeneous structure with finitely many relations, no algebraicity and an EPPA age. Let A be A⁻ with an independent generic linear order, and suppose that A has least supports. Over F = Q, is W = Ŵ for every d and every equivariant W ⊆ Lin_F binom(A, d)?
 
-**Short answer.** Yes, if the point stabilisers of A are extremely amenable (Corollary 4.2). This covers the whole test family T_Γ^< (Γ a finite abelian group), including A_3 = T_(Z/2)^<. For T_Γ^< the answer is: W = Ŵ for every d over F if and only if char F does not divide |Γ| (Theorem 5.3). The new tool is a *descent* of the fixed-class property from Aut(A/X ∪ {q}) to Aut(A/X) (Theorem 3.1). It averages over the types of a point q, not over automorphisms; the EPPA of A⁻ and the independence of the order make the type distribution uniform. Without extreme amenability of some stabilisers, Step 4 and the twin rules remain OPEN. For item 4 ([13a] C40): over Q, Ŵ^< = Ŵ^r for every A⁻ with no algebraicity and every Aut(A⁻)-equivariant W (Theorem 7.2, by a Hoeffding decomposition over random positions); over F_2 this fails (Proposition 7.5).
+**Short answer.** Yes, if the point stabilisers of A are extremely amenable (Corollary 4.2). This covers the whole test family T_Γ^< (Γ a finite abelian group), including A_3 = T_(Z/2)^<. For T_Γ^< the answer is: W = Ŵ for every d over F if and only if char F does not divide |Γ| (Theorem 5.3). The new tool is a *descent* of the fixed-class property from Aut(A/X ∪ {q}) to Aut(A/X) (Theorem 3.1). It averages over the types of a point q, not over automorphisms; the EPPA of A⁻ and the independence of the order make the type distribution uniform. Without extreme amenability of some stabilisers, Step 4 and the twin rules remain OPEN. For item 4 ([13a] C40): over Q, Ŵ^< = Ŵ^r for every A⁻ with no algebraicity and every Aut(A⁻)-equivariant W (Theorem 7.3, by a Hoeffding decomposition over random positions); over F_2 this fails (Proposition 7.5).
 
 **References.** The note is `experiment.tex`. [13a] = `proof/13a-eppa-method.md`, checked in `proof/13a-eppa-method-check.md` (no claim wrong; three small repairs, none in the results used here). [13b] = `proof/13b-eppa-counterexamples.md`, checked in `proof/13b-eppa-counterexamples-check.md` (all claims correct, some after small repairs). [09] = `proof/09-least-supports.md` with `proof/09-check-judgement.md`. [02] = `proof/02-gaps.md`. [13d] = `proof/13d-eppa-computations.md` (not checked). [15b] = `proof/15b-eppa-rationals-unordered.md` (sibling report on reading R2 over Q, not checked); [15c] = `proof/15c-eppa-rationals-computations.md` (sibling computations, in progress). Downloaded texts in `/tmp/claude-0/-home-user-spaces-with-atoms/b13a1395-573f-580d-92de-c2bd41f81c66/scratchpad/dl/`: [EHN] `ehn/ehn.txt` (Theorem 1.2 at line 156: the class of all orderings of a free amalgamation class is a Ramsey class); [BPT13] `bpt/` (Lemma 13 at line 381: an open subgroup of an extremely amenable group is extremely amenable); [KPT] `kpt/kpt.txt`; [AKL] `13c-akl/akl.txt`.
 
@@ -35,9 +35,9 @@ Status of this file: run 1, complete (Sections 0 to 9). Nobody has checked it.
 | C15 | Whether G is amenable for every A in reading R1. | OPEN | Section 6.3 |
 | C16 | Reading R1 over Q without extreme amenability of any stabiliser (Steps 2 and 4). | OPEN | Section 4.3 |
 | C17 | **Ascent.** In characteristic 0, (MFC) for Aut(A^< / X) implies (MFC) for Aut(A⁻ / X), for orbits of injective tuples (random-order averaging). | PROVED | Lemma 7.1 |
-| C18 | **C40 over Q.** For every A⁻ with (H1), every field of characteristic 0 and every Aut(A⁻)-equivariant W: Ŵ^< = Ŵ^r. | PROVED | Theorem 7.2 |
+| C18 | **C40 over Q.** For every A⁻ with (H1), every field of characteristic 0 and every Aut(A⁻)-equivariant W: Ŵ^< = Ŵ^r. | PROVED; also COMPUTED (random graph, d = 3) | Theorem 7.3, Section 8.3 |
 | C19 | In characteristic 0: if the generic ordering A^< satisfies W' = Ŵ'^< for all Aut(A^<)-equivariant W', then A⁻ satisfies reading R2 with refined coefficients (W = Ŵ^r); this covers Ramsey generic orderings with (LS), and EPPA structures whose generic ordering satisfies Corollary 4.2 (no twin rules for A⁻ needed). | PROVED | Corollary 7.4 |
-| C20 | C40 in characteristic 2: the random graph, d = 3 (the instance of [13d], Proposition 5.1) has u ∈ Ŵ^r ∖ Ŵ^<. | FALSE (counterexample; [13d] Steps 1–3 re-checked) | Proposition 7.5 |
+| C20 | C40 (Ŵ^< = Ŵ^r) over fields of characteristic 2. | FALSE: the random graph, d = 3, the instance of [13d], Proposition 5.1, has u ∈ Ŵ^r ∖ Ŵ^< ([13d] Steps 1–3 re-checked); also COMPUTED | Proposition 7.5, Section 8.3 |
 | C21 | In small windows: the main step for pairs and triples of A_3 holds over Q; for pairs of T_Γ^< (Γ = Z/2, Z/3, Z/4) it holds exactly in the characteristics prime to \|Γ\| (F_2, F_3, F_5, Q tested). | COMPUTED | Section 8 |
 | C22 | For the circular order with an independent linear order (A_1), (AV_F)(∅, A) fails over every field; this is where the descent must fail, since `lem:fixed-classes` fails for A_1 and X = ∅. | PROVED; COMPUTED | Remark 3.3 (2), Section 8.2 |
 | C23 | Odd characteristic for C40; amenability of G in general; unique ergodicity of Aut(T_Γ^<). | OPEN | Section 9 |
@@ -50,7 +50,7 @@ Status of this file: run 1, complete (Sections 0 to 9). Nobody has checked it.
 2. **Averaging the apex.** The value ψ(v) does not depend on q. We put q below the atoms of v (the order is generic), and we average over a family of A⁻-types of q over atoms(v) whose distribution over each tuple a depends only on the type of a. EPPA gives such a family: an orbit of a group with finite orbits (Lemma 2.5). The average of Σ_a v(a) Θ(...) is then Σ_a v(a) times a constant, which is 0. We divide by the size of the family, so the characteristic enters here (Theorem 3.1).
 3. **The answer.** With extreme amenability of the point stabilisers (as for T_Γ^<), all four steps of `thm:ramsey-main` work over Q (Corollary 4.2). For T_Γ^< the family of all types over a finite set C has |Γ|^(|C|−1) elements, and the descent works in every characteristic prime to |Γ| (Theorem 5.3). In characteristic p dividing |Γ| it fails, in agreement with [13b], Theorem 4.1 and Corollary 3.10.
 4. **Amenability.** The same averaging, with invariant measures instead of fixed points, shows that amenability descends from G_(X∪{q}) to G_X (Proposition 6.1). So Aut(T_Γ^<) is amenable. Amenability of G alone is not used and its sufficiency stays OPEN.
-5. **C40.** Over Q, Ŵ^< = Ŵ^r for every A⁻ with (H1) (Theorem 7.2). The local coefficient of v at b is a function of the order of the atoms; its Hoeffding components for independent uniform positions are determined by the refined coefficients of v at the tuples b ⌢ T̄, and each component is an average of local coefficients of elements of W. So reading R1 for a generic ordering gives reading R2 (refined) for the unordered reduct over Q (Corollary 7.4). In characteristic 2 C40 fails for the random graph (Proposition 7.5).
+5. **C40.** Over Q, Ŵ^< = Ŵ^r for every A⁻ with (H1) (Theorem 7.3). The local coefficient of v at b is a function of the order of the atoms; its Hoeffding components for independent uniform positions are determined by the refined coefficients of v at the tuples b ⌢ T̄, and each component is an average of local coefficients of elements of W. So reading R1 for a generic ordering gives reading R2 (refined) for the unordered reduct over Q (Corollary 7.4). In characteristic 2 C40 fails for the random graph (Proposition 7.5).
 
 ---
 
@@ -234,7 +234,7 @@ For T_Γ^< there is also a direct description. Let 𝒳 be the compact space of 
 
 **Setting 7.0.** A⁻ is a countable homogeneous structure with finitely many relations and (H1). A^< is A⁻ with an independent generic linear order (it exists by strong amalgamation, [13a], Lemma 5.3 (4)). H = Aut(A^<) ≤ G⁻ = Aut(A⁻). W ⊆ Lin_F binom(A⁻, d) is G⁻-invariant. Ŵ^< is the local closure of the note for A^<, and Ŵ^r is the refined local closure of [13a], Definition 5.2: for an injective m-tuple c̄, the refined coordinates are the G⁻-orbits Ψ of pairs (a, c̄) with a ∈ binom(A, d) and set(c̄) ⊆ a, and u|^r(c̄)_Ψ = Σ {u(a) : (a, c̄) ∈ Ψ}. By [13a], Lemma 5.3 (4) (checked, [13a]-check C39), W ⊆ Ŵ^< ⊆ Ŵ^r.
 
-The answer is: over Q, Ŵ^< = Ŵ^r for every A⁻ with (H1) and every W (Theorem 7.2); over F_2 this fails for the random graph at d = 3 (Proposition 7.5).
+The answer is: over Q, Ŵ^< = Ŵ^r for every A⁻ with (H1) and every W (Theorem 7.3); over F_2 this fails for the random graph at d = 3 (Proposition 7.5).
 
 ### 7.1 Ascent of the fixed-class property
 
@@ -258,22 +258,22 @@ Put F^u(r) = λ(g_(L_r) u). For S ⊆ Y and admissible r_S ∈ (0,1)^S let G^u_S
 
 This is the Hoeffding (ANOVA) decomposition of F^u for independent uniform positions.
 
-**Lemma 7.3. PROVED.** Let char F = 0.
+**Lemma 7.2. PROVED.** Let char F = 0.
 1. If u ∈ W, then G^u_S(r_S) ∈ E^<_Q and F^u_T(r_T) ∈ E^<_Q for all S, T ⊆ Y and admissible r.
 2. Let T ⊆ Y with an enumeration T̄. Then F^u_T(r_T) = Σ_Ψ u|^r(b ⌢ T̄)_Ψ · Φ_Ψ(r_T), where Ψ runs over the refined coordinates of the G⁻-orbit of the injective tuple b ⌢ T̄, and Φ_Ψ is a function that depends only on Ψ (not on u and not on Y). In particular F^u_T = 0 if |T| > d − m.
 
 *Proof.* (1) By (2), λ(g_L u) is the local coefficient at b of g_L(u) ∈ W, so it lies in E^<_Q (`lem:local-closure` (2)). G^u_S(r_S) is a rational convex combination of such vectors, and F^u_T(r_T) is an integer combination of the G^u_S.
-(2) By (2), F^u = Σ_a u(a) f_a with f_a(r) = e_(π(a, L_r)), and f_a depends only on the coordinates r_y with y ∈ a ∖ b. Let (f_a)_S and (f_a)_T be defined like G^u_S and F^u_T. Since the positions are independent, (f_a)_S depends only on r_(S ∩ a). If T ⊄ a ∖ b, choose t ∈ T ∖ a; the terms S and S ∪ {t} of (f_a)_T cancel, so (f_a)_T = 0. Let T ⊆ a ∖ b, and let a' ⊇ b ∪ T be a d-set with (a', b ⌢ T̄) in the G⁻-orbit Ψ of (a, b ⌢ T̄). Choose g ∈ G⁻ that fixes b ∪ T pointwise and maps a to a'. Then π(a', L') = π(a, g*L') for every order L' on a', where x g*L' y if and only if g(x) L' g(y). For S ⊆ T, condition on the positions r_S; the other points of a' ∖ b have independent uniform positions, and g maps the points of a ∖ (b ∪ S) bijectively onto those of a' ∖ (b ∪ S) and fixes b ∪ S. So g*L_r restricted to a has the same law as L_r restricted to a, and (f_(a'))_S = (f_a)_S. Hence (f_a)_T = Φ_Ψ depends only on Ψ, and F^u_T = Σ_(a ⊇ b ∪ T) u(a) Φ_(Ψ(a)) = Σ_Ψ u|^r(b ⌢ T̄)_Ψ Φ_Ψ. Integrating out further independent coordinates does not change (f_a)_T, so Φ_Ψ does not depend on Y. ∎
+(2) By (2), F^u = Σ_a u(a) f_a with f_a(r) = e_(π(a, L_r)), and f_a depends only on the coordinates r_y with y ∈ a ∖ b. Let (f_a)_S and (f_a)_T be defined like G^u_S and F^u_T. Since the positions are independent, (f_a)_S depends only on r_(S ∩ a). If T ⊄ a ∖ b, choose t ∈ T ∖ a; the terms S and S ∪ {t} of (f_a)_T cancel, so (f_a)_T = 0. Let T ⊆ a ∖ b, and let a' ⊇ b ∪ T be a d-set with (a', b ⌢ T̄) in the G⁻-orbit Ψ of (a, b ⌢ T̄). Choose g ∈ G⁻ that fixes b ∪ T pointwise and maps a to a'. Then π(a', L') = π(a, g*L') for every order L' on a', where x g*L' y if and only if g(x) L' g(y). For S ⊆ T, condition on the positions r_S; the points of a' ∖ (b ∪ S) have independent uniform positions, and g maps the points of a ∖ (b ∪ S) bijectively onto those of a' ∖ (b ∪ S) and fixes b ∪ S. So g*L_r restricted to a has the same law as L_r restricted to a, and (f_(a'))_S = (f_a)_S. Hence (f_a)_T = Φ_Ψ depends only on Ψ, and F^u_T = Σ_(a ⊇ b ∪ T) u(a) Φ_(Ψ(a)) = Σ_Ψ u|^r(b ⌢ T̄)_Ψ Φ_Ψ. Integrating out further independent coordinates does not change (f_a)_T, so Φ_Ψ does not depend on Y. ∎
 
-**Theorem 7.2. PROVED.** In Setting 7.0 with char F = 0: Ŵ^< = Ŵ^r for every G⁻-invariant W ⊆ Lin_F binom(A⁻, d).
+**Theorem 7.3. PROVED.** In Setting 7.0 with char F = 0: Ŵ^< = Ŵ^r for every G⁻-invariant W ⊆ Lin_F binom(A⁻, d).
 
-*Proof.* The proof writes the local coefficient of v as a sum of Hoeffding components and matches each component with an element of W. By [13a], Lemma 5.3 (4), it suffices to show Ŵ^r ⊆ Ŵ^<. Let v ∈ Ŵ^r, Q and b as above, and Y = atoms(v) ∖ b. Choose admissible r_0 with L_(r_0) equal to the order of A^< on b ∪ Y; then g = id is allowed in (2), and λ(v) = F^v(r_0). By (3), λ(v) = Σ_(T ⊆ Y) F^v_T(r_0|T), and only T with |T| ≤ d − m contribute (Lemma 7.3 (2)). Fix such T and an enumeration T̄. Since v ∈ Ŵ^r, the refined coefficient v|^r(b ⌢ T̄) lies in E^r of the G⁻-orbit of b ⌢ T̄, and E^r = {w|^r(b ⌢ T̄) : w ∈ W} because W is G⁻-invariant. Choose w_T ∈ W with w_T|^r(b ⌢ T̄) = v|^r(b ⌢ T̄). By Lemma 7.3 (2), applied with Y and with Y' = T ∪ (atoms(w_T) ∖ b), F^v_T(r_0|T) = F^(w_T)_T(r_0|T), and by Lemma 7.3 (1) this lies in E^<_Q. So λ(v) ∈ E^<_Q for every Q and b, that is, v ∈ Ŵ^<. ∎
+*Proof.* The proof writes the local coefficient of v as a sum of Hoeffding components and matches each component with an element of W. By [13a], Lemma 5.3 (4), it suffices to show Ŵ^r ⊆ Ŵ^<. Let v ∈ Ŵ^r, Q and b as above, and Y = atoms(v) ∖ b. Choose admissible r_0 with L_(r_0) equal to the order of A^< on b ∪ Y; then g = id is allowed in (2), and λ(v) = F^v(r_0). By (3), λ(v) = Σ_(T ⊆ Y) F^v_T(r_0|T), and only T with |T| ≤ d − m contribute (Lemma 7.2 (2)). Fix such T and an enumeration T̄. Since v ∈ Ŵ^r, the refined coefficient v|^r(b ⌢ T̄) lies in E^r of the G⁻-orbit of b ⌢ T̄, and E^r = {w|^r(b ⌢ T̄) : w ∈ W} because W is G⁻-invariant. Choose w_T ∈ W with w_T|^r(b ⌢ T̄) = v|^r(b ⌢ T̄). By Lemma 7.2 (2), applied with Y and with Y' = T ∪ (atoms(w_T) ∖ b), F^v_T(r_0|T) = F^(w_T)_T(r_0|T), and by Lemma 7.2 (1) this lies in E^<_Q. So λ(v) ∈ E^<_Q for every Q and b, that is, v ∈ Ŵ^<. ∎
 
 **Corollary 7.4 (reading R1 for A^< gives reading R2 for A⁻ over Q). PROVED.** Let char F = 0 and d ≥ 0. If W' = Ŵ'^< for every H-invariant W' ⊆ Lin_F binom(A, d), then W = Ŵ^r for every G⁻-invariant W ⊆ Lin_F binom(A, d). This applies:
 1. if A^< has a Ramsey age and (LS) (`cor:ramsey-main`; with (H1) from Setting 7.0), for example the random graph, the Henson graphs and every free amalgamation class in a finite language ([EHN], Theorem 1.2; [09], Theorem 2.4 with its repair, judged correct);
 2. if Age(A⁻) has EPPA, A^< has (LS), and Aut(A^< / X) is EA for every non-empty finite X (Corollary 4.2), for example T_Γ (Theorem 5.3).
 
-*Proof.* W is H-invariant, so W = Ŵ^< = Ŵ^r by the hypothesis and Theorem 7.2. ∎
+*Proof.* W is H-invariant, so W = Ŵ^< = Ŵ^r by the hypothesis and Theorem 7.3. ∎
 
 In case 2 no twin rule for A⁻ is assumed; the twin rules of A^< come from extreme amenability. Compare [15b] (`proof/15b-eppa-rationals-unordered.md`, the sibling report on reading R2 over Q, not checked), whose Theorem 4.1 assumes twin rules for A⁻ over sets of size at most d − 2.
 
@@ -283,7 +283,7 @@ In case 2 no twin rule for A⁻ is assumed; the twin rules of A^< come from extr
 
 *Proof.* u ∈ Ŵ^r is Step 2 of [13d], Proposition 5.1 (all refined coefficients of u lie in the spaces E^r of Step 1 there). For u ∉ Ŵ^<: let Q_0 = {()} and λ_0(v) = v|_(Q_0)() ∈ F^(I_3(Q_0)); its coordinates are the sums of v over the H-orbits O of increasing 3-tuples. Let h be the linear form on F^(I_3(Q_0)) that adds the coordinates of the three orbits O of 3-sets with one edge in which the isolated point lies between the two ends in the order. Then h(λ_0(v)) is the function f(v) of Step 3 of [13d], Proposition 5.1. That step shows f(w) = 0 for every w ∈ W (f is H-invariant and vanishes on g with each of the three orders of its support up to isomorphism, and W is spanned by the H-translates of these vectors) and f(u) = 1 (with S ordered 0 < 1 < ... < 5; by homogeneity of R this choice of copy does not matter for membership in Ŵ^<). So h vanishes on E^<_(Q_0) = {λ_0(w) : w ∈ W} and h(λ_0(u)) ≠ 0. Hence λ_0(u) ∉ E^<_(Q_0) and u ∉ Ŵ^<. ∎
 
-The proof of Theorem 7.2 divides by the denominators of the probabilities P(L). In characteristic 2 it breaks exactly at the empty tuple, where the patterns of a 3-set relative to an empty b are its orders. Whether C40 holds in odd characteristic is OPEN. The computations of [13d], Sections 4.3 and 4.4 (refined reading, random graph and K_3-free graph, d = 3) are also tests of C40, since for these structures W = Ŵ^< by `cor:ramsey-main` for A^<: over F_3, F_5 and Q every tested instance agrees with Theorem 7.2, and over F_2 the failures are Proposition 7.5 and its complement ([13d], D6, D9; CITED, [13d] not checked).
+The proof of Theorem 7.3 divides by the denominators of the probabilities P(L). In Proposition 7.5 the failure sits at the empty tuple, where the patterns of a 3-set are its orders. Whether C40 holds in odd characteristic is OPEN; the tests of Section 8.3 find no failure over F_3. The computations of [13d], Sections 4.3 and 4.4 (refined reading, random graph and K_3-free graph, d = 3) are also tests of C40, since for these structures W = Ŵ^< by `cor:ramsey-main` for A^<: over F_3, F_5 and Q every tested instance agrees with Theorem 7.3, and over F_2 the failures are Proposition 7.5 and its complement ([13d], D6, D9; CITED, [13d] not checked).
 
 ---
 
@@ -291,9 +291,9 @@ The proof of Theorem 7.2 divides by the denominators of the probabilities P(L). 
 
 All commands run in `experiments/local-coefficients` after
 
-    cargo build --release --example eppaq15a_twograph --example eppaq15a_gain
+    cargo build --release --example eppaq15a_twograph --example eppaq15a_gain --example eppaq15a_c40
 
-with `RAYON_NUM_THREADS=2` and a timeout. Both programs are new files of this run.
+with `RAYON_NUM_THREADS=2` and a timeout (prefix `./target/release/examples/`). The three programs are new files of this run.
 
 ### 8.1 `examples/eppaq15a_twograph.rs`: A_3 over Q
 
@@ -350,6 +350,28 @@ For pairs, the instances fail exactly when char F divides |Γ|, as Theorem 5.3 s
     k = 6: cyclic orders: 120, with weights satisfying (*): 2
 
 (For k ≥ 4 only the two cyclic orders that come from the linear order and its reverse admit weights.)
+
+---
+
+### 8.3 `examples/eppaq15a_c40.rs`: a direct test of Theorem 7.3
+
+For the random graph and d = 3, the program computes the refined spaces E^r of the subspace W generated by a vector g (from the refined coefficients of g at the enumerated subsets of its support, [13d], Lemma 1.2) and the spaces E^< of the note for the random ordered graph (from the versions of g on all orders of its support, with `local_data` of the crate). For a graph S, ordered by its indices, it compares dim(Ŵ^r ∩ V_S) with dim(Ŵ^< ∩ V_S); the program asserts dim(Ŵ^< ∩ V_S) ≤ dim(Ŵ^r ∩ V_S). Default generator: g = ∂{0,1,2,3} on the perfect matching ([13d], Proposition 5.1).
+
+    eppaq15a_c40 example 2   F_2 | dim(Ŵ^r ∩ V_S) = 1 | dim(Ŵ^< ∩ V_S) = 0
+    eppaq15a_c40 example 3   F_3 | dim(Ŵ^r ∩ V_S) = 1 | dim(Ŵ^< ∩ V_S) = 1
+    eppaq15a_c40 example q   Q   | dim(Ŵ^r ∩ V_S) = 1 | dim(Ŵ^< ∩ V_S) = 1
+    eppaq15a_c40 q 6         Q   | all 32768 graphs S on 6 points | refined side not zero: 20020 | equal: 32768 | different: 0
+    eppaq15a_c40 2 6         F_2 | all 32768 | refined side not zero: 14742 | equal: 32696 | different: 72 | largest difference 1
+    eppaq15a_c40 3 6         F_3 | all 32768 | refined side not zero: 20020 | equal: 32768 | different: 0
+    eppaq15a_c40 q 7 3000    Q   | 3000 of 2097152 | refined side not zero: 2719 | different: 0
+    eppaq15a_c40 3 7 3000    F_3 | 3000 of 2097152 | refined side not zero: 2719 | different: 0
+    eppaq15a_c40 rand q 4 40 6 100   Q   | random generators on 4 points | instances 3800 (refined side not zero 3679) | different: 0
+    eppaq15a_c40 rand 2 4 40 6 100   F_2 | instances 3800 (3403) | different: 0
+    eppaq15a_c40 rand 3 4 40 6 100   F_3 | instances 3800 (3658) | different: 0
+    eppaq15a_c40 rand q 5 20 6 60    Q   | random generators on 5 points | instances 1200 (1199) | different: 0
+    eppaq15a_c40 rand 2 5 20 6 60    F_2 | instances 1200 (1183) | different: 0
+
+Over Q every instance agrees with Theorem 7.3. Over F_2 the matching generator gives 72 graphs S with a difference of 1, in agreement with Proposition 7.5; I did not analyse them one by one. The random generators met no difference in these samples.
 
 ---
 

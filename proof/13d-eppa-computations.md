@@ -1,10 +1,14 @@
 # 13d. EPPA in place of Ramsey, reading (R2): exact computations
 
-Status of this file: run 1, nearly complete (one run of Section 4.8 is still running). Nobody has checked it.
+Status of this file: run 1, complete. Nobody has checked it.
 
 This file reports computations for the first question of the user (Q1: if we replace "Ramsey" by "EPPA", does a similar proof structure work?) in reading (R2): structures A without a linear order whose age has EPPA, the space Lin_F binom(A, d) of the d-element subsets, and local coefficients defined by the Aut(A)-orbits of pairs (a ⊇ b) of a d-set a and an m-set b. These are the *coarse* local coefficients of `proof/13a-eppa-method.md` ([13a]), Section 1.3, and of `proof/13b-eppa-counterexamples.md` ([13b]), Definition 6.1. I also test the *refined* local coefficients of [13a], Definition 5.2 (orbits of pairs (a, b̄) with b̄ an enumeration of b), because [13a] proves that the coarse ones fail for the random graph.
 
 Program: `experiments/local-coefficients/examples/eppa13d_reducts.rs` (new). All commands run in `experiments/local-coefficients` after `cargo build --release --example eppa13d_reducts`, with `RAYON_NUM_THREADS=2`. The binary is `./target/release/examples/eppa13d_reducts`.
+
+**References.** [13a] `proof/13a-eppa-method.md`; [13b] `proof/13b-eppa-counterexamples.md`; [R] `proof/04-refutation-nonfree.md`; the note is `experiment.tex`. Downloaded texts in `/tmp/claude-0/-home-user-spaces-with-atoms/b13a1395-573f-580d-92de-c2bd41f81c66/scratchpad/dl/`: [Ev] D. M. Evans, *Permutation modules for Ramsey structures*, arXiv:2603.29606 (`evans/evans.txt`); [KPT] Kechris, Pestov, Todorcevic (`kpt/kpt.txt`). Cited through [13a], [13b] without rereading: [EHKN] Evans, Hubička, Konečný, Nešetřil, arXiv:1812.11157; [SS] Siniora, Solecki, arXiv:1705.01888; [KR] Kechris, Rosendal, arXiv:math/0409567.
+
+**Status words.** PROVED: complete argument in this file. CITED: the place in a source. COMPUTED: the command and its output are in this file (Appendix A lists the summary line of every batch run). FALSE, OPEN as usual.
 
 ## 0. Claims
 
@@ -14,7 +18,7 @@ Program: `experiments/local-coefficients/examples/eppa13d_reducts.rs` (new). All
 |---|---|---|---|
 | D1 | Controls: for A_3 (two-graph with a generic order, local coefficients of the note) the program gives the numbers of `gapanalysis_reducts` and [R]: F_2, d = 2: 64 instances, 14 not exact; 20992 instances, 720 not exact; F_3: 160 instances, all exact. For A = B (random ordered graph): 81920 instances, all exact | COMPUTED | Section 3 |
 | D2 | (O6) is correct: T = generic two-graph, F_2, d = 2, generator ∂{x,y,z} with {x,y,z} ∉ R, S = a triple in R: not exact. The separating function is the number of edges, modulo 2, of a graph that presents T | COMPUTED; the proof is in [13a], Ex. 5.13, and [13b], Thm 6.3 | Section 4.1 |
-| D3 | T, d = 2: over F_3, F_5, Q every tested instance is exact (all generators with at most 4 points, and with 5 points over F_3; all S with 6 points). Over F_2, 2756 of 36232 tested instances are not exact; each failure is separated by a condition at c = ∅ (the edge count of a presentation) | COMPUTED | Section 4.1 |
+| D3 | T, d = 2: over F_3, F_5, Q every tested instance is exact (all generators with at most 4 points, and with 5 points over F_3; all S with 6 points). Over F_2, 2756 of 36232 tested instances are not exact; each failure is separated by a condition at c = ∅ (a combination of the edge and non-edge counts of a presentation graph) | COMPUTED | Section 4.1 |
 | D4 | The coarse reading fails for the random graph at d = 3 over F_2, F_3, F_5 and Q on the instance (w_1, v) of [13a], Prop. 5.1; this instance is exact for the refined coefficients (over F_2 and F_3, the fields tested) | COMPUTED; the coarse failure is PROVED in [13a] | Section 4.3 |
 | D5 | The coarse reading fails for the random graph at d = 4 over F_3, F_5, Q on the instance of [13b], Prop. 6.6; this instance is exact over F_2, and exact for the refined coefficients over all four fields | COMPUTED; the coarse failure is PROVED in [13b] | Section 4.3 |
 | D6 | New: the refined reading fails for the random graph at d = 3 in characteristic 2. Generator g = ∂{0,1,2,3} on a perfect matching; S = a 5-cycle and an isolated point; u = the sum of the ten 3-subsets of S with one edge; u ∈ Ŵ^r and u ∉ W | PROVED (Proposition 5.1); COMPUTED (`rg3b 2`) | Section 5 |
@@ -29,7 +33,7 @@ Program: `experiments/local-coefficients/examples/eppa13d_reducts.rs` (new). All
 | D15 | 3-hypergraph: no failure, d ≤ 3, over all four fields, coarse or refined (all generators with at most 4 points, all 2136 S with 6 points; 9,462,480 instances) | COMPUTED | Section 4.5 |
 | D16 | (N, E) with infinitely many infinite classes: its age has EPPA, it has no algebraicity and no least supports, and W ≠ Ŵ at d = 1 over every field; the program finds failures at d = 1, 2, 3 over all four fields | PROVED (Lemma 4.1); COMPUTED | Section 4.6 |
 | D17 | The methods `local` (uses `cor:ramsey-main` for B) and `evans` (uses Evans, Theorem 2.8) give the same W ∩ V_S on all 122 instances where both were run | COMPUTED | Section 4.7 |
-| D18 | Random graph, d = 4, refined coefficients, generators with 5 points | see Section 4.8 | Section 4.8 |
+| D18 | Random graph, d = 4, refined coefficients: no failure over F_2 (all 420 generators with 5 points), F_3 (all 1568) and F_5 (1500 of 8656), all S with 6 points | COMPUTED | Section 4.8 |
 | D19 | Known results used by the exact instances: `cor:ramsey-main` for (Q, <), the random ordered graph, the random ordered K_3-free graph and the random ordered 3-hypergraph (hypotheses: `proof/09-check-judgement.md`, Section 0.2, items 1, 3, 4); Evans, Theorem 2.8 (`evans.txt`, line 508); the Ramsey property of (Q², E, <_lex) ([KPT], Theorem 6.6, Corollary 6.8; `kpt.txt`, lines 1338, 1382) | CITED (checked in the downloaded texts and in the repository) | Section 1.1 |
 | D20 | EPPA of the ages of the pure set, the random graph, the K_n-free graphs, the 3-hypergraph (Hrushovski, Herwig; [SS], Cor. 1.9) and the generic two-graph ([EHKN], Thm 1.1) | CITED as in [13a], [13b]; I did not reread the sources | Section 4 |
 
@@ -51,6 +55,12 @@ The program lists the versions: for every relabelling σ of X and every structur
 
 So both local closures, for A and for B, restricted to V_S, are solutions of finite systems of linear equations (`fn local_spaces`, `fn constraints`, `fn closure`). The two dimensions are compared.
 
+**Lemma 1.3 (one enumeration suffices). PROVED.** For the refined closure, the conditions at an enumeration b̄ ∘ σ of a set b are equivalent to the conditions at b̄.
+
+*Proof.* The map (a, b̄) ↦ (a, b̄ ∘ σ) commutes with the automorphisms, so it induces a bijection τ from the orbits of pairs (a, b̄) onto the orbits of pairs (a, b̄ ∘ σ). For every vector v, the coefficient of v at b̄ ∘ σ is the coefficient at b̄ with the coordinates renamed by τ. The same holds for every w ∈ W, so E at b̄ ∘ σ is the image of E at b̄. ∎
+
+The runs of Section 4.8 for d = 4 use this lemma (the program imposes the conditions at the increasing enumeration of each set only; the sets E are still computed from all enumerations). The earlier runs imposed the conditions at all enumerations. I reran `run graph 2 3 4 6 local=refined`, `run graph 3 3 4 6 local=refined`, `run k3free 2 3 4 6 local=refined` and `rg4 3` after the change: the results are the same (2, 0, 1 failures; `rg4` refined exact).
+
 **How W ∩ V_S is obtained.**
 - *Method `local`.* By Lemma 1.1, W is Aut(B)-invariant and generated by the versions. If W = Ŵ^B for B (the conclusion of `cor:ramsey-main`, with the local coefficients of the note for B), then W ∩ V_S = Ŵ^B ∩ V_S. The structure of B on S may be any structure of B whose reduct is S: two such choices are related by an automorphism of A.
 - *Method `evans`.* For an ω-categorical Ramsey structure B: u ∈ W if and only if Ω_S(u) ∈ Ω_S(W) (Evans, Theorem 2.8, `evans.txt` line 508, CITED). The crate computes this with all joint types (`src/evans.rs`).
@@ -65,6 +75,18 @@ So both local closures, for A and for B, restricted to V_S, are solutions of fin
 ### 1.2 Self-tests
 
 `eppa13d_reducts selftest` checks: (1) the numbers of isomorphism types of the structures of A with n points: graphs 1, 1, 2, 4, 11, 34, 156 (OEIS A000088); K_3-free graphs 1, 1, 2, 3, 7, 14, 38 (A006785); two-graphs 1, 1, 1, 2, 3, 7, 16 (A002854, shifted); equivalence relations 1, 1, 2, 3, 5, 7, 11 (partitions); 3-hypergraphs 1, 1, 1, 2, 5, 34 (A000665); (2) the canonical forms are invariant under relabelling; (3) on 196 random instances, the local closure with the keys of the note agrees with `local_side` of the crate. Output: `selftest: ALL PASS`.
+
+## 2. The program
+
+`examples/eppa13d_reducts.rs` uses the crate only for finite structures, the theories of B (`Ord`, `OrderedGraph`, `OrderedTriangleFree`, `OrderedHypergraph`), the fields, the linear algebra, the function `local_side` (only in the self-test) and `evans.rs` (method `evans`). It adds:
+
+- canonical forms of unordered structures (`fn canon`: the smallest relabelling among those that sort the points by an invariant), the isomorphism types of A with n points (`fn classes`), and the structures of B grouped by their reducts (`fn fibres`);
+- the theory `ConvexClasses` of (Q², E, <_lex) (as in `imaginaries_d1.rs`) and the two-graph map (as in `gapanalysis_reducts.rs`);
+- the keys of local coefficients (`enum Keying`: `Ordered` for the note, `Coarse` and `Refined` for reading (R2)), the sets E_Q (`fn local_spaces`, with a basis for each orbit) and the conditions on V_S (`fn constraints`);
+- the generators with exactly K points up to isomorphism and scalars (`fn generators_on`: the smallest coefficient vector in each orbit of Aut(X) × F^×) and their versions (`fn versions`);
+- one instance (`fn instance`): it asserts W ∩ V_S ⊆ Ŵ^A ∩ V_S, compares the dimensions, and for a failure picks a witness u and the separating condition of B at the smallest tuple c.
+
+Commands: `selftest`; `classes CASE N`; `run CASE FIELD D K N [max-gen=M] [max-s=M] [terms=T] [method=local|evans|both] [local=coarse|refined] [print=P] [seed=X]`; `o6`; `rg3 FIELD`; `rg3b FIELD`; `rg4 FIELD`. CASE is one of `set`, `graph`, `k3free`, `hypergraph`, `twograph`, `equivalence`, `a3`, `ordgraph`; FIELD is 2, 3, 5 or 0 (the rationals, with generator coefficients in {0, 1, −1}). Each run prints one summary line (generators, structures S, instances, exact, not exact, the sizes |c| of the separating tuples, time) and the first P failures in full. Appendix A lists the summary lines of all runs.
 
 ## 3. Controls
 
@@ -99,7 +121,7 @@ Commands `run twograph FIELD 2 K N`: all generators with exactly K points (up to
 | F_5 | 2, 3, 4 | 6 | 1, 16, 1501 | 16 | 16, 256, 24016 | all | 0 | |
 | Q (coefficients 0, ±1) | 2, 3, 4 | 6 | 1, 8, 167 | 16 | 16, 128, 2672 | all | 0 | |
 
-In every failure over F_2 the largest difference of the dimensions is 1, and the separating condition is at c = ∅. At c = ∅ the orbits of B on 2-sets are "edge" and "non-edge", so the separating function is a combination of the edge count and the non-edge count of the presentation of S; the total count is a condition of A at ∅. So every failure is detected by the edge count modulo 2, the mechanism of (O6).
+In every failure over F_2 the largest difference of the dimensions is 1, and the separating condition is at c = ∅. At c = ∅ the orbits of B on 2-sets are "edge" and "non-edge", so the separating function is a linear combination of the weighted edge count and the weighted non-edge count of the presentation graph of S, as in (O6).
 
 ### 4.2 The pure set (B = (Q, <))
 
@@ -248,6 +270,16 @@ The two printed failures of the run over F_2 for the random graph have the same 
 
 **d = 4.** Pure set, `run set FIELD 4 K 8` (one S with 8 points): F_2 with K = 4, 5, 6: 1, 4, 150 generators (all); F_3 with K = 4, 5, 6: 1, 10, and 3000 of 12784 (`max-gen=3000`); F_5 with K = 4, 5: 1, 32. No failure. (For F_5 and K = 6 the enumeration of 5^15 coefficient vectors is too long; I stopped that run.)
 
+Random graph, d = 4, refined coefficients (`run graph FIELD 4 5 6 local=refined`, all 156 graphs S with 6 points):
+
+| field | generators with 5 points | instances | not exact |
+|---|---|---|---|
+| F_2 | 420 of 420 | 65,520 | 0 |
+| F_3 | 1568 of 1568 | 244,608 | 0 |
+| F_5 | 1500 of 8656 (`max-gen=1500`) | 234,000 | 0 |
+
+Over F_3 every 4-set c that induces a claw K_{1,3} or a triangle with an isolated point has |Aut(c)| = 6, so the hypothesis of [13a], Proposition 5.10, fails; still no failure appears at this size.
+
 ## 5. A failure of the refined reading in characteristic 2 for the random graph
 
 **Proposition 5.1. PROVED.** Let R be the random graph, F a field of characteristic 2, and d = 3. Let g = ∂{0,1,2,3} = {0,1,2} + {0,1,3} + {0,2,3} + {1,2,3}, where the 4-set {0,1,2,3} induces the perfect matching with edges 02 and 13, and let W be the equivariant subspace generated by g. Let S = {0, ..., 5} induce the 5-cycle 0-2-4-1-3-0 and the isolated point 5, and let u be the sum of the ten 3-subsets of S that induce exactly one edge. Then u lies in the refined local closure Ŵ^r (so also in the coarse one), and u ∉ W.
@@ -296,7 +328,286 @@ The program finds the same function f (`rg3b 2`). For F_3, F_5 and Q the refined
 
 ## 7. Open questions
 
-1. **Odd characteristic, refined reading.** Do EPPA, no algebraicity, least supports and twin rules give W = Ŵ^r over every field of odd characteristic, for every d? The runs found no failure for d ≤ 3 over F_3 and F_5 (Sections 4.1 to 4.5), although 3 divides |Aut(A|c)| for some 3-sets c, so that [13a], Proposition 5.10, does not apply over F_3. Larger d (for example d = 4 over F_3, where the claw K_{1,3} has an automorphism of order 3) was not tested.
+1. **Odd characteristic, refined reading.** Do EPPA, no algebraicity, least supports and twin rules give W = Ŵ^r over every field of odd characteristic, for every d? The runs found no failure for d ≤ 3 over F_3 and F_5 (Sections 4.1 to 4.5), although 3 divides |Aut(A|c)| for some 3-sets c, so that [13a], Proposition 5.10, does not apply over F_3. At d = 4 the runs found no failure for the random graph over F_2 and F_3 with all generators with 5 points, and over F_5 with a sample (Section 4.8); larger generators and larger d were not tested.
 2. **Characteristic 2.** Which structures with EPPA (and no algebraicity, least supports) fail the refined reading over F_2? The runs show failures for the two-graph (d = 2, 3), the random graph and the K_3-free graph (d = 3), and none for the pure set (d ≤ 3) and the 3-hypergraph (d ≤ 3). Is every failure explained by the mechanism of Section 6, item 3 (a count of a Ramsey expansion that does not depend on the expansion on a subspace defined by local conditions)? Does the pure set fail at some d ≥ 4 over F_2?
 3. **Several generators.** All runs use single generators. A failure may need several generators; this was not tested.
-4. **Larger instances.** For d = 3 the runs use generators with at most 4 points (5 points over F_2 for some structures, Section 4.8) and S with 6 or 7 points. The instance of Proposition 5.1 needs |S| = 6; the first failures for the coarse coefficients with the generator w_1 of [13a] need generators with 5 points.
+4. **Larger instances.** For d = 3 the runs use all generators with at most 4 points, and generators with 5 points for some structures (all of them over F_2, samples over F_3, F_5, Q; Section 4.8), and S with 6 or 7 points. The instance of Proposition 5.1 needs |S| = 6; the first failures for the coarse coefficients with the generator w_1 of [13a] need generators with 5 points.
+
+## Appendix A. Summary lines of the runs
+
+Each line is the summary line of one command `run CASE FIELD D K N [options]`, shortened: case | field | d | local coefficients of A (Coarse or Refined; for the pure set and for d ≤ 2 the two coincide) | K = number of points of the generators, generators used / all | N = number of points of S, structures S used / all | instances | not exact (generators with a failure) | sizes |c| of the tuples of the separating conditions | time. The lines for (N, E) use method `evans`; all others use method `local`.
+
+The runs made outside the batch scripts (Sections 3, 4.1, 4.3, 4.7) are reported in those sections with their full output values:
+`run a3 2 2 3 4`, `run a3 3 2 3 4`, `run a3 2 2 4 5`, `run ordgraph 3 2 3 5`; `run twograph FIELD 2 K N` (table of Section 4.1); `o6`; `rg3 FIELD`, `rg3b FIELD`, `rg4 FIELD`; `run graph 2 3 4 6 local=refined print=4`; `run graph 2 2 3 4 method=both` and `run twograph 2 2 3 4 method=both`.
+
+```
+pure set | F_2 | d=1 | Coarse | K=1 gens 1/1 | N=8 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_2 | d=1 | Coarse | K=2 gens 1/1 | N=8 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_2 | d=1 | Coarse | K=3 gens 1/1 | N=8 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_2 | d=1 | Coarse | K=4 gens 1/1 | N=8 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_2 | d=1 | Coarse | K=5 gens 1/1 | N=8 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_2 | d=2 | Coarse | K=2 gens 1/1 | N=7 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_2 | d=2 | Coarse | K=3 gens 2/2 | N=7 S 1/1 | inst 2 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_2 | d=2 | Coarse | K=4 gens 7/7 | N=7 S 1/1 | inst 7 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_2 | d=2 | Coarse | K=5 gens 23/23 | N=7 S 1/1 | inst 23 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_2 | d=3 | Coarse | K=3 gens 1/1 | N=7 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_2 | d=3 | Coarse | K=4 gens 3/3 | N=7 S 1/1 | inst 3 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_2 | d=3 | Coarse | K=5 gens 29/29 | N=7 S 1/1 | inst 29 | not exact 0 (0 gens) | {} | 0.1 s
+pure set | F_3 | d=1 | Coarse | K=1 gens 1/1 | N=8 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_3 | d=1 | Coarse | K=2 gens 2/2 | N=8 S 1/1 | inst 2 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_3 | d=1 | Coarse | K=3 gens 2/2 | N=8 S 1/1 | inst 2 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_3 | d=1 | Coarse | K=4 gens 3/3 | N=8 S 1/1 | inst 3 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_3 | d=1 | Coarse | K=5 gens 3/3 | N=8 S 1/1 | inst 3 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_3 | d=2 | Coarse | K=2 gens 1/1 | N=7 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_3 | d=2 | Coarse | K=3 gens 4/4 | N=7 S 1/1 | inst 4 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_3 | d=2 | Coarse | K=4 gens 30/30 | N=7 S 1/1 | inst 30 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_3 | d=2 | Coarse | K=5 gens 370/370 | N=7 S 1/1 | inst 370 | not exact 0 (0 gens) | {} | 0.4 s
+pure set | F_3 | d=3 | Coarse | K=3 gens 1/1 | N=7 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_3 | d=3 | Coarse | K=4 gens 7/7 | N=7 S 1/1 | inst 7 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_3 | d=3 | Coarse | K=5 gens 397/397 | N=7 S 1/1 | inst 397 | not exact 0 (0 gens) | {} | 0.5 s
+pure set | F_5 | d=1 | Coarse | K=1 gens 1/1 | N=8 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_5 | d=1 | Coarse | K=2 gens 3/3 | N=8 S 1/1 | inst 3 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_5 | d=1 | Coarse | K=3 gens 5/5 | N=8 S 1/1 | inst 5 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_5 | d=1 | Coarse | K=4 gens 10/10 | N=8 S 1/1 | inst 10 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_5 | d=1 | Coarse | K=5 gens 14/14 | N=8 S 1/1 | inst 14 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_5 | d=2 | Coarse | K=2 gens 1/1 | N=7 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_5 | d=2 | Coarse | K=3 gens 8/8 | N=7 S 1/1 | inst 8 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_5 | d=2 | Coarse | K=4 gens 220/220 | N=7 S 1/1 | inst 220 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_5 | d=2 | Coarse | K=5 gens 22305/22305 | N=7 S 1/1 | inst 22305 | not exact 0 (0 gens) | {} | 26.7 s
+pure set | F_5 | d=3 | Coarse | K=3 gens 1/1 | N=7 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_5 | d=3 | Coarse | K=4 gens 18/18 | N=7 S 1/1 | inst 18 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_5 | d=3 | Coarse | K=5 gens 22515/22515 | N=7 S 1/1 | inst 22515 | not exact 0 (0 gens) | {} | 36.9 s
+pure set | Q | d=1 | Coarse | K=1 gens 1/1 | N=8 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | Q | d=1 | Coarse | K=2 gens 2/2 | N=8 S 1/1 | inst 2 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | Q | d=1 | Coarse | K=3 gens 2/2 | N=8 S 1/1 | inst 2 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | Q | d=1 | Coarse | K=4 gens 3/3 | N=8 S 1/1 | inst 3 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | Q | d=1 | Coarse | K=5 gens 3/3 | N=8 S 1/1 | inst 3 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | Q | d=2 | Coarse | K=2 gens 1/1 | N=7 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | Q | d=2 | Coarse | K=3 gens 4/4 | N=7 S 1/1 | inst 4 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | Q | d=2 | Coarse | K=4 gens 30/30 | N=7 S 1/1 | inst 30 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | Q | d=2 | Coarse | K=5 gens 370/370 | N=7 S 1/1 | inst 370 | not exact 0 (0 gens) | {} | 2.4 s
+pure set | Q | d=3 | Coarse | K=3 gens 1/1 | N=7 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | Q | d=3 | Coarse | K=4 gens 7/7 | N=7 S 1/1 | inst 7 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | Q | d=3 | Coarse | K=5 gens 397/397 | N=7 S 1/1 | inst 397 | not exact 0 (0 gens) | {} | 2.5 s
+random graph | F_2 | d=1 | Coarse | K=1 gens 1/1 | N=6 S 156/156 | inst 156 | not exact 0 (0 gens) | {} | 0.0 s
+random graph | F_2 | d=1 | Coarse | K=2 gens 2/2 | N=6 S 156/156 | inst 312 | not exact 0 (0 gens) | {} | 0.1 s
+random graph | F_2 | d=1 | Coarse | K=3 gens 4/4 | N=6 S 156/156 | inst 624 | not exact 0 (0 gens) | {} | 0.1 s
+random graph | F_2 | d=1 | Coarse | K=4 gens 11/11 | N=6 S 156/156 | inst 1716 | not exact 0 (0 gens) | {} | 0.1 s
+random graph | F_2 | d=2 | Coarse | K=2 gens 2/2 | N=6 S 156/156 | inst 312 | not exact 0 (0 gens) | {} | 0.1 s
+random graph | F_2 | d=2 | Coarse | K=3 gens 10/10 | N=6 S 156/156 | inst 1560 | not exact 0 (0 gens) | {} | 0.2 s
+random graph | F_2 | d=2 | Coarse | K=4 gens 177/177 | N=6 S 156/156 | inst 27612 | not exact 0 (0 gens) | {} | 1.3 s
+random graph | F_2 | d=3 | Coarse | K=3 gens 4/4 | N=6 S 156/156 | inst 624 | not exact 0 (0 gens) | {} | 0.3 s
+random graph | F_2 | d=3 | Refined | K=3 gens 4/4 | N=6 S 156/156 | inst 624 | not exact 0 (0 gens) | {} | 0.4 s
+random graph | F_2 | d=3 | Coarse | K=4 gens 59/59 | N=6 S 156/156 | inst 9204 | not exact 260 (6 gens) | {0: 31, 1: 128, 2: 101} | 1.9 s
+random graph | F_2 | d=3 | Refined | K=4 gens 59/59 | N=6 S 156/156 | inst 9204 | not exact 2 (2 gens) | {0: 2} | 2.5 s
+random graph | F_3 | d=1 | Coarse | K=1 gens 1/1 | N=6 S 156/156 | inst 156 | not exact 0 (0 gens) | {} | 0.0 s
+random graph | F_3 | d=1 | Coarse | K=2 gens 4/4 | N=6 S 156/156 | inst 624 | not exact 0 (0 gens) | {} | 0.1 s
+random graph | F_3 | d=1 | Coarse | K=3 gens 10/10 | N=6 S 156/156 | inst 1560 | not exact 0 (0 gens) | {} | 0.1 s
+random graph | F_3 | d=1 | Coarse | K=4 gens 50/50 | N=6 S 156/156 | inst 7800 | not exact 0 (0 gens) | {} | 0.1 s
+random graph | F_3 | d=2 | Coarse | K=2 gens 2/2 | N=6 S 156/156 | inst 312 | not exact 0 (0 gens) | {} | 0.1 s
+random graph | F_3 | d=2 | Coarse | K=3 gens 22/22 | N=6 S 156/156 | inst 3432 | not exact 0 (0 gens) | {} | 0.2 s
+random graph | F_3 | d=2 | Coarse | K=4 gens 1080/1080 | N=6 S 156/156 | inst 168480 | not exact 0 (0 gens) | {} | 5.8 s
+random graph | F_3 | d=3 | Coarse | K=3 gens 4/4 | N=6 S 156/156 | inst 624 | not exact 0 (0 gens) | {} | 0.2 s
+random graph | F_3 | d=3 | Refined | K=3 gens 4/4 | N=6 S 156/156 | inst 624 | not exact 0 (0 gens) | {} | 0.4 s
+random graph | F_3 | d=3 | Coarse | K=4 gens 166/166 | N=6 S 156/156 | inst 25896 | not exact 204 (2 gens) | {0: 78, 1: 43, 2: 83} | 5.8 s
+random graph | F_3 | d=3 | Refined | K=4 gens 166/166 | N=6 S 156/156 | inst 25896 | not exact 0 (0 gens) | {} | 7.3 s
+random graph | F_5 | d=1 | Coarse | K=1 gens 1/1 | N=6 S 156/156 | inst 156 | not exact 0 (0 gens) | {} | 0.0 s
+random graph | F_5 | d=1 | Coarse | K=2 gens 6/6 | N=6 S 156/156 | inst 936 | not exact 0 (0 gens) | {} | 0.0 s
+random graph | F_5 | d=1 | Coarse | K=3 gens 30/30 | N=6 S 156/156 | inst 4680 | not exact 0 (0 gens) | {} | 0.1 s
+random graph | F_5 | d=1 | Coarse | K=4 gens 260/260 | N=6 S 156/156 | inst 40560 | not exact 0 (0 gens) | {} | 0.5 s
+random graph | F_5 | d=2 | Coarse | K=2 gens 2/2 | N=6 S 156/156 | inst 312 | not exact 0 (0 gens) | {} | 0.1 s
+random graph | F_5 | d=2 | Coarse | K=3 gens 50/50 | N=6 S 156/156 | inst 7800 | not exact 0 (0 gens) | {} | 0.5 s
+random graph | F_5 | d=2 | Coarse | K=4 gens 11034/11034 | N=6 S 156/156 | inst 1721304 | not exact 0 (0 gens) | {} | 55.6 s
+random graph | F_5 | d=3 | Coarse | K=3 gens 4/4 | N=6 S 156/156 | inst 624 | not exact 0 (0 gens) | {} | 0.3 s
+random graph | F_5 | d=3 | Refined | K=3 gens 4/4 | N=6 S 156/156 | inst 624 | not exact 0 (0 gens) | {} | 0.3 s
+random graph | F_5 | d=3 | Coarse | K=4 gens 560/560 | N=6 S 156/156 | inst 87360 | not exact 204 (2 gens) | {0: 99, 1: 25, 2: 80} | 15.9 s
+random graph | F_5 | d=3 | Refined | K=4 gens 560/560 | N=6 S 156/156 | inst 87360 | not exact 0 (0 gens) | {} | 22.6 s
+random graph | Q | d=1 | Coarse | K=1 gens 1/1 | N=6 S 156/156 | inst 156 | not exact 0 (0 gens) | {} | 0.0 s
+random graph | Q | d=1 | Coarse | K=2 gens 4/4 | N=6 S 156/156 | inst 624 | not exact 0 (0 gens) | {} | 0.0 s
+random graph | Q | d=1 | Coarse | K=3 gens 10/10 | N=6 S 156/156 | inst 1560 | not exact 0 (0 gens) | {} | 0.0 s
+random graph | Q | d=1 | Coarse | K=4 gens 50/50 | N=6 S 156/156 | inst 7800 | not exact 0 (0 gens) | {} | 0.2 s
+random graph | Q | d=2 | Coarse | K=2 gens 2/2 | N=6 S 156/156 | inst 312 | not exact 0 (0 gens) | {} | 0.1 s
+random graph | Q | d=2 | Coarse | K=3 gens 22/22 | N=6 S 156/156 | inst 3432 | not exact 0 (0 gens) | {} | 0.6 s
+random graph | Q | d=2 | Coarse | K=4 gens 1080/1080 | N=6 S 156/156 | inst 168480 | not exact 0 (0 gens) | {} | 32.8 s
+random graph | Q | d=3 | Coarse | K=3 gens 4/4 | N=6 S 156/156 | inst 624 | not exact 0 (0 gens) | {} | 0.2 s
+random graph | Q | d=3 | Refined | K=3 gens 4/4 | N=6 S 156/156 | inst 624 | not exact 0 (0 gens) | {} | 0.4 s
+random graph | Q | d=3 | Coarse | K=4 gens 166/166 | N=6 S 156/156 | inst 25896 | not exact 202 (2 gens) | {0: 95, 1: 25, 2: 82} | 13.5 s
+random graph | Q | d=3 | Refined | K=4 gens 166/166 | N=6 S 156/156 | inst 25896 | not exact 0 (0 gens) | {} | 16.6 s
+random K_3-free graph | F_2 | d=1 | Coarse | K=1 gens 1/1 | N=6 S 38/38 | inst 38 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_2 | d=1 | Coarse | K=2 gens 2/2 | N=6 S 38/38 | inst 76 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_2 | d=1 | Coarse | K=3 gens 3/3 | N=6 S 38/38 | inst 114 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_2 | d=1 | Coarse | K=4 gens 7/7 | N=6 S 38/38 | inst 266 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_2 | d=2 | Coarse | K=2 gens 2/2 | N=6 S 38/38 | inst 76 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_2 | d=2 | Coarse | K=3 gens 8/8 | N=6 S 38/38 | inst 304 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_2 | d=2 | Coarse | K=4 gens 115/115 | N=6 S 38/38 | inst 4370 | not exact 0 (0 gens) | {} | 0.1 s
+random K_3-free graph | F_2 | d=3 | Coarse | K=3 gens 3/3 | N=6 S 38/38 | inst 114 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_2 | d=3 | Refined | K=3 gens 3/3 | N=6 S 38/38 | inst 114 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_2 | d=3 | Coarse | K=4 gens 37/37 | N=6 S 38/38 | inst 1406 | not exact 36 (3 gens) | {0: 5, 1: 8, 2: 23} | 0.2 s
+random K_3-free graph | F_2 | d=3 | Refined | K=4 gens 37/37 | N=6 S 38/38 | inst 1406 | not exact 1 (1 gens) | {0: 1} | 0.3 s
+random K_3-free graph | F_3 | d=1 | Coarse | K=1 gens 1/1 | N=6 S 38/38 | inst 38 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_3 | d=1 | Coarse | K=2 gens 4/4 | N=6 S 38/38 | inst 152 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_3 | d=1 | Coarse | K=3 gens 8/8 | N=6 S 38/38 | inst 304 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_3 | d=1 | Coarse | K=4 gens 32/32 | N=6 S 38/38 | inst 1216 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_3 | d=2 | Coarse | K=2 gens 2/2 | N=6 S 38/38 | inst 76 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_3 | d=2 | Coarse | K=3 gens 18/18 | N=6 S 38/38 | inst 684 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_3 | d=2 | Coarse | K=4 gens 696/696 | N=6 S 38/38 | inst 26448 | not exact 0 (0 gens) | {} | 0.7 s
+random K_3-free graph | F_3 | d=3 | Coarse | K=3 gens 3/3 | N=6 S 38/38 | inst 114 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_3 | d=3 | Refined | K=3 gens 3/3 | N=6 S 38/38 | inst 114 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_3 | d=3 | Coarse | K=4 gens 105/105 | N=6 S 38/38 | inst 3990 | not exact 44 (2 gens) | {0: 17, 1: 9, 2: 18} | 0.5 s
+random K_3-free graph | F_3 | d=3 | Refined | K=4 gens 105/105 | N=6 S 38/38 | inst 3990 | not exact 0 (0 gens) | {} | 0.8 s
+random K_3-free graph | F_5 | d=1 | Coarse | K=1 gens 1/1 | N=6 S 38/38 | inst 38 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_5 | d=1 | Coarse | K=2 gens 6/6 | N=6 S 38/38 | inst 228 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_5 | d=1 | Coarse | K=3 gens 25/25 | N=6 S 38/38 | inst 950 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_5 | d=1 | Coarse | K=4 gens 164/164 | N=6 S 38/38 | inst 6232 | not exact 0 (0 gens) | {} | 0.1 s
+random K_3-free graph | F_5 | d=2 | Coarse | K=2 gens 2/2 | N=6 S 38/38 | inst 76 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_5 | d=2 | Coarse | K=3 gens 42/42 | N=6 S 38/38 | inst 1596 | not exact 0 (0 gens) | {} | 0.1 s
+random K_3-free graph | F_5 | d=2 | Coarse | K=4 gens 7078/7078 | N=6 S 38/38 | inst 268964 | not exact 0 (0 gens) | {} | 7.6 s
+random K_3-free graph | F_5 | d=3 | Coarse | K=3 gens 3/3 | N=6 S 38/38 | inst 114 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_5 | d=3 | Refined | K=3 gens 3/3 | N=6 S 38/38 | inst 114 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | F_5 | d=3 | Coarse | K=4 gens 353/353 | N=6 S 38/38 | inst 13414 | not exact 44 (2 gens) | {0: 22, 1: 5, 2: 17} | 1.8 s
+random K_3-free graph | F_5 | d=3 | Refined | K=4 gens 353/353 | N=6 S 38/38 | inst 13414 | not exact 0 (0 gens) | {} | 2.2 s
+random K_3-free graph | Q | d=1 | Coarse | K=1 gens 1/1 | N=6 S 38/38 | inst 38 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | Q | d=1 | Coarse | K=2 gens 4/4 | N=6 S 38/38 | inst 152 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | Q | d=1 | Coarse | K=3 gens 8/8 | N=6 S 38/38 | inst 304 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | Q | d=1 | Coarse | K=4 gens 32/32 | N=6 S 38/38 | inst 1216 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | Q | d=2 | Coarse | K=2 gens 2/2 | N=6 S 38/38 | inst 76 | not exact 0 (0 gens) | {} | 0.0 s
+random K_3-free graph | Q | d=2 | Coarse | K=3 gens 18/18 | N=6 S 38/38 | inst 684 | not exact 0 (0 gens) | {} | 0.1 s
+random K_3-free graph | Q | d=2 | Coarse | K=4 gens 696/696 | N=6 S 38/38 | inst 26448 | not exact 0 (0 gens) | {} | 3.5 s
+random K_3-free graph | Q | d=3 | Coarse | K=3 gens 3/3 | N=6 S 38/38 | inst 114 | not exact 0 (0 gens) | {} | 0.1 s
+random K_3-free graph | Q | d=3 | Refined | K=3 gens 3/3 | N=6 S 38/38 | inst 114 | not exact 0 (0 gens) | {} | 0.1 s
+random K_3-free graph | Q | d=3 | Coarse | K=4 gens 105/105 | N=6 S 38/38 | inst 3990 | not exact 43 (2 gens) | {0: 20, 1: 5, 2: 18} | 1.8 s
+random K_3-free graph | Q | d=3 | Refined | K=4 gens 105/105 | N=6 S 38/38 | inst 3990 | not exact 0 (0 gens) | {} | 2.4 s
+random 3-hypergraph | F_2 | d=1 | Coarse | K=1 gens 1/1 | N=6 S 2136/2136 | inst 2136 | not exact 0 (0 gens) | {} | 1.2 s
+random 3-hypergraph | F_2 | d=1 | Coarse | K=2 gens 1/1 | N=6 S 2136/2136 | inst 2136 | not exact 0 (0 gens) | {} | 1.1 s
+random 3-hypergraph | F_2 | d=1 | Coarse | K=3 gens 2/2 | N=6 S 2136/2136 | inst 4272 | not exact 0 (0 gens) | {} | 1.2 s
+random 3-hypergraph | F_2 | d=1 | Coarse | K=4 gens 5/5 | N=6 S 2136/2136 | inst 10680 | not exact 0 (0 gens) | {} | 1.2 s
+random 3-hypergraph | F_2 | d=2 | Coarse | K=2 gens 1/1 | N=6 S 2136/2136 | inst 2136 | not exact 0 (0 gens) | {} | 1.4 s
+random 3-hypergraph | F_2 | d=2 | Coarse | K=3 gens 4/4 | N=6 S 2136/2136 | inst 8544 | not exact 0 (0 gens) | {} | 1.8 s
+random 3-hypergraph | F_2 | d=2 | Coarse | K=4 gens 56/56 | N=6 S 2136/2136 | inst 119616 | not exact 0 (0 gens) | {} | 5.6 s
+random 3-hypergraph | F_2 | d=3 | Coarse | K=3 gens 2/2 | N=6 S 2136/2136 | inst 4272 | not exact 0 (0 gens) | {} | 2.4 s
+random 3-hypergraph | F_2 | d=3 | Refined | K=3 gens 2/2 | N=6 S 2136/2136 | inst 4272 | not exact 0 (0 gens) | {} | 2.6 s
+random 3-hypergraph | F_2 | d=3 | Coarse | K=4 gens 22/22 | N=6 S 2136/2136 | inst 46992 | not exact 0 (0 gens) | {} | 8.2 s
+random 3-hypergraph | F_2 | d=3 | Refined | K=4 gens 22/22 | N=6 S 2136/2136 | inst 46992 | not exact 0 (0 gens) | {} | 13.2 s
+random 3-hypergraph | F_3 | d=1 | Coarse | K=1 gens 1/1 | N=6 S 2136/2136 | inst 2136 | not exact 0 (0 gens) | {} | 1.3 s
+random 3-hypergraph | F_3 | d=1 | Coarse | K=2 gens 2/2 | N=6 S 2136/2136 | inst 4272 | not exact 0 (0 gens) | {} | 1.3 s
+random 3-hypergraph | F_3 | d=1 | Coarse | K=3 gens 4/4 | N=6 S 2136/2136 | inst 8544 | not exact 0 (0 gens) | {} | 1.3 s
+random 3-hypergraph | F_3 | d=1 | Coarse | K=4 gens 19/19 | N=6 S 2136/2136 | inst 40584 | not exact 0 (0 gens) | {} | 1.4 s
+random 3-hypergraph | F_3 | d=2 | Coarse | K=2 gens 1/1 | N=6 S 2136/2136 | inst 2136 | not exact 0 (0 gens) | {} | 1.5 s
+random 3-hypergraph | F_3 | d=2 | Coarse | K=3 gens 8/8 | N=6 S 2136/2136 | inst 17088 | not exact 0 (0 gens) | {} | 2.1 s
+random 3-hypergraph | F_3 | d=2 | Coarse | K=4 gens 309/309 | N=6 S 2136/2136 | inst 660024 | not exact 0 (0 gens) | {} | 27.7 s
+random 3-hypergraph | F_3 | d=3 | Coarse | K=3 gens 2/2 | N=6 S 2136/2136 | inst 4272 | not exact 0 (0 gens) | {} | 3.0 s
+random 3-hypergraph | F_3 | d=3 | Refined | K=3 gens 2/2 | N=6 S 2136/2136 | inst 4272 | not exact 0 (0 gens) | {} | 3.0 s
+random 3-hypergraph | F_3 | d=3 | Coarse | K=4 gens 57/57 | N=6 S 2136/2136 | inst 121752 | not exact 0 (0 gens) | {} | 23.9 s
+random 3-hypergraph | F_3 | d=3 | Refined | K=4 gens 57/57 | N=6 S 2136/2136 | inst 121752 | not exact 0 (0 gens) | {} | 35.1 s
+random 3-hypergraph | F_5 | d=1 | Coarse | K=1 gens 1/1 | N=6 S 2136/2136 | inst 2136 | not exact 0 (0 gens) | {} | 1.8 s
+random 3-hypergraph | F_5 | d=1 | Coarse | K=2 gens 3/3 | N=6 S 2136/2136 | inst 6408 | not exact 0 (0 gens) | {} | 1.7 s
+random 3-hypergraph | F_5 | d=1 | Coarse | K=3 gens 10/10 | N=6 S 2136/2136 | inst 21360 | not exact 0 (0 gens) | {} | 1.7 s
+random 3-hypergraph | F_5 | d=1 | Coarse | K=4 gens 86/86 | N=6 S 2136/2136 | inst 183696 | not exact 0 (0 gens) | {} | 3.9 s
+random 3-hypergraph | F_5 | d=2 | Coarse | K=2 gens 1/1 | N=6 S 2136/2136 | inst 2136 | not exact 0 (0 gens) | {} | 2.1 s
+random 3-hypergraph | F_5 | d=2 | Coarse | K=3 gens 16/16 | N=6 S 2136/2136 | inst 34176 | not exact 0 (0 gens) | {} | 4.3 s
+random 3-hypergraph | F_5 | d=2 | Coarse | K=4 gens 2915/2915 | N=6 S 2136/2136 | inst 6226440 | not exact 0 (0 gens) | {} | 265.7 s
+random 3-hypergraph | F_5 | d=3 | Coarse | K=3 gens 2/2 | N=6 S 2136/2136 | inst 4272 | not exact 0 (0 gens) | {} | 2.8 s
+random 3-hypergraph | F_5 | d=3 | Refined | K=3 gens 2/2 | N=6 S 2136/2136 | inst 4272 | not exact 0 (0 gens) | {} | 2.7 s
+random 3-hypergraph | F_5 | d=3 | Coarse | K=4 gens 176/176 | N=6 S 2136/2136 | inst 375936 | not exact 0 (0 gens) | {} | 52.5 s
+random 3-hypergraph | F_5 | d=3 | Refined | K=4 gens 176/176 | N=6 S 2136/2136 | inst 375936 | not exact 0 (0 gens) | {} | 83.2 s
+random 3-hypergraph | Q | d=1 | Coarse | K=1 gens 1/1 | N=6 S 2136/2136 | inst 2136 | not exact 0 (0 gens) | {} | 1.5 s
+random 3-hypergraph | Q | d=1 | Coarse | K=2 gens 2/2 | N=6 S 2136/2136 | inst 4272 | not exact 0 (0 gens) | {} | 1.4 s
+random 3-hypergraph | Q | d=1 | Coarse | K=3 gens 4/4 | N=6 S 2136/2136 | inst 8544 | not exact 0 (0 gens) | {} | 1.4 s
+random 3-hypergraph | Q | d=1 | Coarse | K=4 gens 19/19 | N=6 S 2136/2136 | inst 40584 | not exact 0 (0 gens) | {} | 2.6 s
+random 3-hypergraph | Q | d=2 | Coarse | K=2 gens 1/1 | N=6 S 2136/2136 | inst 2136 | not exact 0 (0 gens) | {} | 2.2 s
+random 3-hypergraph | Q | d=2 | Coarse | K=3 gens 8/8 | N=6 S 2136/2136 | inst 17088 | not exact 0 (0 gens) | {} | 4.2 s
+random 3-hypergraph | Q | d=2 | Coarse | K=4 gens 309/309 | N=6 S 2136/2136 | inst 660024 | not exact 0 (0 gens) | {} | 86.9 s
+random 3-hypergraph | Q | d=3 | Coarse | K=3 gens 2/2 | N=6 S 2136/2136 | inst 4272 | not exact 0 (0 gens) | {} | 4.1 s
+random 3-hypergraph | Q | d=3 | Refined | K=3 gens 2/2 | N=6 S 2136/2136 | inst 4272 | not exact 0 (0 gens) | {} | 6.6 s
+random 3-hypergraph | Q | d=3 | Coarse | K=4 gens 57/57 | N=6 S 2136/2136 | inst 121752 | not exact 0 (0 gens) | {} | 83.2 s
+random 3-hypergraph | Q | d=3 | Refined | K=4 gens 57/57 | N=6 S 2136/2136 | inst 121752 | not exact 0 (0 gens) | {} | 150.6 s
+generic two-graph | F_2 | d=3 | Coarse | K=3 gens 2/2 | N=7 S 54/54 | inst 108 | not exact 0 (0 gens) | {} | 1.2 s
+generic two-graph | F_2 | d=3 | Refined | K=3 gens 2/2 | N=7 S 54/54 | inst 108 | not exact 0 (0 gens) | {} | 1.3 s
+generic two-graph | F_2 | d=3 | Coarse | K=4 gens 12/12 | N=7 S 54/54 | inst 648 | not exact 10 (2 gens) | {0: 10} | 1.6 s
+generic two-graph | F_2 | d=3 | Refined | K=4 gens 12/12 | N=7 S 54/54 | inst 648 | not exact 10 (2 gens) | {0: 10} | 2.0 s
+generic two-graph | F_2 | d=1 | Coarse | K=1 gens 1/1 | N=7 S 54/54 | inst 54 | not exact 0 (0 gens) | {} | 1.0 s
+generic two-graph | F_2 | d=1 | Coarse | K=2 gens 1/1 | N=7 S 54/54 | inst 54 | not exact 0 (0 gens) | {} | 1.2 s
+generic two-graph | F_2 | d=1 | Coarse | K=3 gens 2/2 | N=7 S 54/54 | inst 108 | not exact 0 (0 gens) | {} | 1.0 s
+generic two-graph | F_2 | d=1 | Coarse | K=4 gens 3/3 | N=7 S 54/54 | inst 162 | not exact 0 (0 gens) | {} | 0.9 s
+generic two-graph | F_3 | d=3 | Coarse | K=3 gens 2/2 | N=7 S 54/54 | inst 108 | not exact 0 (0 gens) | {} | 1.3 s
+generic two-graph | F_3 | d=3 | Refined | K=3 gens 2/2 | N=7 S 54/54 | inst 108 | not exact 0 (0 gens) | {} | 1.5 s
+generic two-graph | F_3 | d=3 | Coarse | K=4 gens 31/31 | N=7 S 54/54 | inst 1674 | not exact 0 (0 gens) | {} | 2.7 s
+generic two-graph | F_3 | d=3 | Refined | K=4 gens 31/31 | N=7 S 54/54 | inst 1674 | not exact 0 (0 gens) | {} | 3.0 s
+generic two-graph | F_3 | d=1 | Coarse | K=1 gens 1/1 | N=7 S 54/54 | inst 54 | not exact 0 (0 gens) | {} | 1.0 s
+generic two-graph | F_3 | d=1 | Coarse | K=2 gens 2/2 | N=7 S 54/54 | inst 108 | not exact 0 (0 gens) | {} | 1.2 s
+generic two-graph | F_3 | d=1 | Coarse | K=3 gens 4/4 | N=7 S 54/54 | inst 216 | not exact 0 (0 gens) | {} | 1.2 s
+generic two-graph | F_3 | d=1 | Coarse | K=4 gens 11/11 | N=7 S 54/54 | inst 594 | not exact 0 (0 gens) | {} | 1.3 s
+generic two-graph | F_5 | d=3 | Coarse | K=3 gens 2/2 | N=7 S 54/54 | inst 108 | not exact 0 (0 gens) | {} | 1.4 s
+generic two-graph | F_5 | d=3 | Refined | K=3 gens 2/2 | N=7 S 54/54 | inst 108 | not exact 0 (0 gens) | {} | 1.2 s
+generic two-graph | F_5 | d=3 | Coarse | K=4 gens 92/92 | N=7 S 54/54 | inst 4968 | not exact 0 (0 gens) | {} | 6.0 s
+generic two-graph | F_5 | d=3 | Refined | K=4 gens 92/92 | N=7 S 54/54 | inst 4968 | not exact 0 (0 gens) | {} | 6.9 s
+generic two-graph | F_5 | d=1 | Coarse | K=1 gens 1/1 | N=7 S 54/54 | inst 54 | not exact 0 (0 gens) | {} | 1.2 s
+generic two-graph | F_5 | d=1 | Coarse | K=2 gens 3/3 | N=7 S 54/54 | inst 162 | not exact 0 (0 gens) | {} | 1.1 s
+generic two-graph | F_5 | d=1 | Coarse | K=3 gens 10/10 | N=7 S 54/54 | inst 540 | not exact 0 (0 gens) | {} | 1.2 s
+generic two-graph | F_5 | d=1 | Coarse | K=4 gens 46/46 | N=7 S 54/54 | inst 2484 | not exact 0 (0 gens) | {} | 1.3 s
+generic two-graph | Q | d=3 | Coarse | K=3 gens 2/2 | N=7 S 54/54 | inst 108 | not exact 0 (0 gens) | {} | 1.6 s
+generic two-graph | Q | d=3 | Refined | K=3 gens 2/2 | N=7 S 54/54 | inst 108 | not exact 0 (0 gens) | {} | 1.8 s
+generic two-graph | Q | d=3 | Coarse | K=4 gens 31/31 | N=7 S 54/54 | inst 1674 | not exact 0 (0 gens) | {} | 7.6 s
+generic two-graph | Q | d=3 | Refined | K=4 gens 31/31 | N=7 S 54/54 | inst 1674 | not exact 0 (0 gens) | {} | 9.1 s
+generic two-graph | Q | d=1 | Coarse | K=1 gens 1/1 | N=7 S 54/54 | inst 54 | not exact 0 (0 gens) | {} | 1.0 s
+generic two-graph | Q | d=1 | Coarse | K=2 gens 2/2 | N=7 S 54/54 | inst 108 | not exact 0 (0 gens) | {} | 1.1 s
+generic two-graph | Q | d=1 | Coarse | K=3 gens 4/4 | N=7 S 54/54 | inst 216 | not exact 0 (0 gens) | {} | 0.9 s
+generic two-graph | Q | d=1 | Coarse | K=4 gens 11/11 | N=7 S 54/54 | inst 594 | not exact 0 (0 gens) | {} | 1.2 s
+generic two-graph | F_2 | d=3 | Coarse | K=5 gens 790/790 | N=6 S 16/16 | inst 12640 | not exact 26 (26 gens) | {0: 26} | 84.8 s
+generic two-graph | F_2 | d=3 | Refined | K=5 gens 790/790 | N=6 S 16/16 | inst 12640 | not exact 26 (26 gens) | {0: 26} | 91.8 s
+(N, E) | F_2 | d=1 | Coarse | K=1 gens 1/1 | N=5 S 7/7 | inst 7 | not exact 0 (0 gens) | {} | 0.0 s
+(N, E) | F_2 | d=1 | Coarse | K=2 gens 2/2 | N=5 S 7/7 | inst 14 | not exact 6 (1 gens) | {} | 0.0 s
+(N, E) | F_2 | d=1 | Coarse | K=3 gens 3/3 | N=5 S 7/7 | inst 21 | not exact 0 (0 gens) | {} | 0.4 s
+(N, E) | F_2 | d=1 | Coarse | K=4 gens 5/5 | N=5 S 7/7 | inst 35 | not exact 12 (2 gens) | {} | 3.8 s
+(N, E) | F_2 | d=2 | Coarse | K=2 gens 2/2 | N=5 S 7/7 | inst 14 | not exact 0 (0 gens) | {} | 0.0 s
+(N, E) | F_2 | d=2 | Coarse | K=3 gens 7/7 | N=5 S 7/7 | inst 49 | not exact 8 (3 gens) | {} | 1.4 s
+(N, E) | F_2 | d=2 | Coarse | K=4 gens 57/57 | N=5 S 7/7 | inst 399 | not exact 81 (23 gens) | {} | 191.5 s
+(N, E) | F_2 | d=3 | Coarse | K=3 gens 3/3 | N=5 S 7/7 | inst 21 | not exact 0 (0 gens) | {} | 0.5 s
+(N, E) | F_2 | d=3 | Coarse | K=4 gens 21/21 | N=5 S 7/7 | inst 147 | not exact 20 (11 gens) | {} | 58.7 s
+(N, E) | F_3 | d=1 | Coarse | K=1 gens 1/1 | N=5 S 7/7 | inst 7 | not exact 0 (0 gens) | {} | 0.0 s
+(N, E) | F_3 | d=1 | Coarse | K=2 gens 4/4 | N=5 S 7/7 | inst 28 | not exact 6 (1 gens) | {} | 0.1 s
+(N, E) | F_3 | d=1 | Coarse | K=3 gens 7/7 | N=5 S 7/7 | inst 49 | not exact 6 (1 gens) | {} | 1.6 s
+(N, E) | F_3 | d=1 | Coarse | K=4 gens 19/19 | N=5 S 7/7 | inst 133 | not exact 12 (2 gens) | {} | 45.0 s
+(N, E) | F_3 | d=2 | Coarse | K=2 gens 2/2 | N=5 S 7/7 | inst 14 | not exact 0 (0 gens) | {} | 0.1 s
+(N, E) | F_3 | d=2 | Coarse | K=3 gens 15/15 | N=5 S 7/7 | inst 105 | not exact 12 (4 gens) | {} | 5.8 s
+(N, E) | F_3 | d=2 | Coarse | K=4 gens 304/304 | N=5 S 7/7 | inst 2128 | not exact 326 (88 gens) | {} | 1620.9 s
+(N, E) | F_3 | d=3 | Coarse | K=3 gens 3/3 | N=5 S 7/7 | inst 21 | not exact 0 (0 gens) | {} | 0.5 s
+(N, E) | F_3 | d=3 | Coarse | K=4 gens 30/55 | N=5 S 7/7 | inst 210 | not exact 36 (14 gens) | {} | 102.4 s
+(N, E) | F_5 | d=1 | Coarse | K=1 gens 1/1 | N=5 S 7/7 | inst 7 | not exact 0 (0 gens) | {} | 0.0 s
+(N, E) | F_5 | d=1 | Coarse | K=2 gens 6/6 | N=5 S 7/7 | inst 42 | not exact 6 (1 gens) | {} | 0.1 s
+(N, E) | F_5 | d=1 | Coarse | K=3 gens 20/20 | N=5 S 7/7 | inst 140 | not exact 6 (1 gens) | {} | 5.2 s
+(N, E) | F_5 | d=1 | Coarse | K=4 gens 30/82 | N=5 S 7/7 | inst 210 | not exact 6 (1 gens) | {} | 90.1 s
+(N, E) | F_5 | d=2 | Coarse | K=2 gens 2/2 | N=5 S 7/7 | inst 14 | not exact 0 (0 gens) | {} | 0.0 s
+(N, E) | F_5 | d=2 | Coarse | K=3 gens 33/33 | N=5 S 7/7 | inst 231 | not exact 16 (5 gens) | {} | 10.5 s
+(N, E) | F_5 | d=2 | Coarse | K=4 gens 30/2782 | N=5 S 7/7 | inst 210 | not exact 16 (5 gens) | {} | 187.9 s
+(N, E) | F_5 | d=3 | Coarse | K=3 gens 3/3 | N=5 S 7/7 | inst 21 | not exact 0 (0 gens) | {} | 0.4 s
+(N, E) | F_5 | d=3 | Coarse | K=4 gens 30/166 | N=5 S 7/7 | inst 210 | not exact 33 (14 gens) | {} | 152.0 s
+(N, E) | Q | d=1 | Coarse | K=1 gens 1/1 | N=5 S 7/7 | inst 7 | not exact 0 (0 gens) | {} | 0.0 s
+(N, E) | Q | d=1 | Coarse | K=2 gens 4/4 | N=5 S 7/7 | inst 28 | not exact 6 (1 gens) | {} | 0.2 s
+(N, E) | Q | d=1 | Coarse | K=3 gens 7/7 | N=5 S 7/7 | inst 49 | not exact 0 (0 gens) | {} | 1.8 s
+(N, E) | Q | d=1 | Coarse | K=4 gens 19/19 | N=5 S 7/7 | inst 133 | not exact 12 (2 gens) | {} | 49.5 s
+(N, E) | Q | d=2 | Coarse | K=2 gens 2/2 | N=5 S 7/7 | inst 14 | not exact 0 (0 gens) | {} | 0.1 s
+(N, E) | Q | d=2 | Coarse | K=3 gens 15/15 | N=5 S 7/7 | inst 105 | not exact 10 (3 gens) | {} | 5.5 s
+(N, E) | Q | d=2 | Coarse | K=4 gens 30/304 | N=5 S 7/7 | inst 210 | not exact 32 (8 gens) | {} | 178.7 s
+(N, E) | Q | d=3 | Coarse | K=3 gens 3/3 | N=5 S 7/7 | inst 21 | not exact 0 (0 gens) | {} | 0.7 s
+(N, E) | Q | d=3 | Coarse | K=4 gens 30/55 | N=5 S 7/7 | inst 210 | not exact 28 (12 gens) | {} | 142.8 s
+random graph | F_2 | d=2 | Coarse | K=5 gens 7864/7864 | N=6 S 156/156 | inst 1226784 | not exact 0 (0 gens) | {} | 112.5 s
+random K_3-free graph | F_2 | d=2 | Coarse | K=5 gens 3000/3000 | N=6 S 38/38 | inst 114000 | not exact 0 (0 gens) | {} | 12.6 s
+random graph | F_2 | d=3 | Refined | K=5 gens 9840/9840 | N=6 S 156/156 | inst 1535040 | not exact 1308 (118 gens) | {0: 1308} | 720.5 s
+random K_3-free graph | F_2 | d=3 | Refined | K=5 gens 3755/3755 | N=6 S 38/38 | inst 142690 | not exact 211 (45 gens) | {0: 211} | 64.5 s
+random graph | F_3 | d=3 | Refined | K=5 gens 3000/264996 | N=6 S 156/156 | inst 468000 | not exact 0 (0 gens) | {} | 233.4 s
+random K_3-free graph | F_3 | d=3 | Refined | K=5 gens 3000/100561 | N=6 S 38/38 | inst 114000 | not exact 0 (0 gens) | {} | 72.1 s
+random graph | F_5 | d=3 | Refined | K=5 gens 1500/21067376 | N=6 S 156/156 | inst 234000 | not exact 0 (0 gens) | {} | 267.3 s
+random graph | Q | d=3 | Refined | K=5 gens 1500/264996 | N=6 S 156/156 | inst 234000 | not exact 0 (0 gens) | {} | 399.9 s
+pure set | F_2 | d=4 | Coarse | K=4 gens 1/1 | N=8 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_2 | d=4 | Coarse | K=5 gens 4/4 | N=8 S 1/1 | inst 4 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_2 | d=4 | Coarse | K=6 gens 150/150 | N=8 S 1/1 | inst 150 | not exact 0 (0 gens) | {} | 1.4 s
+pure set | F_3 | d=4 | Coarse | K=4 gens 1/1 | N=8 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_3 | d=4 | Coarse | K=5 gens 10/10 | N=8 S 1/1 | inst 10 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_3 | d=4 | Coarse | K=6 gens 3000/12784 | N=8 S 1/1 | inst 3000 | not exact 0 (0 gens) | {} | 87.8 s
+pure set | F_5 | d=4 | Coarse | K=4 gens 1/1 | N=8 S 1/1 | inst 1 | not exact 0 (0 gens) | {} | 0.0 s
+pure set | F_5 | d=4 | Coarse | K=5 gens 32/32 | N=8 S 1/1 | inst 32 | not exact 0 (0 gens) | {} | 0.0 s
+random graph | F_3 | d=4 | Refined | K=5 gens 1568/1568 | N=6 S 156/156 | inst 244608 | not exact 0 (0 gens) | {} | 807.6 s
+random graph | F_2 | d=4 | Refined | K=5 gens 420/420 | N=6 S 156/156 | inst 65520 | not exact 0 (0 gens) | {} | 191.9 s
+random graph | F_5 | d=4 | Refined | K=5 gens 1500/8656 | N=6 S 156/156 | inst 234000 | not exact 0 (0 gens) | {} | 1491.4 s
+```

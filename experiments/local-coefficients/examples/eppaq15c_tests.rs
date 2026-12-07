@@ -881,11 +881,18 @@ struct Options {
     print : usize,
     local : String,
     cogside : String,
+    /// Keep only structures S on which some generator set has a non-zero
+    /// local side for A (the other instances are trivially exact).
+    nonzero : bool,
+    /// around=R (ordered cases): the structures S are R random extensions
+    /// of the support of each generator of the family (with one structure of
+    /// B on it) to n points, at random positions.
+    around : usize,
 }
 
 impl Options {
     fn parse(args : &[String]) -> Options {
-        let mut o = Options { coef : "pm1".into(), rand : 20, gens : 1, max_gen : usize::MAX, max_s : usize::MAX, seed : 7, print : 2, local : "coarse".into(), cogside : "above".into() };
+        let mut o = Options { coef : "pm1".into(), rand : 20, gens : 1, max_gen : usize::MAX, max_s : usize::MAX, seed : 7, print : 2, local : "coarse".into(), cogside : "above".into(), nonzero : false, around : 0 };
         for a in args {
             let (key, value) = a.split_once('=').expect("options have the form key=value");
             match key {
@@ -898,6 +905,8 @@ impl Options {
                 "print" => o.print = value.parse().unwrap(),
                 "local" => o.local = value.to_string(),
                 "cogside" => o.cogside = value.to_string(),
+                "nonzero" => o.nonzero = value == "1",
+                "around" => o.around = value.parse().unwrap(),
                 _ => panic!("unknown option {key}"),
             }
         }
@@ -916,6 +925,7 @@ struct Prepped<F : Field> {
 /// The result of one instance.
 struct Result1 {
     set_index : usize,
+    local_dim : usize,
     exact : bool,
     gap : usize,
     separated_at : Option<usize>,
@@ -1004,14 +1014,6 @@ fn run<F : Field>(case : Case, d : usize, k : usize, n : usize, o : &Options) {
         let count = o.max_gen.min(5000);
         (0..count).map(|_| (0..o.gens).map(|_| rng.below(total)).collect()).collect()
     };
-    // The structures S.
-    let tests : Vec<(Structure, Structure)> = if case.ordered() && case.switching().is_some() && n >= 7 {
-        random_ordered_tests(case, n, o.max_s.min(100_000), &mut rng)
-    } else {
-        let all = classes(case, n).swap_remove(n);
-        sample(&all, o.max_s, &mut rng)
-    };
-    let prepared : Vec<(Prepared, Prepared)> = tests.par_iter().map(|(sa, sb)| (prepare(sa, d, keying), prepare(sb, d, Keying::Ordered))).collect();
     let prepped : Vec<Prepped<F>> = sets
         .par_iter()
         .map(|set| {
@@ -1024,6 +1026,55 @@ fn run<F : Field>(case : Case, d : usize, k : usize, n : usize, o : &Options) {
             Prepped { label, data_a : local_spaces(&gens, d, keying), data_b : local_spaces(&vers, d, Keying::Ordered), versions : vers.len() }
         })
         .collect();
+    // The structures S. With nonzero=1, candidates are drawn (up to 20 times
+    // the requested number) and kept if some generator set has a non-zero
+    // local side for A on them.
+    let wanted = o.max_s;
+    let draw = if o.nonzero { wanted.saturating_mul(20) } else { wanted };
+    let candidates : Vec<(Structure, Structure)> = if o.around > 0 {
+        assert!(case.ordered(), "around=R is for the ordered cases");
+        let theory = case.theory();
+        let mut seen : HashSet<Structure> = HashSet::new();
+        let mut out = Vec::new();
+        for (x, _, _) in &family {
+            let base = case.fibre(x).swap_remove(0);
+            for _ in 0..o.around {
+                let mut y = base.clone();
+                while y.size() < n {
+                    let pos = rng.below(y.size() + 1);
+                    y = theory.random_extension(&y, pos, &mut rng).expect("an extension exists");
+                }
+                let a = case.reduct(&y);
+                if seen.insert(a.clone()) {
+                    out.push((a, y));
+                }
+            }
+        }
+        sample(&out, draw, &mut rng)
+    } else if case.ordered() && case.switching().is_some() && n >= 7 {
+        random_ordered_tests(case, n, draw.min(200_000), &mut rng)
+    } else {
+        let all = classes(case, n).swap_remove(n);
+        sample(&all, draw, &mut rng)
+    };
+    let drawn = candidates.len();
+    let tests : Vec<(Structure, Structure)> = if o.nonzero {
+        let width = subsets(n, d).len();
+        let keep : Vec<bool> = candidates
+            .par_iter()
+            .map(|(sa, _)| {
+                let pa = prepare(sa, d, keying);
+                prepped.iter().any(|p| !closure(&constraints(&p.data_a, &pa), width).is_empty())
+            })
+            .collect();
+        candidates.into_iter().zip(keep).filter(|(_, k)| *k).map(|(t, _)| t).take(wanted).collect()
+    } else {
+        candidates
+    };
+    if o.nonzero {
+        println!("  (nonzero=1: {} structures S drawn, {} kept)", drawn, tests.len());
+    }
+    let prepared : Vec<(Prepared, Prepared)> = tests.par_iter().map(|(sa, sb)| (prepare(sa, d, keying), prepare(sb, d, Keying::Ordered))).collect();
     let pairs : Vec<(usize, usize)> = (0..prepped.len()).flat_map(|g| (0..tests.len()).map(move |t| (g, t))).collect();
     let results : Vec<Result1> = pairs
         .par_iter()
@@ -1031,19 +1082,21 @@ fn run<F : Field>(case : Case, d : usize, k : usize, n : usize, o : &Options) {
             let (sa, sb) = &tests[t];
             let (pa, pb) = &prepared[t];
             let (a, b, sep, report) = instance(&prepped[g], sa, sb, pa, pb, true);
-            Result1 { set_index : g, exact : a == b, gap : a - b, separated_at : sep, report }
+            Result1 { set_index : g, local_dim : a, exact : a == b, gap : a - b, separated_at : sep, report }
         })
         .collect();
     let instances = results.len();
     let exact = results.iter().filter(|r| r.exact).count();
     let failing : BTreeSet<usize> = results.iter().filter(|r| !r.exact).map(|r| r.set_index).collect();
     let gap = results.iter().map(|r| r.gap).max().unwrap_or(0);
+    let nonvacuous = results.iter().filter(|r| r.local_dim > 0).count();
+    let total_dim : usize = results.iter().map(|r| r.local_dim).sum();
     let mut sep : BTreeMap<usize, usize> = BTreeMap::new();
     for r in results.iter().filter(|r| !r.exact) {
         *sep.entry(r.separated_at.unwrap_or(99)).or_default() += 1;
     }
     println!(
-        "{} | {} | d = {} | keys {:?} | family {}{} | generator sets {} of {} single generators (gens = {}) | structures S with {} points: {} | instances {} | exact {} | not exact {} (generator sets with a failure: {}) | largest difference {} | separated at |c| = {:?} | {:.1} s",
+        "{} | {} | d = {} | keys {:?} | family {}{} | generator sets {} of {} single generators (gens = {}) | structures S with {} points: {} | instances {} | with a non-zero local side {} (sum of dimensions {}) | exact {} | not exact {} (generator sets with a failure: {}) | largest difference {} | separated at |c| = {:?} | {:.1} s",
         case.name(),
         F::field_name(),
         d,
@@ -1056,6 +1109,8 @@ fn run<F : Field>(case : Case, d : usize, k : usize, n : usize, o : &Options) {
         n,
         tests.len(),
         instances,
+        nonvacuous,
+        total_dim,
         exact,
         instances - exact,
         failing.len(),
