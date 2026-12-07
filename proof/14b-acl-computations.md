@@ -203,6 +203,14 @@ In every instance W = W^eq (in agreement with [11d], Theorem 3.4, and [12c], The
 
 (F_3: the same numbers.) So W = Ŵ^cl on all 800 instances, while W ≠ Ŵ on 662 of them. The closed set {r} (a row element) lies in dcl(p) for every grid point p of the row r, and the closed coefficient at {r} is the row sum. The variant does not see {r} (for d = 1 its sets are ∅ and dcl(p) = {p, r, c}), so Ŵ^var = Ŵ on these instances.
 
+### 3.4 Grid3 (EI, non-unary closure, unary coding set of points)
+
+`sorts grid3 1`: 8 sorts, all real; `sorts grid3 2`: 100 sorts, all real (89.8 seconds). This agrees with Lemma 2.2 (EI). The runs:
+
+<<ROWS GRID3>>
+
+So **no instance has W ≠ Ŵ^cl in Grid3**, at d = 1 and d = 2, while W ≠ Ŵ in many instances. The variant fails often (Ŵ^cl < Ŵ^var), since the closure is not unary: at d = 1 the closed sets {row} and {column} lie in dcl(p) for a grid point p, but they are not closures of sub-tuples of (p).
+
 ### 3.5 The tree T (C-relation with its nodes): EI at levels 1 and 2
 
 Commands `sorts tree 1` and `sorts tree 2` (single thread). Output (first lines):
@@ -213,6 +221,16 @@ tree, d = 2: 8 orbits of d-sets, 44 sorts, 44 real (123.6 seconds)
 ```
 
 At level 1 the sorts are the leaves, the nodes and the one-point sort twice; this agrees with the primitivity of G on the leaves and on the nodes ([12b], (F6) and Lemma 5.2 (1)). At level 2, the orbit of the pairs of leaves carries 7 sorts, with 1, 3, 3, 5, 5, 9 and 43 pair types; this agrees with [12b], Lemma 5.2 (3) (exactly seven invariant equivalence relations: equality, R_1, R_2, same x, same y, same meet, all), and the flags and the nodes that code them are now elements of T. At level 2 every one of the 44 sorts O/~ (on the 8 orbits of pairs) is real. By Corollary 1.6 (2) and [11a], Lemma 1.7 (2): **every imaginary of T that is defined by two elements of T is interdefinable with a finite set of elements (EI at level 2), and W^eq = Ŵ^cl for every W at levels 1 and 2** (COMPUTED). This is new evidence for EI of the tree, the question of [12b] after Proposition 3.4, at the first two levels. With [12c], Proposition 7.1 (no unary coding set), T is a structure of exactly the open class of (H8) up to level 2 (Ramsey age up to the homogeneity argument of Section 2.3 (f); EI at levels ≤ 2; non-unary closure; no unary coding set).
+
+### 3.7 More structures with EI and a unary closure (item 3), and the controls (item 5)
+
+**Q × {0, 1, 2}** (`triples`; algebraicity, EI, unary closure, d ≤ 2), **the random ordered graph × {0, 1}** (`pairedgraph`; d ≤ 2) and **the second implementation of `paired`** (`paired2`). `run paired2 1 3 3 4 eq` and `run paired 1 3 3 4 eq` give the same numbers (2880 instances, 90 with W ≠ Ŵ), a check of the chain-product code against the crate's `PairedOrder`.
+
+<<ROWS EI>>
+
+**Controls.** `paired` is the known negative control for Ŵ (Section 3.2: W ≠ Ŵ in many instances, as in the README of the crate). CE has no algebraicity, so Ŵ^cl = Ŵ^var = Ŵ (Lemma 1.5 (3)); the program finds exactly this (columns Ŵ^cl < Ŵ^var and Ŵ^var < Ŵ are 0), together with W ≠ Ŵ in some instances and W = W^eq in all of them. This is **(H6)**: closed tuples do not replace least supports. Ord and the random ordered graph (no algebraicity, least supports) give W = Ŵ^cl = Ŵ on every instance (`cor:ramsey-main`).
+
+<<ROWS CONTROLS>>
 
 ### 3.6 The instances of (H9), and the variant
 

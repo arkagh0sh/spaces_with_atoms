@@ -1,6 +1,6 @@
 # 14a-check. Referee report on `proof/14a-acl-theory.md`
 
-**Status of this file.** Work in progress (first run). Sections 0 to 3 are written. The independent computations of Section 4 are running.
+**Status of this file.** Finished (first run).
 
 **Checked report.** [14a] = `proof/14a-acl-theory.md`. Other sources that I read: the note `experiment.tex` (`defn:no-algebraicity`, `defn:least-supports`, `rmk:supports`, `lem:least-supports-coordinates`, `eg:least-supports`, `defn:local-coefficients`, `conj:local-coefficients`, `rmk:counterexample-general`, `rmk:conj-false`, `defn:ramsey-class`, `conv:parameters`, `lem:finitely-many-orbits`, `lem:degree-one`, `cor:degree-one`, `rmk:criterion`, `cor:four-structures`, `rmk:four-structures`, `conv:topology`, `thm:kpt`, `lem:support`, `cor:ramsey-main`, `rmk:ramsey-main`); [11] = `proof/11-imaginaries.md` (Setting 2.1, Conjecture 5.1); [11a] = `proof/11a-imaginaries-d1.md` (Definitions 1.2, 1.4, Remark 1.3, Example 1.5, Lemmas 1.6, 1.7, 2.3, 2.4, 2.5, Proposition 1.8, Setting 4.6, Proposition 4.7); [12c] = `proof/12c-sorts-closures.md` (Setting 1.1, Definitions 2.1, 2.2, Lemma 2.3, Theorem 5.3, Remark 5.4, Propositions 6.1, 6.2, Corollary 6.3, Proposition 7.1) and its check [12c-c] = `proof/12c-sorts-closures-check1.md` (Section 0); [09] = `proof/09-least-supports.md` (Section 0, Proposition 4.1) and [09-j] = `proof/09-check-judgement.md` (Section 0); [14b] = `proof/14b-acl-computations.md` (Section 0, work in progress); [KPT] in the scratchpad, `dl/kpt/kpt.txt`, lines 1100 to 1116 and 1315 to 1380.
 
@@ -12,7 +12,7 @@
 
 ## 0. Verdicts
 
-**Summary.** I found no false claim in the table of [14a]. All proofs are complete, except for points of wording. I found one false statement outside the table: Section 8.4 (2) of [14a] calls a question open that the results of [14a] already answer (E1 below). I found three statements whose justification or credit must change: the computation C1 does not test part (3) of Theorem 4.1, although the text says so (E2); Corollary 5.8 is not new, since [09] proves it directly (E3); and Remark 6.6 uses only EI_2 where Theorem 6.2 needs EI and a unary coding set (E4, repaired with [09], Proposition 4.1). I add one result that [14a] lists as not studied: at a level d < n, Ŵ^cl = Ŵ for every W (A1).
+**Summary.** I found no false claim in the table of [14a]. All proofs are complete, except for points of wording. I found one false statement outside the table: Section 8.4 (2) of [14a] calls a question open that the results of [14a] already answer (E1 below). I found three statements whose justification or credit must change: the computation C1 does not test part (3) of Theorem 4.1, although the text says so (E2); Corollary 5.8 is not new, since [09] proves it directly (E3); and Remark 6.6 uses only EI_2 where Theorem 6.2 needs EI and a unary coding set (E4, repaired with [09], Proposition 4.1). I add one result that [14a] lists as not studied: at a level d < n, Ŵ^cl = Ŵ for every W (A1). Two new programs confirm, on all finite test sets that I could run, Theorem 4.1 (3) for every configuration in G2 at d = 2 and d = 3, Proposition 2.8 (4), Proposition 7.3 (2), W = Ŵ in Ord^c at d ≤ 3, and W = Ŵ^cl in `paired` at d = 2 (Section 4).
 
 | # | claim of [14a] | verdict | reason |
 |---|---|---|---|
@@ -24,7 +24,7 @@
 | 6 | Variant: Ŵ^cl ⊆ Ŵ^var ⊆ Ŵ, equality under the stated hypothesis | correct | §1.3 |
 | 7 | FALSE: "the variant gives the same closure" (CE⁺ at d = 1, G2 at d = 2) | correct (both refutations valid) | §1.3, §4 |
 | 8 | (H3) Lin_F binom(A, d) ≅ ⊕ F^{P_d(Q̄)} ⊗ Lin_F Q̄ | correct | §1.4 |
-| 9 | Theorem 4.1 | correct (the COMPUTED part supports (1) and (2) only; see E2) | §2.1, §4 |
+| 9 | Theorem 4.1 | correct (the computation of [14a] tests (1) and (2) only, E2; the program of §4 tests (3) for every configuration at d = 2 and d = 3) | §2.1, §4 |
 | 10 | Corollary 4.3 | correct | §2.1 |
 | 11 | FALSE: (H9) as stated (Ord^c) | correct (the refutation rests on [12c], Theorem 5.3; see §4) | §2.2 |
 | 12 | y and y' never in one orbit | correct | §2.1 |
@@ -194,7 +194,16 @@ Command: `timeout 3000 ./target/release/examples/check14a_closed 5 4 2 3 5 7` (d
 | (info) d=3, hypothesis of Thm 4.1 fails (88 configs) | F_2 | 4 | 19360 | 19360 | 0 | 0 | 0 | 0 | 0 | 0 |
 ```
 
-Conclusions. (1) Theorem 4.1 (3) holds on every test set, for every configuration at d = 2 and d = 3, and Theorem 4.1 (2) (W ≠ Ŵ on some S) holds for every configuration. (2) For the configuration of Example 4.6, the program finds W ≠ Ŵ on 116 of the 224 sets with at most 4 points (separate run `check14a_closed 4 1 2`) and on 1718 of the 2240 sets with at most 5 points, over F_2, F_3, F_5 and F_7. These are the numbers of [14a], C1 and C1'; the F_5 line also completes the run that [14a] could not finish (for the column W ≠ Ŵ). (3) Proposition 2.8 (4): W = Ŵ^cl everywhere, and Ŵ^var ≠ Ŵ^cl on 1774 sets. (4) Proposition 7.3 (2): Ŵ^cl = Ŵ everywhere, and W ≠ Ŵ^cl on every S with at least two rows (the 5 sets with W = Ŵ^cl lie in one row). (5) No inclusion of Proposition 2.4 or 2.8 (1) fails.
+Second command: `timeout 3600 ./target/release/examples/check14a_closed 6 1 2 3` (d = 1 and d = 2 with at most 6 points, 24976 isomorphism types with 6 points; d = 3 skipped; 3 min 37 s). Output for F_2 (F_3 has the same counts):
+
+```text
+| T3 rows d=1 | F_2 | 6 | 27217 | 6 | 27211 | 0 | 0 | 27211 | 0 | 0 |
+| T2 kernel κ d=2 | F_2 | 6 | 27216 | 27216 | 0 | 0 | 0 | 25366 | 25366 | 25366 |
+|   d=2 config y = [(0, 0), (1, 1)], y' = [(0, 0), (0, 1)] | F_2 | 6 | 27216 | 27216 | 0 | 0 | 0 | 24696 | 24696 | 24696 |
+| T1 Thm 4.1 d=2 (10 configs; 10 with W ≠ Ŵ on some S) | F_2 | 6 | 272160 | 272160 | 0 | 0 | 0 | 251966 | 197568 | 251966 |
+```
+
+Conclusions. (1) Theorem 4.1 (3) holds on every test set, for every configuration at d = 2 (sets with at most 6 points) and d = 3 (at most 4 points), and Theorem 4.1 (2) (W ≠ Ŵ on some S) holds for every configuration. (2) For the configuration of Example 4.6, the program finds W ≠ Ŵ on 116 of the 224 sets with at most 4 points (separate run `check14a_closed 4 1 2`) and on 1718 of the 2240 sets with at most 5 points, over F_2, F_3, F_5 and F_7. These are the numbers of [14a], C1 and C1'; the F_5 line also completes the run that [14a] could not finish (for the column W ≠ Ŵ). (3) Proposition 2.8 (4): W = Ŵ^cl everywhere, and Ŵ^var ≠ Ŵ^cl on 1774 sets. (4) Proposition 7.3 (2): Ŵ^cl = Ŵ everywhere, and W ≠ Ŵ^cl on every S with at least two rows (the 5 sets with W = Ŵ^cl lie in one row). (5) No inclusion of Proposition 2.4 or 2.8 (1) fails.
 
 *(b) `check14a_crate.rs`.* It uses the crate for the exact membership test (the criterion of Evans, `OmegaSpan::add_joint_types`, exact for Ramsey structures) and for the local side of the note. It adds a theory for Ord^c (relation 0 holds only at the least point) and its own closed local coefficients for `paired` (closed sets are unions of units {(q, 0), (q, 1)}; the orbit of a closed set is its number of units; the G-maps from the orbit of a are a ↦ (a set of units of a), with key (pattern, set of unit ranks)). It enumerates all generators with at most k points (up to a scalar) and all test sets with at most s points.
 
@@ -216,7 +225,9 @@ ARGS = paired 1 3 4   (7 s)
 ARGS = paired 2 3 5   (3 min 28 s)
 | Q x {0, 1} with pairs (negative control) | F_2 | 2 | (3, 5) | 6148 | 0 | W = Ŵ^cl: 6148 | W ≠ Ŵ^cl: 0 | W ⊄ Ŵ^cl: 0 | W ≠ Ŵ: 468 |
 | Q x {0, 1} with pairs (negative control) | F_3 | 2 | (3, 5) | 14500 | 0 | W = Ŵ^cl: 14500 | W ≠ Ŵ^cl: 0 | W ⊄ Ŵ^cl: 0 | W ≠ Ŵ: 1192 |
+ARGS = paired 2 4 4   (F_2 part only; I stopped the run during the F_3 part)
+| Q x {0, 1} with pairs (negative control) | F_2 | 2 | (4, 4) | 57132 | 0 | W = Ŵ^cl: 57132 | W ≠ Ŵ^cl: 0 | W ⊄ Ŵ^cl: 0 | W ≠ Ŵ: 3800 |
 ```
 
-Conclusions. (1) In Ord^c, W = Ŵ on every instance at d = 1, 2, 3; the negative control (the local side without orbits) is strictly larger than W on many instances, so the test can see a difference. This supports claim 11 (the refutation of (H9) as stated) and Proposition 7.2 (2), independently of [12c], Theorem 5.3. (2) In `paired`, my own Ŵ^cl agrees with W on every instance at d = 1 (the same counts as [14a], C2) and at d = 2 (20648 instances), while W ≠ Ŵ on 1660 of the instances at d = 2. This supports Proposition 7.2 (3) at d = 2, which [14a] proves but does not compute.
+Conclusions. (1) In Ord^c, W = Ŵ on every instance at d = 1, 2, 3; the negative control (the local side without orbits) is strictly larger than W on many instances, so the test can see a difference. This supports claim 11 (the refutation of (H9) as stated) and Proposition 7.2 (2), independently of [12c], Theorem 5.3. (2) In `paired`, my own Ŵ^cl agrees with W on every instance at d = 1 (the same counts as [14a], C2) and at d = 2 (77780 instances: generators with at most 3 points and test sets with at most 5 points, and generators with at most 4 points and test sets with at most 4 points over F_2), while W ≠ Ŵ on 5460 of the instances at d = 2. This supports Proposition 7.2 (3) at d = 2, which [14a] proves but does not compute.
 
