@@ -1,0 +1,1030 @@
+% -*- mode: LaTeX -*-
+% Chapter 1 of ramsey-least-supports.tex: "The theorem".
+% Sources: Chapters 1 and 2 of experiment.tex (definitions and
+% examples), Remark 4.1 and Corollary 4.20 of experiment.tex (the plan
+% of the proof and the theorem). This file defines no new macros.
+
+\chapter{The theorem}\label{chap:theorem}
+
+\section{Introduction}\label{sec:intro}
+
+\begin{rmk}\label{rmk:intro-result}
+  This document proves one theorem (\cref{thm:main}). Let $\A$ be a
+  countable homogeneous relational structure with finitely many
+  relations, one of which is a linear order~$<$. Let $\F$ be a field,
+  and let $d \in \{0, 1, \dots\}$. The vector space
+  $\Lin_\F \binom{\A}{d}$ consists of the finite formal linear
+  combinations of the tuples $(a_1, \dots, a_d)$ of elements of $\A$
+  with $a_1 < \dots < a_d$. A linear subspace $W$ of this space is
+  \emph{equivariant} if every automorphism of $\A$ maps $W$ into $W$.
+  The \emph{local coefficient} of a vector $v$ at a tuple $\tuple{b}$
+  with at most $d$ entries is a finite list of sums of coefficients of
+  $v$, over tuples that contain the entries of $\tuple{b}$ at fixed
+  positions. The tuples $\tuple{b}$ form finitely many orbits $Q$. Let
+  $E_Q$ be the set of the local coefficients of the vectors of $W$ at
+  the tuples of $Q$. It is a linear subspace of a vector space of
+  finite dimension. The theorem says: under three hypotheses on $\A$,
+  a vector $v$ lies in $W$ if and only if, for every orbit $Q$, each
+  local coefficient of $v$ at a tuple of $Q$ lies in $E_Q$.
+\end{rmk}
+
+\begin{eg}\label{eg:intro-smallest}
+  The smallest case is $\A = \Ord$, the rational numbers with their
+  order, and $d = 1$ (\cref{eg:conj-ord}). A vector $v$ is a finite
+  formal linear combination of rational numbers, for example $a - b$.
+  It has two kinds of local coefficients: the coefficient $v(a)$ of
+  each rational number $a$, and the sum $\sum_a v(a)$ of all
+  coefficients. Let $W$ be an equivariant subspace, let $E_1$ be the
+  set of the coefficients of the vectors of $W$, and let $E_0$ be the
+  set of their sums of coefficients. The theorem says that $v \in W$
+  if and only if $v(a) \in E_1$ for every $a$ and
+  $\sum_a v(a) \in E_0$. There are three equivariant subspaces: the
+  zero subspace, with $E_1 = E_0 = \{0\}$; the subspace of all vectors
+  whose coefficients sum to $0$, with $E_1 = \F$ and $E_0 = \{0\}$; and
+  the full space, with $E_1 = E_0 = \F$. So the two local coefficients
+  tell the three equivariant subspaces apart.
+\end{eg}
+
+\begin{rmk}\label{rmk:intro-hypotheses}
+  The theorem has three hypotheses on $\A$. First, the age of $\A$ is
+  a Ramsey class (\cref{defn:ramsey-class}): the theorem of Ramsey
+  holds for the finite substructures of $\A$ in place of finite sets.
+  Second, $\A$ has no algebraicity (\cref{defn:no-algebraicity}): the
+  automorphisms that fix every element of a finite set $S$ map each
+  element outside $S$ to infinitely many elements. Third, $\A$ has
+  least supports (\cref{defn:least-supports}): every class of an
+  invariant equivalence relation on an orbit of tuples has a least
+  finite set of elements that supports it. The structure $\Ord$ and
+  the random ordered graph satisfy the three hypotheses
+  (\cref{tab:test-structures}). \Cref{sec:hypotheses} shows what
+  happens without each hypothesis.
+\end{rmk}
+
+\begin{rmk}\label{rmk:intro-sources}
+  We name the sources. \cite[Theorem~8.14]{YBK26} proves the
+  conclusion of the theorem for the structures of
+  \cite[Theorem~7.3]{YBK26} (\cref{rmk:related}). \Cref{chap:cogs}
+  reduces the theorem to a statement on one orbit of tuples. It
+  follows \cite[Section~8 and Appendix~F]{YBK26} and
+  \cite[Sections~2 and~6]{Pon26}. \Cref{chap:proof} proves this
+  statement with two fixed-point arguments, which follow
+  \cite[Proposition~2.5 and Theorem~2.8]{Eva26}. The fixed points
+  exist by a theorem of Kechris, Pestov and Todorcevic: if the age of
+  $\A$ is a Ramsey class, then the automorphism group of $\A$ is
+  extremely amenable \cite[Theorem~4.8]{KPT05}.
+\end{rmk}
+
+\begin{rmk}\label{rmk:intro-organisation}
+  The document has four chapters. \Cref{chap:theorem} gives the
+  definitions, the theorem (\cref{thm:main}) and the plan of its proof
+  (\cref{rmk:plan}). \Cref{chap:cogs} defines balanced vectors and
+  cogs, and it proves the reduction to one orbit
+  (\cref{prop:reconstruction}). \Cref{chap:proof} proves that every
+  balanced vector is a linear combination of cogs
+  (\cref{thm:ramsey-main}), and it proves \cref{thm:main}.
+  \Cref{chap:scope} treats the hypotheses (\cref{sec:hypotheses}), the
+  structures that the theorem covers (\cref{sec:covered}), Ramsey
+  expansions (\cref{sec:ramsey-expansions}) and the solvability of
+  systems of linear equations (\cref{sec:solvability}). Most examples
+  use $\Ord$ and the vector $(1, 3) - (1, 4) - (2, 3) + (2, 4)$ of
+  \cref{eg:balanced}.
+\end{rmk}
+
+\begin{rmk}\label{rmk:intro-origin}
+  This document is an extract of the note \texttt{experiment.tex} in
+  the repository of this document. The definitions come from
+  Chapters~1 and~2 of the note, and the proofs from its Sections~3.1
+  and~3.2 and its Chapter~4. By Remarks~3.1 and~4.1 of the note, files
+  of the repository contain independent checks of these proofs: the
+  files \texttt{proof/\allowbreak 02-gaps-check-\allowbreak $x$.md}
+  with $x \in \{\texttt{A1}, \texttt{A2}, \texttt{B}\}$ for Chapter~3
+  of the note, and the files
+  \texttt{proof/\allowbreak 08-check-\allowbreak $x$.md} with
+  $x \in \{\texttt{A}, \texttt{B}, \texttt{C}, \texttt{D}\}$ and their
+  judgement \texttt{proof/\allowbreak 08-check-\allowbreak chapter4.md}
+  for Chapter~4 without its Section~4.5.
+\end{rmk}
+
+\section{Homogeneous structures}\label{sec:structures}
+
+\begin{defn}\label{defn:relational-structure}
+  A \emph{relational structure} $\A = (A, R_1, \dots, R_n)$ is given
+  by a countably infinite set $A$ and, for each $i \in \{1, \dots, n\}$,
+  a relation $R_i$ with \emph{arity} $\arity(R_i) \in \{1, 2, \dots\}$,
+  that is, a set $R_i \subseteq A^{\arity(R_i)}$.
+\end{defn}
+
+\begin{rmk}\label{rmk:finitely-many-relations}
+  By \cref{defn:relational-structure}, a relational structure has
+  finitely many relations. We do not consider structures with
+  infinitely many relations.
+\end{rmk}
+
+\begin{conv}\label{conv:underlying-set}
+  We also write $\A$ for the underlying set $A$ of a relational
+  structure $\A$. For example, $\tuple{a} \in \A^n$ means that
+  $\tuple{a} = (a_1, \dots, a_n)$ with $a_1, \dots, a_n \in A$. We also
+  call the elements of $A$ \emph{points}.
+\end{conv}
+
+\begin{eg}\label{eg:structures}
+  The rational numbers with the usual order form the relational
+  structure $\Ord = (\mathbb Q, <)$. The natural numbers with the
+  equality relation form the relational structure
+  $\Eq = (\mathbb N, =)$. In both structures, the relation has
+  arity~$2$.
+\end{eg}
+
+\begin{defn}\label{defn:automorphism}
+  Let $\A = (A, R_1, \dots, R_n)$ be a relational structure. An
+  \emph{automorphism} of $\A$ is a bijection $\pi \colon A \to A$ such
+  that
+  \[
+    (a_1, \dots, a_k) \in R_i \iff (\pi(a_1), \dots, \pi(a_k)) \in R_i
+  \]
+  for every $i \in \{1, \dots, n\}$ and all $a_1, \dots, a_k \in A$,
+  where $k = \arity(R_i)$. We denote by $\Aut(\A)$ the set of all
+  automorphisms of $\A$.
+\end{defn}
+
+\begin{eg}\label{eg:automorphisms}
+  The automorphisms of $\Ord$ (cf.\ \cref{eg:structures}) are the
+  bijections $\pi \colon \mathbb Q \to \mathbb Q$ such that $a < b$
+  implies $\pi(a) < \pi(b)$. An example is the map $a \mapsto a + 1$.
+  The automorphisms of $\Eq$ are all bijections
+  $\pi \colon \mathbb N \to \mathbb N$.
+\end{eg}
+
+\begin{defn}\label{defn:substructure}
+  Let $\A = (A, R_1, \dots, R_n)$ be a relational structure, and let
+  $B \subseteq A$. The \emph{substructure} of $\A$ induced by $B$ is
+  the tuple
+  \[
+    \A|_B = \bigl(B,\ R_1 \cap B^{\arity(R_1)},\ \dots,\
+    R_n \cap B^{\arity(R_n)}\bigr).
+  \]
+  The substructure $\A|_B$ is \emph{finite} if the set $B$ is finite.
+\end{defn}
+
+\begin{eg}\label{eg:substructures}
+  In $\Ord$, the set $\{0, 1/2\}$ induces the finite substructure
+  $\bigl(\{0, 1/2\},\ \{(0, 1/2)\}\bigr)$. In $\Eq$, the set
+  $\{1, 2\}$ induces the finite substructure
+  $\bigl(\{1, 2\},\ \{(1, 1), (2, 2)\}\bigr)$.
+\end{eg}
+
+\begin{defn}\label{defn:age}
+  The \emph{age} of a relational structure $\A$ is the set $\Age(\A)$
+  of all finite substructures $\A|_S$ of $\A$.
+\end{defn}
+
+\begin{eg}\label{eg:ages}
+  The age of $\Ord$ consists of the finite sets of rational numbers,
+  each with the usual order. The two substructures of
+  \cref{eg:substructures} are members of $\Age(\Ord)$ and of
+  $\Age(\Eq)$.
+\end{eg}
+
+\begin{defn}\label{defn:isomorphism}
+  Let $\A = (A, R_1, \dots, R_n)$ be a relational structure. A
+  \emph{structure of the type of $\A$} is a tuple
+  $\B = (B, R'_1, \dots, R'_n)$, where $B$ is a set and
+  $R'_i \subseteq B^{\arity(R_i)}$ for every $i$. It is \emph{finite}
+  if the set $B$ is finite. For $T \subseteq B$, we define the
+  substructure $\B|_T$ as in \cref{defn:substructure}. Let
+  $\B' = (B', R''_1, \dots, R''_n)$ be another structure of the type
+  of $\A$, and let $S \subseteq B$ and $T \subseteq B'$. An
+  \emph{isomorphism} from $\B|_S$ to $\B'|_T$ is a bijection
+  $f \colon S \to T$ such that
+  \[
+    (a_1, \dots, a_k) \in R'_i \iff
+    (f(a_1), \dots, f(a_k)) \in R''_i
+  \]
+  for every $i \in \{1, \dots, n\}$ and all $a_1, \dots, a_k \in S$,
+  where $k = \arity(R_i)$.
+\end{defn}
+
+\begin{eg}\label{eg:isomorphisms}
+  The structure $\A$ and its substructures are structures of the type
+  of $\A$. In $\Ord$, let $S = \{0, 1, 2\}$ and $T = \{0, 1/2, 1\}$.
+  The map \mbox{$a \mapsto a/2$} is an isomorphism from $\Ord|_S$ to
+  $\Ord|_T$. In $\Eq$, every bijection $f \colon S \to T$ between sets
+  $S, T \subseteq \mathbb N$ is an isomorphism from $\Eq|_S$ to
+  $\Eq|_T$.
+\end{eg}
+
+\begin{defn}\label{defn:homogeneous}
+  A relational structure $\A$ is \emph{homogeneous} if every
+  isomorphism between finite substructures of $\A$ extends to an
+  automorphism of $\A$. That is, for all finite sets
+  $S, T \subseteq A$ and every isomorphism $f$ from $\A|_S$ to
+  $\A|_T$, there is a $\pi \in \Aut(\A)$ such that $\pi(a) = f(a)$ for
+  every $a \in S$.
+\end{defn}
+
+\begin{eg}\label{eg:homogeneous}
+  The structure $\Ord$ is homogeneous (Fra\"iss\'e~\cite{Fra53}; see
+  \cite[Section~2]{KPT05} and \cite[Section~1.5]{Cam13}). The structure
+  $\Eq$ is homogeneous: a bijection between finite sets
+  $S, T \subseteq \mathbb N$ extends to a bijection from $\mathbb N$ to
+  $\mathbb N$, since $\mathbb N \setminus S$ and
+  $\mathbb N \setminus T$ are countably infinite. The natural numbers
+  with the usual order are not homogeneous: no automorphism maps the
+  least element $0$ to $1$.
+\end{eg}
+
+\begin{conv}\label{conv:homogeneous}
+  From now on, $\A = (A, R_1, \dots, R_n)$ denotes a homogeneous
+  relational structure.
+\end{conv}
+
+\begin{conv}\label{conv:function-on-tuples}
+  We apply a function $f \colon A \to B$ to tuples coordinatewise. So
+  $f(\tuple{a}) = (f(a_1), \dots, f(a_n))$ for
+  $\tuple{a} = (a_1, \dots, a_n) \in A^n$. We identify a tuple
+  $(a) \in A^1$ with the element $a \in A$.
+\end{conv}
+
+\begin{defn}\label{defn:orbit}
+  Let $n \in \{0, 1, \dots\}$. The \emph{orbit} of a tuple
+  $\tuple{a} \in \A^n$ is the set
+  $\{\, \pi(\tuple{a}) \mid \pi \in \Aut(\A) \,\}$.
+\end{defn}
+
+\begin{eg}\label{eg:orbits}
+  In $\Ord$, the orbit of $(0, 1)$ is the set of all pairs
+  $(a, b) \in \mathbb Q^2$ with $a < b$. Indeed, every automorphism
+  maps $(0, 1)$ to such a pair. Conversely, let $a < b$. The map with
+  \mbox{$0 \mapsto a$} and \mbox{$1 \mapsto b$} is an isomorphism from
+  $\Ord|_{\{0, 1\}}$ to $\Ord|_{\{a, b\}}$. Since $\Ord$ is
+  homogeneous, it extends to an automorphism.
+\end{eg}
+
+\begin{defn}\label{defn:oligomorphic}
+  A relational structure $\A$ is \emph{oligomorphic} if it has
+  finitely many orbits of tuples in $\A^n$, for every
+  \mbox{$n \in \{0, 1, \dots\}$}.
+\end{defn}
+
+\begin{thm}[see {\cite[Theorem~4 and Section~1.10]{Cam13}} and
+  {\cite[Section~2]{YBK26}}]\label{thm:homogeneous-oligomorphic}
+  Every homogeneous relational structure is oligomorphic.
+\end{thm}
+
+\begin{eg}\label{eg:oligomorphic}
+  By \cref{thm:homogeneous-oligomorphic}, the structures $\Ord$ and
+  $\Eq$ are oligomorphic. For example, $\Ord$ has three orbits of
+  tuples in $\mathbb Q^2$. They consist of the pairs $(a, b)$ with
+  $a < b$, with $a = b$, and with $a > b$ (cf.\ \cref{eg:orbits}).
+\end{eg}
+
+\begin{defn}\label{defn:embedding}
+  Let $\B$ and $\B'$ be structures of the type of $\A$, with
+  underlying sets $B$ and $B'$ (cf.\ \cref{defn:isomorphism}). An
+  \emph{embedding} of $\B$ into $\B'$ is an injective function
+  $f \colon B \to B'$ that is an isomorphism from $\B|_B$ to
+  $\B'|_{f(B)}$, where $f(B) = \{f(a) \mid a \in B\}$. The structure
+  $\B$ \emph{embeds into} $\B'$ if there is such an embedding.
+\end{defn}
+
+\begin{eg}\label{eg:embeddings}
+  In $\Ord$, the map \mbox{$a \mapsto a/2$} is an embedding of
+  $\Ord|_{\{0, 1\}}$ into $\Ord|_{\{0, 1/2, 1\}}$. Let $\ast$ be an
+  element outside $\mathbb Q$. The set $\{3, \ast, 4\}$ with the
+  relation $\{(3, \ast), (\ast, 4), (3, 4)\}$ is a finite structure
+  $\mathbb Y$ of the type of $\Ord$. The map with
+  \mbox{$3 \mapsto 3$}, \mbox{$\ast \mapsto 7/2$} and
+  \mbox{$4 \mapsto 4$} is an embedding of $\mathbb Y$ into $\Ord$,
+  since $3 < 7/2 < 4$.
+\end{eg}
+
+\begin{defn}\label{defn:isomorphic-structures}
+  Let $\B$ and $\B'$ be structures of the type of $\A$, with
+  underlying sets $B$ and $B'$. Two substructures $\B|_S$ and
+  $\B'|_T$ are \emph{isomorphic} if there is an isomorphism from
+  $\B|_S$ to $\B'|_T$. The structures $\B$ and $\B'$ are
+  \emph{isomorphic} if $\B|_B$ and $\B'|_{B'}$ are isomorphic.
+\end{defn}
+
+\begin{eg}\label{eg:isomorphic-structures}
+  The structures $\Ord$ and \mbox{$\Ord^{-1} = (\mathbb Q, >)$} are
+  isomorphic: the map \mbox{$a \mapsto -a$} is an isomorphism from
+  $\Ord|_{\mathbb Q}$ to $\Ord^{-1}|_{\mathbb Q}$, since
+  \mbox{$a < b$} if and only if \mbox{$-a > -b$}.
+\end{eg}
+
+\begin{thm}[Fra\"iss\'e; see {\cite[Theorem~2.2]{KPT05}} and
+  {\cite[Theorem~3]{Cam13}}]\label{thm:fraisse-uniqueness}
+  Let $\B$ be a homogeneous relational structure that is a structure
+  of the type of $\A$. Suppose that every finite substructure of $\A$
+  is isomorphic to a finite substructure of $\B$, and that every
+  finite substructure of $\B$ is isomorphic to a finite substructure
+  of $\A$. Then $\A$ and $\B$ are isomorphic.
+\end{thm}
+
+\begin{lem}\label{lem:extension}
+  Let $\mathbb Y$ be a finite structure of the type of $\A$, with
+  underlying set $Y$, that embeds into $\A$ (cf.\
+  \cref{defn:embedding}). Let $Z \subseteq Y$, and let $g$ be an
+  embedding of $\mathbb Y|_Z$ into $\A$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Some embedding of $\mathbb Y$ into $\A$ extends $g$.
+  \item Suppose that $Y = Z \cup \{y\}$ with $y \notin Z$, and let
+    $X \subseteq \A$ be a finite set. Suppose that, for every
+    $c \in \A \setminus g(Z)$, the set of all elements $\sigma(c)$,
+    where $\sigma \in \Aut(\A)$ fixes every element of $g(Z)$, is
+    infinite. Then some embedding $h$ of $\mathbb Y$ into $\A$ extends
+    $g$ and satisfies $h(y) \notin X$.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  Part~(1) uses that $\A$ is homogeneous. Part~(2) moves the image of
+  $y$ by an automorphism that fixes $g(Z)$.
+
+  (1) Let $h_0$ be an embedding of $\mathbb Y$ into $\A$. The map that
+  sends $h_0(c)$ to $g(c)$, for $c \in Z$, is an isomorphism from
+  $\A|_{h_0(Z)}$ to $\A|_{g(Z)}$. Since $\A$ is homogeneous, it extends
+  to some $\pi \in \Aut(\A)$. Then $\pi \circ h_0$ is an embedding of
+  $\mathbb Y$ into $\A$ that extends $g$.
+
+  (2) Let $h$ be as in~(1). Then $h(y) \notin g(Z)$, since $h$ is
+  injective. By the hypothesis, some $\sigma \in \Aut(\A)$ fixes every
+  element of $g(Z)$ and satisfies $\sigma(h(y)) \notin X$. Then
+  $\sigma \circ h$ is an embedding of $\mathbb Y$ into $\A$ that
+  extends $g$ and maps $y$ to an element outside $X$.
+\end{proof}
+
+\begin{defn}\label{defn:binary-relations}
+  Let $E$ be a binary relation on a set $S$. Two elements
+  $a, b \in S$ are \emph{adjacent} if $(a, b) \in E$ or
+  $(b, a) \in E$. The pair $(S, E)$ is a \emph{graph} if $E$ is
+  irreflexive and symmetric. It is a \emph{directed graph} if $E$ is
+  irreflexive and there are no $a, b \in S$ with $(a, b) \in E$ and
+  $(b, a) \in E$. It is a \emph{tournament} if it is a directed graph
+  and every two distinct elements are adjacent. It is a \emph{partial
+  order} if $E$ is irreflexive and transitive. It is a \emph{linear
+  order} if it is a partial order and every two distinct elements are
+  adjacent. In a partial order, adjacent elements are also called
+  \emph{comparable}. We also say that $E$ is a graph on $S$, a linear
+  order on $S$, and so on.
+\end{defn}
+
+\begin{eg}\label{eg:test-structures}
+  We define four structures, which we use as tests. Each of them is a
+  homogeneous relational structure with two relations, and its second
+  relation $<$ is a linear order (cf.\ \cref{defn:binary-relations}).
+  For (1), (2) and~(4), we say which finite structures embed into the
+  structure. This determines the structure up to isomorphism
+  (\cref{thm:fraisse-uniqueness}).
+  \begin{enumerate}[label=(\arabic*)]
+  \item \emph{The random ordered graph} $(A, E, <)$. A finite structure
+    $(Y, E', <')$ embeds into it if and only if $E'$ is a graph on $Y$
+    and $<'$ is a linear order on $Y$ \cite[Section~6~(A)]{KPT05}.
+  \item \emph{The structure $(\mathbb Q, E, <)$ with $n$ classes},
+    where $n \in \{2, 3, \dots\}$ or $n = \omega$. A finite structure
+    $(Y, E', <')$ embeds into it if and only if $E'$ is an equivalence
+    relation on $Y$ with at most $n$ classes (with any number of
+    classes for $n = \omega$) and $<'$ is a linear order on $Y$. By
+    \cite[Section~6~(A)]{KPT05}, we can take the usual order of
+    $\mathbb Q$ for $<$. Then $E$ has exactly $n$ classes (infinitely
+    many for $n = \omega$), and every class $C$ is \emph{dense}: for
+    all $a < b$ in $\mathbb Q$ there is a $c \in C$ with $a < c < b$.
+  \item \emph{The convexly ordered equivalence relation}
+    $(\mathbb Q^2, E, <_{\mathrm{lex}})$. Here $(r, s)$ and $(r', s')$
+    are in the relation $E$ if and only if $r = r'$, and
+    $(r, s) <_{\mathrm{lex}} (r', s')$ if and only if $r < r'$, or
+    $r = r'$ and $s < s'$. This structure is homogeneous
+    \cite[text before Theorem~6.6]{KPT05}.
+  \item \emph{The structure $\A_1 = (A, R, <)$.} For a linear order
+    $L$ on a set $X$, let $C_L$ be the set of all triples
+    $(a, b, c) \in X^3$ such that
+    \[
+      a \mathrel{L} b \mathrel{L} c, \quad\text{or}\quad
+      b \mathrel{L} c \mathrel{L} a, \quad\text{or}\quad
+      c \mathrel{L} a \mathrel{L} b.
+    \]
+    A \emph{circular order} on $X$ is a relation of the form $C_L$. A
+    finite structure $(Y, R', <')$ embeds into $\A_1$ if and only if
+    $R'$ is a circular order on $Y$ and $<'$ is a linear order on $Y$.
+    Such a structure exists by the theorem of Fra\"iss\'e
+    \cite[Theorem~2.2]{KPT05}; the file
+    \texttt{proof/\allowbreak 04-refutation-\allowbreak nonfree.md} of
+    the repository of this document verifies its hypotheses
+    (Lemmas~3.2 and~5.1).
+  \end{enumerate}
+\end{eg}
+
+\section{No algebraicity and least supports}\label{sec:least-supports}
+
+\begin{defn}\label{defn:no-algebraicity}
+  The structure $\A$ has \emph{no algebraicity} if, for every finite
+  set $S \subseteq \A$ and every $a \in \A \setminus S$, the set
+  \[
+    \{\, \pi(a) \mid \pi \in \Aut(\A) \text{ and } \pi(b) = b
+    \text{ for every } b \in S \,\}
+  \]
+  is infinite.
+\end{defn}
+
+\begin{eg}\label{eg:no-algebraicity}
+  The structures $\Ord$ and $\Eq$ and the four structures of
+  \cref{eg:test-structures} have no algebraicity. To see this, let $S$
+  and $a$ be as in \cref{defn:no-algebraicity}, and let $P$ be the set
+  of that definition. Since $\A$ is homogeneous, $P$ is the set of all
+  $a' \in \A \setminus S$ such that the map that fixes $S$ and sends
+  $a$ to $a'$ is an isomorphism from $\A|_{S \cup \{a\}}$ to
+  $\A|_{S \cup \{a'\}}$. We show that $P$ is infinite.
+
+  In $\Eq$, we have $P = \mathbb N \setminus S$. In $\Ord$, the set
+  $P$ is the set of all $a' \in \mathbb Q \setminus S$ such that, for
+  every $c \in S$, we have $c < a$ if and only if $c < a'$. For
+  \mbox{$S = \{0, 1\}$} and \mbox{$a = 1/2$}, this is the set of all
+  $a'$ with $0 < a' < 1$. In general, $P$ is infinite, since
+  $\mathbb Q$ is dense and has no least and no largest element. In the
+  structure $(\mathbb Q, E, <)$ with $n$ classes, $P$ contains every
+  such $a'$ that lies in the class of $a$. So $P$ is infinite, since
+  this class is dense.
+
+  In $(\mathbb Q^2, E, <_{\mathrm{lex}})$, let $a = (r, s)$, and let
+  $S'$ be the set of all $t \in \mathbb Q$ with $(r, t) \in S$. Let
+  $\sigma \in \Aut(\Ord)$ fix every element of $S'$. The map that
+  sends $(r, t)$ to $(r, \sigma(t))$ for every $t \in \mathbb Q$, and
+  that fixes all other elements, is an automorphism. It fixes every
+  element of $S$. So $(r, \sigma(s)) \in P$. Since $\Ord$ has no
+  algebraicity, there are infinitely many such elements.
+
+  Let $\A = (A, E, <)$ be the random ordered graph, and let
+  $X \subseteq A$ be a finite set with $S \cup \{a\} \subseteq X$. Let
+  $\mathbb Y$ be the structure on $X \cup \{\ast\}$, for a new element
+  $\ast$, with $\mathbb Y|_X = \A|_X$ in which $\ast$ is the next
+  element above $a$ in the linear order, $\ast$ is adjacent to the
+  same elements of $X \setminus \{a\}$ as $a$, and $\ast$ is not
+  adjacent to $a$. It is a graph with a linear order. By
+  \cref{lem:extension}~(1), some embedding $h$ of $\mathbb Y$ into
+  $\A$ fixes every element of $X$. Then $h(\ast) \notin X$, and
+  $h(\ast)$ has the same relations to the elements of $S$ as $a$. So
+  $h(\ast) \in P \setminus X$. Hence no finite set contains $P$. For
+  $\A_1$, the file
+  \texttt{proof/\allowbreak 04-refutation-\allowbreak nonfree.md} of
+  the repository of this document proves the claim (Lemma~5.2 there).
+  If $\A$ has no algebraicity, then the hypothesis of
+  \cref{lem:extension}~(2) holds for all $Z$ and $g$.
+\end{eg}
+
+\begin{defn}[cf.\ {\cite[Definitions~4.3 and~4.11]{BKL14}}]\label{defn:least-supports}
+  Let $m \in \{0, 1, \dots\}$, and let $O$ be the orbit of a tuple in
+  $\A^m$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item An equivalence relation $\sim$ on $O$ is \emph{invariant} if
+    $\pi(\tuple{a}) \sim \pi(\tuple{b})$ for every $\pi \in \Aut(\A)$
+    and all $\tuple{a}, \tuple{b} \in O$ with
+    $\tuple{a} \sim \tuple{b}$.
+  \item Let $\sim$ be an invariant equivalence relation on $O$, and
+    let $C$ be an equivalence class of $\sim$. For
+    $\pi \in \Aut(\A)$, we write
+    $\pi(C) = \{\pi(\tuple{c}) \mid \tuple{c} \in C\}$. A finite set
+    $S \subseteq \A$ \emph{supports} $C$ if $\pi(C) = C$ for every
+    $\pi \in \Aut(\A)$ with $\pi(b) = b$ for every $b \in S$.
+  \item A finite set $S$ that supports $C$ is a \emph{least support}
+    of $C$ if $S \subseteq T$ for every finite set $T$ that supports
+    $C$.
+  \end{enumerate}
+  Let $d \in \{0, 1, \dots\}$. The structure $\A$ has \emph{least
+  supports up to length $d$} if, for every $m \in \{0, \dots, d\}$,
+  every orbit $O$ of a tuple in $\A^m$ and every invariant
+  equivalence relation $\sim$ on $O$, every equivalence class of
+  $\sim$ has a least support. The structure $\A$ has \emph{least
+  supports} if it has least supports up to length $d$ for every
+  $d \in \{0, 1, \dots\}$.
+\end{defn}
+
+\begin{rmk}\label{rmk:supports}
+  A least support of $C$ is unique if it exists, since two least
+  supports are subsets of each other. Let $\sim$ be an invariant
+  equivalence relation on an orbit $O$, let $\tuple{c} \in O$, and let
+  $C$ be the class of $\tuple{c}$. Let $\pi \in \Aut(\A)$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The set $\pi(C)$ is the class of $\pi(\tuple{c})$. To see
+    this, let $\tuple{b} \in C$. Then
+    $\pi(\tuple{b}) \sim \pi(\tuple{c})$. Conversely, let
+    $\tuple{b}' \sim \pi(\tuple{c})$. Then
+    $\pi^{-1}(\tuple{b}') \sim \tuple{c}$, since $\sim$ is invariant.
+    So $\pi^{-1}(\tuple{b}') \in C$, and
+    $\tuple{b}' \in \pi(C)$.
+  \item The set of the entries of $\tuple{c}$ supports $C$. Indeed,
+    an automorphism that fixes these entries fixes $\tuple{c}$. By~(1),
+    it maps $C$ to the class of $\tuple{c}$, which is $C$.
+  \item If a finite set $S$ supports $C$, then $\pi(S)$ supports
+    $\pi(C)$. To see this, let $\sigma \in \Aut(\A)$ fix every
+    element of $\pi(S)$. Then $\pi^{-1} \sigma \pi$ fixes every
+    element of $S$. So $\pi^{-1}(\sigma(\pi(C))) = C$, and
+    $\sigma(\pi(C)) = \pi(C)$.
+  \end{enumerate}
+\end{rmk}
+
+\begin{eg}\label{eg:least-supports}
+  We consider $\Ord$, $\Eq$ and the structures of
+  \cref{eg:test-structures}.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The structures $\Ord$ and $\Eq$ have least supports
+    \cite[Corollaries~9.4 and~9.5]{BKL14}. Indeed, the classes of an
+    invariant equivalence relation on an orbit form a nominal set in
+    the sense of \cite[Definition~4.3]{BKL14}, and a finite set
+    supports a class in the sense of \cite{BKL14} if and only if it
+    supports the class in the sense of \cref{defn:least-supports}. We
+    compute one least support in $\Ord$. Let $O$ be the orbit of
+    $(0, 1)$ (cf.\ \cref{eg:orbits}). We put $(a, b) \sim (a', b')$ if
+    $a = a'$. This is an invariant equivalence relation on $O$. The
+    class $C$ of $(0, 1)$ is the set of all pairs $(0, b)$ with
+    $b > 0$. By \cref{rmk:supports}~(1), an automorphism $\pi$
+    satisfies $\pi(C) = C$ if and only if $\pi(0) = 0$. So a finite set
+    $T$ with $0 \in T$ supports $C$. If $0 \notin T$, then some
+    automorphism fixes every element of $T$ and does not fix $0$
+    (\cref{eg:no-algebraicity}). So $\{0\}$ is the least support of
+    $C$.
+  \item The structure $\A = (\mathbb Q, E, <)$ with $n$ classes does
+    not have least supports up to length $1$. For all $a, b \in \A$,
+    the map \mbox{$a \mapsto b$} is an isomorphism from $\A|_{\{a\}}$
+    to $\A|_{\{b\}}$. Since $\A$ is homogeneous, the set $\A$ is the
+    orbit of each of its elements. The relation $E$ is an invariant
+    equivalence relation on $\A$. Let $C$ be a class of $E$. The class
+    $C$ is dense, so it has two distinct elements $a$ and $b$. Let
+    $\pi \in \Aut(\A)$ with $\pi(a) = a$. By \cref{rmk:supports}~(1),
+    $\pi(C)$ is the class of $a$, that is, $\pi(C) = C$. So $\{a\}$
+    supports $C$. In the same way, $\{b\}$ supports $C$. So a least
+    support of $C$ is a subset of
+    $\{a\} \cap \{b\} = \emptyset$. But the empty set does not support
+    $C$. Indeed, let $c$ be an element of another class of $E$. Some
+    $\pi \in \Aut(\A)$ maps $a$ to $c$, and then $\pi(C)$ is the class
+    of $c$. So $C$ has no least support.
+  \item The structure $(\mathbb Q^2, E, <_{\mathrm{lex}})$ does not
+    have least supports up to length $1$. The argument of~(2) applies:
+    the set $\mathbb Q^2$ is one orbit, $E$ is an invariant
+    equivalence relation on it with more than one class, and each
+    class has two distinct elements.
+  \item The random ordered graph and the structure $\A_1$ have least
+    supports. The file
+    \texttt{proof/\allowbreak 09-least-\allowbreak supports.md} of the
+    repository of this document proves this (Theorem~2.4 and
+    Proposition~4.1 there), and the file
+    \texttt{proof/\allowbreak 09-check-\allowbreak judgement.md}
+    contains a check of these proofs.
+  \end{enumerate}
+\end{eg}
+
+\begin{rmk}\label{rmk:coordinate-equivalences}
+  We do not use the following fact. Suppose that one of the relations
+  of $\A$ is a linear order $<$ and that $\A$ has no algebraicity.
+  Then $\A$ has least supports if and only if every invariant
+  equivalence relation on the orbit of a tuple $(a_1, \dots, a_m)$
+  with $a_1 < \dots < a_m$ has the following form, for a set $J$ of
+  positions: two tuples are equivalent if and only if they have the
+  same entry at every position in $J$ (Lemma~1.40 of the note
+  \texttt{experiment.tex} in the repository of this document). In
+  \cref{eg:least-supports}~(1), we have $J = \{1\}$.
+\end{rmk}
+
+\section{Ramsey classes}\label{sec:ramsey}
+
+\begin{defn}[{\cite[Section~3]{KPT05}}]\label{defn:ramsey-class}
+  Let $B, C \subseteq \A$ be finite sets. A \emph{copy} of $\A|_B$ in
+  $\A|_C$ is a set $B' \subseteq C$ such that there is an isomorphism
+  from $\A|_B$ to $\A|_{B'}$. The age of $\A$ is a \emph{Ramsey class}
+  if the following holds for all finite sets $B, D \subseteq \A$ and
+  every $k \in \{1, 2, \dots\}$: there is a finite set
+  $C \subseteq \A$ such that for every function $\chi$ from the set of
+  copies of $\A|_B$ in $\A|_C$ to $\{1, \dots, k\}$, there is a copy
+  $D'$ of $\A|_D$ in $\A|_C$ such that $\chi$ is constant on the set
+  of copies of $\A|_B$ in $\A|_{D'}$.
+\end{defn}
+
+\begin{eg}\label{eg:ramsey-class}
+  We consider $\Ord$ and the structures of \cref{eg:test-structures}.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The age of $\Ord$ is a Ramsey class \cite[Section~3]{KPT05}.
+    Let $B, D \subseteq \mathbb Q$ be finite sets with $r$ and $s$
+    elements, and let $k \geq 1$. Two finite subsets of $\mathbb Q$
+    with the same number of elements induce isomorphic substructures.
+    So the copies of $\Ord|_B$ and of $\Ord|_D$ in $\Ord|_C$ are the
+    subsets of $C$ with $r$ elements and with $s$ elements. By the
+    theorem of Ramsey \cite{Ram30}, there is a number $N$ with the
+    following property: for every colouring of the subsets with $r$
+    elements of a set with $N$ elements by $k$ colours, some subset
+    with $s$ elements has all its subsets with $r$ elements in one
+    colour. Every set $C \subseteq \mathbb Q$ with $N$ elements has
+    the property of \cref{defn:ramsey-class}.
+  \item The age of the structure \mbox{$\A_1 = (A, R, <)$} is not a
+    Ramsey class. We show that the property of
+    \cref{defn:ramsey-class} fails for $k = 2$ and for the following
+    sets $B$ and $D$. Let $L$ be the linear order
+    \mbox{$0 \mathrel{L} 2 \mathrel{L} 1 \mathrel{L} 3$} on
+    $\{0, 1, 2, 3\}$. The structure $(\{0, 1, 2, 3\}, C_L, <)$ is
+    isomorphic to a finite substructure $\A_1|_D$. Let
+    \mbox{$d_0 < d_1 < d_2 < d_3$} be the elements of $D$. Then
+    \mbox{$(d_0, d_1, d_2) \notin R$} and
+    \mbox{$(d_0, d_1, d_3) \in R$}. Let $B = \{d_0, d_1\}$. Let
+    $C \subseteq A$ be a finite set, and let $M$ be a linear order on
+    $C$ with $R \cap C^3 = C_M$. The copies of $\A_1|_B$ in $\A_1|_C$
+    are the sets $\{a, b\}$ with $a < b$ in $C$. Let
+    $\chi(\{a, b\}) = 1$ if $a \mathrel{M} b$, and
+    $\chi(\{a, b\}) = 2$ otherwise. Let $D'$ be a copy of $\A_1|_D$ in
+    $\A_1|_C$, with elements \mbox{$d_0' < d_1' < d_2' < d_3'$}. An
+    isomorphism from $\A_1|_D$ to $\A_1|_{D'}$ preserves $<$, so it
+    maps $d_j$ to $d_j'$ for every $j$. Hence
+    $(d_0', d_1', d_2') \notin R$ and $(d_0', d_1', d_3') \in R$.
+    Suppose that $\chi$ is constant on the subsets of $D'$ with two
+    elements. Then $M$ agrees on $D'$ with $<$ or with the reverse
+    order. So the two triples are both in $C_M$, or both not in $C_M$.
+    This is a contradiction. So $\chi$ is not constant.
+  \item The age of the random ordered graph is a Ramsey class. This is
+    a theorem of Ne\v{s}et\v{r}il and R\"odl; see
+    \cite[Section~3, example~(ii)]{KPT05}. The age of
+    $(\mathbb Q^2, E, <_{\mathrm{lex}})$ is a Ramsey class
+    \cite[Corollary~6.8]{KPT05}. The age of $(\mathbb Q, E, <)$ with
+    $n$ classes is not a Ramsey class: see
+    \cite[Theorem~6.4]{KPT05} for $n = \omega$, and
+    \cite[Theorem~6.1 and the text before Theorem~6.2]{KPT05} for
+    $n < \omega$. The Ramsey property of \cite[Section~3]{KPT05}, for
+    the class of all finite structures that embed into $\A$, is the
+    property of \cref{defn:ramsey-class}; the proof of \cref{thm:kpt}
+    explains this.
+  \end{enumerate}
+  \Cref{tab:test-structures} collects the results of this example and
+  of \cref{eg:no-algebraicity,eg:least-supports}.
+\end{eg}
+
+\begin{table}[htbp]
+  \centering
+  \caption{The three hypotheses of \cref{thm:main} for $\Ord$ and for
+    the structures (1) to (4) of \cref{eg:test-structures}. The
+    entries are proved or cited in
+    \cref{eg:no-algebraicity,eg:least-supports,eg:ramsey-class}.
+    \Cref{sec:hypotheses} treats the structures (2), (3)
+    and~(4).}\label{tab:test-structures}
+  \medskip
+  \small\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{3pt}
+  \begin{tabular}{|l|c|c|c|}
+    \hline
+    Structure & no algebraicity & least supports & Ramsey class \\ \hline
+    $\Ord$ & yes & yes & yes \\ \hline
+    (1) the random ordered graph & yes & yes & yes \\ \hline
+    (2) $(\mathbb Q, E, <)$ with $n$ classes & yes & no & no \\ \hline
+    (3) $(\mathbb Q^2, E, <_{\mathrm{lex}})$ & yes & no & yes \\ \hline
+    (4) $\A_1$ & yes & yes & no \\ \hline
+  \end{tabular}
+\end{table}
+
+\section{Vector spaces and local coefficients}\label{sec:vector-spaces}
+
+\begin{conv}\label{conv:vector-spaces}
+  From now on, $\F$ is a field, and $\A$ is a homogeneous relational
+  structure (\cref{conv:homogeneous}). The definitions of this section
+  are from~\cite{YBK26}.
+\end{conv}
+
+\begin{defn}[{\cite[Definition~4.1]{YBK26}; cf.\ \cite[Section~6.2]{Pon26}}]\label{defn:lin}
+  Let $X$ be a set. We denote by $\Lin_\F X$ the set of all functions
+  \mbox{$v \colon X \to \F$} such that $v(x) \neq 0$ for only finitely
+  many $x \in X$. With pointwise addition and pointwise multiplication
+  by elements of $\F$, the set $\Lin_\F X$ is a vector space over
+  $\F$. For $v \in \Lin_\F X$ and $x \in X$, the element
+  $v(x) \in \F$ is the \emph{coefficient} of $x$ in $v$. Let $I$ be a
+  finite set. We denote by $\F^I$ the vector space of all functions
+  from $I$ to $\F$, and by $\F^I \otimes \Lin_\F X$ the tensor product
+  of $\F^I$ and $\Lin_\F X$ over $\F$.
+\end{defn}
+
+\begin{conv}\label{conv:formal-sums}
+  Let $X$ be a set. We identify an element $x \in X$ with the function
+  in $\Lin_\F X$ that is $1$ at $x$ and $0$ elsewhere. Thus every
+  $v \in \Lin_\F X$ is a finite linear combination of elements of $X$,
+  namely $v = \sum_x v(x) \cdot x$, where $x$ ranges over the elements
+  with $v(x) \neq 0$.
+\end{conv}
+
+\begin{eg}\label{eg:lin}
+  Let $a, b, c \in \A$ be distinct. Then $a - b$ and $a + b - 2c$ are
+  elements of $\Lin_\F \A$. The coefficient of $c$ in $a + b - 2c$ is
+  $-2$.
+\end{eg}
+
+\begin{rmk}\label{rmk:tensor}
+  Let $X$ be a set, and let $I$ be a finite set. By
+  \cref{conv:formal-sums}, the elements of $X$ form a basis of
+  $\Lin_\F X$. So every element of $\F^I \otimes \Lin_\F X$ is equal
+  to $\sum_{x \in X} \lambda_x \otimes x$ for unique elements
+  $\lambda_x \in \F^I$, and only finitely many of them are not $0$.
+  Hence we can view an element of $\F^I \otimes \Lin_\F X$ as a
+  function from $X$ to $\F^I$ that is $0$ at all but finitely many
+  elements of $X$ (cf.\ \cite[Remark~8.13]{YBK26}).
+\end{rmk}
+
+\begin{defn}[{\cite[Sections~2 and~4]{YBK26}}]\label{defn:equivariant}
+  Let $d \in \{0, 1, \dots\}$. A set $X \subseteq \A^d$ is
+  \emph{equivariant} if $\pi(\tuple{a}) \in X$ for every
+  $\pi \in \Aut(\A)$ and every $\tuple{a} \in X$. Let
+  $X \subseteq \A^d$ be an equivariant set, and let $V$ be
+  $\Lin_\F X$ or $\F^I \otimes \Lin_\F X$ for a finite set $I$. For
+  $\pi \in \Aut(\A)$ and $v \in \Lin_\F X$, we define
+  $\pi(v) \in \Lin_\F X$ by
+  \[
+    \pi(v)(\tuple{a}) = v(\pi^{-1}(\tuple{a}))
+    \quad \text{for every } \tuple{a} \in X.
+  \]
+  This means that
+  $\pi(\sum_i \lambda_i \cdot \tuple{a}_i) =
+  \sum_i \lambda_i \cdot \pi(\tuple{a}_i)$. The map
+  $v \mapsto \pi(v)$ is linear. For $v \in \F^I \otimes \Lin_\F X$, we
+  define $\pi(v)$ by the linear map $\mathrm{id} \otimes \pi$. So
+  $\pi(\sum_i \mu_i \otimes v_i) = \sum_i \mu_i \otimes \pi(v_i)$ for
+  $\mu_i \in \F^I$ and $v_i \in \Lin_\F X$. An \emph{equivariant
+  subspace} of $V$ is a linear subspace $W \subseteq V$ such that
+  $\pi(w) \in W$ for every $\pi \in \Aut(\A)$ and every $w \in W$. Let
+  $Y \subseteq \A^{d'}$ be an equivariant set, and let $V'$ be
+  $\Lin_\F Y$ or $\F^J \otimes \Lin_\F Y$ for a finite set $J$. An
+  \emph{equivariant linear map} from $V$ to $V'$ is a linear map $f$
+  such that $f(\pi(v)) = \pi(f(v))$ for every $\pi \in \Aut(\A)$ and
+  every $v \in V$.
+\end{defn}
+
+\begin{eg}[{\cite[Example~4.2]{YBK26}}]\label{eg:eq-subspaces}
+  For every $d \in \{0, 1, \dots\}$, the set $\A^d$ and the orbit of
+  every tuple in $\A^d$ are equivariant sets. In $\Ord$, the
+  automorphism \mbox{$a \mapsto a + 1$} maps the vector
+  $(0, 1) - (0, 2)$ of $\Lin_\F \mathbb Q^2$ to $(1, 2) - (1, 3)$. For
+  $\A = \Eq$, the vector space $\Lin_\F \A$ has exactly three
+  equivariant subspaces: the zero subspace, the subspace of all
+  vectors whose coefficients sum to $0$, and the full space.
+\end{eg}
+
+\begin{conv}\label{conv:linear-order}
+  From now on, one of the relations of $\A$ is a linear order on $\A$
+  (cf.\ \cref{defn:binary-relations}). We denote this relation by $<$.
+  So $\A$ can be $\Ord$ or a structure of \cref{eg:test-structures},
+  but not $\Eq$.
+\end{conv}
+
+\begin{defn}\label{defn:increasing-tuples}
+  Let $m, d \in \{0, 1, \dots\}$ with $m \leq d$. We denote by
+  $\binom{\A}{d}$ the set of all tuples
+  $\tuple{a} = (a_1, \dots, a_d) \in \A^d$ such that
+  $a_1 < a_2 < \dots < a_d$. We call them \emph{increasing tuples}. We
+  denote by $\Inj(m, d)$ the set of all functions $\iota$ from
+  $\{1, \dots, m\}$ to $\{1, \dots, d\}$ such that
+  $\iota(i) < \iota(j)$ for all $i < j$. For
+  $\tuple{a} \in \binom{\A}{d}$ and $\iota \in \Inj(m, d)$, we denote
+  by $\tuple{a} \circ \iota$ the tuple
+  $(a_{\iota(1)}, \dots, a_{\iota(m)}) \in \binom{\A}{m}$.
+\end{defn}
+
+\begin{eg}\label{eg:increasing-tuples}
+  The set $\binom{\A}{d}$ is equivariant, since every automorphism of
+  $\A$ preserves the relation $<$. Its tuples correspond to the
+  subsets of $\A$ with $d$ elements. The set $\binom{\A}{0}$ has one
+  element, the empty tuple $()$. The set $\Inj(2, 3)$ has three
+  elements. For the function $\iota \in \Inj(2, 3)$ with
+  $\iota(1) = 1$ and $\iota(2) = 3$, we have
+  $(a_1, a_2, a_3) \circ \iota = (a_1, a_3)$.
+\end{eg}
+
+\begin{defn}[cf.\ {\cite[Definition~F.1]{YBK26}}]\label{defn:local-coefficients}
+  Let $m, d \in \{0, 1, \dots\}$ with $m \leq d$, and let
+  $v \in \Lin_\F \binom{\A}{d}$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $O$ be the orbit of a tuple in $\binom{\A}{d}$, and let
+    $\iota \in \Inj(m, d)$. For
+    \mbox{$\tuple{b} \in \binom{\A}{m}$}, we define
+    \[
+      v_{O, \iota}(\tuple{b}) =
+      \sum_{\tuple{a} \in O,\ \tuple{a} \circ \iota = \tuple{b}}
+      v(\tuple{a}).
+    \]
+    This sum is finite, since $v(\tuple{a}) \neq 0$ for only finitely
+    many $\tuple{a}$.
+  \item Let $Q$ be the orbit of a tuple in $\binom{\A}{m}$. We denote
+    by $I_d(Q)$ the set of all pairs $(O, \iota)$ as in~(1) such that
+    $\tuple{a} \circ \iota \in Q$ for every $\tuple{a} \in O$. This
+    set is finite by \cref{thm:homogeneous-oligomorphic}. The
+    \emph{local coefficient} of $v$ at a tuple $\tuple{b} \in Q$ is
+    \[
+      v{\restriction_Q}(\tuple{b}) =
+      \bigl(v_{O, \iota}(\tuple{b})\bigr)_{(O, \iota) \in I_d(Q)}
+      \in \F^{I_d(Q)}.
+    \]
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}\label{eg:local-coefficients}
+  We compute local coefficients for $d = 2$ in two structures. The set
+  $\Inj(1, 2)$ consists of the functions $\iota_1$ and $\iota_2$ with
+  $\iota_1(1) = 1$ and $\iota_2(1) = 2$.
+
+  Let $\A = \Ord$. The set $O = \binom{\A}{2}$ is the orbit of each of
+  its tuples (cf.\ \cref{eg:orbits}). Let $a < b < c$ be elements of
+  $\A$, and let $v = (a, b) - (a, c)$. For $Q = \binom{\A}{1}$, the
+  set $I_2(Q)$ consists of the pairs $(O, \iota_1)$ and
+  $(O, \iota_2)$, and the local coefficients of $v$ are
+  \[
+    v{\restriction_Q}(a) = (0, 0), \quad
+    v{\restriction_Q}(b) = (0, 1), \quad
+    v{\restriction_Q}(c) = (0, -1).
+  \]
+  For example, $v_{O, \iota_1}(a) = 1 - 1 = 0$, since $(a, b)$ and
+  $(a, c)$ are the tuples $\tuple{a}$ with
+  $\tuple{a} \circ \iota_1 = a$ and $v(\tuple{a}) \neq 0$.
+
+  Let $\A = (A, E, <)$ be the random ordered graph (cf.\
+  \cref{eg:test-structures}). The set $\binom{\A}{2}$ consists of two
+  orbits: the set $O_1$ of all pairs $(a, b)$ with $a < b$ and
+  $(a, b) \in E$, and the set $O_2$ of all pairs $(a, b)$ with $a < b$
+  and $(a, b) \notin E$. The set $Q = \binom{\A}{1}$ is one orbit, and
+  $I_2(Q)$ consists of the four pairs $(O_1, \iota_1)$,
+  $(O_1, \iota_2)$, $(O_2, \iota_1)$ and $(O_2, \iota_2)$, which we
+  list in this order. Let $a < b < c$ be elements with $(a, b) \in E$
+  and $(a, c) \notin E$, and let $v = (a, b) - (a, c)$. Then
+  $v{\restriction_Q}(a) = (1, 0, -1, 0)$. So the local coefficient
+  keeps the sums over the two orbits apart.
+\end{eg}
+
+\begin{defn}[cf.\ {\cite[Definition~F.2]{YBK26}}]\label{defn:local-closure}
+  Let $d \in \{0, 1, \dots\}$, and let
+  $W \subseteq \Lin_\F \binom{\A}{d}$ be an equivariant subspace. For
+  $m \in \{0, \dots, d\}$ and the orbit $Q$ of a tuple in
+  $\binom{\A}{m}$, we denote by $E_Q$ the set of the local
+  coefficients of the vectors of $W$ at the tuples of $Q$, that is,
+  \[
+    E_Q = \{\, w{\restriction_Q}(\tuple{c}) \mid
+    w \in W,\ \tuple{c} \in Q \,\} \subseteq \F^{I_d(Q)}.
+  \]
+  The \emph{local closure} of $W$ is the set $\widehat W$ of all
+  $v \in \Lin_\F \binom{\A}{d}$ such that
+  $v{\restriction_Q}(\tuple{b}) \in E_Q$ for every
+  $m \in \{0, \dots, d\}$, every orbit $Q$ of a tuple in
+  $\binom{\A}{m}$ and every \mbox{$\tuple{b} \in Q$}.
+\end{defn}
+
+\begin{rmk}\label{rmk:local-closure}
+  In \cref{defn:local-closure}, we have $W \subseteq \widehat W$, by
+  the definition of the sets $E_Q$. \Cref{lem:local-closure} shows
+  that the sets $E_Q$ and $\widehat W$ are linear subspaces. The
+  question is whether $\widehat W \subseteq W$.
+\end{rmk}
+
+\begin{eg}[{\cite[Example~8.15]{YBK26}}]\label{eg:conj-ord}
+  Let $\A = \Ord$ and $d = 1$. We compute the local coefficients, and
+  we apply \cref{thm:main} below. The set $\binom{\A}{1}$ is the orbit
+  of each of its tuples. So the orbits $Q$ of
+  \cref{defn:local-closure} are $Q_1 = \binom{\A}{1}$ and
+  $Q_0 = \binom{\A}{0}$. The sets $I_1(Q_1)$ and $I_1(Q_0)$ have one
+  element each, and
+  \[
+    v{\restriction_{Q_1}}(a) = v(a), \qquad
+    v{\restriction_{Q_0}}() = \sum_{a \in \A} v(a).
+  \]
+  Let $W \subseteq \Lin_\F \A$ be an equivariant subspace. Each of
+  $E_{Q_1}$ and $E_{Q_0}$ is $\{0\}$ or $\F$, since $W$ is a linear
+  subspace. The structure $\Ord$ satisfies the hypotheses of
+  \cref{thm:main} (\cref{tab:test-structures}). So $W = \widehat W$,
+  and there are three cases. If $E_{Q_1} = \{0\}$, then $W$ is the
+  zero subspace. If $E_{Q_1} = \F$ and $E_{Q_0} = \{0\}$, then $W$ is
+  the subspace of all vectors whose coefficients sum to $0$. If
+  $E_{Q_1} = \F$ and $E_{Q_0} = \F$, then $W = \Lin_\F \A$. Each of
+  these three sets is an equivariant subspace, since $\pi(v)$ and $v$
+  have the same sum of coefficients. So $\Lin_\F \A$ has exactly three
+  equivariant subspaces, and the pair $(E_{Q_1}, E_{Q_0})$ tells them
+  apart.
+\end{eg}
+
+\begin{eg}\label{eg:local-closure-pairs}
+  Let $\A = \Ord$ and $d = 2$. We compute the local closure of one
+  equivariant subspace $W$. For $a < b < c$ in $\A$, let
+  \[
+    t(a, b, c) = (b, c) - (a, c) + (a, b)
+    \in \Lin_\F \tbinom{\A}{2}.
+  \]
+  Let $W$ be the linear span of all vectors $t(a, b, c)$. It is an
+  equivariant subspace, since
+  $\pi(t(a, b, c)) = t(\pi(a), \pi(b), \pi(c))$ for every
+  $\pi \in \Aut(\A)$.
+
+  We first compute the local coefficients. The orbits $Q$ of
+  \cref{defn:local-closure} are $Q_2 = \binom{\A}{2}$,
+  $Q_1 = \binom{\A}{1}$ and $Q_0 = \binom{\A}{0}$. For
+  $v \in \Lin_\F \binom{\A}{2}$ and $b \in \A$, let
+  \[
+    r_b(v) = \sum_{c > b} v(b, c)
+    \quad\text{and}\quad
+    s_b(v) = \sum_{a < b} v(a, b).
+  \]
+  By \cref{eg:local-coefficients}, the local coefficient of $v$ at
+  $b \in Q_1$ is $(r_b(v), s_b(v))$. The local coefficient of $v$ at
+  $(a, b) \in Q_2$ is $v(a, b)$, and the local coefficient at the
+  empty tuple is the sum of all coefficients of $v$.
+
+  We now compute the sets $E_Q$. Let $t = t(a, b, c)$. The local
+  coefficients of $t$ at $a$, $b$ and $c$ are $(0, 0)$, $(1, 1)$ and
+  $(0, 0)$, since $r_a(t) = 1 - 1$ and $s_c(t) = 1 - 1$. So
+  $r_x(w) = s_x(w)$ for every $w \in W$ and every $x \in \A$. For
+  $\lambda \in \F$, the vector $\lambda \cdot t$ has the coefficient
+  $\lambda$ at $(a, b)$, the local coefficient $(\lambda, \lambda)$ at
+  $b$, and the sum of coefficients $\lambda$. Hence
+  \[
+    E_{Q_2} = \F, \qquad
+    E_{Q_1} = \{(\lambda, \lambda) \mid \lambda \in \F\}, \qquad
+    E_{Q_0} = \F.
+  \]
+  So $\widehat W$ is the set of all $v$ such that $r_b(v) = s_b(v)$
+  for every $b \in \A$. This condition relates two entries of one
+  local coefficient. By \cref{thm:main}, $W = \widehat W$, since $\Ord$
+  satisfies its hypotheses (\cref{tab:test-structures}). For example,
+  the vector $v = (1, 3) - (1, 4) - (2, 3) + (2, 4)$ satisfies
+  $r_b(v) = s_b(v) = 0$ for every $b$. So $v \in \widehat W$. Indeed,
+  $v = t(1, 3, 4) - t(2, 3, 4) \in W$.
+\end{eg}
+
+\section{The main theorem}\label{sec:main}
+
+\begin{thm}\label{thm:main}
+  Suppose that the age of $\A$ is a Ramsey class
+  (\cref{defn:ramsey-class}), that $\A$ has no algebraicity
+  (\cref{defn:no-algebraicity}), and that $\A$ has least supports
+  (\cref{defn:least-supports}). Let $d \in \{0, 1, \dots\}$, let $\F$
+  be a field, and let $W$ be an equivariant subspace of
+  $\Lin_\F \binom{\A}{d}$. Then $W$ is equal to its local closure
+  (\cref{defn:local-closure}). So a vector
+  $v \in \Lin_\F \binom{\A}{d}$ lies in $W$ if and only if its local
+  coefficient $v{\restriction_Q}(\tuple{b})$ lies in $E_Q$ for every
+  $m \leq d$, every orbit $Q$ of a tuple in $\binom{\A}{m}$ and every
+  $\tuple{b} \in Q$.
+\end{thm}
+
+\begin{rmk}\label{rmk:plan}
+  \Cref{sec:ramsey-main} proves \cref{thm:main}. The proof has two
+  parts.
+
+  \Cref{chap:cogs} reduces \cref{thm:main} to one orbit $Q$ of
+  increasing tuples at a time. A vector $v \in \Lin_\F Q$ is
+  \emph{balanced} if its coefficients sum to $0$ over every set of
+  tuples of $Q$ that agree at all positions but one
+  (\cref{defn:balanced}). A \emph{cog} is a balanced vector of a
+  special form (\cref{defn:duo-orbit}). Suppose that every balanced
+  vector of every orbit of increasing tuples of length at most $d$ is
+  a linear combination of cogs. Then $W = \widehat W$ for every
+  equivariant subspace $W \subseteq \Lin_\F \binom{\A}{d}$
+  (\cref{prop:reconstruction}). This part needs none of the three
+  hypotheses.
+
+  \Cref{chap:proof} proves that, under the three hypotheses, every
+  balanced vector $v$ is a linear combination of cogs
+  (\cref{thm:ramsey-main}). The statement allows a finite set
+  $S \subseteq \A$ of fixed elements: the group $\Aut(\A/S)$ of all
+  automorphisms that fix every element of $S$ replaces $\Aut(\A)$
+  (\cref{conv:parameters}). The \emph{atoms} of $v$ are the entries of
+  the tuples with a coefficient that is not $0$. The proof is an
+  induction on the length of the tuples, with three steps.
+  \Cref{eg:ramsey-main} follows them for one vector.
+  \begin{enumerate}[label=(\arabic*)]
+  \item \emph{Move one atom.} For every atom $z$ of $v$, there is an
+    automorphism $h \in \Aut(\A/S)$ that moves $z$ and fixes the other
+    atoms, such that $h(v) - v$ is a linear combination of cogs
+    (\cref{lem:generic-slice-replacement}). A \emph{twin rule} chooses
+    the element $h(z)$ (\cref{defn:twin-rule}). This step uses that
+    $\A$ has no algebraicity, and it uses the induction hypothesis.
+  \item \emph{Reach all automorphisms.} Let $K$ be the set of all
+    $\pi \in \Aut(\A/S)$ such that $\pi(v) - v$ is a linear
+    combination of cogs. It is a group. By~(1), it contains, for every
+    atom $z$, an automorphism that moves $z$ and fixes the other
+    atoms. Since $\A$ has least supports, $K = \Aut(\A/S)$
+    (\cref{lem:support}).
+  \item \emph{Use a fixed point.} The group $\Aut(\A/S)$ is extremely
+    amenable (\cref{defn:extremely-amenable}), since the age of $\A$
+    is a Ramsey class (\cref{thm:kpt}). With~(2), this implies that
+    $v$ is a linear combination of cogs (\cref{lem:fixed-classes}).
+    Step~(1) also uses extremely amenable groups, to find twin rules.
+  \end{enumerate}
+\end{rmk}
+
+\begin{rmk}\label{rmk:related}
+  We compare \cref{thm:main} with earlier results.
+  \cite[Theorem~8.14]{YBK26} states the conclusion of \cref{thm:main}
+  for the structures $\A$ of \cite[Theorem~7.3]{YBK26}. For these
+  structures, a finite structure embeds into $\A$ if and only if it is
+  a member of a fixed free amalgamation class of finite structures
+  with relations of arity at most $2$, together with a linear order.
+  Examples are $\Ord$ and the random ordered graph. The proof in
+  \cite[Appendix~F]{YBK26} treats subspaces of $\Lin_\F O$ for one
+  orbit $O$, and the authors state that the general case is similar.
+  \cite[Theorem~6.1]{Pon26} proves the same description for free
+  amalgamation classes with relations of every arity. \Cref{thm:main}
+  does not assume free amalgamation. Its three hypotheses replace this
+  assumption. The structures of both earlier results satisfy the three
+  hypotheses (file
+  \texttt{proof/\allowbreak 09-check-\allowbreak judgement.md} of the
+  repository of this document, Section~0.2), and \cref{sec:covered}
+  lists structures that satisfy them. For a structure whose age is a
+  Ramsey class, \cite[Theorem~2.8]{Eva26} gives another test for
+  membership in an equivariant subspace, without a hypothesis on least
+  supports (\cref{thm:evans}). \Cref{sec:solvability} compares the two
+  tests.
+\end{rmk}
