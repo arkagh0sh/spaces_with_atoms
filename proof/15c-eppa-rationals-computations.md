@@ -136,12 +136,12 @@ In the tables, "with a non-zero local side" counts the instances in which Ŵ^A �
 | `run a3 0 3 0 6 coef=cog` | Q | 32 of 32 (gens=1) | 1024 (n=6) | 32768 | 256 | 0 (0 sets) | {} | 31.5 s |
 | `run a3 2 3 0 6 coef=cog` | F_2 | 16 of 16 (gens=1) | 1024 (n=6) | 16384 | 128 | 0 (0 sets) | {} | 4.1 s |
 | `run a3 3 3 0 6 coef=cog` | F_3 | 32 of 32 (gens=1) | 1024 (n=6) | 32768 | 256 | 0 (0 sets) | {} | 9.0 s |
-| `run a3 0 2 2 6 coef=pm1` | Q | 1 of 1 (gens=1) | 1024 (n=6) | 1024 | - | 0 (0 sets) | {} | 0.1 s |
-| `run a3 0 2 3 6 coef=pm1` | Q | 20 of 20 (gens=1) | 1024 (n=6) | 20480 | - | 0 (0 sets) | {} | 2.0 s |
+| `run a3 0 2 2 6 coef=pm1` | Q | 1 of 1 (gens=1) | 1024 (n=6) | 1024 | 1024 | 0 (0 sets) | {} | 0.2 s |
+| `run a3 0 2 3 6 coef=pm1` | Q | 20 of 20 (gens=1) | 1024 (n=6) | 20480 | 20480 | 0 (0 sets) | {} | 2.9 s |
 | `run a3 0 2 4 6 coef=pm1` | Q | 2544 of 2544 (gens=1) | 1024 (n=6) | 2605056 | - | 0 (0 sets) | {} | 239.5 s |
-| `run a3 0 2 3 6 coef=pm2` | Q | 92 of 92 (gens=1) | 1024 (n=6) | 94208 | - | 0 (0 sets) | {} | 5.4 s |
+| `run a3 0 2 3 6 coef=pm2` | Q | 92 of 92 (gens=1) | 1024 (n=6) | 94208 | 94208 | 0 (0 sets) | {} | 10.6 s |
 | `run a3 0 2 4 6 coef=pm2 max-gen=1500` | Q | 1500 of 58064 (gens=1) | 1024 (n=6) | 1536000 | - | 0 (0 sets) | {} | 120.0 s |
-| `run a3 0 2 4 6 coef=rand rand=40` | Q | 320 of 320 (gens=1) | 1024 (n=6) | 327680 | - | 0 (0 sets) | {} | 27.2 s |
+| `run a3 0 2 4 6 coef=rand rand=40` | Q | 320 of 320 (gens=1) | 1024 (n=6) | 327680 | 327680 | 0 (0 sets) | {} | 33.9 s |
 | `run a3 0 2 5 6 coef=rand rand=8` | Q | 512 of 512 (gens=1) | 1024 (n=6) | 524288 | 524288 | 0 (0 sets) | {} | 40.8 s |
 | `run a3 0 2 4 6 coef=pm1 gens=2 max-gen=1500` | Q | 1500 of 2544 (gens=2) | 1024 (n=6) | 1536000 | 1536000 | 0 (0 sets) | {} | 136.2 s |
 | `run a3 2 2 4 6 coef=pm1` | F_2 | 328 of 328 (gens=1) | 1024 (n=6) | 335872 | 335872 | 12208 (12 sets) | {0: 12208} | 13.8 s |
@@ -181,8 +181,8 @@ In the tables, "with a non-zero local side" counts the instances in which Ŵ^A �
 | `run t3ord 0 2 0 6 coef=cog max-s=5000` | Q | 9 of 9 (gens=1) | 5000 (n=6) | 45000 | 45000 | 0 (0 sets) | {} | 15.5 s |
 | `run t3ord 3 2 0 6 coef=cog max-s=1000` | F_3 | 9 of 9 (gens=1) | 1000 (n=6) | 9000 | 9000 | 8991 (9 sets) | {0: 8991} | 1.7 s |
 | `run t3ord 0 3 0 6 coef=cog max-s=3000` | Q | 162 of 162 (gens=1) | 3000 (n=6) | 486000 | - | 0 (0 sets) | {} | 477.7 s |
-| `run t3ord 3 3 0 6 coef=cog max-s=1000` | F_3 | 162 of 162 (gens=1) | 1000 (n=6) | 162000 | - | 0 (0 sets) | {} | 53.8 s |
-| `run t3ord 2 3 0 6 coef=cog max-s=1000` | F_2 | 81 of 81 (gens=1) | 1000 (n=6) | 81000 | - | 0 (0 sets) | {} | 25.1 s |
+| `run t3ord 3 3 0 6 coef=cog max-s=1000` | F_3 | 162 of 162 (gens=1) | 1000 (n=6) | 162000 | 108 | 0 (0 sets) | {} | 75.9 s |
+| `run t3ord 2 3 0 6 coef=cog max-s=1000` | F_2 | 81 of 81 (gens=1) | 1000 (n=6) | 81000 | 54 | 0 (0 sets) | {} | 38.0 s |
 | `run t3ord 0 3 0 7 coef=cog max-s=60 nonzero=1` | Q | 162 of 162 (gens=1) | 15 (n=7) (S drawn 1200, kept 15) | 2430 | 810 | 0 (0 sets) | {} | 161.9 s |
 | `run t3ord 3 3 0 7 coef=cog max-s=60 nonzero=1` | F_3 | 162 of 162 (gens=1) | 15 (n=7) (S drawn 1200, kept 15) | 2430 | 810 | 0 (0 sets) | {} | 27.5 s |
 | `run t3ord 0 2 3 5 coef=pm1` | Q | 30 of 30 (gens=1) | 729 (n=5) | 21870 | 21870 | 0 (0 sets) | {} | 2.3 s |
@@ -201,10 +201,11 @@ In the tables, "with a non-zero local side" counts the instances in which Ŵ^A �
 | `run t3ord 0 3 4 6 coef=pm1 around=1 max-gen=300 max-s=300` | Q | 300 of 972 (gens=1) | 300 (n=6) | 90000 | 75207 | 0 (0 sets) | {} | 459.5 s |
 | `run t3ord 0 3 4 7 coef=pm1 around=1 max-gen=200 max-s=200` | Q | 200 of 972 (gens=1) | 200 (n=7) | 40000 | 38705 | 0 (0 sets) | {} | 310.1 s |
 | `run t3ord 3 3 4 6 coef=pm1 max-gen=300 max-s=150 nonzero=1` | F_3 | 300 of 972 (gens=1) | 150 (n=6) (S drawn 3000, kept 150) | 45000 | 37393 | 3467 (37 sets) | {0: 3467} | 59.5 s |
+| `run t3ord 0 3 4 6 coef=pm1 gens=2 max-gen=150 max-s=150 nonzero=1` | Q | 150 of 972 (gens=2) | 150 (n=6) (S drawn 3000, kept 150) | 22500 | 22294 | 0 (0 sets) | {} | 124.8 s |
 
 
 **Observations.**
-1. *Q.* No failure. For d = 3 the 162 twin cogs cover the three orbits of increasing triples (c = 0, 1, 2). Random S with 6 or 7 points rarely have a non-zero balanced space for triples (for 6 points, none in a sample of 300), so the decisive runs for d = 3 are those with `nonzero=1` or `around=R`.
+1. *Q.* No failure. For d = 3 the 162 twin cogs cover the three orbits of increasing triples (c = 0, 1, 2). Random S with 6 or 7 points rarely have a non-zero balanced space for triples (for 6 points, none in a sample of 300), so the decisive runs for d = 3 are those with `nonzero=1` or `around=R`: 17496 + 8964 + 810 cog instances with a non-zero balanced space for triples (S with 7 and 8 points), and 75207 + 38705 + 22294 instances of the families pm1 (one generator or pairs) with a non-zero local side; all exact.
 2. *F_3, d = 2.* The cog test fails for every twin cog: 6318 of the 6561 instances with 5-point S, 8991 of 9000 with 6-point S, and all 3240 with 7-point S built around the cogs. The generic family gives 30512 failures among 1458000 instances (42 of 2000 generators). All failures are separated at c = ∅.
 3. *F_2.* No failure (807003 instances for d = 2 and the cog tests for d ≤ 3).
 4. *F_3, d = 3.* The cog tests for triples show no failure in the tested windows. The generic family at d = 3 fails over F_3 (`run t3ord 3 3 4 6 coef=pm1 max-gen=300 max-s=150 nonzero=1`: 3467 of 45000 instances, 37 of 300 generators), always separated at c = ∅, as for A_3 over F_2.
@@ -308,11 +309,18 @@ For the pure set the refined and the coarse coefficients coincide ([13d], Sectio
 | `run t3 0 3 3 6 coef=pm1 local=coarse` | Q | 2 of 2 (gens=1) | 120 (n=6) | 240 | 238 | 0 (0 sets) | {} | 0.6 s |
 | `run t3 0 3 4 6 coef=pm1 local=refined` | Q | 57 of 57 (gens=1) | 120 (n=6) | 6840 | 6799 | 0 (0 sets) | {} | 19.2 s |
 | `run t3 0 3 4 6 coef=pm1 local=coarse` | Q | 57 of 57 (gens=1) | 120 (n=6) | 6840 | 6810 | 119 (1 sets) | {0: 9, 1: 110} | 17.7 s |
+| `run t3 0 3 5 6 coef=rand rand=1 local=refined` | Q | 14 of 14 (gens=1) | 120 (n=6) | 1680 | 1678 | 0 (0 sets) | {} | 362.6 s |
+| `run t3 0 3 5 6 coef=rand rand=1 local=coarse` | Q | 14 of 14 (gens=1) | 120 (n=6) | 1680 | 1678 | 0 (0 sets) | {} | 506.2 s |
+| `run t3 0 3 0 6 coef=cog max-gen=4 local=refined` | Q | 4 of 162 (gens=1) | 120 (n=6) | 480 | 23 | 0 (0 sets) | {} | 41.0 s |
+| `run t3 0 3 0 6 coef=cog max-gen=4 local=coarse` | Q | 4 of 162 (gens=1) | 120 (n=6) | 480 | 149 | 138 (3 sets) | {0: 48, 1: 75, 2: 15} | 27.5 s |
 
 
 ### 3.4 The random graph R (B = random ordered graph)
 
-(no runs)
+| command | field | generator sets | structures S | instances | with a non-zero local side | not exact | separated at \|c\| | time |
+|---|---|---|---|---|---|---|---|---|
+| `run graph 0 3 4 6 coef=pm1 local=refined` | Q | 166 of 166 (gens=1) | 156 (n=6) | 25896 | 23064 | 0 (0 sets) | {} | 15.3 s |
+| `run graph 0 3 4 6 coef=pm1 local=coarse` | Q | 166 of 166 (gens=1) | 156 (n=6) | 25896 | 23112 | 202 (2 sets) | {0: 95, 1: 25, 2: 82} | 11.6 s |
 
 
 ### 3.5 Observations on reading R2
@@ -322,6 +330,8 @@ For the pure set the refined and the coarse coefficients coincide ([13d], Sectio
 3. *Separation.* Every coarse failure is separated by a condition of B at a tuple c with |c| ≤ 2 (column "separated at |c|").
 
 **Example 3.1 (T_3, d = 3, coarse; COMPUTED).** `run t3 0 3 4 6 coef=pm1 local=coarse`: the only failing generator is g = {0,1,2} + {0,1,3} − {0,2,3} − {1,2,3} on a 4-point structure of T_3 in which all four 3-sets have c ≠ 0 (324 versions); this is the vector w = ∂(x, y, z, u) of [13b], Proposition 6.5, up to the numbering. S: the reduct of the oriented graph on 6 points with the single arc 5 → 0, so that exactly the four 3-sets {0, i, 5} (i = 1, ..., 4) have c ≠ 0. Coarse local side of dimension 3, W ∩ V_S = 0. Witness u = −{0,1,5} + {0,2,5}, a difference of two chiral 3-sets (they share the pair {0, 5}; [13b] uses disjoint ones). Separating function f = {0,1,5}, a condition of B at the point c = 1; f(u) = −1. The refined run (`local=refined`) on the same generators and structures has no failure: the refined coordinates at the enumerated pairs (0, 1) and (1, 0) see the orientation that the coarse coordinates add up.
+
+The cogs of length 3 give more coarse failures for T_3 (`run t3 0 3 0 6 coef=cog max-gen=4 local=coarse`: 138 of 480 instances, 3 of 4 cogs, separated at |c| = 0, 1, 2). Example: the twin cog of the B-structure on 3 points with the arc 0 → 2 and ε = (none, ←, none), b_i above a_i (87480 versions); S = the reduct of the oriented graph on 6 points with the arcs 3 → 0, 4 → 1, 5 → 2; the coarse local side has dimension 1 and W ∩ V_S = 0; the witness is a ±1 combination of the twelve 3-sets of S with c ≠ 0; the separating condition is f = {0,1,3} at the point c = 1. With refined coefficients the same 480 instances are exact (23 of them with a non-zero local side).
 
 ---
 

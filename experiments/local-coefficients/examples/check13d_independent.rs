@@ -897,6 +897,54 @@ fn single(args : &[String]) {
     }
     let mut rng = Rng(98765);
     let mut acc = Echelon::new();
+    if args.len() > 8 && args[8] == "multiset" {
+        // All extensions of S by t points, up to the order of the new
+        // points: the adjacency codes of the new points to S are
+        // non-decreasing, and the adjacency among new points is arbitrary.
+        let n = s.n + t;
+        let codes = 1u32 << s.n;
+        let inner = t * (t - 1) / 2;
+        let mut list : Vec<Vec<u32>> = vec![vec![]];
+        for _ in 0..t {
+            let mut next = Vec::new();
+            for l in &list {
+                let start = l.last().copied().unwrap_or(0);
+                for c in start..codes {
+                    let mut m = l.clone();
+                    m.push(c);
+                    next.push(m);
+                }
+            }
+            list = next;
+        }
+        println!("  multiset: {} code lists x {} inner adjacencies", list.len(), 1u64 << inner);
+        for l in &list {
+            for bits in 0u64..(1u64 << inner) {
+                let mut y = Str::empty(n);
+                for i in 0..s.n {
+                    for j in i + 1..s.n {
+                        y.set(i, j, s.e(i, j));
+                    }
+                }
+                let mut b = 0;
+                for (j, &c) in l.iter().enumerate() {
+                    for i in 0..s.n {
+                        y.set(i, s.n + j, (c >> i) & 1 == 1);
+                    }
+                    for j2 in 0..j {
+                        y.set(s.n + j2, s.n + j, (bits >> b) & 1 == 1);
+                        b += 1;
+                    }
+                }
+                lower_bound(f, kind, &g, s.n, &y, d, &mut acc);
+            }
+        }
+        println!("  multiset lower bound: {}", acc.rows.len());
+        for (_, r) in &acc.rows {
+            println!("  lower bound vector: {}", vec_name(s.n, d, r));
+        }
+        return;
+    }
     if args.len() > 8 && args[8] == "twins" {
         // All extensions of S by t points, where each new point is a twin of
         // an earlier point x (the same adjacency to every other earlier
