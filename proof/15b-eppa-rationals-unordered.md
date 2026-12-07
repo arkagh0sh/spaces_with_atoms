@@ -48,7 +48,9 @@ Status of this file: run 1, in progress. Sections 0 to 4 are written; Section 5 
 | B21 | Age(A_P) has EPPA | OPEN (a positive answer refutes [13a], C36) | Proposition 2.8, Remark 2.9 |
 | B22 | [13a], C36: EPPA, NA, LS and finitely many relations imply twin rules | OPEN; any proof must use EPPA (B19) | Section 2.5 |
 | B23 | under NA and LS: if G_(S∪{z}) has a finite orbit on the space L(S, z) (for example, a finitely supported invariant probability measure), then a twin rule exists; so rational averages over finite orbits give nothing beyond twin rules | PROVED | Proposition 3.2 |
-| B24 | an invariant measure on L(S, z) exists under EPPA, but the proof of `lem:twin-rule-cogs` needs that each chosen orbit is invariant; a measure gives this only when it is a point mass at a twin rule | PROVED (the exact point where the averaged proof breaks) | Section 3.3 |
+| B24 | an invariant measure ν on L(S, z) exists under EPPA; in the averaged proof of `lem:twin-rule-cogs`, the correction step needs π''_j(ω) = ω for every orbit ω in the support, while invariance of ν gives only (π''_j)_*ν_(D_2) = ν_(D_1); and measures μ with (1 − μ)v ∈ Cog form a semigroup, not a group, so `lem:support` does not apply | PROVED (the two points where the averaged proof breaks) | Section 3.3 |
+| B29 | a necessary condition for the lifted pair (I_z(a), I_(z')(b)) to lie in a duo orbit: b_j has the type of a_j over S ∪ {z, z'} ∪ rest | PROVED | Lemma 3.1 |
+| B30 | in A_Q there are three duo pairs of one slice orbit for which no single z' satisfies the condition of B29; so the lifting step is a coherent-choice problem like twin rules | PROVED; COMPUTED | Example 3.1 |
 | B25 | the conclusion of Step 2 (a single-atom move in K for every atom) under EPPA, NA, LS in characteristic 0, without twin rules | OPEN | Section 3.4 |
 | B26 | reading (R2) over Q: EPPA, NA, LS and twin rules over all S with \|S\| ≤ d − 2 give W = Ŵ^r for every equivariant W ⊆ Lin_Q binom(A, d), and W' = Ŵ'^inj for injective tuples | PROVED (EPPA of the examples CITED) | Theorem 4.1 |
 | B27 | for d ≤ 1, NA and LS suffice, in every characteristic | PROVED | Theorem 4.1 (2) |
@@ -223,7 +225,7 @@ I searched the lists of EPPA classes in [HK26], Section 7.1 (lines 2076 to 2340)
 | generic two-graph | [EHKN], Thm 1.1 (cited in [13a], [13b]) | yes ([13a], Lemma 4.7; [13b], Prop. 3.5, checked) | free twins |
 | generic Γ-two-graphs T_Γ | [13b], Theorem 3.4 (checked: 13b-check, C2) | yes ([13b], Prop. 3.5, checked: 13b-check, C3) | free twins (Lemma 2.5 (a)) |
 | switching reducts of random r-hypergraphs | announced in [BHK], Section 5.3 ("forthcoming work"), not proved there | not checked | free twins (Lemma 2.5 (b)) |
-| metric spaces with distances in a finite set, metrically homogeneous graphs (non-antipodal) | [HK26], lines 2113 to 2131; [ABWH+] (cited in [13c]) | yes for those treated in [09] (with order; the twin-pair argument does not use it) | binary |
+| metric spaces with distances in a finite set, metrically homogeneous graphs (non-antipodal) | [HK26], lines 2113 to 2131 (Solecki, Conant, Aranda et al.); [HKN-E], Prop. 12.2 | not checked here without order ([09] treats the ordered versions) | binary |
 | n-partite tournaments, semigeneric tournament | [HJKS] (cited in [HK26], Example 7.12) | no (an invariant equivalence relation; [09], Lemma 1.3 (1)) | binary |
 | equivalence relations with infinitely many infinite classes; with n ≥ 2 classes | [13a], Ex. 3.8; [BHK], Section 5.2 | no | binary |
 | equivalence relations on r-subsets (Ivanov) | [BHK], Section 5.2 | no (r ≥ 2: for X = {x}, the relation "{x, c} equivalent to {x, c'}" is G_x-invariant on A ∖ {x}; it is not equality and not trivial in the generic structure) | pullback twin (ρ: y ↦ z) works; not needed |
@@ -276,7 +278,17 @@ So A_Q is not a counterexample to C36. Its two failures have one root: the trans
 
 Step 2 of `thm:ramsey-main` needs, for v ∈ BLin_F(Q) and each atom z, one element h ∈ G_(S∪T∖{z}) with h(z) ≠ z and h(v) − v ∈ Cog_F(Q). Step 3 (`lem:support`) needs these elements to lie in the *group* K. In the proof of `lem:generic-slice-replacement`, h maps z to z' ∈ τ(D_0), and `lem:twin-rule-cogs` shows that each pair (I_z(a), I_(z')(b)) lies in a duo orbit of Q. Its proof uses (t4) twice: in part (b) for the switch automorphisms π''_j (which map τ(D_2) to τ(D_1)), and in part (c) for an element g ∈ G_(S∪{z}) with g(a, b'') = (a, b). Both are arbitrary elements of G_(S∪{z}) in the sense that the switch is taken over an arbitrary finite set D'.
 
-A necessary condition for (I_z(a), I_(z')(b)) to lie in a duo orbit: in every switch b̂'' = I_(z'')(b'') of I_z(a), the automorphism at a position of a_j fixes z and z''. So b_j must have the type of a_j over S ∪ {z, z'} ∪ (set(a) ∖ {a_j}) ∪ (set(b) ∖ {b_j}). These are conditions on the relations of z' to the points a_j and b_j together with z. In A_Q and A_P, conditions of this kind for several overlapping pairs can force a twin structure to be invariant under a permutation, exactly as in Propositions 2.6 and 2.8; so these conditions are not automatic.
+**Lemma 3.1 (a necessary condition). PROVED.** Let Q be an S-orbit of length m ≥ 2, i a position, z = c_i for some c ∈ Q, Θ and I_y as in `defn:slice`, (a, b) in a duo orbit of Θ (over S ∪ {z}), and z' a point such that I_(z')(b) ∈ Q. If (I_z(a), I_(z')(b)) lies in a duo orbit of Q, then for every j the point b_j has the type of a_j over S ∪ {z, z'} ∪ (set(a) ∖ {a_j}) ∪ (set(b) ∖ {b_j}).
+
+*Proof.* Let â = I_z(a) and D' = S ∪ set(â). There is a switch b̂'' = I_(z'')(b'') of â over D' in the G_S-orbit of (â, I_(z')(b)). The automorphism of the switch at the position of a_j fixes D' ∖ {a_j} (which contains S, z and set(a) ∖ {a_j}) and the other entries of b̂'' (which include z'' and set(b'') ∖ {b''_j}), and it maps a_j to b''_j. So b''_j has the type of a_j over S ∪ {z, z''} ∪ (set(a) ∖ {a_j}) ∪ (set(b'') ∖ {b''_j}). An element of G_S that fixes â and maps b̂'' to I_(z')(b) carries this to the claim. ∎
+
+So the method of `lem:generic-slice-replacement` needs one point z' that satisfies the conditions of Lemma 3.1 for all pairs of the chosen decompositions of the slices at once. A twin rule provides such a point. Without a twin rule, the conditions of different pairs can be incompatible:
+
+**Example 3.1. PROVED; COMPUTED (Section 5, check E).** In A_Q (Section 2.3), let S = ∅, let Q be the orbit of injective triples with z in position 1, so that Θ is the {z}-orbit of injective pairs of A_Q ∖ {z} (it is all such pairs, since 3-point substructures have no relations). There are distinct points x, y, w, w_1, x_1, y_1 such that the three pairs P_1 = ((x, w), (y, w_1)), P_2 = ((y, x), (w, x_1)), P_3 = ((w, y), (x, y_1)) lie in duo orbits of Θ, and no point z' satisfies the conditions of Lemma 3.1 for P_1, P_2 and P_3 at once.
+
+*Proof.* *Duo orbits.* In A_Q, a pair ((a_1, a_2), (b_1, b_2)) of Θ with four distinct entries lies in a duo orbit if b_1 has the type of a_1 over {z, a_2, b_2} and b_2 has the type of a_2 over {z, a_1, b_1}. Indeed, for a finite D ⊇ {z, a_1, a_2}, define a structure on D ∪ {b_1∗, b_2∗}: a 4-set U that contains b_1∗ but not a_1 gets the structure of U[b_1∗ → a_1]; a 4-set that contains b_2∗ but not a_2 gets that of U[b_2∗ → a_2]; apply both when both apply (the two replacements commute); a set that then lies in {z, a_1, a_2, b_1∗, b_2∗} gets the structure of the corresponding set in {z, a_1, a_2, b_1, b_2}; the remaining 4-sets are free. The two hypotheses make the prescriptions agree on {z, a_2, b_1∗, b_2∗} and {z, a_1, b_1∗, b_2∗}. Every assignment lies in K_Q, so the structure embeds over D, and the maps a_1 ↦ b_1∗ (fixing (D ∖ {a_1}) ∪ {b_2∗}) and a_2 ↦ b_2∗ (fixing (D ∖ {a_2}) ∪ {b_1∗}) are isomorphisms; this is a switch in the orbit of the given pair, and `lem:duo-orbit-one-pair` applies. *The configuration.* The six type conditions for P_1, P_2, P_3 concern the 4-sets T = {z, x, y, w}, {z, x, y, w_1}, {z, y, w, x_1}, {z, w, x, y_1}, and the three pairs {z, y, w, w_1} ∼ {z, x, w, w_1}, {z, w, x, x_1} ∼ {z, y, x, x_1}, {z, x, y, y_1} ∼ {z, w, y, y_1}; each condition identifies two different 4-sets, and the graph of these identifications is a forest. So the conditions can be met, and the finite structure embeds into A_Q. *No common z'.* Write X_pq = {z, z', p, q}. The conditions of Lemma 3.1 give: from P_1 (j = 1): X_yw ≅ X_xw by y ↦ x; from P_2 (j = 1): X_xw ≅ X_xy by w ↦ y; from P_3 (j = 1): X_xy ≅ X_yw by x ↦ w; each map fixes z, z' and the third point. The composite X_xy → X_yw → X_xw → X_xy sends x ↦ w ↦ w ↦ y and y ↦ y ↦ x ↦ x. So the transposition of x and y that fixes z and z' would be an automorphism of A^+|X_xy (A^+ = the structure on A_Q ∪ {z'}), and it reverses o({z, z'}, {x, y}). This contradicts (Q3). ∎
+
+Example 3.1 does not show that Step 2 fails for A_Q: another decomposition of the slice, or another element h, may work. It shows that the conditions of Lemma 3.1 are a coherent-choice problem of the same kind as twin rules.
 
 ### 3.2 Finitely supported averages
 
@@ -334,7 +346,7 @@ So the replacement of the fixed point by an average does not give Step 2 by thes
 
 ### 4.2 Examples
 
-Theorem 4.1 (1) applies, for every d and F = Q, to: the pure set; the random graph and the random K_n-free graphs; every free amalgamation class in a finite relational language and every Forb_h(F) class (EPPA: [SS], Corollary 1.9, and Herwig–Lascar, as cited in [13a] and [HK26], Theorem 7.2; NA and LS: [13a], Lemma 4.6, checked here only through [09], Theorem 2.4 as repaired in `proof/09-check-judgement.md`); the generic two-graph (EPPA: [EHKN], Theorem 1.1, cited in [13a], [13b]; NA, LS: [13b], Proposition 3.5, checked); the generic Γ-two-graphs T_Γ for finite abelian Γ (EPPA: [13b], Theorem 3.4, checked; NA, LS: [13b], Proposition 3.5, checked; free twins: Lemma 2.5 (a)); and binary homogeneous structures with EPPA, NA and LS (twin rules: [13a], Lemma 4.2). For the generic two-graph and T_Γ the conclusion holds over Q although their generic orderings are not Ramsey ([13c], C1, C6), so Chapter 4 of the note does not apply to them through an order expansion. This agrees with [13d], D3 (two-graph, d = 2, over Q: all tested instances exact).
+Theorem 4.1 (1) applies, for every d and F = Q, to: the pure set; the random graph and the random K_n-free graphs; every free amalgamation class in a finite relational language and every Forb_h(F) class (EPPA: [SS], Corollary 1.9, and Herwig–Lascar, as cited in [13a] and [HK26], Theorem 7.2; NA and LS: [13a], Lemma 4.6; I checked its proof: a point p with the type of y over X, freely amalgamated with X ∪ {y, y'} over X, gives twin pairs (y, p) and (y', p), and [09], Lemmas 1.7 (3) and 1.3 (2) apply); the generic two-graph (EPPA: [EHKN], Theorem 1.1, cited in [13a], [13b]; NA, LS: [13b], Proposition 3.5, checked); the generic Γ-two-graphs T_Γ for finite abelian Γ (EPPA: [13b], Theorem 3.4, checked; NA, LS: [13b], Proposition 3.5, checked; free twins: Lemma 2.5 (a)); and binary homogeneous structures with EPPA, NA and LS (twin rules: [13a], Lemma 4.2). For the generic two-graph and T_Γ the conclusion holds over Q although their generic orderings are not Ramsey ([13c], C1, C6), so Chapter 4 of the note does not apply to them through an order expansion. This agrees with [13d], D3 (two-graph, d = 2, over Q: all tested instances exact).
 
 Theorem 4.1 (2) applies to A_Q and A_P for d ≤ 1. For d ≥ 2, Theorem 4.1 does not apply to A_Q (no EPPA, no twin rule over ∅) or to A_P (no twin rule over ∅).
 
@@ -342,7 +354,50 @@ Theorem 4.1 (2) applies to A_Q and A_P for d ≤ 1. For d ≥ 2, Theorem 4.1 doe
 
 ## 5. Computations
 
-In progress. Program: `experiments/local-coefficients/examples/eppaq15b_checks.rs`.
+Program: `experiments/local-coefficients/examples/eppaq15b_checks.rs` (new, standalone, standard library only). A structure of K_Q or K_P on n points is a function on the set of slots (e, f), and all functions are members. Checks B and D use the following criterion.
+
+**Lemma 5.1. PROVED.** A permutation g of the n points preserves some member of K_Q (of K_P) on these points if and only if, for every slot s whose g-orbit has length k, the power g^k (which maps s to itself) fixes some value of s: for K_Q, an orientation of f, that is, g^k fixes f pointwise; for K_P, a point of f.
+
+*Proof.* If g preserves o, then g^k preserves o and maps s to s, so it fixes o(s). Conversely, choose one slot s in each g-orbit and a value o(s) fixed by g^k, and put o(g^i(s)) = g^i(o(s)) for 0 ≤ i < k. This is well defined and g-invariant, and every assignment is a member. ∎
+
+Command (run in `experiments/local-coefficients`):
+
+```
+RAYON_NUM_THREADS=2 timeout 1200 cargo build --release --example eppaq15b_checks
+RAYON_NUM_THREADS=2 timeout 1200 ./target/release/examples/eppaq15b_checks
+```
+
+Output (run of this session, 0.8 s):
+
+```
+A. K_Q on {z,a,b,*}: 64 structures, invariant under (a b): 0
+A. PASS
+B. K_Q, n = 4, direct: |Aut| -> number of structures: {1: 48, 3: 16}
+B. K_Q, n = 4: cycle types of permutations preserving some structure: [[1, 1, 1, 1], [3, 1]]
+B. K_Q, n = 5: cycle types of permutations preserving some structure: [[1, 1, 1, 1, 1], [3, 1, 1], [5]]
+B. K_Q, n = 6: cycle types of permutations preserving some structure: [[1, 1, 1, 1, 1, 1], [3, 1, 1, 1], [3, 3], [5, 1]]
+B. K_Q, n = 7: cycle types of permutations preserving some structure: [[1, 1, 1, 1, 1, 1, 1], [3, 1, 1, 1, 1], [3, 3, 1], [5, 1, 1], [7]]
+B. PASS
+C. K_P on {z,a,b,c,*}: 59049 structures, invariant under (a b c): 0
+C. PASS
+D. K_P, n = 5: cycle types preserving some structure: [[1, 1, 1, 1, 1], [2, 1, 1, 1], [2, 2, 1], [4, 1], [5]]
+D. K_P, n = 5: element orders that occur: [1, 2, 4, 5]
+D. K_P, n = 6: cycle types preserving some structure: [[1, 1, 1, 1, 1, 1], [2, 1, 1, 1, 1], [2, 2, 1, 1], [2, 2, 2], [3, 3], [4, 1, 1], [4, 2], [5, 1], [6]]
+D. K_P, n = 6: element orders that occur: [1, 2, 3, 4, 5, 6]
+D. K_P, n = 7: cycle types preserving some structure: [[1, 1, 1, 1, 1, 1, 1], [2, 1, 1, 1, 1, 1], [2, 2, 1, 1, 1], [2, 2, 2, 1], [3, 3, 1], [4, 1, 1, 1], [4, 2, 1], [5, 1, 1], [5, 2], [6, 1], [7]]
+D. K_P, n = 7: element orders that occur: [1, 2, 3, 4, 5, 6, 7, 10]
+D. PASS
+E. control: structures satisfying P1 and P2 only: 64 (expected 64)
+E. K_Q: structures on the three 4-sets {z,z',p,q} satisfying P1, P2, P3: 0 (of 2^18)
+E. PASS
+ALL: PASS
+```
+
+- Check A: Proposition 2.6, the obstruction to a twin rule over ∅ (no structure on {z, a, b, ∗} is invariant under (a b)).
+- Check B: Proposition 2.7. The direct computation for n = 4 (all 64 structures, all 24 permutations) agrees with Lemma 5.1, and all automorphism groups have order 1 or 3. For n ≤ 7 every permutation that preserves a member has odd order.
+- Check C: Proposition 2.8, the obstruction over ∅ (all 3^10 structures on {z, a, b, c, ∗}).
+- Check D: Proposition 2.8, last claim, and data for Remark 2.9: members of K_P have automorphisms of every order up to 7 and of order 10; the excluded cycle types are exactly those with a 3-cycle and an invariant 2-set (two fixed points, or a 2-cycle). So no small-order obstruction to EPPA of the kind of Proposition 2.7 appears.
+- Check E: Example 3.1, the incompatibility of the three lifting conditions, with a control (two of the three conditions have 64 common solutions).
 
 ---
 
