@@ -140,6 +140,7 @@ In the tables, "with a non-zero local side" counts the instances in which Å´^A â
 | `run a3 0 3 4 6 coef=pm2 max-gen=200 max-s=300` | Q | 200 of 2144 (gens=1) | 300 (n=6) | 60000 | 59822 | 0 (0 sets) | {} | 105.5 s |
 | `run a3 2 3 4 7 coef=pm1 max-s=150 nonzero=1` | F_2 | 88 of 88 (gens=1) | 150 (n=7) (S drawn 3000, kept 150) | 13200 | 13191 | 2164 (20 sets) | {0: 2164} | 9.1 s |
 | `run a3 3 3 4 7 coef=pm1 max-s=150 nonzero=1` | F_3 | 288 of 288 (gens=1) | 150 (n=7) (S drawn 3000, kept 150) | 43200 | 43191 | 0 (0 sets) | {} | 27.4 s |
+| `run a3 0 3 0 7 coef=cog max-s=3000` | Q | 32 of 32 (gens=1) | 3000 (n=7) | 96000 | 4560 | 0 (0 sets) | {} | 218.8 s |
 
 
 **Observations.**
@@ -254,6 +255,16 @@ For the pure set the refined and the coarse coefficients coincide ([13d], Sectio
 | `run twograph 0 2 4 7 coef=pm2 max-gen=3000 local=refined` | Q | 2833 of 2833 (gens=1) | 54 (n=7) | 152982 | 152982 | 0 (0 sets) | {} | 39.4 s |
 | `run twograph 0 2 4 7 coef=pm2 max-gen=3000 local=coarse` | Q | 2833 of 2833 (gens=1) | 54 (n=7) | 152982 | 152982 | 0 (0 sets) | {} | 35.5 s |
 | `run twograph 0 2 5 7 coef=rand rand=100 local=refined` | Q | 700 of 700 (gens=1) | 54 (n=7) | 37800 | 37800 | 0 (0 sets) | {} | 85.7 s |
+| `run twograph 0 2 5 7 coef=rand rand=100 local=coarse` | Q | 700 of 700 (gens=1) | 54 (n=7) | 37800 | 37800 | 0 (0 sets) | {} | 95.5 s |
+| `run twograph 0 2 0 7 coef=cog local=refined` | Q | 4 of 4 (gens=1) | 54 (n=7) | 216 | 216 | 0 (0 sets) | {} | 1.4 s |
+| `run twograph 0 2 0 7 coef=cog local=coarse` | Q | 4 of 4 (gens=1) | 54 (n=7) | 216 | 216 | 0 (0 sets) | {} | 1.5 s |
+| `run twograph 0 2 4 7 coef=pm1 gens=2 max-gen=2000 local=refined` | Q | 2000 of 167 (gens=2) | 54 (n=7) | 108000 | 108000 | 0 (0 sets) | {} | 37.0 s |
+| `run twograph 0 2 4 7 coef=pm1 gens=2 max-gen=2000 local=coarse` | Q | 2000 of 167 (gens=2) | 54 (n=7) | 108000 | 108000 | 0 (0 sets) | {} | 29.9 s |
+| `run twograph 0 3 4 7 coef=pm1 local=refined` | Q | 31 of 31 (gens=1) | 54 (n=7) | 1674 | 1656 | 0 (0 sets) | {} | 5.9 s |
+| `run twograph 0 3 4 7 coef=pm1 local=coarse` | Q | 31 of 31 (gens=1) | 54 (n=7) | 1674 | 1656 | 0 (0 sets) | {} | 5.0 s |
+| `run twograph 0 3 5 7 coef=rand rand=30 local=refined` | Q | 210 of 210 (gens=1) | 54 (n=7) | 11340 | 11280 | 0 (0 sets) | {} | 264.3 s |
+| `run twograph 0 3 5 7 coef=rand rand=30 local=coarse` | Q | 210 of 210 (gens=1) | 54 (n=7) | 11340 | 11280 | 0 (0 sets) | {} | 230.3 s |
+| `run twograph 0 3 0 7 coef=cog local=refined` | Q | 32 of 32 (gens=1) | 54 (n=7) | 1728 | 960 | 0 (0 sets) | {} | 10.0 s |
 
 
 ### 3.3 The generic Z/3-two-graph T_3 (B = generic ordered oriented graph)
