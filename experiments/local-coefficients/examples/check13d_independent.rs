@@ -19,12 +19,13 @@
 //!
 //! Usage:
 //!   check13d_independent prop51            Proposition 5.1 of 13d
-//!   check13d_independent run KIND P D K N KEYING [low=R] [t=T] [seed=X]
+//!   check13d_independent run KIND P D K N KEYING [low=R] [t=T] [ext=E] [seed=X]
 //!     KIND: set | graph | k3free | twograph; P: 2 | 3 | 5; KEYING: coarse |
 //!     refined. All generators with exactly K points up to isomorphism and
 //!     scalars, all structures S with exactly N points. low=R: for every
 //!     failure and for every instance with index divisible by R, compute the
-//!     lower bound with 4 random extensions by T new points (default 3).
+//!     lower bound with E random extensions (default 4) by T new points
+//!     (default 3).
 
 use std::collections::{HashMap, HashSet};
 
@@ -784,7 +785,7 @@ fn vec_name(n : usize, d : usize, v : &[u32]) -> String {
     if parts.is_empty() { "0".into() } else { parts.join(" + ") }
 }
 
-fn run(kind : Kind, p : u32, d : usize, k : usize, n : usize, keying : Keying, low : usize, t : usize, seed : u64) {
+fn run(kind : Kind, p : u32, d : usize, k : usize, n : usize, keying : Keying, low : usize, t : usize, seed : u64, ext : usize) {
     let f = Fp { p };
     let perms = Perms::new();
     let xs = classes(kind, k, &perms);
@@ -822,7 +823,7 @@ fn run(kind : Kind, p : u32, d : usize, k : usize, n : usize, keying : Keying, l
                 }
                 if low > 0 && (failed || inst % low == 0) {
                     let mut acc = Echelon::new();
-                    for _ in 0..4 {
+                    for _ in 0..ext {
                         let y = extension(kind, s, t, &mut rng);
                         lower_bound(f, kind, &g, s.n, &y, d, &mut acc);
                     }
@@ -945,16 +946,18 @@ fn main() {
             let mut low = 0;
             let mut t = 3;
             let mut seed = 7;
+            let mut ext = 4;
             for a in &args[7..] {
                 let (key, val) = a.split_once('=').unwrap();
                 match key {
                     "low" => low = val.parse().unwrap(),
                     "t" => t = val.parse().unwrap(),
                     "seed" => seed = val.parse().unwrap(),
+                    "ext" => ext = val.parse().unwrap(),
                     _ => panic!("option"),
                 }
             }
-            run(kind, p, d, k, n, keying, low, t, seed);
+            run(kind, p, d, k, n, keying, low, t, seed, ext);
         }
         _ => println!("usage: check13d_independent prop51 | run KIND P D K N KEYING [low=R] [t=T] [seed=X]"),
     }
