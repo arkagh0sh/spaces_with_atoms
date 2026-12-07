@@ -23,7 +23,7 @@ Status of this file: run 1, complete (Sections 0 to 9). Nobody has checked it.
 | C3 | EPPA of A⁻ gives, for finitely many partial isomorphisms that fix X, extensions in G⁻_X that generate a group with finite orbits (this is [13a], Lemma 2.2). | PROVED (re-proved) | Lemma 2.5 |
 | C4 | Type averages (AV_F): EPPA of A⁻ gives them in characteristic 0; for T_Γ they exist whenever char F ∤ \|Γ\|. | PROVED | Lemma 2.7 |
 | C5 | **Descent.** In reading R1 (generic order), (MFC) for X ∪ {q} and (AV_F) for (X, G_X q) imply (MFC) for X. | PROVED | Theorem 3.1 |
-| C6 | In characteristic 0 with EPPA: if G_Y has (MFC) for every Y with \|Y\| = k, then every G_X has (MFC). | PROVED | Corollary 3.2 |
+| C6 | In characteristic 0 with EPPA: if G_Y has (MFC) for every Y with \|Y\| ≥ k (for example, G_Y is EA whenever \|Y\| = k), then every G_X has (MFC). | PROVED | Corollary 3.2 |
 | C7 | **Main theorem.** EPPA of A⁻, generic order, (H1), (LS), twin rules for all (S, z), and EA of G_Y for all \|Y\| ≥ k imply W = Ŵ for every d over every field of characteristic 0. | PROVED | Theorem 4.1 |
 | C8 | **Main corollary.** If moreover G_X is EA for every non-empty finite X, the twin-rule hypothesis is automatic: W = Ŵ for all d over every field of characteristic 0. | PROVED | Corollary 4.2 |
 | C9 | Item 1: Steps 1 and 3 hold in general; Step 2 holds if and only if twin rules exist (they exist if G_(S∪{z}) is EA, if A⁻ is binary, or if A⁻ has free twins); Step 4 holds over Q for every S under the hypothesis of C6; in general Steps 2 and 4 are OPEN. | PROVED (the positive parts); OPEN (the general case) | Section 4.2 |
@@ -118,9 +118,9 @@ Multiply by μ_i and sum over i (Σ μ_i = 1):
 ψ(v) = Σ_k Σ_(a ∈ Q_k) v(a) β_k(a),  where β_k(a) = Σ_i μ_i Θ_k(tp⁻(x̄, q_i, a)).
 Only tuples a with entries in C occur. By (∗), β_k(a) = β_k(a') for all such a, a' ∈ Q_k; call the value β_k. Hence ψ(v) = Σ_k β_k Σ_(a ∈ Q_k) v(a) = 0. ∎
 
-**Corollary 3.2. PROVED.** Assume Setting 2.0, (H1), EPPA of Age(A⁻), and char F = 0. Let k ≥ 0, and suppose that G_Y has (MFC_F) for every Y with |Y| = k (for example, G_Y is EA for every such Y, Lemma 2.4). Then G_X has (MFC_F) for every finite X.
+**Corollary 3.2. PROVED.** Assume Setting 2.0, (H1), EPPA of Age(A⁻), and char F = 0. Let k ≥ 0, and suppose that G_Y has (MFC_F) for every finite Y with |Y| ≥ k. (This holds if G_Y is EA for every Y with |Y| = k: then G_Y' is EA for every Y' ⊇ Y, as an open subgroup of G_Y ([BPT13], Lemma 13), and Lemma 2.4 applies.) Then G_X has (MFC_F) for every finite X.
 
-*Proof.* If |X| ≥ k, choose Y ⊆ X with |Y| = k. G_Y is EA in the example; then G_X is an open subgroup of G_Y, so it is EA ([BPT13], Lemma 13), and Lemma 2.4 applies. (In the general (MFC_F) form, assume (MFC_F) for all |Y| ≥ k.) If |X| < k, induct on k − |X|: choose q ∉ X; G_(X∪{q}) has (MFC_F) by induction, (AV_F)(X, G_X q) holds by Lemma 2.7 (1), and Theorem 3.1 applies. ∎
+*Proof.* For |X| ≥ k this is the hypothesis. For |X| < k, induct on k − |X|: choose q ∉ X; G_(X∪{q}) has (MFC_F) by induction, (AV_F)(X, G_X q) holds by Lemma 2.7 (1), and Theorem 3.1 applies. ∎
 
 **Remarks 3.3.**
 1. *Where the characteristic enters.* Only in the weights μ_i. In characteristic p, Theorem 3.1 still works if some family with weights summing to 1 satisfies (∗). For T_p^< every family that comes from a group transitive on the relevant pairs has orbit sizes divisible by p ([13b], Lemma 3.9 and Corollary 3.10, checked), and indeed (MFC_F) fails for G = Aut(T_p^<) in characteristic p ([13b], Theorem 4.3, checked). For T_Γ^< and char F ∤ |Γ|, Lemma 2.7 (2) gives a family of size |Γ|^(|C|−1).
@@ -147,7 +147,7 @@ For S = ∅, `thm:criterion` (or `prop:reconstruction`) gives W = Ŵ. ∎
 
 *Proof.* Theorem 4.1 with k = 1. Twin rules exist: for every S and z ∉ S, the group G_(S∪{z}) is EA, since S ∪ {z} ≠ ∅, and `lem:twin-rule-exists` (which needs (H1)) gives a twin rule. ∎
 
-So the example that the task proposes holds: *if Aut(A/X) is extremely amenable for every non-empty finite X, then W = Ŵ over Q.* The hypothesis is the same as "the age of A with one named point is a Ramsey class" (`thm:kpt` and [KPT], Theorem 4.8, applied to the structure with a named point; and [BPT13], Lemma 13, for larger X).
+This is the statement proposed in item 3: *if Aut(A/X) is extremely amenable for every non-empty finite X, then W = Ŵ over Q.* By [BPT13], Lemma 13, it suffices that G_({x}) is EA for every point x. By [KPT], Theorem 4.8, this says that for every point x the structure induced on A ∖ {x}, with the relations to x added as new relations, has a Ramsey age (as in the proof of Proposition 5.1).
 
 ### 4.2 Item 1: which steps hold in reading R1 over Q
 
@@ -160,7 +160,7 @@ So the example that the task proposes holds: *if Aut(A/X) is extremely amenable 
 | Step 4, S ≠ ∅ | (MFC_F) for G_S | holds if G_S is EA; holds in characteristic 0 if G_Y has (MFC_F) for all \|Y\| ≥ k (Corollary 3.2); OPEN in general |
 | Step 4, S = ∅ | (MFC_F) for G | same; for T_p^< it fails in characteristic p ([13b], Theorem 4.3) and holds in characteristic 0 (Theorem 5.3) |
 
-Averaging inside G_S is impossible ([13a], Lemma 1.3: every compact subgroup of G is trivial). The substitutes that the task lists behave as follows.
+Averaging inside G_S is impossible ([13a], Lemma 1.3: every compact subgroup of G is trivial). The other possible substitutes behave as follows.
 - *Amenability of G* (Section 6): G is amenable in all cases covered by Corollary 4.2, but the proofs here do not use it.
 - *G⁻ and its compact subgroups:* they enter through Lemma 2.5, acting on types over a finite set (Theorem 3.1, Step 5). They do not act on Lin_F Q.
 - *The EA point stabilisers of [13b], Proposition 3.8:* they give (MFC) for G_(X ∪ {q}), the input of the descent.
@@ -196,9 +196,9 @@ In particular, A_3 satisfies W = Ŵ for every d over Q and over every field of o
 (2) Γ has a surjective homomorphism ρ: Γ → Z/p. Let T = ρ ∘ c, with values in Z/p ⊆ F. It is invariant and satisfies the cocycle equation on increasing 4-tuples. All increasing pairs form one orbit (a 2-point substructure carries only the order), so an invariant e is constant and δe is constant. T is not constant: choose a triple with c(x, y, z) = g, ρ(g) = 1, and a triple with c = 0 (both exist, as one-point extensions of a pair). So [13b], Theorem 2.5 (checked), gives W_T ≠ Ŵ_T for d = 2. ∎
 
 **Remarks 5.4.**
-1. For A_3 in characteristic ≠ 2 and d ≤ 2 this agrees with [02], Proposition 5.3, and [13b], Proposition 4.2 (checked). For d = 3 it agrees with the computations of [02], Section 10 (`cog3` over F_3 and F_5: every instance exact), and with Section 8 over Q.
+1. For A_3 in characteristic ≠ 2 and d ≤ 2 this agrees with [02], Proposition 5.3, and [13b], Proposition 4.2 (checked). For d = 3 it agrees with the computations of [02], Section 10 (`cog3` over F_3 and F_5: every instance exact), and with Section 8.1 over Q. For Γ = Z/3 and Z/4 and pairs, Section 8.2 finds failures exactly over the fields whose characteristic divides |Γ|.
 2. The proof locates the failure in characteristic p exactly as [13b], Theorem 4.3: only Step 4 for S = ∅ can fail, and in Theorem 3.1 it fails only through the weights.
-3. A counterexample over Q in the family T_Γ^< does not exist. So the task's suggestion to look for one "avoiding the cocycle mechanism" has a negative answer for this family.
+3. A counterexample over Q in the family T_Γ^< does not exist, with or without the cocycle mechanism.
 
 ---
 
