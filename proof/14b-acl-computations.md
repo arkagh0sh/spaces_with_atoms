@@ -142,11 +142,21 @@ This agrees with a direct proof: E^cl at the orbit of the closed pairs is spanne
 
 **Runs.** The table lists, for each run, the numbers of instances (single generators up to a scalar, or random sets, against all structures S of the given sizes) with a strict inclusion between the spaces. "W < Ŵ" means dim W ∩ V_S < dim Ŵ ∩ V_S, and so on.
 
-| d | field | generators; S | instances | undecided | W < Ŵ | W < Ŵ^var | W < Ŵ^cl | W < W^eq | W^eq < Ŵ^cl | Ŵ^cl < Ŵ^var | Ŵ^var < Ŵ | failures | seconds |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | F_2 | all single, ≤ 4 points; S ≤ 5 points | 5664 | 0 | 228 | 0 | 0 | 0 | 0 | 0 | 228 | 0 | 8.4 |
-| 1 | F_3 | all single, ≤ 4 points; S ≤ 5 points | 34456 | 0 | 686 | 0 | 0 | 0 | 0 | 0 | 686 | 0 | 65.0 |
-| 1 | F_5 | all single, ≤ 4 points; S ≤ 5 points | 244260 | 0 | 2292 | 0 | 0 | 0 | 0 | 0 | 2292 | 0 | 747.4 |
+| command | d | field | instances | undecided | W < Ŵ | W < Ŵ^var | W < Ŵ^cl | W < W^eq | W^eq < Ŵ^cl | Ŵ^cl < Ŵ^var | Ŵ^var < Ŵ | failures | seconds | generators; S |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `acl14b_closed run paired 1 2 4 5 eq` | 1 | F_2 | 5664 | 0 | 228 | 0 | 0 | 0 | 0 | 0 | 228 | 0 | 8.4 | all single, ≤ 4 points; S ≤ 5 points |
+| `acl14b_closed run paired 1 3 4 5 eq` | 1 | F_3 | 34456 | 0 | 686 | 0 | 0 | 0 | 0 | 0 | 686 | 0 | 65.0 | all single, ≤ 4 points; S ≤ 5 points |
+| `acl14b_closed run paired 1 5 4 5 eq` | 1 | F_5 | 244260 | 0 | 2292 | 0 | 0 | 0 | 0 | 0 | 2292 | 0 | 747.4 | all single, ≤ 4 points; S ≤ 5 points |
+| `acl14b_closed run paired 2 2 4 5 eq` | 2 | F_2 | 144072 | 0 | 15946 | 0 | 0 | 0 | 0 | 0 | 15946 | 0 | 352.2 | all single, ≤ 4 points; S ≤ 5 points |
+| `acl14b_closed run paired 2 3 3 5 eq` | 2 | F_3 | 14500 | 0 | 1192 | 0 | 0 | 0 | 0 | 0 | 1192 | 0 | 14.9 | all single, ≤ 3 points; S ≤ 5 points |
+| `acl14b_closed run paired 2 5 3 5 eq` | 2 | F_5 | 39556 | 0 | 3408 | 0 | 0 | 0 | 0 | 0 | 3408 | 0 | 49.5 | all single, ≤ 3 points; S ≤ 5 points |
+| `acl14b_closed sample paired 2 3 4 5 300 1 eq 7` | 2 | F_3 | 34800 | 0 | 4703 | 0 | 0 | 0 | 0 | 0 | 4703 | 0 | 145.8 | 300 random sets of 1, 4 points; S ≤ 5 points |
+| `acl14b_closed sample paired 2 5 4 5 200 1 eq 8` | 2 | F_5 | 23200 | 0 | 2696 | 0 | 0 | 0 | 0 | 0 | 2696 | 0 | 90.8 | 200 random sets of 1, 4 points; S ≤ 5 points |
+| `acl14b_closed sample paired 2 3 4 5 150 2 eq 9` | 2 | F_3 | 17400 | 0 | 2678 | 0 | 0 | 0 | 0 | 0 | 2678 | 0 | 203.6 | 150 random sets of 2, 4 points; S ≤ 5 points |
+| `acl14b_closed run paired 3 2 4 5 eq` | 3 | F_2 | 36741 | 0 | 544 | 0 | 0 | 0 | 0 | 0 | 544 | 0 | 327.3 | all single, ≤ 4 points; S ≤ 5 points |
+| `acl14b_closed run paired 3 3 4 5 eq` | 3 | F_3 | 117216 | 0 | 1312 | 0 | 0 | 0 | 0 | 0 | 1312 | 0 | 794.1 | all single, ≤ 4 points; S ≤ 5 points |
+
+So, for `paired`, d = 1, 2, 3 and F_2, F_3, F_5: **no instance has W ≠ Ŵ^cl, while W ≠ Ŵ in many instances**; W = W^eq = Ŵ^cl = Ŵ^var everywhere. The sorts are all real (`sorts paired 1`: 4 of 4; `sorts paired 2`: 18 of 18; `sorts paired 3`: 80 of 80), as EI predicts (Corollary 1.6).
 
 ### 3.3 Row sums: G2 against Grid3
 
@@ -169,6 +179,21 @@ The same group H × H acts on G2 (atoms: the grid points) and on Grid3 (atoms: r
 ```
 
 (F_3: the same numbers.) For S a rectangle, the vector (row pair of the first row) − (row pair of the second row) lies in Ŵ^cl but not in W. So the phenomenon of (H7) occurs also at d = 2, where G2 has non-trivial closures.
+
+**All generators in G2** (batch 2). The columns are as in Section 3.2: the command, d, the field, the numbers of instances, undecided instances, and instances with W < Ŵ, W < Ŵ^var, W < Ŵ^cl, W < W^eq, W^eq < Ŵ^cl, Ŵ^cl < Ŵ^var, Ŵ^var < Ŵ, failures, seconds, and the generators and test sets.
+
+| command | d | field | instances | undecided | W < Ŵ | W < Ŵ^var | W < Ŵ^cl | W < W^eq | W^eq < Ŵ^cl | Ŵ^cl < Ŵ^var | Ŵ^var < Ŵ | failures | seconds | generators; S |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `acl14b_closed run grid2 1 2 4 4 eq` | 1 | F_2 | 50625 | 0 | 6412 | 6412 | 6412 | 0 | 6412 | 0 | 0 | 0 | 832.2 | all single, ≤ 4 points; S ≤ 4 points |
+| `acl14b_closed run grid2 1 3 3 4 eq` | 1 | F_3 | 23625 | 0 | 884 | 884 | 884 | 0 | 884 | 0 | 0 | 0 | 70.5 | all single, ≤ 3 points; S ≤ 4 points |
+| `acl14b_closed run grid2 1 5 3 4 eq` | 1 | F_5 | 90225 | 0 | 1768 | 1768 | 1768 | 0 | 1768 | 0 | 0 | 0 | 296.2 | all single, ≤ 3 points; S ≤ 4 points |
+| `acl14b_closed run grid2 2 2 3 4 eq` | 2 | F_2 | 22400 | 0 | 2530 | 2530 | 26 | 0 | 26 | 2504 | 0 | 0 | 67.1 | all single, ≤ 3 points; S ≤ 4 points |
+| `acl14b_closed run grid2 2 3 3 4 eq` | 2 | F_3 | 54656 | 0 | 4852 | 4852 | 52 | 0 | 52 | 4800 | 0 | 0 | 122.5 | all single, ≤ 3 points; S ≤ 4 points |
+| `acl14b_closed sample grid2 2 5 3 4 150 1 eq 11` | 2 | F_5 | 33600 | 0 | 3094 | 3094 | 39 | 0 | 39 | 3055 | 0 | 0 | 99.8 | 150 random sets of 1, 3 points; S ≤ 4 points |
+| `acl14b_closed sample grid2 2 2 4 4 60 1 eq 12` | 2 | F_2 | 13440 | 0 | 3190 | 3190 | 1534 | 0 | 1534 | 1656 | 0 | 0 | 362.7 | 60 random sets of 1, 4 points; S ≤ 4 points |
+| `acl14b_closed sample grid2 2 3 3 4 60 2 eq 13` | 2 | F_3 | 13440 | 0 | 2646 | 2646 | 803 | 0 | 803 | 1843 | 0 | 0 | 120.8 | 60 random sets of 2, 3 points; S ≤ 4 points |
+
+In every instance W = W^eq (in agreement with [11d], Theorem 3.4, and [12c], Theorem 5.3 with Lemma 2.2), and every instance with W ≠ Ŵ^cl has W^eq ≠ Ŵ^cl. At d = 1 the closure of a point is the point, so Ŵ^cl = Ŵ^var = Ŵ. At d = 2 the closed coefficients see much more than the local coefficients of the note (for single generators with at most 3 points over F_2: W < Ŵ in 2530 instances, but W < Ŵ^cl only in 26), and the variant sees almost nothing more (Ŵ^var = Ŵ on all instances). The run over F_2 with K = 3 and S ≤ 4 has the same number of instances (22 400) and the same number of instances with W ≠ Ŵ (2530) as the run R12 of [11d] with the same parameters.
 
 **d = 1 in Grid3.** Same command. W is generated by p − q for two grid points p < q of one row, so W is the space of the vectors on the grid points with all row sums 0. Output:
 
