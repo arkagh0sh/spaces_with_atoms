@@ -1,6 +1,6 @@
 # 13c. EPPA and the generic linear order: question Q2 and the literature
 
-Status of this file: run 1, in progress (Sections 1 and 2 written; Sections 3 to 5 follow). Nobody has checked it.
+Status of this file: run 1, complete draft (Sections 0 to 6). Nobody has checked it.
 
 **Question Q2 of the user.** If we add a generic linear order to a structure whose age has EPPA, do we get a Ramsey structure?
 
@@ -44,7 +44,41 @@ Repository files: the note `experiment.tex`; [G] `proof/02-gaps.md`; [R] `proof/
 
 ## 0. Claims
 
-(Filled at the end of the run. A provisional list is in the plan below.)
+| no. | claim | status | place |
+|---|---|---|---|
+| C1 | **Q2 is false.** Each of the following has EPPA and a non-Ramsey generic ordering (more precisely: the free orderings of its age are not a Ramsey class): E_n and the complete n-partite graphs (2 ≤ n ≤ ω); the generic two-graph (its generic ordering is A_3); the generic n-partite tournaments (2 ≤ n ≤ ω) and the semigeneric tournament; the bipartite, non-antipodal, not tree-like metrically homogeneous graphs of finite diameter. | PROVED, with the EPPA results CITED ([EHKN] Thm 1.1, [HJKS] Thms 1.1–1.2, [ABWH+] Thm 1.2 (2b)) | Theorem 2.9 |
+| C2 | A_3 is a counterexample to Q2 that also has no algebraicity and least supports; the other counterexamples have an invariant equivalence relation on points. | PROVED here (not Ramsey) + [13b] C3, C7 and [LS] Prop. 4.1 (unchecked reports) | Theorem 2.9 |
+| C3 | Colouring obstruction: a quantifier-free definable equivalence relation with a configuration u < v < w, u ε w, (u, v) ≅ (v, w), prevents the Ramsey property. | PROVED (the argument of [KPT] Thm 6.4) | Prop. 2.1 |
+| C4 | The classes K_(n,k) of finite equivalence relations (≤ n classes of size ≤ k) have EPPA. | PROVED; COMPUTED for ≤ 4 points | Prop. 2.2, Section 6 |
+| C5 | (Q, E, <) of `row:ordered-equivalence` (2 ≤ n ≤ ω) is not Ramsey. | PROVED; CITED [KPT] Thm 6.4 (n = ω) | Cor. 2.3 |
+| C6 | Free orderings of finite two-graphs are not Ramsey; a 4-point B with two triples suffices. | PROVED; COMPUTED; CITED [EHKN] Cor. 7.2 | Prop. 2.5, Section 6 |
+| C7 | Finite two-graphs: every one is R(G); graphs with the same two-graph differ by a switch; the class has SAP. | PROVED; COMPUTED for n ≤ 6 | Lemmas 2.4, 2.6 |
+| C8 | The two-graph has EPPA and coherent EPPA. | CITED [EHKN] Thm 1.1; [BHK] Thm 1.1 (preprint; statement checked, proof not checked) | Cor. 2.7 |
+| C9 | The generic linear order exists if and only if the age has SAP. | CITED [KPT] Props 5.2, 5.3 | Lemma 1.5 |
+| C10 | Relational EPPA classes without SAP have no generic ordering: equivalence relations with classes of size k (2 ≤ k < ω), antipodal metric spaces. In languages with unary functions, free amalgamation classes have EPPA and Ramsey free orderings; finite groups have EPPA and no known precompact Ramsey expansion. | PROVED (first); CITED [EHKN] Thm 1.3, [ABWH+] Thm 1.2, [EHN] Thms 1.3, 1.7; finite groups CITED only through [HK26], [HKN-E] | Section 2.4 |
+| C11 | (O1) is correct: EPPA and Aut(A) ≠ 1 imply that no linear order is Aut(A)-invariant; Aut(A) is amenable and not extremely amenable. | PROVED (as in [JT], proof of Cor. 1.4; [AKL] §1.2) | Lemma 1.11 |
+| C12 | Definable chains block EPPA; hence no EPPA for partial orders (not antichains), S(2), I_n[S(2)], S(3), circular orders, separation relations. | PROVED; also CITED [PS] Cor. 6.1 for S(2), S(3), P, P(3), I_n[S(2)] | Lemma 1.12, Cor. 1.13 |
+| C13 | Free amalgamation classes (finite relational language) answer Q2 positively: coherent EPPA, SAP, Ramsey free orderings (with the ordering property when there are no unary relations). | CITED [SS] Thm 1.7 (ii), Lemma 4.5; [EHN] Thms 1.2, 1.5–1.7, §1.2; [KPT] §8 | Cor. 3.2 |
+| C14 | Metric spaces and the primitive, not tree-like metrically homogeneous graphs answer Q2 positively (the latter with finitely many relations). | CITED [HKN-I] Thm 1.1 (Solecki, Vershik); [HK26] Thm 6.7 (Nešetřil); [ABWH+] Thms 1.1 (2a), 1.2 (2b), §4 | Section 3.2 |
+| C15 | One hypothesis gives both: a hereditary class of irreducible structures with SAP that is a locally finite automorphism-preserving subclass of a free amalgamation class has coherent EPPA and Ramsey free orderings. Two-graphs and E_ω do not satisfy it. | CITED (assembled from [HKN-E] Thm 1.6, [EHN] Thms 1.2, 1.7, [HK26] Thm 6.15 and Lemma 6.23, [HN] Thm 2.11); the two failures CITED ([EHKN] Rmk 8.1; [HN] Section 2) | Theorem 4.5 |
+| C16 | Fixed-point criterion: if A^< is Ramsey, Aut(A^<) fixes a point in every compact Aut(A)-flow; in particular invariant orders on classes of invariant equivalence relations exist, and every Aut(A^<)-invariant F_2-cocycle is the coboundary of an Aut(A^<)-invariant cochain. A swap of two classes (with disjoint entries) prevents the Ramsey property. A definable equivalence relation as in Prop. 2.1 also destroys least supports of A^<. | PROVED from [KPT] Thm 4.8 | Props 4.1, 4.2, Cor. 4.4 |
+| C17 | The cocycle obstruction of C16 is the mechanism of [R] (W ≠ Ŵ for A_3 over F_2); it gives nothing in characteristic 0. | PROVED (remark) | Remark 4.3 |
+| C18 | If A^< is Ramsey, then Aut(A) is amenable. So non-amenable groups (generic partial order, S(2), S(3), P(3), I_n[S(2)]) exclude both EPPA and a Ramsey generic ordering. | PROVED from [KPT] Thm 7.5 (i); non-amenability CITED [PS] Thms 5.1, 5.3, Cor. 2.1, [Z] Thm 1.1, Kechris–Sokić via [PS] | Prop. 4.6 |
+| C19 | Under EPPA, transitivity, no algebraicity and weak elimination of imaginaries, LO(A) is minimal and uniquely ergodic and the free orderings have the ordering property; if also A^< is Ramsey, Aut(A) is uniquely ergodic with universal minimal flow LO(A). | CITED [JT] Thm 1.2, Cor. 1.4; [KPT] Thm 7.5 (ii); [AKL] Prop. 8.1 | Section 4.4 (3) |
+| C20 | Unique ergodicity and EPPA do not imply that A^< is Ramsey (E_ω; generic n-partite tournaments). | PROVED + CITED [AKL] §10 (ii), [PS] table, [HJKS] | Section 4.4 (4) |
+| C21 | The Ramsey property of K^< does not imply the ordering property of K^< (one unary predicate). So the sentence of [EHN], Section 1.2, on the ordering property of free orderings of free amalgamation classes needs a language without unary relations. | PROVED | Def. 1.9, Warning |
+| C22 | EPPA for the age of I_n[T^∞] is equivalent to EPPA for finite tournaments, hence OPEN. | PROVED (equivalence) | Lemma 5.3 |
+| C23 | Free orderings of finite partial orders and of finite circular orders are not Ramsey; A_4 is not Ramsey. | PROVED; COMPUTED (finite parts) | Lemmas 5.1, 5.2, Section 5.2 |
+| C24 | Table of `tab:list` and A_1–A_4: EPPA of the reduct holds in rows 1, 2, 4, 9, 12, 13, 16–20, 26–32, A_3; fails in rows 3, 5, 6, 8, 14, 15, 21–25, 34, A_1, A_2, A_4 and row 11 with S(2); is OPEN in rows 7, 10, 33 and row 11 with T^∞. Among the EPPA rows the generic ordering is Ramsey in rows 1, 2, 4, 9, 16–18, 19 (n = 1), 26–29, 31, 32 and not Ramsey in rows 12, 13, 19–20 (n ≥ 2), 30, A_3. Row 6: Ramsey property of the generic ordering OPEN. | PROVED / CITED entry by entry | Section 5.2 |
+| C25 | The correct form of Q2 is Conjecture 1.7 of [HKN-E]: every strong amalgamation class with EPPA has a precompact Ramsey expansion. | OPEN; statement CITED ([HKN-E] Conj. 1.7; [HK26] Conj. 8.1, which gives a wrong source) | Section 3.3 |
+| C26 | Task corrections: the fourth author of [EHKN] is Nešetřil, not Li. | CITED ([EHKN] title page) | Introduction |
+
+**Open questions.**
+1. Conjecture 1.7 of [HKN-E] (C25). Test cases: finite groups, finite skew-symmetric bilinear forms ([HKN-E], Section 1.4).
+2. EPPA for finite tournaments (Herwig–Lascar), for the generic I_n-free directed graphs (n ≥ 3), and so for rows 7, 10, 11 (T^∞), 33.
+3. Is the generic ordering of the Q-chain of antichains (row 6) Ramsey? (Not needed for Q2.)
+4. Is there a structure with EPPA, SAP, transitivity and weak elimination of imaginaries whose generic ordering is not Ramsey, apart from the two-graph? By [JT] its free orderings have the ordering property and LO(A) is uniquely ergodic, so the obstruction must be a compact flow that is not a factor of LO(A), as for the two-graph (Remark 2.10). I did not check whether the generic two-graph has weak elimination of imaginaries.
+5. For the note: is W = Ŵ for every A^< with A having EPPA, no algebraicity and least supports, over fields of characteristic 0? (This is Claim C12 of [13b]; Section 4.1 here gives no obstruction in characteristic 0.)
 
 ---
 
@@ -95,7 +129,7 @@ CITED: [KPT], Section 1 (D) and page 18 ("Note that by a simple induction, we ca
 
 **Definition 1.9 (ordering property; expansion property).** Let K be a class of ordered L-structures and K_0 the class of their reducts to L \ {<}. K has the *ordering property* if for every A_0 ∈ K_0 there is B_0 ∈ K_0 such that (A_0, ≺) embeds in (B_0, ≺') for every (A_0, ≺) ∈ K and every (B_0, ≺') ∈ K. CITED: [KPT], Definition 7.3; [EHN], Section 1.2. The *expansion property* is the same condition for a general precompact expansion K* of K_0 in place of K. CITED: [NVT13]; [HK26], Section 5.2; [PS], Section 2.3.
 
-*Warning.* The Ramsey property of K^< does not imply the ordering property of K^<. Example: K = finite sets with one unary predicate P. K^< is a Ramsey class (Nešetřil–Rödl theorem with unary relations; [EHN], Theorem 1.2, since K is a free amalgamation class). But no B_0 has the property for A_0 = {p, q} with p ∈ P, q ∉ P: an order of B_0 in which every point of P is below every point outside P contains no copy of q ≺ p. (PROVED; compare [JT], Section 5.1.1.) For every free amalgamation class K of relational structures, K^< has the ordering property. CITED: [EHN], Section 1.2.
+*Warning.* The Ramsey property of K^< does not imply the ordering property of K^<. Example: K = finite sets with one unary predicate P. K^< is a Ramsey class (Nešetřil–Rödl theorem with unary relations; [EHN], Theorem 1.2, since K is a free amalgamation class). But no B_0 has the property for A_0 = {p, q} with p ∈ P, q ∉ P: an order of B_0 in which every point of P is below every point outside P contains no copy of q ≺ p. (PROVED; compare [JT], Section 5.1.1.) [EHN], Section 1.2, states that K^< has the ordering property for every free amalgamation class K of relational structures; this example shows that the statement needs a language without unary relations. [KPT], Section 8 (CITED), proves the ordering property for ordered graphs, K_n-free graphs, hypergraphs and A-free hypergraphs (all relations of arity at least 2).
 
 ### 1.4 The Kechris–Pestov–Todorcevic correspondence
 
@@ -111,11 +145,11 @@ For K = K_0^<, the space X_K is the whole space LO(F_0) ([KPT], Proposition 7.1:
 
 ### 1.5 Two lemmas on EPPA
 
-**Lemma 1.11 (EPPA and invariant orders). PROVED.** Let A be a countable structure whose age has EPPA and with Aut(A) ≠ {1}.
+**Lemma 1.11 (EPPA and invariant orders). PROVED.** Let A be a countable homogeneous structure whose age has EPPA, with Aut(A) ≠ {1}.
 1. No linear order on A is Aut(A)-invariant. In particular A has no linear order among its relations (this is observation (O1) of the task).
 2. Aut(A) is amenable and not extremely amenable.
 
-*Proof.* The proof uses the compact subgroups of Fact 1.3(2). (We assume that A is homogeneous, as in all our applications; then Fact 1.3(2) applies to K = age(A).)
+*Proof.* The proof uses the compact subgroups of Fact 1.3(2), applied to K = age(A).
 1. Let C_0 ≤ C_1 ≤ ... be compact subgroups with dense union. For a ∈ A, the orbit C_n · a is the image of the compact set C_n under the continuous map g ↦ g(a) into the discrete set A. So every orbit of C_n is finite. Suppose that ≺ is an Aut(A)-invariant linear order. Then C_n permutes each of its finite orbits and preserves ≺ on it, so C_n acts trivially. So the union of the C_n is {1}, and its closure Aut(A) is {1}. This is a contradiction. (The same argument is in the proof of Corollary 1.4 of [JT].)
 2. Not extremely amenable: G = Aut(A) acts continuously on the compact space LO(A). A fixed point is an invariant linear order, which does not exist by (1). Amenable: let X be a G-flow. Every C_n is compact, so X has a C_n-invariant probability measure μ_n (average any probability measure over the Haar measure of C_n). Let μ be a weak* accumulation point of (μ_n). For g ∈ C_m, the measures μ_n with n ≥ m are g-invariant, and push-forward by g is weak* continuous, so μ is g-invariant. So μ is invariant under H = ∪ C_n. For a continuous function f on X, the map g ↦ f ∘ g from G to C(X) is continuous for the sup norm, because X is compact and the action is continuous. So g ↦ ∫ f ∘ g dμ is continuous and constant on the dense set H. So μ is G-invariant. ∎
 
@@ -157,7 +191,7 @@ This is the argument of [KPT], Theorem 6.4, for the class OEQ of finite ordered 
 
 **Corollary 2.3. PROVED, with [KPT], Theorem 6.4, CITED for n = ω.** Let 2 ≤ n ≤ ω and let E_n be the equivalence relation with n infinite classes. Its age has EPPA and SAP. Its generic ordering, the structure (Q, E, <) of `row:ordered-equivalence`, is not Ramsey.
 
-*Proof.* EPPA is Proposition 2.2 with k = ω. SAP: amalgamate over A by keeping the new points of the two sides distinct; two new points are equivalent only if this is forced through a common point of A. This needs no new class, so at most n classes occur. Not Ramsey: apply Proposition 2.1 with ε = E and B = {u < v < w} with u E w and v in another class. All pairs of inequivalent points have the same type, so the required map is an isomorphism. ∎
+*Proof.* EPPA is Proposition 2.2 with k = ω. SAP: let B_1 ⊇ A and B_2 ⊇ A with B_1 ∩ B_2 = A. On B_1 ∪ B_2, a class of B_1 and a class of B_2 that meet A in the same class of A become one class. Pair the remaining classes of B_1 with the remaining classes of B_2 as far as possible, and let each pair become one class. No two points are identified, both B_i are substructures, and the number of classes is the larger of the two numbers of classes of B_1 and B_2, so at most n. Not Ramsey: apply Proposition 2.1 with ε = E and B = {u < v < w} with u E w and v in another class. All pairs of inequivalent points have the same type, so the required map is an isomorphism. ∎
 
 The same holds for the graph versions (`tab:list`, disjoint union of n copies of K_ω and its complement, 2 ≤ n ≤ ω): they are the same permutation structure as E_n.
 
@@ -196,24 +230,27 @@ For (2) I did not check in [ABWH+] whether these classes have SAP. Proposition 2
 
 ### 2.4 Classes with EPPA and without SAP
 
-By Lemma 1.5, if K has EPPA but not SAP, then K^< is not an amalgamation class. So K has no generic ordering, and K^< is not a Ramsey class (Ramsey classes with the joint embedding property have the amalgamation property, Definition 1.8). Examples:
+By Lemma 1.5, if a class K of relational structures has EPPA but not SAP, then K^< is not an amalgamation class. So K has no generic ordering, and K^< is not a Ramsey class (Ramsey classes with the joint embedding property have the amalgamation property, Definition 1.8). Examples:
 
 1. The equivalence relation with infinitely many classes of size k, for 2 ≤ k < ω. EPPA: Proposition 2.2. Algebraicity: the class of a point is algebraic over the point. (PROVED.)
 2. Antipodal metric spaces of diameter 3 and the other antipodal classes of Cherlin's catalogue: coherent EPPA ([EHKN], Theorem 1.3; [ABWH+], Theorem 1.2 (2a); M. Konečný, Extending partial isometries of antipodal graphs, Discrete Math. 343 (2020), which I did not download). The antipode of a point is algebraic: [ABWH+] (`abwh.txt`, lines 460–465) states that the matching of edges of length δ "implies non-trivial algebraic closure in the Fraïssé limits (in other words the class is not closed for strong amalgamation)".
-3. Finite-dimensional vector spaces over a finite field, as structures with functions: every partial isomorphism between subspaces of a finite vector space V extends to an element of GL(V), so V is its own EPPA-witness (PROVED; also listed as a Hrushovski class in [AKL], Section 1.2). Their Ramsey expansion uses the "natural" (lexicographic) orders, not all orders ([KPT], Theorem 6.12; [AKL], Section 10 (v)).
-4. The class of all finite groups has EPPA (D. Siniora, PhD thesis, Leeds 2017; CITED via [HK26], Section 7.1.1, and [HKN-E], Section 1.4; I could not check the thesis). It is not known whether it has a precompact Ramsey expansion ([HK26], Question 8.5). This class is the exception named in [EHKN], Introduction, item (3).
-5. Free amalgamation classes in languages with relations and unary functions: coherent EPPA ([EHN], Theorem 1.7). If closures are part of the language, the free orderings are a Ramsey class ([EHN], Theorem 1.3). So in a language with functions the analogue of Q2 has a positive answer for free amalgamation classes.
-6. Tree-like metrically homogeneous graphs T_(m,n): the age has no EPPA ([ABWH+], Theorem 1.2 (1)) and no precompact Ramsey expansion ([ABWH+], Theorem 1.1 (1)).
+
+*Languages with functions.* Here algebraic closures can be part of the language, and Q2 makes sense again (orders on closed substructures).
+1. Free amalgamation classes in languages with relations and unary functions have coherent EPPA ([EHN], Theorem 1.7), and their free orderings are a Ramsey class ([EHN], Theorem 1.3, for relations and set-valued functions). So for these classes the analogue of Q2 has a positive answer.
+2. A finite vector space V over a finite field is its own EPPA-witness, because every linear isomorphism between subspaces extends to an element of GL(V) (PROVED; also listed as a Hrushovski class in [AKL], Section 1.2). Its Ramsey expansion with the ordering property uses the "natural" (lexicographic) orders, not all orders ([KPT], Theorem 6.12; [AKL], Section 10, item (v)).
+3. The class of all finite groups has EPPA (D. Siniora, PhD thesis, Leeds 2017; CITED via [HK26], Section 7.1.1, and [HKN-E], Section 1.4; I could not check the thesis). It is not known whether it has a precompact Ramsey expansion ([HK26], Question 8.5). This class is the exception named in [EHKN], Introduction, item (3), and a test case for Conjecture 1.7 of [HKN-E] (Section 3.3).
+
+*Neither property.* The tree-like metrically homogeneous graphs T_(m,n) have no EPPA ([ABWH+], Theorem 1.2 (1)) and no precompact Ramsey expansion ([ABWH+], Theorem 1.1 (1)).
 
 ### 2.5 Summary for Q2
 
-**Theorem 2.9. PROVED from the results above.** Q2 has a negative answer, also under strong hypotheses. Each of the following structures A is homogeneous in a finite relational language, its age has EPPA, and the class of free orderings of its age is not Ramsey:
+**Theorem 2.9. PROVED from the results above.** Q2 has a negative answer, also under strong hypotheses. Each of the following structures A is homogeneous in a finite relational language, its age has EPPA, and the class of free orderings of its age is not Ramsey (so A has no Ramsey generic ordering):
 - E_n, 2 ≤ n ≤ ω (Corollary 2.3), and the complete n-partite graphs;
 - the generic two-graph T (Proposition 2.5, Corollary 2.7); its age has coherent EPPA by [BHK];
 - the generic n-partite tournament, 2 ≤ n ≤ ω, and the semigeneric tournament (Corollary 2.8 (1));
-- the bipartite, non-antipodal, not tree-like metrically homogeneous graphs (Corollary 2.8 (2); finitely many relations when the diameter is finite).
+- the bipartite, non-antipodal, not tree-like metrically homogeneous graphs of finite diameter (Corollary 2.8 (2)).
 
-For A = T, the generic ordering A^< = A_3 also has no algebraicity and least supports ([13b], Claims C3, C7, unchecked; [LS], Proposition 4.1). So A_3 is a counterexample to Q2 inside the setting of `cor:ramsey-main` except for the Ramsey hypothesis. In the other examples the obstruction is an invariant equivalence relation on points, and these structures do not have least supports (the note, `eg:least-supports`, for (Q, E, <)).
+For A = T, the generic ordering A^< = A_3 also has no algebraicity and least supports ([13b], Claims C3, C7, unchecked; [LS], Proposition 4.1). So A_3 is a counterexample to Q2 inside the setting of `cor:ramsey-main` except for the Ramsey hypothesis. In the other examples the obstruction is an invariant equivalence relation on points, and their generic orderings do not have least supports up to length 1 (Corollary 4.4 and the paragraph after it; the note's `eg:least-supports` for (Q, E, <)).
 
 **Remark 2.10 (what the counterexamples have in common).** In every example, Aut(A^<) acts without fixed point on a compact space that comes from A:
 - E_n and the tournaments with parts: the space of linear orders on the set of classes;
@@ -235,7 +272,7 @@ A class K of relational structures is a *free amalgamation class* if it has the 
 1. K is a free amalgamation class if and only if K = Forb_e(F) (no member of F embeds) for a family F of structures whose Gaifman graphs are complete. CITED: [SS], Lemma 4.5 and the Fact in Section 1.
 2. Every free amalgamation class has coherent EPPA. CITED: [SS], Theorem 1.7 (ii) with Lemma 4.5 (Corollary 1.9 there gives the dynamical consequences); [EHN], Theorem 1.5 (Hodkinson–Otto: clique faithful EPPA-witnesses), Theorem 1.6 (Siniora–Solecki) and Theorem 1.7 (the same for languages with unary functions). The first cases are Hrushovski's theorem for graphs (1992), Herwig's theorems for all relational structures (1995) and for K_n-free graphs (1998), and the Herwig–Lascar theorem (2000, Theorem 3.2: classes defined by finitely many forbidden homomorphic images). I did not download these four papers; their statements are quoted in [HK26], Section 7.1 (Theorem 7.2 is [HL00], Theorem 3.2), [EHKN], page 1, and [AKL], Section 1.2.
 3. For every free amalgamation class K, the class K^< is a Ramsey class (Nešetřil–Rödl theorem). CITED: [EHN], Theorems 1.1 and 1.2; [HK26], Theorem 6.5; [KPT], Theorems 6.2, 6.3, 6.9, 6.11 for graphs, K_n-free graphs, hypergraphs and A-free hypergraphs. For relations and set-valued functions: [EHN], Theorem 1.3.
-4. K^< has the ordering property. CITED: [EHN], Section 1.2 ("It is well known that for every free amalgamation class K of relational structures the class K→ has ordering property").
+4. If L has no unary relations, then K^< has the ordering property. CITED: [EHN], Section 1.2 ("It is well known that for every free amalgamation class K of relational structures the class K→ has ordering property"; for unary relations this fails, see the Warning after Definition 1.9); [KPT], Section 8, for graphs and hypergraphs.
 
 **Corollary 3.2. PROVED from Facts 3.1.** Every free amalgamation class in a finite relational language answers Q2 positively. Examples in `tab:list`: the pure set, the Rado graph, the Henson graphs H_n, the Henson digraphs (T-generic directed graphs: forbid loops, 2-cycles and the tournaments in T), the random hypergraphs and the random A-free hypergraphs.
 
@@ -245,13 +282,13 @@ The complement of H_n is not a free amalgamation class, but complementation is a
 
 1. EPPA for finite metric spaces (rational, integer or real distances): Solecki (2005) and Vershik (2008). CITED: [HKN-I], Theorem 1.1 (with a self-contained combinatorial proof); [KR], Section 6.2; [HK26], Section 7.1 and Example 7.8.
 2. The free orderings of finite metric spaces are a Ramsey class: Nešetřil (2007). CITED: [HK26], Theorem 6.7 (with proof in Section 6.2.1); [KPT], Theorem 6.16 (stated there from an announcement of Nešetřil).
-3. These classes have infinitely many relations. Classes with finitely many relations: the integer-valued metric spaces of diameter at most δ and, more generally, the primitive (not antipodal, not bipartite) metrically homogeneous graphs that are not tree-like. Their free orderings are a Ramsey class ([ABWH+], Theorem 1.1 (2a)) and their ages have coherent EPPA ([ABWH+], Theorem 1.2 (2b)). These classes have SAP ([ABWH+], Section 4, `abwh.txt`, lines 766–768: the primitive parameters are "exactly the parameters where the class A^δ_(K1,K2,C0,C1) has strong amalgamation and contains at least one triangle with odd perimeter"). So they answer Q2 positively.
-4. Conant's generalised metric spaces and Sauer's S-metric spaces: EPPA and Ramsey expansions in [Kon-MS] (abstract: "We also solve several open problems such as EPPA for Λ-ultrametric spaces, S-metric spaces or Conant's generalised metric spaces"). I checked the abstract and not the theorems. For Λ-ultrametric spaces (and ordinary ultrametric spaces with distances in a set S) the Ramsey expansion uses convex orders ([AKL], Section 10, item (iv)), so the free orderings are not Ramsey (Proposition 2.1 with ε = "distance at most λ"), although the age has EPPA ([AKL], Section 10, item (iv), "U_S is Hrushovski").
+3. These classes have infinitely many relations. Classes with finitely many relations: the integer-valued metric spaces of diameter at most δ and, more generally, the primitive (not antipodal, not bipartite) metrically homogeneous graphs that are not tree-like. Their free orderings are a Ramsey class ([ABWH+], Theorem 1.1 (2a)) and their ages have coherent EPPA ([ABWH+], Theorem 1.2 (2b)). [Kon-BC] (abstract) is the first source for the Ramsey expansions of the primitive 3-constrained classes, and it notes that the completion algorithm also gives EPPA. These classes have SAP ([ABWH+], Section 4, `abwh.txt`, lines 766–768: the primitive parameters are "exactly the parameters where the class A^δ_(K1,K2,C0,C1) has strong amalgamation and contains at least one triangle with odd perimeter"). So they answer Q2 positively.
+4. Conant's generalised metric spaces and Sauer's S-metric spaces: EPPA and Ramsey expansions in [Kon-MS] (abstract: "We also solve several open problems such as EPPA for Λ-ultrametric spaces, S-metric spaces or Conant's generalised metric spaces"). I checked the abstract and not the theorems. Ultrametric spaces are a negative case: for a set S of distances with at least two elements, the age of the ultrametric Urysohn space U_S has EPPA ([AKL], Section 10, item (iv): "U_S is Hrushovski"), its Ramsey expansion uses convex orders (same place), and the free orderings are not Ramsey (PROVED by Proposition 2.1 with ε = "distance at most λ" for the least λ ∈ S, and B = {u < v < w} with d(u, w) = λ < d(u, v) = d(v, w)).
 5. Diversities: coherent EPPA and Ramsey free orderings. CITED: [HK26], Theorems 7.10 and 7.11 (from Hallbäck's construction).
 
 ### 3.3 What the experts say
 
-[EHKN], Introduction, item (3) (CITED, `ehkn.txt`, lines 69–72): "In all cases known to the authors except for the class of all finite groups, whenever a class of structures C has EPPA then expanding a variant of C by linear orders gives a Ramsey expansion. This does not seem to be the case for two-graphs." The word "variant" matters: for E_n one needs convex orders, for the bipartite metric graphs a unary predicate and convex orders, and for two-graphs a graph of the switching class (Section 2). [HKN-E], Section 1.4 (CITED), adds: "whenever a Ramsey expansion of an EPPA class is known, the expansion only adds a 'small amount of information'", and states Conjecture 1.7: **every strong amalgamation class with EPPA has a precompact Ramsey expansion.** This conjecture is the correct form of Q2. It is OPEN ([HK26], Conjecture 8.1). The class of finite groups and the class of finite skew-symmetric bilinear forms are named there as test cases.
+[EHKN], Introduction, item (3) (CITED, `ehkn.txt`, lines 69–72): "In all cases known to the authors except for the class of all finite groups, whenever a class of structures C has EPPA then expanding a variant of C by linear orders gives a Ramsey expansion. This does not seem to be the case for two-graphs." The word "variant" matters: for E_n one needs convex orders, for the bipartite metric graphs a unary predicate and convex orders, and for two-graphs a graph of the switching class (Section 2). [HKN-E], Section 1.4 (CITED), adds: "whenever a Ramsey expansion of an EPPA class is known, the expansion only adds a 'small amount of information'", and states Conjecture 1.7: **every strong amalgamation class with EPPA has a precompact Ramsey expansion.** This conjecture is the correct form of Q2. It is OPEN ([HK26], Conjecture 8.1). The class of finite groups and the class of finite skew-symmetric bilinear forms are named there as test cases. The survey [Hub] (abstract and Section 1) describes the parallel between the classification programmes for Ramsey classes and for EPPA classes.
 
 ---
 
@@ -261,9 +298,9 @@ The complement of H_n is not a free amalgamation class, but complementation is a
 
 **Proposition 4.1. PROVED from [KPT], Theorem 4.8.** Let A be homogeneous with SAP and let A^< be its generic ordering. If A^< is Ramsey, then Aut(A^<) has a fixed point in every compact Aut(A)-flow. In particular:
 1. For every Aut(A)-invariant equivalence relation E on an Aut(A)-orbit O of tuples, there is an Aut(A^<)-invariant linear order on O/E.
-2. For every Aut(A)-invariant function c from the (m+1)-element subsets of A to F_2 with δc = 0, there is an Aut(A^<)-invariant function b from the m-element subsets to F_2 with δb = c. Here (δb)(X) is the sum of b(Y) over the m-element subsets Y of X.
+2. For every Aut(A^<)-invariant function c from the (m+1)-element subsets of A to F_2 with δc = 0 (m ≥ 1), there is an Aut(A^<)-invariant function b from the m-element subsets to F_2 with δb = c. Here (δb)(X) is the sum of b(Y) over the m-element subsets Y of X. (The same holds for every finite field, with cochains on increasing tuples as in [G], Section 5.1.)
 
-*Proof.* By [KPT], Theorem 4.8, Aut(A^<) is extremely amenable, so it has a fixed point in every compact Aut(A^<)-flow, in particular in every Aut(A)-flow. (1) The space LO(O/E) of linear orders on the countable set O/E is compact, and Aut(A) acts continuously on it, because the stabiliser of a class contains the stabiliser of a representative. (2) The set X_c = {b : δb = c} is a closed subset of the compact space F_2^binom(A,m). It is Aut(A)-invariant because c is invariant. It is not empty: fix a_0 ∈ A, put b(Y) = c(Y ∪ {a_0}) if a_0 ∉ Y and b(Y) = 0 if a_0 ∈ Y; then δc = 0 on the (m+2)-sets that contain a_0 gives δb = c. ∎
+*Proof.* By [KPT], Theorem 4.8, Aut(A^<) is extremely amenable, so it has a fixed point in every compact Aut(A^<)-flow, in particular in every Aut(A)-flow. (1) The space LO(O/E) of linear orders on the countable set O/E is compact, and Aut(A) acts continuously on it, because the stabiliser of a class contains the stabiliser of a representative. (2) The set X_c = {b : δb = c} is a closed subset of the compact space F_2^binom(A,m). It is Aut(A^<)-invariant because c is invariant, and Aut(A^<) acts continuously on it. It is not empty: fix a_0 ∈ A, put b(Y) = c(Y ∪ {a_0}) if a_0 ∉ Y and b(Y) = 0 if a_0 ∈ Y; then δc = 0 on the (m+2)-sets that contain a_0 gives δb = c. ∎
 
 **Proposition 4.2 (swapping classes). PROVED.** Let A be homogeneous with SAP, and let E be an Aut(A)-invariant equivalence relation on an Aut(A)-orbit O ⊆ A^k. Suppose that there are a, b ∈ O in different E-classes and h ∈ Aut(A) with h[a] = [b], h[b] = [a], such that the sets of entries of (a, b) and of (h a, h b) are disjoint. Then A^< is not Ramsey.
 
@@ -271,27 +308,27 @@ The complement of H_n is not a free amalgamation class, but complementation is a
 
 For a quantifier-free definable E, Proposition 2.1 gives the same conclusion with an explicit colouring.
 
-**Remark 4.3 (the connection with the counterexamples of the note).** Proposition 4.1 (2) is the dynamical form of the "cocycle mechanism" of [R], Section 2 (Theorem 2.5). In [G], Lemma 5.1 and Corollary 5.2 (a), an invariant cone kills the invariant cohomology, and every Ramsey structure has an invariant cone. For A = T (generic two-graph) and c = [R]: the group Aut(A_3) is transitive on increasing pairs, so an invariant b is constant, and δb is constant on triples. But [R] is not constant. So X_c has no Aut(A_3)-fixed point, and this is the same obstruction that gives W ≠ Ŵ for A_3 at d = 2 over F_2 ([R], Theorem 7.3). Over a field of characteristic 0 the set of solutions b is not compact, and Proposition 4.1 (2) gives nothing; compare [13b], Claim C11.
+**Remark 4.3 (the connection with the counterexamples of the note).** The "cocycle mechanism" of [R], Section 2 (Theorem 2.5), starts from an invariant cocycle that is not an invariant coboundary. Proposition 4.1 (2) shows by a fixed-point argument that over a finite field this never happens when A^< is Ramsey. [G], Lemma 5.1 and Corollary 5.2 (a), prove the same with invariant cones: an invariant cone kills the invariant cohomology, and every Ramsey structure has an invariant cone. For A = T (generic two-graph) and c = [R]: the group Aut(A_3) is transitive on increasing pairs, so an invariant b is constant, and δb is constant on triples. But [R] is not constant. So X_c has no Aut(A_3)-fixed point, and this is the same obstruction that gives W ≠ Ŵ for A_3 at d = 2 over F_2 ([R], Theorem 7.3). Over a field of characteristic 0 the set of solutions b is not compact, and Proposition 4.1 (2) gives nothing; compare [13b], Claim C11.
 
 ### 4.2 Necessary conditions in terms of the structure
 
 **Corollary 4.4. PROVED from Propositions 2.1, 4.1, 4.2.** Let A be homogeneous with SAP. Each of the following implies that A^< is not Ramsey.
-1. A has a quantifier-free definable equivalence relation with at least two classes on points, such that some two inequivalent pairs (u, v), (v, w) with u ε w have the same type (Proposition 2.1). For example: E_n, the tournaments with parts, the bipartite metrically homogeneous graphs, the antichains of copies of Q, I_n[T].
+1. A has a quantifier-free definable equivalence relation ε on points, and there are points u, v, w with ε(u, w), not ε(u, v), and the same quantifier-free type of (u, v) and (v, w) in A (Proposition 2.1, with the order u < v < w). For example: E_n, the tournaments with parts, the bipartite metrically homogeneous graphs, the antichains of copies of Q, I_n[T].
 2. Aut(A) can swap two classes of an invariant equivalence relation on an orbit of tuples, with disjoint entries (Proposition 4.2).
 3. Some Aut(A)-invariant F_2-valued cocycle is not the coboundary of an Aut(A^<)-invariant cochain (Proposition 4.1 (2)). For example: the two-graph.
 4. Aut(A) is not amenable (Proposition 4.6 below). For example: S(2), S(3), the generic partial order, P(3), I_n[S(2)].
 
-In (1) and (2) the structure A has an invariant equivalence relation with at least two classes. When A has no algebraicity and these classes are infinite, A^< does not have least supports for imaginaries of this kind; the note's `eg:least-supports` shows this for (Q, E, <). The two-graph shows that (3) occurs also for primitive structures with least supports.
+In (1) the structure A^< does not have least supports up to length 1 (PROVED): the class [u] of u is supported by {u} and by {w}, and it is not supported by the empty set, because some automorphism of A^< maps u to v (u and v have the same 1-type) and so moves [u] to [v]. The note's `eg:least-supports` shows this for (Q, E, <). The two-graph shows that (3) occurs also for primitive structures with least supports.
 
 ### 4.3 One hypothesis that gives both properties
 
 **Theorem 4.5. CITED (assembled from [HKN-E], [EHN], [HN], [HK26]).** Let L be a finite relational language and let E be a free amalgamation class of L-structures (for example all finite L-structures). Let K ⊆ E be a hereditary class of irreducible structures with SAP that is a *locally finite automorphism-preserving subclass* of E ([HKN-E], Section 11; [HK26], text after Theorem 7.6). Then:
 1. K has coherent EPPA ([HKN-E], Theorem 1.6, with coherent EPPA of E from [EHN], Theorem 1.7 or [SS], Theorem 1.7 (ii));
-2. K^< is a Ramsey class ([HN], Theorem 2.11, applied to R = E^<, which is a Ramsey class of irreducible structures by [EHN], Theorem 1.2; K^< is a locally finite subclass of E^< by [HK26], Lemma 6.23, because automorphism-preserving completions are strong).
+2. K^< is a Ramsey class ([HK26], Theorem 6.15, the survey form of [HN], Theorem 2.11, applied to R = E^<, which is a Ramsey class by [EHN], Theorem 1.2, and [HK26], Theorem 6.5; K^< is a locally finite subclass of E^< by [HK26], Lemma 6.23, because automorphism-preserving completions are strong; K^< consists of irreducible structures because of the order).
 
-So K answers Q2 positively. This is how [HK26] proves Theorems 7.10 and 7.11 for diversities (proof of Theorem 7.11, `hk26.txt`, lines 2244–2248), and it covers the metric spaces ([HK26], Example 7.8) and the primitive metrically homogeneous graphs ([ABWH+], Sections 4 and 4.6). [HK26], Section 7.1.1, says: "we obtained all the ingredients for a proof of EPPA in an intermediate step for a proof of the Ramsey property."
+So K answers Q2 positively. This is how [HK26] proves Theorems 7.10 and 7.11 for diversities (there E is the class of all finite structures in the language of diversities) (proof of Theorem 7.11, `hk26.txt`, lines 2244–2248), and it covers the metric spaces ([HK26], Example 7.8) and the primitive metrically homogeneous graphs ([ABWH+], Sections 4 and 4.6). [HK26], Section 7.1.1, says: "we obtained all the ingredients for a proof of EPPA in an intermediate step for a proof of the Ramsey property."
 
-*Where Theorem 4.5 does not apply.* (a) Two-graphs have no automorphism-preserving completions ([EHKN], Remark 8.1 and Section 6). (b) For E_n in the language {E, N}, the completion of a partial equivalence relation is canonical, but the class is not locally finite: for a fixed C_0 with E and N on the same pair, all cycles x_1 E x_2 E ... E x_k N x_1 of even length k have a homomorphism-embedding to C_0, their proper substructures are completable, and they are not completable (PROVED). The same cycles appear in [HN], Section 2 (`hn-ramsey.txt`, lines 590–606), for metric spaces with distances 1 and 3, which is E_ω in disguise.
+*Where Theorem 4.5 does not apply.* (a) Two-graphs have no automorphism-preserving completions ([EHKN], Remark 8.1 and Section 6). (b) E_ω is the class of metric spaces with distances 1 and 3 (the only forbidden triangle is (1, 1, 3), so "distance at most 1" is an equivalence relation, and every equivalence relation arises; PROVED). [HN], Section 2 (`hn-ramsey.txt`, lines 590–606), shows that this class is not a locally finite subclass of the class R used there: the cycle with one edge of length 3 and all other edges of length 1 has no completion, but all its proper substructures have one (CITED).
 
 ### 4.4 Amenability, unique ergodicity and Kechris–Rosendal
 
@@ -303,7 +340,7 @@ So K answers Q2 positively. This is how [HK26] proves Theorems 7.10 and 7.11 for
 
 **Consequences.**
 1. EPPA implies amenability (Lemma 1.11), and so does the Ramsey property of A^< (Proposition 4.6). So a non-amenable Aut(A) excludes both. Non-amenable examples: the generic partial order (Kechris–Sokić, CITED via [PS], Section 3.1, item 4, and [AKL], Section 1.2), S(2) and S(3) ([PS], Theorem 5.1; [Z], Theorem 1.1 for S(3)), P(3) ([PS], Theorem 5.3), I_n[S(2)] and S(2)[I_n] ([PS], Corollary 2.1). [PS], Corollary 6.1, draws the same conclusion for EPPA.
-2. Neither property implies the other. EPPA without Ramsey generic ordering: Section 2. Ramsey generic ordering without known EPPA: the random tournament and the generic I_n-free digraph (EPPA OPEN, Section 5). Ramsey generic ordering without EPPA: (Q, <) (the generic ordering is the universal permutation, Ramsey by [BF]; no EPPA by Lemma 1.11).
+2. Neither property implies the other. EPPA without Ramsey generic ordering: Section 2. Ramsey generic ordering without known EPPA: the random tournament and the generic I_n-free digraph (EPPA OPEN, Section 5). Ramsey generic ordering without EPPA: (Q, <) (the generic ordering is the universal permutation, Ramsey by [BF], Theorem 1.2; no EPPA by Lemma 1.11).
 3. **Unique ergodicity.** Let A be transitive, homogeneous in a finite relational language, with no algebraicity and weak elimination of imaginaries. If age(A) has EPPA, then: the action of Aut(A) on LO(A) is minimal and uniquely ergodic, and age(A)^< has the ordering property (CITED: [JT], Theorem 1.2 and Corollary 1.4; the fixed point case of Theorem 1.2 is excluded by Lemma 1.11). If moreover A^< is Ramsey, then LO(A) is the universal minimal flow of Aut(A) ([KPT], Theorem 7.5 (ii)), and Aut(A) is uniquely ergodic ([AKL], Proposition 8.1: G is uniquely ergodic if and only if its universal minimal flow is). This holds for the random graph, the Henson graphs and the random hypergraphs ([AKL], Theorem 1.4; [JT], list after Theorem 1.2).
 4. Unique ergodicity does not imply that A^< is Ramsey. E_ω has EPPA and Aut(E_ω) is uniquely ergodic ([AKL], Section 10, item (ii)), but E_ω^< is not Ramsey (Corollary 2.3); here the universal minimal flow is the space of convex orders, a proper subflow of LO. The generic n-partite tournaments behave in the same way ([PS], table on page 4: amenable and uniquely ergodic; [HJKS]: EPPA; Corollary 2.8: not Ramsey).
 5. **Kechris–Rosendal.** By Fact 1.3 (2), EPPA means that Aut(A) is the closure of a chain of compact subgroups. Compact subgroups have finite orbits, so they cannot preserve a linear order (Lemma 1.11). The Ramsey property of an ordered expansion A^+ means that Aut(A^+) is extremely amenable ([KPT], Theorem 4.8), and an extremely amenable subgroup of Sym(ω) preserves a linear order ([KPT], proof of Theorem 4.7). So the Ramsey expansion must destroy all non-trivial compact subgroups. [HKN-E], Section 1.4, calls the absence of a definable global order for EPPA classes "one of the main dividing lines", with reference to [JT]. Under EPPA and APA, Aut(A) has ample generics ([HK26], Section 7.1.2, after Hodges, Hodkinson, Lascar and Shelah; [KR], Section 6); this is not related to Q2.
@@ -340,7 +377,7 @@ Columns: M is the structure of the note (entry of `tab:list`, or A_1 to A_4 of [
 | 3 | universal homogeneous partial order P | M | no: PROVED (Corollary 1.13 (2)); CITED [PS], Corollary 6.1 | no: PROVED (Lemma 5.1); also from non-amenability (Kechris–Sokić via [PS]) and Proposition 4.6 | — ; its Ramsey expansion uses linear extensions ([JLNW], Section 2, item 8) |
 | 4 | antichain (N, ∅) | M | yes (as row 1) | yes (as row 1) | — |
 | 5 | antichain of n copies of Q, 2 ≤ n ≤ ω | M | no: PROVED (Corollary 1.13 (2)) | no: PROVED (Proposition 2.1 with ε = "comparable or equal"; B = {u < v < w}, u <_P w, v in another class) | — |
-| 6 | Q-chain of antichains | M | no: PROVED (Corollary 1.13 (2)) | OPEN (not determined here; the obstructions of Corollary 4.4 (1)–(3) do not apply, because the classes are ordered by <_P) | — |
+| 6 | Q-chain of antichains | M | no: PROVED (Corollary 1.13 (2)) | OPEN (not determined here; Proposition 2.1 does not apply, because the classes are ordered by <_P, and I found no other obstruction; not needed for Q2) | — |
 | 7 | random tournament T^∞ | M | OPEN (Herwig–Lascar question; [HK26], Question 8.9) | yes: CITED [JLNW], Section 2, item 2 (Abramson–Harrington, Nešetřil–Rödl); also PROVED by the bijection with ordered graphs of the note's `rmk:ordered-tournament` and [KPT], Theorem 6.2 | — ; Aut(T^∞) amenable and uniquely ergodic ([PS], table) |
 | 8 | local order S(2) | M | no: PROVED (Corollary 1.13 (3)); CITED [PS], Corollary 6.1 | no: Aut(S(2)) not amenable (CITED [PS], Theorem 5.1) and Proposition 4.6; the generic ordering is A_2 (below) | — |
 | 9 | T-generic directed graph | M | yes, coherent: CITED [SS], Theorem 1.7 (ii) and Lemma 4.5; [EHN], Theorem 1.7 (free amalgamation class: forbid loops, 2-cycles and T) | yes: CITED [EHN], Theorem 1.2; [JLNW], Section 2, item 11 | — ; positive answer to Q2 |
@@ -357,9 +394,9 @@ Columns: M is the structure of the note (entry of `tab:list`, or A_1 to A_4 of [
 | 20 | complement of row 19, 2 ≤ n ≤ ω | M | yes (complement of row 19) | no (complement of row 19) | — ; counterexample to Q2 |
 | 21 | (Q, <, <) | (Q, <_2) ≅ Ord | no: Corollary 1.13 (1) | yes: M⁻^< is the universal permutation, row 25 | no; M itself is Ramsey (Aut(M) = Aut(Q, <), [KPT], Theorem 6.5) |
 | 22 | (Q, <, >) | ≅ Ord | no | yes (row 25) | no; M Ramsey (same group as row 21) |
-| 23 | rational blocks of reversed rationals | (A, <_2) ≅ Ord | no | yes (row 25) | no; M Ramsey ([BF], abstract: every homogeneous permutation is Ramsey) |
+| 23 | rational blocks of reversed rationals | (A, <_2) ≅ Ord | no | yes (row 25) | no; M Ramsey ([BF], Theorem 1.2: the age of every countable homogeneous permutation is a Ramsey class) |
 | 24 | reversed rational blocks of rationals | ≅ Ord | no | yes (row 25) | no; M Ramsey ([BF]) |
-| 25 | universal homogeneous permutation | ≅ Ord | no | yes: CITED [BF] (abstract and main theorem) | yes |
+| 25 | universal homogeneous permutation | ≅ Ord | no | yes: CITED [BF], Theorem 1.2 | yes |
 | 26 | random hypergraph of type L_0 | M | yes, coherent: Herwig 1995 (via [HK26], Section 7.1); [SS], Theorem 1.7 (ii) with F empty | yes: CITED [KPT], Theorem 6.9 | — ; positive |
 | 27 | random A-free hypergraph | M | yes, coherent: [SS], Theorem 1.7 (ii) (irreducible hypergraphs are Gaifman cliques) | yes: CITED [KPT], Theorem 6.11 | — ; positive |
 | 28 | random ordered graph | R | yes (row 16) | yes (row 16) | yes |
@@ -378,4 +415,32 @@ Columns: M is the structure of the note (entry of `tab:list`, or A_1 to A_4 of [
 
 *Comments on the rows 21–25.* The order < of `conv:linear-order` is <_1. M⁻ = (A, <_2) is a countable linear order. It is dense and has no end points, because M is homogeneous and its age contains three-element chains in every position. By Cantor's theorem M⁻ ≅ (Q, <). Its age (finite linear orders) has SAP, and its free orderings form the class of all finite permutations (two linear orders).
 
-**Summary of the table.** The age of M⁻ has EPPA exactly in the rows 1, 2, 4, 9, 12, 13, 16–20, 26–32 and A_3 (CITED or PROVED). It has no EPPA in the rows 3, 5, 6, 8, 14, 15, 21–25, 34, A_1, A_2, A_4 and in row 11 with T = S(2). EPPA is OPEN in the rows 7, 10, 33 and in row 11 with T = T^∞. Among the rows with EPPA, the generic ordering is Ramsey in the rows 1, 2, 4, 9, 16–18, 19 (n = 1), 26–29, 31, 32, and it is not Ramsey in the rows 12, 13, 19 and 20 (n ≥ 2), 30 and A_3.
+**Summary of the table.** The age of M⁻ has EPPA in the rows 1, 2, 4, 9, 12, 13, 16–20, 26–32 and A_3 (CITED or PROVED). It has no EPPA in the rows 3, 5, 6, 8, 14, 15, 21–25, 34, A_1, A_2, A_4 and in row 11 with T = S(2). EPPA is OPEN in the rows 7, 10, 33 and in row 11 with T = T^∞. Among the rows with EPPA, the generic ordering is Ramsey in the rows 1, 2, 4, 9, 16–18, 19 (n = 1), 26–29, 31, 32, and it is not Ramsey in the rows 12, 13, 19 and 20 (n ≥ 2), 30 and A_3.
+
+---
+
+## 6. Computations
+
+The finite parts of Lemma 2.4, Lemma 2.6, Proposition 2.5, Lemma 5.1, Lemma 5.2 and Proposition 2.2 were checked by `experiments/local-coefficients/examples/eppa13c_checks.rs` (no dependencies).
+
+Command (from `experiments/local-coefficients`):
+
+```
+rustc -O --edition 2021 examples/eppa13c_checks.rs -o $SCRATCH/eppa13c_checks && timeout 600 $SCRATCH/eppa13c_checks
+```
+
+Output (0.13 s):
+
+```
+(1) n = 3: 8 graphs, 2 two-graphs, all represented, switching classes = fibres: ok
+(1) n = 4: 64 graphs, 8 two-graphs, all represented, switching classes = fibres: ok
+(1) n = 5: 1024 graphs, 64 two-graphs, all represented, switching classes = fibres: ok
+(1) n = 6: 32768 graphs, 1024 two-graphs, all represented, switching classes = fibres: ok
+(2) graphs on 4 points whose two-graph has exactly 2 triples: 48; none is complete or empty: ok
+(3) linear extensions of the 6-point poset B: 180; none makes the incomparable pairs monochromatic: ok
+(4) the cyclic order (1,3,2,4) differs from the cyclic orders of < and of >: ok
+(5) EPPA-witness construction of Proposition 2.2: 5791 (B, p) pairs checked: ok
+all checks passed
+```
+
+The numbers of two-graphs agree with the formula 2^binom(n-1, 2) (one two-graph for each graph on n − 1 points, by Lemma 2.4 with c_0 isolated). Item (5) runs the construction of the proof of Proposition 2.2 for the classes K_(ω,ω), K_(2,ω), K_(ω,2), K_(3,3), K_(2,2), all B with at most 4 points and all partial automorphisms p of B, and verifies that the constructed map is an automorphism of C that extends p.
