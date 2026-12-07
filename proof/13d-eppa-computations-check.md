@@ -29,7 +29,7 @@ All logs are in `/tmp/claude-0/-home-user-spaces-with-atoms/b13a1395-573f-580d-9
 | D15 | correct | Rerun of `run hypergraph 2 3 4 6 local=refined`: 46992/0. The total 9,462,480 is the sum of the Appendix lines (I added them). |
 | D16 | correct | Lemma 4.1 checked (Section 1.5). Reruns of `run equivalence 2 1 2 5` (14/6), `3 1 3 5` (49/6), `0 1 3 5` (49/0): identical. |
 | D17 | correct | Reruns: "methods compared 110" and "methods compared 12", with 4 failures in the second run. |
-| D18 | PENDING | see Section 3.1 |
+| D18 | correct | Rerun of `run graph 2 4 5 6 local=refined`: 420 generators, 65520 instances, all exact (identical). The rows over F_3 and F_5 were not rerun. |
 | D19 | correct | Checked in the texts: Evans, Theorem 2.8 (`evans.txt`, line 508) and Remark 2.10 (line 575); [KPT], Theorem 6.6 (line 1338) and Corollary 6.8 (line 1382); `proof/09-check-judgement.md`, Section 0.2, items 1, 3, 4. |
 | D20 | correct after repair | The facts are true, but two places are wrong. [SS], Corollary 1.9 states a dense locally finite subgroup, ample generics and the small index property, not EPPA; EPPA for free amalgamation classes is [SS], Corollary 4.6 (or Corollary 1.9 with Proposition 5.3, as [13a] cites). [KR], line 1596 is about finite graphs; EPPA for finite sets is trivial. [EHKN], Theorem 1.1 (`ehkn.txt`, line 37) and [KR], line 1596 (graphs) are correct. Repairs R1, R2. |
 | L1.1 | correct | Checked (Section 1.1). The program's `versions` implements exactly this lemma. |
@@ -111,7 +111,9 @@ Binary `./target/release/examples/eppa13d_reducts` (built from the current sourc
 | `run k3free 2 3 5 6 local=refined` | 142690/211 (45 gens), all at c = ∅, gap 1 | same |
 | `run twograph 2 3 5 6 local=refined` | 12640/26 (26 gens), all at c = ∅, gap 1 | same |
 | `run k3free 2 2 5 6` | 3000 of 3000 generators, 114000/0 | same |
-| `run graph 2 4 5 6 local=refined` | PENDING | |
+| `run graph 2 4 5 6 local=refined` | 420 of 420 generators, 65520/0 | same |
+| `run graph 2 3 5 6 local=refined` | 9840 of 9840 generators, 1535040/1308 (118 gens), all at c = ∅, gap 1 | same |
+| `run twograph 2 2 5 7` | 628 generators, 33912/2528 (48 gens), all at c = ∅, gap 1 | same |
 
 ### 3.2 The independent program `check13d_independent.rs`
 
