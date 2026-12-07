@@ -666,8 +666,16 @@ fn extension(kind : Kind, s : &Str, t : usize, rng : &mut Rng) -> Str {
     for new in s.n..n {
         loop {
             let mut z = y.clone();
+            // With probability 1/2 the new point is a twin of an earlier
+            // point x (the same adjacency to all other earlier points, and a
+            // random adjacency to x); otherwise its adjacency is random.
+            let twin = if rng.coin() { Some((rng.next() % new as u64) as usize) } else { None };
             for old in 0..new {
-                z.set(old, new, rng.coin());
+                let value = match twin {
+                    Some(x) if old != x => y.e(x, old),
+                    _ => rng.coin(),
+                };
+                z.set(old, new, value);
             }
             if kind != Kind::K3Free || !z.has_triangle() {
                 y = z;
@@ -796,6 +804,7 @@ fn run(kind : Kind, p : u32, d : usize, k : usize, n : usize, keying : Keying, l
     let (mut low_done, mut low_eq_a, mut low_eq_b, mut low_viol) = (0usize, 0usize, 0usize, 0usize);
     let mut fail_gens = 0;
     let mut printed = 0;
+    let mut unresolved_printed = 0;
     for x in &xs {
         for v in generators(f, kind, x, d, &perms) {
             gens_total += 1;
@@ -837,6 +846,10 @@ fn run(kind : Kind, p : u32, d : usize, k : usize, n : usize, keying : Keying, l
                     }
                     if dim_low > r.dim_b {
                         low_viol += 1;
+                    }
+                    if dim_low < r.dim_b && unresolved_printed < 3 {
+                        unresolved_printed += 1;
+                        println!("  unresolved: generator on graph {:?} with {:?}; S graph {:?}; dims A {} B {} low {}", x.adj, g.v, s.adj, r.dim_a, r.dim_b, dim_low);
                     }
                 }
             }
