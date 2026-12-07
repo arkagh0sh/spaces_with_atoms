@@ -1126,12 +1126,151 @@ fn compare<F : Fl>(kind : Kind, d : usize, k : usize, n : usize, maxgen : usize,
     }
 }
 
+
+/// phi CASE N: for d = 2, all twin cogs (both sides) and all structures S
+/// with N points (switching normal form e(0, y) = 0), over F_p with p = 2
+/// (A_3) or p = 3 (T_3^<). Tests whether W ∩ V_S = Ŵ^A ∩ V_S ∩ ker(φ_T),
+/// where φ_T(v) = Σ_{x<y} v(x, y) e(x, y) for the B-structure e on S
+/// (the cocycle functional of 13b, Theorem 2.5, on balanced vectors).
+fn phi<F : Fl>(kind : Kind, n : usize, maxs : usize) {
+    let p = kind.p();
+    let fib : HashMap<Vec<u8>, Vec<BS>> = HashMap::new();
+    let mut cogs : Vec<Gen<F>> = twin_cogs(kind, 2, true);
+    cogs.extend(twin_cogs(kind, 2, false));
+    let mut ss = vec![];
+    for b in all_b(p, n) {
+        if (1..n).all(|y| b.e[0][y] == 0) {
+            ss.push(b);
+        }
+    }
+    if ss.len() > maxs {
+        let stride = ss.len() / maxs;
+        ss = ss.into_iter().step_by(stride).take(maxs).collect();
+    }
+    let (mut inst, mut fail, mut identity, mut phi_on_w, mut unbalanced, mut phi_nonzero) = (0usize, 0usize, 0usize, 0usize, 0usize, 0usize);
+    let mut maxdiff = 0usize;
+    for g in &cogs {
+        for s in &ss {
+            inst += 1;
+            let o = instance(kind, Keys::OrdA, std::slice::from_ref(g), s, 2, &fib);
+            let phirow : Vec<F> = o.cols.iter().map(|a| F::from_i64(s.e[a[0]][a[1]] as i64)).collect();
+            // balance of the local side
+            for v in &o.hat_a {
+                for x in 0..n {
+                    let mut r = F::zero();
+                    let mut c = F::zero();
+                    for (j, a) in o.cols.iter().enumerate() {
+                        if a[0] == x { r = r.add(&v[j]); }
+                        if a[1] == x { c = c.add(&v[j]); }
+                    }
+                    if !r.is_zero() || !c.is_zero() { unbalanced += 1; }
+                }
+            }
+            let nz = o.hat_a.iter().any(|v| !dot(&phirow, v).is_zero());
+            if nz { phi_nonzero += 1; }
+            if o.span_b.rows.iter().any(|v| !dot(&phirow, v).is_zero()) { phi_on_w += 1; }
+            let dim_ker = o.dim_a - if nz { 1 } else { 0 };
+            if dim_ker == o.dim_b { identity += 1; }
+            if o.dim_a != o.dim_b { fail += 1; maxdiff = maxdiff.max(o.dim_a - o.dim_b); }
+        }
+    }
+    println!("phi {:?} {} d = 2 | {} twin cogs (both sides) | {} structures S with {} points | instances {} | not exact {} (largest difference {}) | φ_T non-zero on Ŵ^A ∩ V_S: {} | φ_T non-zero on W ∩ V_S: {} | identity W ∩ V_S = Ŵ^A ∩ V_S ∩ ker φ_T holds: {} | unbalanced local-side vectors: {}", kind, F::name(), cogs.len(), ss.len(), n, inst, fail, maxdiff, phi_nonzero, phi_on_w, identity, unbalanced);
+}
+
+/// isocount CASE N: the number of isomorphism types of structures of the
+/// unordered reduct A (T, T3 or R) on N points, by canonical forms over all
+/// permutations (structures of B in switching normal form e(0, y) = 0).
+fn isocount(kind : Kind, n : usize) {
+    let ps = perms(n);
+    let mut seen : std::collections::HashSet<Vec<u8>> = std::collections::HashSet::new();
+    for b in all_b(kind.p(), n) {
+        if kind != Kind::R && !(1..n).all(|y| b.e[0][y] == 0) {
+            continue;
+        }
+        let canon = ps.iter().map(|l| enc_a(kind, &b, l)).min().unwrap();
+        seen.insert(canon);
+    }
+    println!("isocount {:?} n = {}: {} isomorphism types", kind, n, seen.len());
+}
+
+/// aside CASE FIELD D K N (ordered cases): all generators with coefficients in
+/// {0, ±1} up to sign on all structures of A with K points (every point in a
+/// d-set with a non-zero coefficient), against all structures S of A with N
+/// points. Prints the number of instances with Ŵ^A ∩ V_S ≠ 0 and the sum of
+/// the dimensions: a fingerprint of the A-side of the report's runs.
+fn aside<F : Fl>(kind : Kind, d : usize, k : usize, n : usize) {
+    let p = kind.p();
+    let norm = |m : usize| -> Vec<BS> { all_b(p, m).into_iter().filter(|b| (1..m).all(|y| b.e[0][y] == 0)).collect() };
+    let xs = norm(k);
+    let ss = norm(n);
+    let sets = combos(k, d);
+    let mut gens : Vec<Gen<F>> = vec![];
+    let total = 3usize.pow(sets.len() as u32);
+    for x in &xs {
+        for code in 1..total {
+            let mut c = code;
+            let mut coef = vec![];
+            for a in &sets {
+                let t = c % 3;
+                c /= 3;
+                if t == 1 { coef.push((a.clone(), F::one())); }
+                if t == 2 { coef.push((a.clone(), F::from_i64(-1))); }
+            }
+            // first non-zero coefficient positive
+            if coef[0].1 != F::one() { continue; }
+            let covered = (0..k).all(|y| coef.iter().any(|(a, _)| a.contains(&y)));
+            if !covered { continue; }
+            gens.push(Gen { b : x.clone(), coef });
+        }
+    }
+    let (mut inst, mut nz, mut sum) = (0usize, 0usize, 0usize);
+    for g in &gens {
+        let sa = local_spaces(kind, Keys::OrdA, std::slice::from_ref(g), d);
+        for s in &ss {
+            let (cols, rows) = conditions(kind, Keys::OrdA, &sa, s, d);
+            let dim = closure(&rows, cols.len()).len();
+            inst += 1;
+            if dim > 0 { nz += 1; }
+            sum += dim;
+        }
+    }
+    println!("aside {:?} {} d = {} | {} generators on {} points | {} structures S with {} points | instances {} | with a non-zero local side {} (sum of dimensions {})", kind, F::name(), d, gens.len(), k, ss.len(), n, inst, nz, sum);
+}
+
 fn main() {
     let args : Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(|s| s.as_str()) {
         Some("examples") => examples(),
         Some("selftest") => selftest(),
         Some("ex31b") => ex31b(),
+        Some("aside") => {
+            let kind = Kind::parse(&args[1]);
+            let d : usize = args[3].parse().unwrap();
+            let k : usize = args[4].parse().unwrap();
+            let n : usize = args[5].parse().unwrap();
+            match args[2].as_str() {
+                "0" => aside::<Rat>(kind, d, k, n),
+                "2" => aside::<Fp<2>>(kind, d, k, n),
+                "3" => aside::<Fp<3>>(kind, d, k, n),
+                _ => panic!("field"),
+            }
+        }
+        Some("isocount") => {
+            let kind = Kind::parse(&args[1]);
+            for n in 0..=args[2].parse::<usize>().unwrap() {
+                isocount(kind, n);
+            }
+        }
+        Some("phi") => {
+            let kind = Kind::parse(&args[1]);
+            let n : usize = args[2].parse().unwrap();
+            let maxs : usize = args.get(3).map_or(usize::MAX, |s| s.parse().unwrap());
+            match kind {
+                Kind::A3 => phi::<Fp<2>>(kind, n, maxs),
+                Kind::T3Ord => phi::<Fp<3>>(kind, n, maxs),
+                _ => panic!("phi is for a3 and t3ord"),
+            }
+        }
         Some("lower") => {
             let kind = Kind::parse(&args[1]);
             let d : usize = args[3].parse().unwrap();
