@@ -9,6 +9,8 @@ This report belongs to the work on `experiment.tex` ("the note"). It studies the
 [SS] D. Siniora, S. Solecki, *Coherent extension of partial automorphisms, free amalgamation, and automorphism groups*, J. Symbolic Logic 85 (2020); arXiv:1705.01888v4. Text: `scratchpad/dl/13a-ss/ss.txt`.
 [EHKN] D. M. Evans, J. Hubička, M. Konečný, J. Nešetřil, *EPPA for two-graphs and antipodal metric spaces*, arXiv:1812.11157v2. Text: `scratchpad/dl/13a-ehkl/ehkl.txt`. (Observation O5 of the task names the fourth author "Li". The downloaded text names J. Nešetřil.)
 [Ev] D. M. Evans, *Permutation modules for Ramsey structures*, arXiv:2603.29606 (`scratchpad/dl/evans/evans.txt`).
+[BHK] S. Brenner, J. Hubička, M. Konečný, *EPPA for reducts of the random graph*, arXiv:2610.39760v1 (`scratchpad/dl/reducts-rg/rrg.txt`, downloaded by the agent of report 13b; I read Theorem 1.1, lines 50 to 63).
+[13b] `proof/13b-eppa-counterexamples.md` (the companion report of this run, on the negative side; nobody has checked it).
 [09] `proof/09-least-supports.md`, with the checks `proof/09-check-2.md` and `proof/09-check-judgement.md`. [G] `proof/02-gaps.md`. [R] `proof/04-refutation-nonfree.md`.
 All paths `scratchpad/...` are relative to `/tmp/claude-0/-home-user-spaces-with-atoms/b13a1395-573f-580d-92de-c2bd41f81c66/`.
 
@@ -20,7 +22,7 @@ All paths `scratchpad/...` are relative to `/tmp/claude-0/-home-user-spaces-with
 
 ## 0. Claims
 
-**Main results.** (1) Under EPPA the groups Aut(A/X) are amenable but never extremely amenable (Lemma 2.4), so both uses of extreme amenability in Chapter 4 need replacements. (2) Step 4 (`lem:fixed-classes`) holds in characteristic 0 for every structure whose age has EPPA, by averaging over compact subgroups (Corollary 3.4); it fails in characteristic 2 for the generic two-graph and for the pure set (Examples 3.6, 3.7). (3) Twin rules exist without extreme amenability for binary structures and for structures with free twins (Lemmas 4.2, 4.4); a structure without twin rules is R^± (Proposition 4.10). (4) Reading (R1) is negative (A_3, characteristic 2). Reading (R2) with coarse local coefficients is false for the random graph (Proposition 5.1). With refined local coefficients, the proof structure of Chapter 4 works in characteristic 0 (Corollary 5.12), and fails in characteristic 2 (Example 5.13).
+**Main results.** (1) Under EPPA the groups Aut(A/X) are amenable but never extremely amenable (Lemma 2.4), so both uses of extreme amenability in Chapter 4 need replacements. (2) Step 4 (`lem:fixed-classes`) holds in characteristic 0 for every structure whose age has EPPA, by averaging over compact subgroups (Corollary 3.4); it fails in characteristic 2 for the generic two-graph and for the pure set (Examples 3.6, 3.7). (3) Twin rules exist without extreme amenability for binary structures and for structures with free twins (Lemmas 4.2, 4.4), for example free amalgamation classes and the generic two-graph; R^± (the random graph up to complementation) has no twin rules, but it has neither EPPA nor least supports (Proposition 4.10). Whether EPPA, no algebraicity and least supports imply twin rules is OPEN. (4) Reading (R1) is negative (A_3, characteristic 2). Reading (R2) with coarse local coefficients is false for the random graph, d = 3, every field (Proposition 5.1). With refined local coefficients (at enumerated subsets), the proof structure of Chapter 4 works in characteristic 0 for structures with EPPA, no algebraicity, least supports and twin rules (Theorem 5.11, Corollary 5.12), and it fails in characteristic 2 (Example 5.13). The characteristic enters through averages over finite groups (Section 6.3).
 
 | id | claim | status | place |
 |---|---|---|---|
@@ -34,7 +36,7 @@ All paths `scratchpad/...` are relative to `/tmp/claude-0/-home-user-spaces-with
 | C8 | O2: EPPA iff a chain of compact subgroups with dense union | CITED ([KR] Prop. 6.4) | Fact 2.1 |
 | C9 | EPPA gives compact subgroups of Aut(A/X) that contain extensions of given partial isomorphisms fixing X | PROVED | Lemma 2.2 |
 | C10 | EPPA gives a chain of compact subgroups with dense union in every Aut(A/X) | PROVED | Cor. 2.3 |
-| C11 | coherent EPPA gives a dense locally finite subgroup of Aut(M) ([SS] Prop. 5.1) and of every Aut(A/X) | CITED; PROVED for Aut(A/X) | 2.3 |
+| C11 | coherent EPPA gives a dense locally finite subgroup of Aut(M) ([SS] Prop. 5.1) and of every Aut(A/X); two-graphs have coherent EPPA ([BHK] Thm 1.1) | CITED; PROVED for Aut(A/X) | 2.3 |
 | C12 | plain EPPA gives a dense locally finite subgroup | OPEN | 2.3 |
 | C13 | under EPPA, Aut(A/X) is amenable and (if non-trivial) not extremely amenable; an extremely amenable closed subgroup of Sym(A) preserves a linear order | PROVED | Lemma 2.4 |
 | C14 | four equivalent forms of the conclusion of `lem:fixed-classes` | PROVED | Lemma 3.1 |
@@ -57,8 +59,8 @@ All paths `scratchpad/...` are relative to `/tmp/claude-0/-home-user-spaces-with
 | C31 | SIR rule y ⫝_(D∖{z}) z satisfies (t1), (t2), (t4), and (t3) under (DM); free amalgamation has (DM) | PROVED | Lemma 4.8 |
 | C32 | the SIR rule violates (t3) on M_δ, δ ≥ 3 | PROVED (SIR axioms for M_δ CITED by analogy with [TZ]) | Lemma 4.9 |
 | C33 | every SIR structure with no algebraicity has twin rules | OPEN | 4.6 |
-| C34 | R^± (random graph up to complementation): no twin rule, no algebraicity, no least supports | PROVED; COMPUTED (check C) | Prop. 4.10 |
-| C35 | Age(R^±) has EPPA | OPEN | Prop. 4.10 (e) |
+| C34 | R^± (random graph up to complementation) is homogeneous, has no algebraicity, does not have least supports, and has no twin rule for any z over ∅ | PROVED; COMPUTED (check C) | Prop. 4.10 |
+| C35 | Age(R^±) does not have EPPA | CITED ([BHK] Thm 1.1) | Prop. 4.10 (e) |
 | C36 | EPPA, no algebraicity, least supports, finite language imply twin rules | OPEN | 4.7 |
 | C37 | list of the uses of the order in Chapters 3 and 4 | checked | 5.1 |
 | C38 | reading (R2) with coarse coefficients is false: random graph, d = 3, every field | PROVED; COMPUTED (check A) | Prop. 5.1 |
@@ -76,6 +78,7 @@ All paths `scratchpad/...` are relative to `/tmp/claude-0/-home-user-spaces-with
 | C50 | O6: generic two-graph, characteristic 2, d = 2: W ≠ Ŵ^r = Ŵ^c | PROVED | Ex. 5.13 |
 | C51 | reading (R2), characteristic p > 2 | OPEN (sufficient conditions given) | 5.6 |
 | C52 | O5: the authors of arXiv:1812.11157 are Evans, Hubička, Konečný, Nešetřil (not "Li"); A_3 has least supports for all lengths | CITED ([EHKN] title page; [09] Prop. 4.1) | 1.4 |
+| C53 | the results of [13b] that overlap with this report agree with it | checked for consistency only | 6.4 |
 
 ---
 
@@ -127,7 +130,7 @@ The conclusion itself fails in reading (R1):
 
 **Proposition 1.5. CITED.** Let A_3 = (A, R, <) be the generic two-graph with an independent generic linear order. Then Age(A_3⁻) has EPPA ([EHKN], Theorem 1.1, line 37 of the text). A_3 has no algebraicity and least supports up to every length ([09], Proposition 4.1; checked in `proof/09-check-2.md`, line 132; I rechecked the 4-sets {a, b, z, p}: R(a, b, z) = R(a, b, p) and R(a, z, p) = R(b, z, p), so the number of triples of R is even). For every field F of characteristic 2 and d = 2, some equivariant W satisfies W ≠ Ŵ ([R], Theorem 7.3, with three checks). For d = 2 and characteristic different from 2, W = Ŵ for every W ([G], Proposition 5.3).
 
-So in reading (R1) the answer to Q1 is negative in characteristic 2. In other characteristics it is OPEN for d ≥ 3. The age of A_3 is not a Ramsey class ([EHKN], Corollary 7.2, line 546; [G], Corollary 5.2).
+So in reading (R1) the answer to Q1 is negative in characteristic 2. The age of A_3 is not a Ramsey class ([EHKN], Corollary 7.2, line 546; [G], Corollary 5.2). The companion report [13b] (Theorem 4.1; not checked by me) extends the counterexample to every positive characteristic p, with the generic Z/p-two-graph and a generic order, and re-derives [G], Proposition 5.3 ([13b], Proposition 4.2). For A_3 in characteristic different from 2 and d ≥ 3, the question is OPEN.
 
 ---
 
@@ -161,6 +164,7 @@ Let g ∈ K and a ∈ A. Then g agrees on {a} with some element of H, so K·a = 
 
 - [SS], Proposition 5.1 (CITED, lines 1112 to 1150): if Age(M) has *coherent* EPPA ([SS], Definition 1.3: the extension map Part(B) → Aut(C) preserves compositions of coherent triples), then Aut(M) has a dense locally finite subgroup. [SS], Proposition 5.3 (CITED, lines 1160 to 1170): a dense locally finite subgroup implies EPPA.
 - [SS], Corollaries 1.9 and 5.2 (CITED): the automorphism group of a free homogeneous structure in a finite relational language has a dense locally finite subgroup. [EHKN], Theorem 5.1 (CITED, line 368): Aut(generic two-graph) has a dense locally finite subgroup, although coherent EPPA for two-graphs is not known ([EHKN], Introduction, item (4)).
+- [BHK], Theorem 1.1 (CITED, statement read): the class of finite two-graphs has coherent EPPA.
 - *Stabilisers. PROVED.* The proof of [SS], Proposition 5.1, works for G_X: start with a finite A_0 ⊇ X, and enumerate only the partial isomorphisms that fix X pointwise. The coherent map sends such a map to an automorphism that extends it, so all the finite groups H_i of that proof fix X. So coherent EPPA gives a dense locally finite subgroup of every G_X.
 - *Plain EPPA.* Corollary 2.3 gives only a dense subgroup whose finitely generated subgroups have compact closure. A finitely generated group with finite orbits can be infinite (an automorphism with finite orbits of unbounded length has infinite order). Whether plain EPPA gives a dense locally finite subgroup is OPEN (not known to me). Section 3 needs only compact subgroups.
 
@@ -334,21 +338,21 @@ The SIR of a free amalgamation class ([TZ], Example 2.2 (1)(c)) has (DM).
 
 That ⫝ is an SIR on M_δ is the analogue of [TZ], Example 2.2 (1)(b), for the bounded Urysohn space; I did not check the axioms for M_δ (CITED by analogy). M_δ is binary, so it has twin rules anyway (Lemma 4.2). **Whether every structure with an SIR, no algebraicity and finitely many relations has twin rules is OPEN.** The obstacle is (t3): the SIR chooses the "most independent" twin over each finite set, and these choices are not coherent when the base grows. [TZ] note (line 186) that their examples satisfy the upward property "A ⫝_B C and B ⊆ B' imply A ⫝_(B') C"; (t3) needs the downward property (DM).
 
-### 4.7 A structure with no twin rule
+### 4.7 A structure with no twin rule, and the open question
 
-**Proposition 4.10. PROVED, except (e).** Let R be the random graph, and let Q be the 4-ary relation Q(x, y, u, w) ⟺ (x ≠ y, u ≠ w and (E(x, y) ↔ E(u, w))). Let R^± = (R, Q).
+**Proposition 4.10. PROVED; (e) CITED.** Let R be the random graph, and let Q be the 4-ary relation Q(x, y, u, w) ⟺ (x ≠ y, u ≠ w and (E(x, y) ↔ E(u, w))). Let R^± = (R, Q).
 - (a) Aut(R^±) consists of the automorphisms of R and the anti-automorphisms of R (bijections with E(g x, g y) ↔ ¬E(x, y)). R^± is homogeneous.
 - (b) R^± has no algebraicity.
 - (c) R^± does not have least supports (it fails for tuples of length 2).
 - (d) For every z ∈ R, there is no twin rule for z over ∅.
-- (e) Whether Age(R^±) has EPPA is OPEN. (It might follow from results of Hubička, Konečný and Nešetřil on EPPA with permutations of the language, which I did not check.)
+- (e) Age(R^±) does not have EPPA ([BHK], Theorem 1.1: "graphs modulo global complementation" do not have EPPA; CITED, statement read, proof not checked). So R^± is not an example for the question below.
 
 *Proof.* (a) Let g preserve Q, and fix a pair e_0 of distinct points. If E(g e_0) ↔ E(e_0), then E(g e) ↔ E(e) for every pair e, so g ∈ Aut(R); otherwise g is an anti-automorphism. The converse is clear. The same argument shows that a partial isomorphism of R^± with at least two points in its domain is a partial isomorphism or a partial anti-isomorphism of R. The complement of R has the extension property, so there is an anti-automorphism α of R. If p is a partial anti-isomorphism, then α^(-1) p is a partial isomorphism of R; it extends to h ∈ Aut(R), and α h extends p. One-point maps extend, since R is vertex-transitive.
 (b) G_X ⊇ Aut(R/X), and R has no algebraicity.
 (c) Let x ∈ R. Choose h ∈ Aut(R) with h(x) = α^(-1)(x); then α h is an anti-automorphism that fixes x. So G_x is transitive on R ∖ {x}: Aut(R/x) has the two orbits N(x) and R ∖ (N(x) ∪ {x}), and α h exchanges them. The partition into these two sets is G_x-invariant, so G_x is not primitive on R ∖ {x}. By [09], Lemma 1.3 (1), R^± does not have least supports. (Directly: on the orbit of pairs, the relation "(x, y) ≈ (x', y') if x = x' and E(x, y) ↔ E(x', y')" is invariant, and the class of (x, y) is supported by {x, y} and by {x, y''} for y'' ≠ y in the class, but not by {x}.)
 (d) Let z ∈ R. Choose 1, 2, 3, 4 ∈ R such that D = {z, 1, 2, 3, 4} induces the pentagon with vertex set Z/5 (z = 0, edges {i, i + 1}). The map i ↦ 2i mod 5 maps the edges {i, i+1} to the non-edges {2i, 2i+2}, so it is an anti-isomorphism of the pentagon that fixes 0. By (a), it extends to some σ ∈ Aut(R^±) with σ(z) = z and σ(D) = D. Let D' = {1, 2, 3, 4}. An element of Aut(R^±) that fixes 1 and 2 preserves E(1, 2), so Aut(R^±/D') = Aut(R/D'). Hence the points z' ∉ D that satisfy (t2) for D are the points y ∉ D with E(y, i) ↔ E(z, i) for i = 1, 2, 3, 4, and their G_D-orbits are O_+ = {y : E(y, z)} and O_− = {y : ¬E(y, z)} (both non-empty by the extension property). For y ∈ O_+, the point σ(y) satisfies (t2) for σ(D) = D and E(σ(y), z) ↔ ¬E(y, z). So σ(O_+) = O_− and σ(O_−) = O_+. By Lemma 4.1, there is no twin rule. ∎
 
-**Question (item 4). OPEN.** Do EPPA, no algebraicity, least supports and finitely many relations imply that twin rules exist? I did not find a counterexample. Evidence: for four of the five reducts of the random graph (the random graph, the two-graph T, R^±, the pure set), twin rules exist exactly when least supports hold (Lemmas 4.2, 4.5, 4.6, 4.7 and Proposition 4.10). For the fifth reduct, the two-graph up to complementation, I expect the same (an anti-automorphism that fixes z and stabilises a set D whose link at z is a self-complementary graph would exchange the two twin types "R(y, z, c) ≡ 0" and "R(y, z, c) ≡ 1"); I did not write out a proof (OPEN). In the obstructions of Lemma 4.1 that I know, an element σ ∈ G_(S∪{z}) exchanges two twin types, and the same σ exchanges the two blocks of an imprimitive action of some G_X. Whether this is always so is the open point.
+**Question (item 4). OPEN.** Do EPPA, no algebraicity, least supports and finitely many relations imply that twin rules exist? I did not find a counterexample. Evidence: among the five reducts of the random graph, the three with EPPA ([BHK], Theorem 1.1: the pure set, the random graph, the two-graph) have twin rules and least supports (Lemmas 4.2, 4.5, 4.6, 4.7). R^± has neither EPPA nor least supports nor twin rules (Proposition 4.10). For the fifth reduct, the two-graph up to complementation, [BHK] shows that it has no EPPA; I expect that it has no twin rules either (an anti-automorphism that fixes z and stabilises a set D whose link at z is a self-complementary graph would exchange the two twin types "R(y, z, c) ≡ 0" and "R(y, z, c) ≡ 1"), but I did not write out a proof. In the obstructions of Lemma 4.1 that I know, an element σ ∈ G_(S∪{z}) exchanges two twin types, and the same σ exchanges the two blocks of an imprimitive action of some G_X. Whether this is always so is the open point. [13b], Lemma 3.7, gives explicit twin rules for the generic Z/p-two-graphs with a generic order, again without extreme amenability.
 
 ## 5. Reading (R2)
 
@@ -368,7 +372,7 @@ I read every lemma of `sec:cogs`, `sec:criterion`, `defn:slice`, `lem:slice` and
 | `lem:coefficient-spaces`, `lem:local-closure`, `lem:balanced-local` | none | verbatim |
 | `lem:extraction`, last step (line 2428): "c and a are increasing tuples with the same entries, so c = a" | **essential** | for injective tuples c = a∘σ for a permutation σ; Lemma 5.5 |
 | `lem:minimality`, `lem:lifting` | through `lem:extraction` | symmetrised cogs; Lemma 5.6 |
-| `prop:reconstruction` | through `lem:lifting`; the list of orbits | classes {Q∘σ} of orbits and division by |Σ_Q|; Proposition 5.8 |
+| `prop:reconstruction` | through `lem:lifting`; the list of orbits | classes {Q∘σ} of orbits and division by \|Σ_Q\|; Proposition 5.8 |
 | `lem:least-supports-coordinates`, `rmk:conj-hypothesis`, `cor:degree-one` | (1)(b): "π preserves <, so it fixes X pointwise" | not needed for the main proof; [09], Lemma 1.3 gives least supports without an order |
 | `defn:slice`, `lem:slice` (1) (line 2885): slices of increasing tuples are increasing | inessential | verbatim for injective tuples |
 | `thm:kpt` | Fraïssé order classes of [KPT] | replaced by EPPA (Section 2) |
@@ -505,11 +509,19 @@ This agrees with Corollary 5.12 and Proposition 5.10: |Aut(T|c)| = 2 for a 2-set
 
 In Chapter 4 the field plays no role: extreme amenability gives an exact fixed point among the 𝕋-valued characters for every field. Under EPPA, the groups G_X are never extremely amenable (Lemma 2.4). The proof then averages over finite groups at two places: the finite groups K̄ that compact subgroups induce on finite sets (Step 4, Lemma 3.2), and the symmetry groups Σ_Q ≅ Aut(A|c) of finite sets (Lemma 5.7, Proposition 5.10). In characteristic 0 these averages always exist. In characteristic p they exist only if the relevant groups have order prime to p. A group element that maps a tuple to a relabelling of itself by a permutation of order p forces p into these orders (Corollary 3.5 (2)). If some two-point substructure {a, b} has an automorphism that exchanges a and b (for example, if all relations are symmetric), then by homogeneity some element of G exchanges a and b, and this gives such a permutation of order 2. So characteristic 2 is a problem for most structures, and Examples 3.6, 3.7, 5.9 and 5.13 show that the conclusion can fail there.
 
-### 6.4 Remarks related to Q2
+### 6.4 Consistency with the companion report [13b]
+
+[13b] was written in parallel and nobody has checked it. Its claims agree with this report:
+- [13b], Proposition 6.6, finds that reading (R2) with coarse coefficients fails for the random graph at d = 4 in every characteristic different from 2 ("chiral" orbits). Proposition 5.1 here gives a failure at d = 3 in every characteristic, with a different mechanism (the coarse coefficient at an edge adds the two "centres").
+- [13b], Proposition 6.8, finds that injective tuples fail for the generic Z/p-two-graph T_p at d = 2 over F_p. For p odd, |Aut(T_p|c)| = 2 is non-zero in F_p for a 2-set c, so condition (i) of Section 5.6 holds, and by Proposition 5.8 the failure must come from BLin ≠ Cog, that is, from Step 4 and condition (ii). This agrees with [13b], Theorem 4.3 (Step 4 fails for S = ∅) and Lemma 3.9 (orbit sizes divisible by p).
+- [13b], Theorem 3.4, proves EPPA for the generic Γ-two-graphs T_Γ (Γ finite abelian), and [13b], Proposition 3.5, proves no algebraicity and least supports. T_Γ has free twins (the 4-sets {∗, z, c, c'} satisfy the cocycle condition when T(∗, z, c) = 0 for all c and T(∗, c, c') = T(z, c, c')). So, if [13b] is correct, Corollary 5.12 applies to T_Γ in characteristic 0.
+- [13b], Theorem 5.1, shows that in characteristic 0 the cocycle mechanism of [R] gives no counterexample in reading (R1). This agrees with the role of the characteristic in Section 6.3.
+
+### 6.5 Remarks related to Q2
 
 These remarks are outside the task and are only pointers. [EHKN], Corollary 7.2 (line 546) shows that the class of finite two-graphs with a linear order is not Ramsey; [EHKN], Introduction, item (3) (line 70), says that in all cases known to the authors except finite groups, an EPPA class has a Ramsey expansion by linear orders of "a variant" of the class, and that two-graphs seem to be an exception. Lemma 2.4 (2), (3) shows that a non-trivial automorphism group cannot be both extremely amenable and the closure of a union of compact subgroups.
 
-### 6.5 Open questions
+### 6.6 Open questions
 
 1. Do EPPA, no algebraicity, least supports and finitely many relations imply that twin rules exist (Section 4.7)? Does every structure with a stationary independence relation and no algebraicity have twin rules (Section 4.6)?
 2. Does amenability of the groups G_X give the conclusion of `lem:fixed-classes` in characteristic 0 (Section 3.5)?
@@ -517,7 +529,6 @@ These remarks are outside the task and are only pointers. [EHKN], Corollary 7.2 
 4. Reading (R2), characteristic p > 2: does condition (C_F) hold for injective tuples of length m ≤ d < p, for example for the pure set, the random graph and the two-graph (Section 5.6)?
 5. Reading (R1), characteristic different from 2, d ≥ 3: is W = Ŵ for A_3?
 6. For a structure A with no algebraicity and its generic order expansion A^<, is Ŵ^< = Ŵ^r for every G-equivariant W (Lemma 5.3 (4))?
-7. Does Age(R^±) have EPPA (Proposition 4.10 (e))?
 
 ---
 

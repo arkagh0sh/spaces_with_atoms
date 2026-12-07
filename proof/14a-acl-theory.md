@@ -2,17 +2,53 @@
 
 This report studies a question of the author of `experiment.tex` ("the note"): *for atoms with algebraicity, should we always work with algebraically closed tuples and take local coefficients that way?* The atoms are the points of the structure A.
 
-**Sources.** Labels such as `defn:local-coefficients` are labels of the note. [11a] = `proof/11a-imaginaries-d1.md`: Definition 1.4 (the imaginary local closure W^eq), Lemmas 1.6 and 1.7, Proposition 1.8; checked in `proof/11a-imaginaries-d1-check.md`. [11c] = `proof/11c-imaginaries-reconstruction.md`. [12c] = `proof/12c-sorts-closures.md`: Definition 2.2 (unary coding set), Theorem 5.3, Propositions 6.1, 6.2, 7.1; checked in [12c-c] = `proof/12c-sorts-closures-check1.md`. [KPT] = A. S. Kechris, V. G. Pestov, S. Todorcevic, *Fraïssé limits, Ramsey theory, and topological dynamics of automorphism groups*, GAFA 2005; text in the scratchpad, `dl/kpt/kpt.txt`.
+**Sources.** Labels such as `defn:local-coefficients` are labels of the note. [11] = `proof/11-imaginaries.md` and [12] = `proof/12-sorts.md` (syntheses). [11a] = `proof/11a-imaginaries-d1.md`: Definition 1.4 (the imaginary local closure W^eq), Lemmas 1.6, 1.7, 2.3, 2.5, Propositions 1.8, 4.7; checked in `proof/11a-imaginaries-d1-check.md`. [11b] = `proof/11b-imaginaries-main-step.md` and its check [11b-c]. [11c] = `proof/11c-imaginaries-reconstruction.md` (Lemma 3.2, Corollary 3.6; checked). [12c] = `proof/12c-sorts-closures.md`: Definition 2.2 (unary coding set), Theorem 5.3, Propositions 6.1, 6.2, 7.1, Corollary 6.3; checked in [12c-c] = `proof/12c-sorts-closures-check1.md`. [KPT] = A. S. Kechris, V. G. Pestov, S. Todorcevic, *Fraïssé limits, Ramsey theory, and topological dynamics of automorphism groups*, GAFA 2005; text in the scratchpad, `dl/kpt/kpt.txt`. [Bod12] is as in the note.
 
 **Status words.** PROVED: a complete argument is in this file. CITED: the statement is at the given place of a source or of a checked report, and I read it there. COMPUTED: a program checked a finite statement (command and output in Section 9). FALSE: refuted, with the counterexample. OPEN: not known.
 
-**Status of this file.** Work in progress (first run). Nobody has checked this file.
+**Status of this file.** Finished (first run). Nobody has checked this file. I wrote one new program, `experiments/local-coefficients/examples/acl14a_h9_grid.rs`, and I edited no other file.
 
 ---
 
 ## 0. Claims
 
-(The table is completed at the end of the run.)
+**Short answer.** Yes, with all closed sub-configurations: take local coefficients at every closed set B ⊆ dcl(a), that is, along all G-maps from orbits of d-tuples to orbits of closed tuples. This closure Ŵ^cl lies between W^eq and Ŵ, equals Ŵ exactly when the algebraicity is not essential, and equals W for every W at level d if and only if A eliminates imaginaries up to length d and W = W^eq. A Ramsey age, EI and a unary coding set give W = Ŵ^cl at every level; this contains `cor:ramsey-main`. Without EI (CE, the grid G2, Ord_2) imaginaries are needed. The open case is a Ramsey age with EI and no unary coding set.
+
+| # | claim | status | place |
+|---|---|---|---|
+| 1 | (H1) acl(X) = dcl(X) for finite X; dcl(X) is finite; dcl is a closure operator with G_{dcl(X)} = G_X | PROVED | Lemma 1.4 |
+| 2 | A G-map p : O → Q between orbits of tuples has p(a) ⊆ dcl(a); a ↦ dcl(a) is a bijective G-map onto a closed orbit; every G-map from an orbit to itself is the identity | PROVED | Lemma 1.5 |
+| 3 | (H2 a) J^cl_d(Q) is J_d(Q); Ŵ^cl is the real part W^re of W^eq (orbits of arbitrary tuples give no new condition) | PROVED | Prop. 2.3 |
+| 4 | (H2 b) W ⊆ W^eq ⊆ Ŵ^cl ⊆ Ŵ | PROVED | Prop. 2.4 |
+| 5 | (H2 c) Ŵ^cl = Ŵ if A has no essential algebraicity, in particular no algebraicity | PROVED | Prop. 2.5 |
+| 6 | Variant (closures of sub-tuples only): Ŵ^cl ⊆ Ŵ^var ⊆ Ŵ, with Ŵ^var = Ŵ^cl if every closed subset of dcl(a) is the closure of a sub-tuple of a | PROVED | Prop. 2.8 (1), (2) |
+| 7 | "The variant gives the same closure" | FALSE (CE⁺ at d = 1; G2 at d = 2) | Prop. 2.8 (3), (4) |
+| 8 | (H3) Lin_F binom(A, d) ≅ ⊕_{Q̄} F^{P_d(Q̄)} ⊗ Lin_F Q̄ over the closed orbits Q̄ | PROVED | Prop. 3.1 |
+| 9 | (H9, general form) if Y' ⊆ dcl(Y), \|Y\| = \|Y'\| and some point of Y' \ Y is not in dcl(Y ∩ Y'), then the span W of the orbit of y − y' has W = Ŵ^cl ≠ Ŵ | PROVED; COMPUTED (grid, d = 2) | Thm. 4.1, Sec. 9 |
+| 10 | (H9, corrected) essential algebraicity gives W = Ŵ^cl ≠ Ŵ for some W at every level d ≥ n (n = least size of a set X with dcl(X) ≠ X ∪ dcl(∅)) | PROVED | Cor. 4.3 |
+| 11 | (H9, as stated) "algebraicity gives W ≠ Ŵ for some W" | FALSE (Ord^c) | Rem. 4.4 (a), Prop. 7.2 (2) |
+| 12 | In (H9), y and y' never lie in one orbit; only sets of entries matter | PROVED | Lemma 1.5 (3), Rem. 4.4 |
+| 13 | Ŵ^cl = Ŵ for all d and W if and only if A has no essential algebraicity | PROVED | Rem. 4.4 (d) |
+| 14 | (H4) in `paired`, W = {v : v(a) + v(a') = 0 for every pair} has W ≠ Ŵ and W = Ŵ^cl | PROVED; COMPUTED | Ex. 4.5, Sec. 9 |
+| 15 | (H5) EI_d ⟺ least closed supports up to length d; under no algebraicity ⟺ least supports up to length d; ⟺ every invariant equivalence relation on an orbit of tuples is the kernel of a G-map to an orbit of tuples; EI ⟺ every open subgroup is G_Y, Y ⊆ A finite | PROVED | Prop. 5.3 |
+| 16 | (H5) EI_d gives W^eq = Ŵ^cl at level d | PROVED | Prop. 5.4 |
+| 17 | Converse: if W^eq = Ŵ^cl for every W at level d, then EI_d (no Ramsey hypothesis) | PROVED (new) | Thm. 5.6 |
+| 18 | Criterion: W = Ŵ^cl for every W at level d ⟺ EI_d and W = W^eq for every W at level d | PROVED | Cor. 5.7 (2) |
+| 19 | No algebraicity: W = Ŵ for every W at level d implies least supports up to length d (the note proves this for d ≤ 1) | PROVED (new) | Cor. 5.7 (3) |
+| 20 | The four structures of `cor:four-structures` have least supports for all lengths | PROVED (rests on `cor:four-structures`) | Cor. 5.8 |
+| 21 | EI and unary closure on points give a unary coding set of points (one orbit from each class of linked orbits) | PROVED | Lemma 6.1 |
+| 22 | (H5) A Ramsey age, EI and a unary coding set give W = Ŵ^cl for every d, F and W | PROVED (from [12c] Thm. 5.3, checked; hypotheses checked in Rem. 6.5) | Thm. 6.2 |
+| 23 | (H5) A Ramsey age, EI and dcl(X) = ∪_{x ∈ X} dcl(x) give W = Ŵ^cl for every d, F, W; this contains `cor:ramsey-main` | PROVED | Cors. 6.3, 6.4 |
+| 24 | The example structures (B[k], Q[k], Ord^c, CE, CE⁺, G2, Ord_2, Ord_2⁺) satisfy the setting, with the stated groups, closures, Ramsey ages, EI or not, and unary coding sets | PROVED; Ramsey ages CITED ([KPT] Thm. 4.8, 6.5, 6.6, Lemma 6.7) | Lemma 7.1 |
+| 25 | W = Ŵ^cl for all W in Q[k], B[k] (B Ramsey, no algebraicity, least supports), Ord^c, CE⁺, Ord_2⁺; W ≠ Ŵ for some W at every level d ≥ 1 there, except in Ord^c, where W = Ŵ always | PROVED | Prop. 7.2 |
+| 26 | (H6) CE: Ŵ^cl = Ŵ ≠ W for some W at d = 1, and W = W^eq for all W | PROVED; W = W^eq CITED ([12c] Cor. 6.3, checked) | Prop. 7.3 (1) |
+| 27 | (H7) G2 is homogeneous, has a Ramsey age, essential algebraicity with a non-unary closure, no EI; the row-sum subspace has W ≠ Ŵ^cl at d = 1; W = W^eq for all W at all d (rows and columns form a unary coding set) | PROVED; Ramsey age CITED | Lemma 7.1, Prop. 7.3 (2) |
+| 28 | Ord_2: Ramsey age, non-unary closure, no EI; W ≠ Ŵ^cl at d = 1 for some W; W = W^eq for all W | PROVED | Prop. 7.3 (3) |
+| 29 | Without the Ramsey property, EI_d is not enough: A_1[k] has algebraicity, EI_2, and W ≠ Ŵ^cl = W^eq for some W at d = 2 | PROVED (rests on `rmk:conj-false`) | Prop. 7.4 |
+| 30 | (H8, as stated) "Ramsey + EI + non-unary closure" is the open case | needs a change: Ord_2⁺ is in this class and has W = Ŵ^cl for all W | Sec. 8.1 |
+| 31 | Problem 8.1: a Ramsey age and EI give W = Ŵ^cl (open only without a unary coding set; equivalent to Conjecture 5.1 of [11] for EI structures) | OPEN | Sec. 8.1 |
+| 32 | The C-relation with its nodes as points is a test case for Problem 8.1 (no unary coding set, non-unary closure; finite homogeneous language and EI not checked) | OPEN | Sec. 8.2 |
+| 33 | Computations: grid at d = 2 (224 test sets over three fields, 2240 test sets over F_2 and F_3); `paired` at d = 1 (4848 instances) | COMPUTED | Sec. 9 |
 
 ---
 
@@ -59,7 +95,7 @@ The structure A is ω-categorical, and acl and dcl of Definition 1.2 are the usu
 - (c) **Ord^c**. The universe is {c} ∪ Q for a new point c. Relations: the unary relation {c}, and the order with c < q for every q ∈ Q. G is Aut(Q, <), acting on Q and fixing c. dcl(X) = X ∪ {c}.
 - (d) **CE** = (Q², E, <_lex), where E is "same first coordinate" ([11a], Proposition 4.7). G is the group of the maps (r, s) ↦ (f(r), g_r(s)) with f, g_r ∈ Aut(Q, <). CE has no algebraicity. **CE⁺** adds the classes as points. Its universe is Q ⊔ Q². We write [r] for the point r ∈ Q (a *class point*) and (r, s) for a point of Q² (a *member*). Relations: the unary relation of the class points; M = {([r], (r, s))} (membership); E on the members ("same first coordinate"); the linear order in which [r] < (r, s) < (r, s') < [r'] for s < s' and r < r'. G is the group of CE, acting on the class points by [r] ↦ [f(r)]. dcl(X) = X ∪ {[r] : (r, s) ∈ X}.
 - (e) **G2** (the ordered grid). The universe is Q × Q. Relations: R (same first coordinate, the rows), C (same second coordinate, the columns), the row order (r, s) <_1 (r', s') if r < r', the column order (r, s) <_2 (r', s') if s < s', and the lexicographic order. G is Aut(Q, <) × Aut(Q, <), acting coordinatewise. dcl(X) = π_1(X) × π_2(X), the product of the sets of rows and of columns of X.
-- (f) **Ord_2** and **Ord_2⁺**. The universe of Ord_2 is the set of the 2-sets {r < s} of rationals; the universe of Ord_2⁺ is Q ⊔ (the 2-sets). In both, the relations are one binary relation for each orbit of Aut(Q, <) on pairs of distinct points (finitely many), and the linear order in which we compare r as the sequence (r) and {r < s} as the sequence (r, s), lexicographically, a proper prefix first. G is Aut(Q, <) in both cases. For a finite set X, let Y_X be the set of the rationals that are points of X or entries of 2-sets in X. In Ord_2, dcl(X) is the set of the 2-subsets of Y_X. In Ord_2⁺, dcl(X) = Y_X ∪ (the 2-subsets of Y_X).
+- (f) **Ord_2** and **Ord_2⁺**. The universe of Ord_2 is the set of the 2-sets {r < s} of rationals; the universe of Ord_2⁺ is Q ⊔ (the 2-sets). In both, the relations are one binary relation for each orbit of Aut(Q, <) on pairs of distinct points (finitely many), and the linear order in which we compare r as the sequence (r) and {r < s} as the sequence (r, s), lexicographically, a proper prefix first. Ord_2⁺ has one more relation, the unary relation Q of the rationals; without it, a rational and a 2-set would be isomorphic one-point substructures. G is Aut(Q, <) in both cases. For a finite set X, let Y_X be the set of the rationals that are points of X or entries of 2-sets in X. In Ord_2, dcl(X) is the set of the 2-subsets of Y_X. In Ord_2⁺, dcl(X) = Y_X ∪ (the 2-subsets of Y_X).
 
 ---
 
@@ -99,7 +135,7 @@ and Ŵ^cl is an equivariant subspace.
 
 It remains to show that the conditions of Ŵ at an orbit Q_1 of tuples that meet K follow from these. Let b ∈ Q_1, let K_0 = b ∩ K, and let b° = b \ K_0, with orbit Q°. Let (O, ι) ∈ I_d(Q_1). Every a ∈ O contains K_0, at positions that do not depend on a. Let ι° be the restriction of ι to the positions of b°. Then a ∘ ι = b if and only if a ∘ ι° = b°. So the (O, ι)-component of v|_{Q_1}(b) is the (O, ι°)-component of v|_{Q°}(b°), and (O, ι) ↦ (O, ι°) is injective. So v|_{Q_1}(b) is a coordinate projection of v|_{Q°}(b°), and E_{Q_1} is the same projection of E_{Q°}, since b ↦ b° is a bijective G-map. ∎
 
-Theorem 4.1 gives the converse: under essential algebraicity, Ŵ^cl ≠ Ŵ for some W.
+Corollary 4.3 gives the converse: under essential algebraicity, Ŵ^cl ≠ Ŵ for some W.
 
 **Definition 2.6 (the variant).** For a closed orbit Q, let J^var_d(Q) be the set of the orbits O' ∈ J^cl_d(Q) whose pairs (a, b) satisfy b = dcl(a ∘ ι) for some ι ∈ Inj(m', d) and some m' ≤ d. Define v|^var_Q(b), E^var_Q and Ŵ^var as in Definition 2.1, with J^var_d(Q) in place of J^cl_d(Q).
 
@@ -119,7 +155,9 @@ So the variant does not give the same closure in general. The correct choice is 
 
 (3) Let O_C and O_M be the orbits of the class points and of the members. The closed orbits with conditions at d = 1 are Q_0 = {()}, the orbit O_C of the 1-tuples ([r]), and the orbit Q_M of the closed pairs ([r], (r, s)). By Lemma 1.5 (1), the G-maps into O_C are the identity of O_C and the map μ : (r, s) ↦ [r] on O_M. So v|^cl_{O_C}([r]) = (v([r]), Σ_s v(r, s)). For w ∈ W this vector is 0, so E^cl_{O_C} = 0. Hence every v ∈ Ŵ^cl vanishes on the class points and has class sums 0. So Ŵ^cl ⊆ W, and W = Ŵ^cl by Proposition 2.4. The map μ is not of the form a ↦ dcl(a ∘ ι), since dcl(()) = ∅ and dcl((r, s)) = {[r], (r, s)}. So J^var_1(O_C) = {(O_C, id)}, J^var_1(Q_M) contains only the map (r, s) ↦ ([r], (r, s)), and J^var_1(Q_0) consists of the two maps to (). For W, E^var_{O_C} = 0, E^var_{Q_M} = F (take (r, s) − (r, s') ∈ W) and E^var_{Q_0} = 0. Hence Ŵ^var is the set of the v that vanish on the class points and have sum 0 on all members. It contains (r, s) − (r', s) for r ≠ r', which is not in W. The note's Ŵ uses the orbits Q_0, O_C and O_M (as 1-tuples) with the same index sets, so Ŵ = Ŵ^var.
 
-(4) The closure of (x, y) ∈ O is the set {x, κ(x, y), κ'(x, y), y} with κ'(x, y) = (r(y), s(x)). The single points are closed (Example 1.3 (c)). By Lemma 1.5 (1), κ is a G-map from O onto the closed orbit A of the points. It is not of the form a ↦ dcl(a ∘ ι): the closures of the sub-tuples of (x, y) are ∅, {x}, {y} and the 4-set. Every w ∈ W has κ_*(w) = 0. So the component (O, κ) of E^cl_A is 0, and every v ∈ Ŵ^cl satisfies κ_*(v) = 0. Every v ∈ Ŵ^cl also vanishes outside O: for an orbit O'' ≠ O of length 2, the component (O'', a ↦ dcl(a)) of E^cl at the closed orbit Q̄_{O''} is 0 for W. So Ŵ^cl ⊆ W, and W = Ŵ^cl. Now let x, y, y' be points with (x, y), (x, y') ∈ O and s(y) ≠ s(y'), and let u = (x, y) − (x, y'). Then u ∉ W, since κ_*(u)((r(x), s(y))) = 1. We show u ∈ Ŵ^var. The vector u vanishes outside O, and Σ u = 0. Let a = (x, y). The closed orbits with variant conditions that meet O are Q_0, A (via the two maps a ↦ x and a ↦ y), and the orbit Q_4 of the closures of the tuples of O; the map a ↦ dcl(a) from O to Q_4 is injective (Lemma 1.5 (2)). Only orbits O'' ≠ O map to the other closed orbits, and u vanishes on them. For the components that come from O'' ≠ O, both u and every w ∈ W give 0. So it is enough to show that the components that come from O lie in the projections of E^var. (i) Q_0: the component is Σ u = 0. (ii) Q_4: the component of w at dcl(a') is w(a'). Let a', a'' ∈ O with κ(a') = κ(a'') and a' ≠ a''. Then a' − a'' ∈ W. So E^var_{Q_4} contains the vector with 1 at (O, dcl) and 0 at the other components. (iii) A: the components are the sums Σ_{a' : a'_1 = z} w(a') and Σ_{a' : a'_2 = z} w(a') at a point z. The vector (x_1, y_1) − (x_1, y_2) with (x_1, y_1), (x_1, y_2) ∈ O, κ(x_1, y_1) = κ(x_1, y_2) (so s(y_1) = s(y_2) and r(y_1) ≠ r(y_2)) lies in W. At z = y_1 it gives the components (0, 1), and z = x_1 gives (0, 0). The vector (x_1, y_1) − (x_2, y_1) with r(x_1) = r(x_2), s(x_1) ≠ s(x_2) lies in W and gives (1, 0) at z = x_1. So E^var_A contains every vector that is 0 at the components of the orbits O'' ≠ O. Hence u ∈ Ŵ^var. ∎
+(4) The closure of (x, y) ∈ O is the set {x, κ(x, y), κ'(x, y), y} with κ'(x, y) = (r(y), s(x)). The single points are closed (Example 1.3 (c)). By Lemma 1.5 (1), κ is a G-map from O onto the closed orbit Q_1 of the points (G is transitive on the points). It is not of the form a ↦ dcl(a ∘ ι): the closures of the sub-tuples of (x, y) are ∅, {x}, {y} and the 4-set. Every w ∈ W has κ_*(w) = 0. So the component (O, κ) of E^cl_{Q_1} is 0, and every v ∈ Ŵ^cl satisfies κ_*(v) = 0. Every v ∈ Ŵ^cl also vanishes outside O: for an orbit O'' ≠ O of length 2, the component (O'', a ↦ dcl(a)) of E^cl at the closed orbit Q̄_{O''} is 0 for W. So Ŵ^cl ⊆ W, and W = Ŵ^cl. Now let x, y, y' be points with (x, y), (x, y') ∈ O and s(y) ≠ s(y'), and let u = (x, y) − (x, y'). Then u ∉ W, since κ_*(u)((r(x), s(y))) = 1. We show u ∈ Ŵ^var. The vector u vanishes outside O, and Σ u = 0. Let a = (x, y). The closed orbits with variant conditions that meet O are Q_0, Q_1 (via the two maps a ↦ x and a ↦ y), and the orbit Q_4 of the closures of the tuples of O; the map a ↦ dcl(a) from O to Q_4 is injective (Lemma 1.5 (2)). Only orbits O'' ≠ O map to the other closed orbits, and u vanishes on them. For the components that come from O'' ≠ O, both u and every w ∈ W give 0. So it is enough to show that the components that come from O lie in the projections of E^var. (i) Q_0: the component is Σ u = 0. (ii) Q_4: the component of w at dcl(a') is w(a'). Let a', a'' ∈ O with κ(a') = κ(a'') and a' ≠ a''. Then a' − a'' ∈ W. So E^var_{Q_4} contains the vector with 1 at (O, dcl) and 0 at the other components. (iii) Q_1: the components are the sums Σ_{a' : a'_1 = z} w(a') and Σ_{a' : a'_2 = z} w(a') at a point z. The vector (x_1, y_1) − (x_1, y_2) with (x_1, y_1), (x_1, y_2) ∈ O, κ(x_1, y_1) = κ(x_1, y_2) (so s(y_1) = s(y_2) and r(y_1) ≠ r(y_2)) lies in W. At z = y_1 it gives the components (0, 1), and z = x_1 gives (0, 0). The vector (x_1, y_1) − (x_2, y_1) with r(x_1) = r(x_2), s(x_1) ≠ s(x_2) lies in W and gives (1, 0) at z = x_1. So E^var_{Q_1} contains every vector that is 0 at the components of the orbits O'' ≠ O. Hence u ∈ Ŵ^var. ∎
+
+**Remark 2.9 (closed sub-tuples are not enough either).** Another reading of the question keeps the local coefficients of the note, but only at the sub-tuples a ∘ ι that are closed. These are fewer conditions than those of Ŵ, so the resulting closure contains Ŵ. In `paired` at d = 1, the only closed sub-tuple of a point is (). For W = {0}, the resulting closure is {v : Σ_L v = Σ_U v = 0}, which contains (q, 0) − (q', 0), while Ŵ = {0}. So one must take the closures of the sub-configurations, in fact all closed subsets of dcl(a), and not the closed sub-tuples.
 
 ---
 
@@ -143,49 +181,58 @@ where Q̄ ranges over the closed orbits and e_ι is the standard basis vector of
 
 ## 4. Essential algebraicity breaks the local closure of the note (H9)
 
-**Theorem 4.1 (H9, corrected).** Suppose that A has essential algebraicity. Then there are a point x and a finite set Y with x ∈ dcl(Y) \ (Y ∪ K) such that no proper subset of Y defines x. Let n = |Y|, let y be the increasing tuple of Y, let y_i ∈ Y, and let y' be the increasing tuple of Y' = (Y \ {y_i}) ∪ {x}. Let O and O' be the orbits of y and y', and let W ⊆ Lin_F binom(A, n) be the span of the vectors g(y) − g(y') with g ∈ G.
-1. n ≥ 1 and O ≠ O'. There is a G-map φ : O → O' with φ(y) = y', and W = { u − φ_*(u) : u ∈ Lin_F O }, where φ_*(u)(b) = Σ { u(a) : φ(a) = b }.
-2. There is g ∈ G_{Y \ {y_i}} with g(x) ∉ Y ∪ {x}. For every such g, the vector v = y − g(y') lies in Ŵ and not in W.
+**Theorem 4.1 (H9, general form).** Let y and y' be increasing tuples of the same length d, with sets of entries Y and Y'. Suppose that Y' ⊆ dcl(Y) and that some point of Y' \ Y is not in dcl(Y ∩ Y'). Let O and O' be the orbits of y and y', and let W ⊆ Lin_F binom(A, d) be the span of the vectors g(y) − g(y') with g ∈ G.
+1. O ≠ O'. There is a G-map φ : O → O' with φ(y) = y', and W = { u − φ_*(u) : u ∈ Lin_F O }, where φ_*(u)(b) = Σ { u(a) : φ(a) = b }.
+2. Let Δ be the set of the points of Y' \ Y that are not in dcl(Y ∩ Y'). There is g ∈ G_{Y ∩ Y'} with g(x) ∉ Y ∪ Y' for every x ∈ Δ. For every such g, the vector v = y − g(y') lies in Ŵ and not in W.
 3. W = Ŵ^cl.
 
-So W ≠ Ŵ at the level d = n, and the closed local coefficients repair this subspace.
+So W ≠ Ŵ, and the closed local coefficients repair this subspace.
 
-*Proof. The vector v has, at every sub-tuple, the local coefficient of y − y' or of g(y − y'), because g fixes the common part Y \ {y_i}; but v is not a combination of such vectors, because g moves x.*
+*Proof. The vector v has, at every sub-tuple, the local coefficient of y − y' or of g(y − y'), because g fixes the common part Y ∩ Y'. But v is not a combination of such vectors, because g moves Δ.*
 
-*Existence of x and Y.* Let X be finite with dcl(X) ≠ X ∪ K. Since X ∪ K ⊆ dcl(X), there is x ∈ dcl(X) \ (X ∪ K). Choose Y ⊆ X minimal with x ∈ dcl(Y). Then x ∉ Y, and Y ≠ ∅, since x ∉ dcl(∅) = K.
+(1) By Lemma 1.5 (1), there is a G-map φ : O → O' with φ(y) = y'. Since Δ ≠ ∅, y' ≠ y. By Lemma 1.5 (3), y' ∉ O, so O ≠ O'. We have g(y) − g(y') = g(y) − φ(g(y)), and these vectors span { u − φ_*(u) : u ∈ Lin_F O }.
 
-(1) n ≥ 1 since Y ≠ ∅. Y' ⊆ dcl(Y), since x ∈ dcl(Y). By Lemma 1.5 (1), there is a G-map φ : O → O' with φ(y) = y'. The tuples y and y' have the same length n, and y' ≠ y since x ∈ y' \ y. By Lemma 1.5 (3), y' ∉ O, so O ≠ O'. We have g(y) − g(y') = g(y) − φ(g(y)). These vectors span { u − φ_*(u) : u ∈ Lin_F O }, by linearity.
+(2) *Existence of g.* Let H = G_{Y ∩ Y'}. For x ∈ Δ, the H-orbit of x is infinite (Lemma 1.4 (1)), so the stabiliser H_x of x in H has infinite index. For x ∈ Δ and t ∈ Y ∪ Y', the set of the h ∈ H with h(x) = t is empty or a left coset of H_x. By Lemma 5.5, these finitely many cosets do not cover H. An element g of H outside them has the required property.
 
-(2) By minimality, Y \ {y_i} does not define x. By Lemma 1.4 (1), the orbit of x under G_{Y \ {y_i}} is infinite. So some g in this group satisfies g(x) ∉ Y ∪ {x}. Fix such a g. Then:
-- (i) g(Y') = (Y \ {y_i}) ∪ {g(x)}, and Y ∩ g(Y') = Y \ {y_i}, since g(x) ∉ Y;
-- (ii) y_i ∉ Y' and y_i ∉ g(Y'), since x ≠ y_i and g(x) ≠ y_i;
-- (iii) g(x) ∉ g(Y), since x ∉ Y.
+*Three facts.* Let Γ = (Y' \ Y) ∩ dcl(Y ∩ Y'). The element g fixes Y ∩ Y' and Γ pointwise, so g(Y') = (Y ∩ Y') ∪ Γ ∪ g(Δ), and g(Y') \ Y = Γ ∪ g(Δ) = g(Y' \ Y).
+- (i) Y ∩ g(Y') = Y ∩ Y', since Γ and g(Δ) miss Y.
+- (ii) Y \ Y' misses Y' and g(Y'), by (i).
+- (iii) g(Y') \ Y = g(Y' \ Y) misses g(Y).
+- (iv) g(Y') ≠ Y', since g(x) ∉ Y' for x ∈ Δ ≠ ∅.
 
-*v ∉ W.* The restriction of v to O is y. If v ∈ W, then v = y − φ_*(y) = y − y' by (1). So g(y') = y', and g(Y') = Y'. But g(x) ∉ Y ∪ {x} ⊇ Y'. This is a contradiction.
+*v ∉ W.* The restriction of v to O is y. If v ∈ W, then v = y − φ_*(y) = y − y' by (1), so g(y') = y'. This contradicts (iv).
 
-*v ∈ Ŵ.* Let w_1 = y − y' and w_2 = g(w_1) = g(y) − g(y'). Both lie in W. Let Q be an orbit of length m ≤ n, let b ∈ Q, and let (O'', ι) ∈ I_n(Q). The component v_{O'', ι}(b) is [y ∘ ι = b] if O'' = O, it is −[g(y') ∘ ι = b] if O'' = O', and it is 0 otherwise. Here [P] is 1 if P holds and 0 otherwise. Since the tuples are increasing, y ∘ ι = b for some ι if and only if b ⊆ Y, and then ι is unique. We compare v with w_1 or w_2.
-- *b ⊆ Y \ {y_i}.* The element g fixes b pointwise. So g(y') ∘ ι = b if and only if y' ∘ ι = g^(-1)(b) = b. Hence v|_Q(b) = w_1|_Q(b).
-- *b ⊆ Y and y_i ∈ b.* By (ii), b ⊄ Y' and b ⊄ g(Y'). So the O'-components of v and of w_1 at b are 0, and the O-components agree. Hence v|_Q(b) = w_1|_Q(b).
-- *b ⊄ Y and b ⊆ g(Y').* By (i), g(x) ∈ b. By (iii), b ⊄ g(Y). So the O-components of v and of w_2 at b are 0, and the O'-components agree. Hence v|_Q(b) = w_2|_Q(b).
+*v ∈ Ŵ.* Let w_1 = y − y' and w_2 = g(w_1) = g(y) − g(y'). Both lie in W. Let Q be an orbit of length m ≤ d, let b ∈ Q, and let (O'', ι) ∈ I_d(Q). The component v_{O'', ι}(b) is [y ∘ ι = b] if O'' = O, it is −[g(y') ∘ ι = b] if O'' = O', and it is 0 otherwise. Here [P] is 1 if P holds and 0 otherwise. Since the tuples are increasing, y ∘ ι = b for some ι if and only if b ⊆ Y, and then ι is unique; the same holds for y', g(y) and g(y').
+- *b ⊆ Y ∩ Y'.* The element g fixes b pointwise. So g(y') ∘ ι = b if and only if y' ∘ ι = g^(-1)(b) = b. Hence v|_Q(b) = w_1|_Q(b).
+- *b ⊆ Y and b ⊄ Y'.* Then b meets Y \ Y', so b ⊄ g(Y') by (ii). The O'-components of v and of w_1 at b are 0, and the O-components agree. Hence v|_Q(b) = w_1|_Q(b).
+- *b ⊄ Y and b ⊆ g(Y').* Then b meets g(Y') \ Y, so b ⊄ g(Y) by (iii). The O-components of v and of w_2 at b are 0, and the O'-components agree. Hence v|_Q(b) = w_2|_Q(b).
 - *b ⊄ Y and b ⊄ g(Y').* Then v|_Q(b) = 0.
 
 In each case v|_Q(b) ∈ E_Q. So v ∈ Ŵ.
 
-(3) By Proposition 2.4, W ⊆ Ŵ^cl. Let v ∈ Ŵ^cl. First, v vanishes outside O ∪ O'. Indeed, let O'' be another orbit of length n, and let ψ'' : O'' → Q̄_{O''} be the bijective G-map a ↦ dcl(a) (Lemma 1.5 (2)). The pair (O'', ψ'') lies in J_n(Q̄_{O''}), and its component is 0 for every w ∈ W. So v(a) = 0 for a ∈ O''. Next, let ψ : O' → Q̄_{O'} be the map b' ↦ dcl(b'). The pairs (O, ψ ∘ φ) and (O', ψ) are two distinct elements of J_n(Q̄_{O'}). For w = u − φ_*(u) ∈ W and b' ∈ O', the first component of w|^eq at ψ(b') is φ_*(u)(b'), and the second one is w(b') = −φ_*(u)(b'). So every vector of E^cl_{Q̄_{O'}} has opposite components at these two pairs. Hence v(b') = −φ_*(v|_O)(b') for every b' ∈ O', and v = v|_O − φ_*(v|_O) ∈ W. ∎
+(3) By Proposition 2.4, W ⊆ Ŵ^cl. Let v ∈ Ŵ^cl. First, v vanishes outside O ∪ O'. Indeed, let O'' be another orbit of length d, and let ψ'' : O'' → Q̄_{O''} be the bijective G-map a ↦ dcl(a) (Lemma 1.5 (2)). The pair (O'', ψ'') lies in J_d(Q̄_{O''}), and its component is 0 for every w ∈ W. So v(a) = 0 for a ∈ O''. Next, let ψ : O' → Q̄_{O'} be the map b' ↦ dcl(b'). The pairs (O, ψ ∘ φ) and (O', ψ) are two distinct elements of J_d(Q̄_{O'}). For w = u − φ_*(u) ∈ W and b' ∈ O', the first component of w|^eq at ψ(b') is φ_*(u)(b'), and the second one is w(b') = −φ_*(u)(b'). So every vector of E^cl_{Q̄_{O'}} has opposite components at these two pairs. Hence v(b') = −φ_*(v|_O)(b') for every b' ∈ O', and v = v|_O − φ_*(v|_O) ∈ W. ∎
 
-**Remark 4.2 (the limits of H9).**
-- (a) *Algebraicity alone is not enough.* The hypothesis (H9) as stated by the main session, "if A has algebraicity, then W ≠ Ŵ for some d and W", is FALSE. The structure Ord^c has algebraicity, and W = Ŵ for every d and W: by Corollary 6.4 (Ord^c has a Ramsey age, EI and unary closure, Lemma 7.1) W = Ŵ^cl, and Ŵ^cl = Ŵ by Proposition 2.5, since Ord^c has no essential algebraicity.
+**Lemma 4.2 (adding a point).** Let U ⊆ A be finite, let x ∉ dcl(U), and let F_0 ⊆ A be finite. Then there is a point z ∉ F_0 with x ∉ dcl(U ∪ {z}).
+
+*Proof. Otherwise one closure would contain infinitely many translates of x.* The group G_U has finitely many orbits on the infinite set A (`lem:finitely-many-orbits`), so it has an infinite orbit Ω. For h ∈ G_U, dcl(U ∪ {h(z)}) = h(dcl(U ∪ {z})). So the size N of dcl(U ∪ {z}) does not depend on z ∈ Ω. The G_U-orbit of x is infinite (Lemma 1.4 (1)). Choose h_0, …, h_N ∈ G_U with pairwise distinct points h_j(x). Suppose that x ∈ dcl(U ∪ {z}) for every z ∈ Ω \ F_0. Choose z ∈ Ω outside the finite set ∪_j h_j(F_0). Then h_j^(-1)(z) ∈ Ω \ F_0, so x ∈ dcl(U ∪ {h_j^(-1)(z)}), and h_j(x) ∈ dcl(U ∪ {z}) for every j. So dcl(U ∪ {z}) has more than N points. This is a contradiction. ∎
+
+**Corollary 4.3 (H9, corrected).** Suppose that A has essential algebraicity, and let n be the least size of a finite set X with dcl(X) ≠ X ∪ K. Then n ≥ 1, and for every d ≥ n there is an equivariant subspace W ⊆ Lin_F binom(A, d) with W = Ŵ^cl ≠ Ŵ.
+
+*Proof. We pad the minimal configuration with points that do not define x.* Let |Y_0| = n and x ∈ dcl(Y_0) \ (Y_0 ∪ K). Then n ≥ 1, since dcl(∅) = K. Let y_i ∈ Y_0 and U = Y_0 \ {y_i}. Since |U| < n, dcl(U) = U ∪ K, and x ∉ dcl(U). Apply Lemma 4.2 d − n times: there is a set Z of d − n points, disjoint from Y_0 ∪ {x}, with x ∉ dcl(U ∪ Z). Let Y = Y_0 ∪ Z and Y' = U ∪ {x} ∪ Z. Then |Y| = |Y'| = d, Y' ⊆ dcl(Y), Y ∩ Y' = U ∪ Z and Y' \ Y = {x}, with x ∉ dcl(Y ∩ Y'). Theorem 4.1 applies to the increasing tuples of Y and Y'. ∎
+
+**Remark 4.4 (the limits of H9).**
+- (a) *Algebraicity alone is not enough.* The hypothesis (H9) as stated by the main session, "if A has algebraicity, then W ≠ Ŵ for some d and W", is FALSE. The structure Ord^c has algebraicity, and W = Ŵ for every d and W (Proposition 7.2 (2)). The correct hypothesis is essential algebraicity.
 - (b) *The case where y and y' lie in one orbit* cannot occur: this is Lemma 1.5 (3).
-- (c) *Positions.* Only sets of entries matter in the proof, because all tuples are increasing and an increasing tuple b is a sub-tuple of y for at most one ι.
-- (d) *Exact limit.* By Proposition 2.5 and Theorem 4.1 (3), Ŵ^cl = Ŵ for every d and every W if and only if A has no essential algebraicity.
+- (c) *Positions.* Only sets of entries matter in the proof, because all tuples are increasing, and an increasing tuple b is a sub-tuple of y for at most one ι.
+- (d) *Exact limit.* By Proposition 2.5 and Corollary 4.3, Ŵ^cl = Ŵ for every d and every W if and only if A has no essential algebraicity. For d < n, Corollary 4.3 says nothing.
 
-**Example 4.3 (H4).** In `paired`, take x = (q, 1) and Y = {(q, 0)}. Then n = 1, y' = ((q, 1)), φ maps (q', 0) to (q', 1), and
+**Example 4.5 (H4).** In `paired`, take y = ((q, 0)) and y' = ((q, 1)). Then Y ∩ Y' = ∅ and (q, 1) ∉ dcl(∅) = ∅. The map φ sends (q', 0) to (q', 1), and
 
   W = { v ∈ Lin_F binom(A, 1) : v(q', 0) + v(q', 1) = 0 for every q' ∈ Q },
 
-since every point lies in L ∪ U. By Theorem 4.1, W ≠ Ŵ and W = Ŵ^cl. A vector of Ŵ \ W is (q, 0) − (q', 1) with q' ≠ q. This proves (H4). Direct check: E_{Q_0} = {(s, −s)}, E_L = E_U = F, so Ŵ is the set of the vectors with sum 0; and E^cl_{Q_P} = {(s, −s)} (Example 2.2), so Ŵ^cl = W.
+since every point lies in L ∪ U. By Theorem 4.1, W ≠ Ŵ and W = Ŵ^cl. A vector of Ŵ \ W is (q, 0) − (q', 1) with q' ≠ q. This proves (H4). Direct check: E_{Q_0} = {(s, −s)} and E_L = E_U = F, so Ŵ is the set of the vectors with sum 0; and E^cl_{Q_P} = {(s, −s)} (Example 2.2), so Ŵ^cl = W.
 
-**Example 4.4 (the grid).** In G2, take points x_1, x_2 with r(x_1) < r(x_2) and s(x_1) < s(x_2), Y = {x_1, x_2}, x = (r(x_1), s(x_2)) and y_i = x_2. Single points are closed, so Y is minimal and n = 2. Then Y' = {x_1, x} lies in one row. W is spanned by the translates of (x_1, x_2) − (x_1, x), and v = (x_1, x_2) − (x_1, x') with x' in the row of x_1, x' ∉ {x_1, x}, s(x') > s(x_1), lies in Ŵ \ W. Section 9 confirms this by computation.
+**Example 4.6 (the grid).** In G2, take points x_1, x_2 with r(x_1) < r(x_2) and s(x_1) < s(x_2), y = (x_1, x_2), x = (r(x_1), s(x_2)) and y' = (x_1, x). Then Y ∩ Y' = {x_1}, Y' \ Y = {x}, and x ∉ dcl({x_1}) = {x_1}. Theorem 4.1 applies at d = 2: W is spanned by the translates of (x_1, x_2) − (x_1, x), and v = (x_1, x_2) − (x_1, x') with x' = (r(x_1), c'), s(x_1) < c' ≠ s(x_2), lies in Ŵ \ W. Section 9 confirms W = Ŵ^cl ≠ Ŵ on all test sets with at most 4 points over F_2, F_3 and F_5, and with at most 5 points over F_2 and F_3.
 
 ---
 
@@ -197,7 +244,7 @@ since every point lies in L ∪ U. By Theorem 4.1, W ≠ Ŵ and W = Ŵ^cl. A vec
 
 Since G preserves <, the setwise stabiliser of a finite set of points is its pointwise stabiliser. So "coded by a finite set" means "interdefinable with a finite set" and also "interdefinable with a tuple". EI is therefore the usual elimination of imaginaries for the ω-categorical structure A. A finite set T supports C if and only if dcl(T) supports C, since G_T = G_{dcl(T)} (Lemma 1.4 (3)).
 
-**Example 5.2.** Ord has EI: an open subgroup of Aut(Q, <) is Aut(Q/Y) for a finite Y ([12c], proof of Proposition 6.2, "Fact F"). So Q[k], Ord^c, Ord_2⁺ have EI, since their groups are Aut(Q, <) acting on sets that contain a copy of Q. CE has no EI: by `eg:least-supports` (2), a class of E has no least support, and CE has no algebraicity (Proposition 5.3 (2)). G2 has no EI: the stabiliser of a row r is Aut(Q/{r}) × Aut(Q, <), and a finite non-empty set of points has a stabiliser Aut(Q/R_0) × Aut(Q/S_0) with S_0 ≠ ∅.
+**Example 5.2.** Ord has EI: an open subgroup of Aut(Q, <) is Aut(Q/Y) for a finite Y ([12c], proof of Proposition 6.2, "Fact F"). So Q[k], Ord^c, Ord_2⁺ have EI, since their groups are Aut(Q, <) acting on sets that contain a copy of Q. CE has no EI: it has no algebraicity and no least supports up to length 1 ([11a], Proposition 4.7 (1), checked; the argument of `eg:least-supports` (2)), so Proposition 5.3 (2) applies. G2 has no EI: the stabiliser of a row r is Aut(Q/{r}) × Aut(Q, <), and a finite non-empty set of points has a stabiliser Aut(Q/R_0) × Aut(Q/S_0) with S_0 ≠ ∅.
 
 **Proposition 5.3 (H5: the equivalences).** Let d ≥ 0.
 1. EI_d holds if and only if A has least closed supports up to length d. The same holds for EI and least closed supports (all lengths).
@@ -246,7 +293,7 @@ This generalises [11a], Proposition 1.8 (3), which assumes no algebraicity and l
 2. W = Ŵ^cl for every equivariant W ⊆ Lin_F binom(A, d) if and only if EI_d holds and W = W^eq for every such W.
 3. Suppose that A has no algebraicity. If W = Ŵ for every equivariant W ⊆ Lin_F binom(A, d), then A has least supports up to length d.
 
-*Proof.* (1) is Proposition 5.4 and Theorem 5.6. (2) follows from (1) and W ⊆ W^eq ⊆ Ŵ^cl (Proposition 2.4), applied also to W^eq in place of W. (3) By Proposition 2.5, Ŵ = Ŵ^cl. So (2) gives EI_d, and Proposition 5.3 (2) gives least supports up to length d. ∎
+*Proof.* (1) is Proposition 5.4 and Theorem 5.6. (2) Suppose that W = Ŵ^cl for every W. Since W ⊆ W^eq ⊆ Ŵ^cl (Proposition 2.4), W = W^eq and W^eq = Ŵ^cl for every W, and (1) gives EI_d. Conversely, EI_d and (1) give W^eq = Ŵ^cl, so W = W^eq = Ŵ^cl. (3) By Proposition 2.5, Ŵ = Ŵ^cl. So (2) gives EI_d, and Proposition 5.3 (2) gives least supports up to length d. ∎
 
 Part (3) extends the implication (c) ⇒ (a) of `cor:degree-one` from d ≤ 1 to every d. So the hypothesis on least supports up to length d in `conj:local-coefficients` is necessary for its conclusion at level d. `rmk:criterion` states this only for d ≤ 1.
 
@@ -267,6 +314,8 @@ This answers the question of `rmk:four-structures` (4) ("We know no proof for le
 - (UC2) Let Z ⊆ 𝒞 be finite, and let Z define x ∈ 𝒞, that is, x ∈ dcl(Z). If Z = ∅, then G fixes x. Otherwise x ∈ dcl(z) for some z ∈ Z, that is, z defines x.
 - (UC3) Let x ≠ y in 𝒞 define each other. Then G_x = G_y, and the orbits of x and y are linked. If they are equal, g(x) ↦ g(y) is a G-map from this orbit to itself that is not the identity, against Lemma 1.5 (3). If they are different, two linked orbits were chosen, against the choice. ∎
 
+*Example.* In `paired`, G_{(q, 0)} = G_{(q, 1)}, so the orbits L and U are linked, and 𝒞 = L is a unary coding set: (UC1) holds since every open subgroup of Aut(Q, <) is Aut(Q/Y) for a finite Y, (UC2) since dcl(Z) = Z ∪ {partners}, and (UC3) since two lower points never define each other. The whole set A = L ∪ U fails (UC3).
+
 **Theorem 6.2 (H5: Ramsey and EI).** Suppose that the age of A is a Ramsey class, that A has EI, and that A has a unary coding set. Then W = Ŵ^cl for every d ≥ 0, every field F and every equivariant subspace W ⊆ Lin_F binom(A, d).
 
 *Proof. Theorem 5.3 of [12c] gives W = W^eq, and EI gives W^eq = Ŵ^cl.* By [12c], Theorem 5.3 (2) (checked in [12c-c], Section 5), W = W^eq. EI gives EI_d for every d, and Proposition 5.4 gives W^eq = Ŵ^cl. ∎
@@ -279,7 +328,7 @@ This answers the question of `rmk:four-structures` (4) ("We know no proof for le
 
 *Proof.* By Proposition 5.3 (2), A has EI. Since dcl(X) = X, the closure is unary. By Corollary 6.3, W = Ŵ^cl, and Ŵ^cl = Ŵ by Proposition 2.5. ∎
 
-The same argument gives Corollary 6.4 when the only algebraicity comes from points that G fixes: then dcl(X) = X ∪ K is unary for non-empty X, and Ŵ^cl = Ŵ (Proposition 2.5). For example, it applies to Ord^c.
+Corollary 6.4 also holds if A has least supports and its only algebraicity comes from points that G fixes (no essential algebraicity). Indeed, then dcl(T) = T ∪ K for every finite T; so for a least support S of a class, S ∪ K is a least closed support, and A has EI (Proposition 5.3 (1)). Also dcl(X) = X ∪ K is unary for non-empty X, and Ŵ^cl = Ŵ (Proposition 2.5). For example, this applies to Ord^c.
 
 **Remark 6.5 (check of the hypotheses of [12c], Theorem 5.3, for a set 𝒞 of points).** I read the statements and proofs of [12c], Sections 2 to 5, and the parts of [11a] and [11c] that they cite. The results that Theorem 5.3 uses, and their hypotheses, are as follows; each holds for 𝒞 of Lemma 6.1.
 - *Setting.* [11], Setting 2.1 is Setting 1.1. A Ramsey age is assumed.
@@ -290,6 +339,156 @@ The same argument gives Corollary 6.4 when the only algebraicity comes from poin
 - *[12c], Lemmas 4.4 to 4.7 and Theorem 5.2.* They use the lemmas above; no further hypothesis.
 - *[11c], Lemma 3.2 (2) and Corollary 3.6* (checked). Corollary 3.6 needs (D1), which follows from (AD) by [11a], Lemma 2.5 (checked).
 
-No step uses that the elements of 𝒞 are not points, or that A has no algebraicity; [12c-c], Sections 0 and 5, confirm that no algebraicity is not used. Under EI and an invariant order, (AD) also follows without the Ramsey property: an imaginary with a finite orbit over a finite set Y of points is coded by a closed tuple, whose entries then lie in acl(Y) = dcl(Y).
+No step uses that the elements of 𝒞 are not points, or that A has no algebraicity; [12c-c], Sections 0 and 5, confirm that no algebraicity is not used. Under EI and an invariant order, (AD) also follows without the Ramsey property: a finite set of imaginaries has the stabiliser G_Y of a finite set Y of points, and an imaginary with a finite G_Y-orbit is coded by a tuple whose entries have finite G_Y-orbits, so they lie in acl(Y) = dcl(Y) (Lemma 1.4 (1)).
 
 **Remark 6.6 (which hypotheses are needed).** By Corollary 5.7 (2), EI_d is necessary for "W = Ŵ^cl for every W" at level d, with or without the Ramsey property. The Ramsey property cannot be dropped from Theorem 6.2: B[k] with B = A_1 has algebraicity and EI_2, and W ≠ Ŵ^cl for some W at d = 2 (Proposition 7.4). Whether the unary coding set can be dropped is open (Section 8). Ord_2⁺ shows that a unary closure on points is not needed (Proposition 7.2 (4)).
+
+---
+
+## 7. Examples with algebraicity (H4, H6, H7)
+
+**Lemma 7.1 (the example structures).**
+1. Each structure of Definition 1.6 satisfies Setting 1.1, its automorphism group is the group G given there, and its closure dcl is the one given there.
+2. The ages of Q[k], Ord^c, CE, CE⁺, G2, Ord_2 and Ord_2⁺ are Ramsey classes. The age of B[k] is a Ramsey class if and only if the age of B is one.
+3. Q[k], Ord^c, CE⁺ and Ord_2⁺ have EI. B[k] has EI if and only if B has least supports. CE, G2 and Ord_2 do not have EI.
+4. Each structure has a unary coding set ([12c], Definition 2.2): (a) the set 𝒞 of Lemma 6.1 for Q[k], Ord^c, CE⁺, and for B[k] if B has least supports; (b) the rationals Q, as points, for Ord_2⁺; (c) the rationals Q, as imaginaries, for Ord_2; (d) the rows and the columns for G2; (e) the classes and the points for CE ([12c], Corollary 6.3, checked).
+
+*Proof. For each structure we show that G consists of automorphisms, that every automorphism lies in G, and that every isomorphism between finite substructures is the restriction of an element of G. The Ramsey property then follows from extreme amenability by [KPT].*
+
+*Common facts.* In each case the stabiliser in G of a finite set of points contains the stabiliser of a finite set of points of the underlying structure (Q, Q², B or CE), and conversely. So the topology of `conv:topology` on G is the topology of the underlying group. For a homogeneous structure with a linear order among its relations, the age is a Ramsey class if and only if the automorphism group is extremely amenable: this is [KPT], Theorem 4.8 (CITED, `dl/kpt/kpt.txt`, lines 1109 to 1113), with the translation between the Ramsey property of [KPT] and `defn:ramsey-class` that the proof of `thm:kpt` gives. Aut(Q, <) is extremely amenable ([KPT], Theorem 6.5), so is Aut(CE) ([KPT], Theorem 6.6), and so is a finite product of extremely amenable groups ([KPT], Lemma 6.7 (iii)); I read these statements in `dl/kpt/kpt.txt`, lines 1318 to 1375. Finally, dcl(X) is the set of the fixed points of G_X, so the closures follow from the descriptions of G.
+
+*(a) B[k].* Every element of G preserves the relations. Let σ be an automorphism. It preserves E and each P_i, so σ(b, i) = (g(b), i) for a bijection g of B. It preserves each R', so g preserves each relation of B, and g ∈ Aut(B). Let φ : X → X' be an isomorphism between finite substructures. Since φ preserves E in both directions, ψ(π(x)) = π(φ(x)) defines an injective map ψ on π(X). It preserves the relations of B in both directions, since φ preserves the relations R'. By homogeneity of B, ψ extends to some g ∈ Aut(B). Since φ preserves each P_i, the map (b, i) ↦ (g(b), i) extends φ. The fixed points of G_X are the points (b, i) with b ∈ dcl_B(π(X)) = π(X). If the age of B is a Ramsey class, Aut(B) is extremely amenable (`thm:kpt`), hence so is G ≅ Aut(B), and conversely.
+
+*(b) Q[k]* is Ord[k], and Ord has a Ramsey age (`eg:ramsey-class` (1)).
+
+*(c) Ord^c.* An automorphism fixes c and preserves the order on Q. A finite partial isomorphism maps c to c (if c is in its domain) and is order-preserving on the rest; it extends to an element of Aut(Q, <).
+
+*(d) CE and CE⁺.* CE is the Fraïssé limit of the convexly ordered finite equivalence relations, so it is homogeneous ([KPT], Section 6, before Theorem 6.6; CITED, `dl/kpt/kpt.txt`, lines 1328 to 1340). It has no algebraicity ([11a], Proposition 4.7 (1), checked), and its age is a Ramsey class by [KPT], Theorems 6.6 and 4.8. For CE⁺: every element of G preserves the relations. An automorphism σ preserves the class points and the relations M and E, so it induces an order-preserving bijection f of the class points and maps the members of the class r onto the members of the class f(r), preserving their order; so σ ∈ G. Let φ : X → X' be an isomorphism between finite substructures. For a point x let κ(x) = r if x = [r] or x = (r, s). Two points of X have the same κ if and only if they are equal or related by E or by M. So κ(x) ↦ κ(φ(x)) is a well-defined injective map. It preserves the order, since points of different classes are ordered as their classes. Extend it to f ∈ Aut(Q, <). For each class r of X, extend the order-preserving map of the second coordinates of the members of X in the class r to g_r ∈ Aut(Q, <), and put g_r = id for the other classes. Then (r, s) ↦ (f(r), g_r(s)), [r] ↦ [f(r)] extends φ. The group is Aut(CE), with the same topology.
+
+*(e) G2.* An automorphism preserves R and C, so it permutes the rows and the columns; it preserves <_1 and <_2, so it has the form (r, s) ↦ (f(r), h(s)) with f, h ∈ Aut(Q, <). A finite partial isomorphism induces partial maps on the rows and on the columns; they are well defined and injective by R and C, and order-preserving by <_1 and <_2. Extend them to f and h. The group is Aut(Q, <)², which is extremely amenable.
+
+*(f) Ord_2 and Ord_2⁺.* The relations are unions of G-orbits, so G consists of automorphisms. The orbit of a pair of points (x, x') determines the order type of the rationals involved in x and x', and which of them coincide. In Ord_2⁺, an isomorphism between finite substructures maps rationals to rationals, by the unary relation. Let φ : X → X' be an isomorphism between finite substructures. For a rational r involved in a point x of X (as the point r, or as an entry of the 2-set x), let ψ(r) be the corresponding rational of φ(x). This does not depend on x: if r is involved in x and in x'', the orbit of (x, x'') records this coincidence, and φ preserves it. For the same reason ψ is injective and order-preserving. Extend ψ to f ∈ Aut(Q, <). Then f induces an element of G that extends φ. Conversely, let σ be an automorphism. In Ord_2⁺, the orbit of a pair says whether its points are rationals, so σ maps rationals to rationals, and it preserves their order. The orbits record "r is the smaller (or larger) entry of x", so σ({r, s}) = {σ(r), σ(s)}, and σ ∈ G. In Ord_2, define f(r) as the smaller entry of σ({r, s}) for any s > r. The relation "same smaller entry" is an orbit, so f(r) does not depend on s; the relations "the smaller entry of x is the larger entry of x''" and the order relations between entries are orbits too, so f is a well-defined order-preserving bijection of Q, and σ is induced by f. The group is Aut(Q, <) in both cases, with the same topology.
+
+(3) An open subgroup of Aut(Q, <) is Aut(Q/Y) for a finite Y ([12c], proof of Proposition 6.2, "Fact F", from Proposition 6.1 for Ord; checked). In Q[k], Ord^c and Ord_2⁺, Aut(Q/Y) is the stabiliser of the points (y, 0), or y, for y ∈ Y. For CE⁺: by [12c], Proposition 6.2 (checked) for B = Ord and d = 1, every open subgroup of Aut(CE) is G_Y for a finite set Y of classes and points of CE; these are points of CE⁺. For B[k]: G ≅ Aut(B), and the stabiliser of a finite set Z of points is Aut(B)_{π(Z)}. So B[k] has EI if and only if every open subgroup of Aut(B) is Aut(B)_Y for a finite Y ⊆ B, that is, if and only if B has least supports ([12c], Proposition 6.1 and the remark after it, checked; B has no algebraicity). For CE and G2, see Example 5.2. For Ord_2: the left-entry map {r < s} ↦ r is a G-map onto Q, so a rational r is an imaginary of Ord_2 with G_r = Aut(Q/{r}). A finite non-empty set X of 2-sets has G_X = Aut(Q/Y_X) with |Y_X| ≥ 2, and Aut(Q/Y) has exactly the fixed points Y. So r has no code.
+
+(4) (a) These structures have EI by (3), and their closures are unary: dcl(X) = π(X) × [k], X ∪ {c} and X ∪ {[r] : (r, s) ∈ X} are unions of the closures of the points of X, for X ≠ ∅. Apply Lemma 6.1. (b), (c) Let 𝒞 = Q. (UC1) is Fact F. (UC2) and (UC3): a finite set Z of rationals defines a rational x only if x ∈ Z, since Aut(Q/Z) fixes exactly Z. (d) Let H ⊆ Aut(Q, <)² be open. Then H ⊇ Aut(Q/R_0) × Aut(Q/S_0) for finite R_0, S_0 ⊆ Q. Let H_1 = {f : (f, 1) ∈ H}, H_2 = {h : (1, h) ∈ H}, and let P_1, P_2 be the projections of H. By Fact F, H_1 = Aut(Q/E_1) and P_1 = Aut(Q/E'_1) for finite sets E_1, E'_1. The group H_1 is normal in P_1. So every f ∈ P_1 satisfies Aut(Q/f(E_1)) = f Aut(Q/E_1) f^(-1) = Aut(Q/E_1), hence f(E_1) = E_1, and f fixes E_1 pointwise since it preserves <. So P_1 ⊆ H_1, and P_1 = H_1. In the same way P_2 = H_2. Hence H ⊆ P_1 × P_2 = H_1 × H_2 ⊆ H, and H = Aut(Q/E_1) × Aut(Q/E_2) is the stabiliser of the rows E_1 and the columns E_2. So (UC1) holds. A finite set of rows and columns defines a row r (or a column) only if it contains r, and G fixes no row and no column; this gives (UC2) and (UC3). (e) is [12c], Corollary 6.3, for CE = Ord_1[Q]. ∎
+
+**Proposition 7.2 (structures with EI).**
+1. In Q[k], in B[k] (for B with a Ramsey age, no algebraicity and least supports), in Ord^c, in CE⁺ and in Ord_2⁺, every equivariant W at every level d and over every field satisfies W = Ŵ^cl.
+2. In Q[k], B[k], CE⁺ and Ord_2⁺, for every d ≥ 1 there is an equivariant W ⊆ Lin_F binom(A, d) with W ≠ Ŵ. In Ord^c, W = Ŵ for every d and W.
+3. In `paired` = Q[2], W = Ŵ^cl for every W at every level; this contains (H4).
+4. Ord_2⁺ has a Ramsey age, EI and a closure that is not unary: the 2-set {r < s} lies in dcl({r, s}), but not in dcl({r}) ∪ dcl({s}) = {r, s}. So it satisfies the hypotheses of Theorem 6.2, but not those of Corollary 6.3.
+5. By Corollary 5.8, (1) applies to B[k] for each of the four structures B of `cor:four-structures`.
+
+*Proof.* (1) Lemma 7.1 and Theorem 6.2. (2) These structures have essential algebraicity: (b, 1) ∈ dcl({(b, 0)}) in B[k] and Q[k]; [r] ∈ dcl({(r, s)}) in CE⁺; in Ord_2⁺, the rational r lies in dcl({{r, s}}). In all four structures K = ∅, so n = 1 in Corollary 4.3, which gives W at every level d ≥ 1. For Ord^c, use (1) and Proposition 2.5. (3) is (1) and Example 4.5. (4) Lemma 7.1. (5) is clear. ∎
+
+**Proposition 7.3 (structures without EI: H6, H7).**
+1. (H6) CE has no algebraicity, so Ŵ^cl = Ŵ. The subspace W of the vectors with sum 0 on every class of E (d = 1) satisfies W ≠ Ŵ. Every equivariant W at every level d satisfies W = W^eq.
+2. (H7) G2 is homogeneous, its age is a Ramsey class, it has essential algebraicity with a closure that is not unary (for y, z in different rows and columns, (r(y), s(z)) ∈ dcl({y, z}) \ (dcl({y}) ∪ dcl({z}))), and it has no EI. The subspace W of the vectors with sum 0 on every row (d = 1) satisfies W ≠ Ŵ^cl = Ŵ. Every equivariant W at every level satisfies W = W^eq.
+3. Ord_2 has a Ramsey age, a closure that is not unary, and no EI. The subspace W of the v with Σ_{s > r} v({r, s}) = 0 for every r (d = 1) satisfies W ≠ Ŵ^cl = Ŵ. Every equivariant W at every level satisfies W = W^eq.
+
+So in these structures closed tuples do not suffice, and imaginaries do.
+
+*Proof.* (1) No algebraicity is [11a], Proposition 4.7 (checked), so Ŵ^cl = Ŵ (Proposition 2.5). The three conditions of `rmk:counterexample-general` hold for CE and E: G is transitive on the points, E has infinitely many infinite classes, and automorphisms map classes to classes. So W ≠ Ŵ. W = W^eq is [12c], Corollary 6.3 (checked). (2) Lemma 7.1 and Example 5.2. W is equivariant, since G maps rows to rows. At d = 1, the closed subsets of dcl({x}) = {x} are ∅ and {x}, so Ŵ^cl = Ŵ = {v : Σ v ∈ E_{Q_0}, v(x) ∈ E_{Q_1}}. For x ≠ x' in one row, x − x' ∈ W, so E_{Q_1} = F. Every w ∈ W has Σ w = 0, so E_{Q_0} = 0. So Ŵ^cl is the set of the vectors with sum 0, and x − x' with x, x' in different rows lies in Ŵ^cl \ W. W = W^eq follows from [12c], Theorem 5.3, with the unary coding set of Lemma 7.1 (4) (d). (3) As in (2): dcl({x}) = {x} gives Ŵ^cl = Ŵ at d = 1; {r, s} − {r, t} ∈ W gives E_{Q_1} = F; Σ w = Σ_r Σ_{s > r} w({r, s}) = 0 gives E_{Q_0} = 0; and {r, s} − {r', s} with r ≠ r' (both smaller than s) lies in Ŵ^cl \ W. W = W^eq follows from [12c], Theorem 5.3, with 𝒞 = Q. ∎
+
+**Proposition 7.4 (without the Ramsey property, EI_d is not enough).** Let B be as in Setting 1.1 with no algebraicity, let k ≥ 2, and let ε : binom(B, d) → binom(B[k], d) map (b_1, …, b_d) to ((b_1, 0), …, (b_d, 0)).
+1. Let W ⊆ Lin_F binom(B, d) be an equivariant subspace, and let W' = ε_*(W). Then W' is equivariant, and ε_*(Ŵ) ⊆ (W')^cl, where (W')^cl denotes the closed local closure of W' in B[k]. So W ≠ Ŵ implies W' ≠ (W')^cl.
+2. Let B = A_1 of `rmk:conj-false`. Then A_1[k] has algebraicity, it has EI_2, its age is not a Ramsey class, and some equivariant W' ⊆ Lin_F binom(A_1[k], 2) satisfies W' ≠ (W')^cl = (W')^eq.
+
+*Proof. Closed sets of B[k] are unions of fibres, and they mirror the sub-tuples of B.* (1) G ≅ Aut(B) acts diagonally, so ε is an injective G-map, W' is equivariant, and ε_* is injective. By Lemma 7.1, the closed sets of B[k] are the sets Z × [k] with Z ⊆ B finite, and Z × [k] ↦ Z is a bijective G-map from the closed orbit of Z × [k] onto the orbit Q_Z of the tuple Z in B. Let O be an orbit of length d of B. A G-map from ε(O) to a closed orbit maps ε(a) to a closed subset of dcl(ε(a)) = a × [k] (Lemma 1.5 (1)), that is, to (a ∘ ι) × [k] for a unique ι. So these G-maps correspond to the pairs (O, ι) of I_d(Q_Z). For v ∈ Lin_F binom(B, d), the components of ε_*(v)|^cl at (a ∘ ι) × [k] along these maps are the components of v|_{Q_Z}(a ∘ ι), and the components along maps from orbits outside the image of ε vanish for ε_*(v) and for every w ∈ W'. Hence ε_*(v) ∈ (W')^cl for every v ∈ Ŵ. If v ∈ Ŵ \ W, then ε_*(v) ∈ (W')^cl \ W'.
+(2) By `rmk:conj-false`, A_1 has no algebraicity and least supports up to length 2, and some W at d = 2 has W ≠ Ŵ. A_1[k] has (essential) algebraicity. The orbits of tuples of length at most 2 of A_1[k] map by bijective G-maps onto orbits of tuples of length at most 2 of A_1 (a pair in one fibre maps to a point). So every imaginary of A_1[k] at level 2 is an imaginary of A_1 at level 2; it has a code Y ⊆ A_1 (Proposition 5.3 (2)), and then Y × {0} codes it in A_1[k]. So A_1[k] has EI_2. The group Aut(A_1) is not extremely amenable (`rmk:ramsey-main` (2)), so the age of A_1[k] is not a Ramsey class (Lemma 7.1 (2), proof). Part (1) gives W' ≠ (W')^cl, and (W')^eq = (W')^cl by Proposition 5.4. ∎
+
+---
+
+## 8. Limits and open problems (H8)
+
+**8.1 (H8) needs a change.** (H8) says: "a Ramsey age with EI and a non-unary closure: OPEN". By Proposition 7.2 (4), Ord_2⁺ has a Ramsey age, EI and a closure that is not unary, and W = Ŵ^cl for every W. So a non-unary closure on points is not an obstacle by itself. Theorem 6.2 needs some unary coding set, and its elements need not be all the points: in Ord_2⁺ the rationals suffice, because a 2-set defines its entries. The correct open case is the following.
+
+**Problem 8.1 (OPEN).** Let the age of A be a Ramsey class, and let A have EI. Is W = Ŵ^cl for every d, every field F and every equivariant W ⊆ Lin_F binom(A, d)?
+
+By Corollary 5.7 (2), Problem 8.1 is Conjecture 5.1 of [11] (W = W^eq for every Ramsey structure) for the structures with EI. By Theorem 6.2, it has a positive answer if A has a unary coding set. So the open case is: a Ramsey age, EI, and no unary coding set. By the proof of [12c], Proposition 7.1, there is no unary coding set if some orbit L of points is primitive (every invariant equivalence relation on L is equality or L × L) and some imaginary e, which G moves, is defined by two points x, y ∈ L but defines neither of them. Such an e is a "meet". This is the obstacle of [12c], Section 7, and of Problem 5.2 of [11]; with EI the meet is coded by real points.
+
+**8.2 A candidate.** Let A_C = (L; C, <) be the convexly ordered binary branching C-relation ([11b], Section 4.2), and let N be the set of its nodes, the classes of "same meet" on the increasing pairs of leaves ([12], Section 1.3). Let T be a structure on L ∪ N that satisfies Setting 1.1 and has the automorphism group Aut(A_C), acting on L ∪ N. Then:
+- the age of T is a Ramsey class: Aut(A_C) is extremely amenable, since the age of A_C is a Ramsey class ([11b], Section 4.2, citing [Bod12], Example 8.1.8; checked in [11b-c], Section 3.4), and [KPT], Theorem 4.8, applies to T;
+- T has no unary coding set: the proof of [12c], Proposition 7.1, uses only the group and its action on leaves and nodes;
+- the closure of T is not unary: the node of two leaves x < y lies in dcl({x, y}), and dcl({x}) = {x}.
+
+I did not check that such a T exists with finitely many relations (a natural choice: the tree order, the linear order that puts every node between the leaves of its two sides, and a ternary relation for the meet), and I did not check that T has EI. If both hold, T is a test case for Problem 8.1. Its level 1 is probably decided by the results on A_C at level 2 ([12], rows 36 to 39), and its level 2 involves A_C at level 4; for A_C the first undecided level is 3 ([12], Section 0, item 7). I did not check these reductions.
+
+**8.3 Without the Ramsey property.** Propositions 5.3, 5.4, Theorem 5.6 and Corollary 5.7 do not use the Ramsey property. So EI_d is necessary for "W = Ŵ^cl for every W at level d" in every structure of the setting. But EI_d is not sufficient without the Ramsey property: A_1[k] (Proposition 7.4) has algebraicity and EI_2, its age is not a Ramsey class, and W ≠ Ŵ^cl = W^eq for some W at d = 2. The failure comes from A_1, which has no algebraicity; neither closed tuples nor imaginaries repair it.
+
+**8.4 Other open points.**
+1. *Levels below n.* Corollary 4.3 gives a failure of Ŵ at every level d ≥ n. I did not study the levels d < n.
+2. *One level at a time.* Theorem 6.2 assumes EI for all lengths, since [12c], Theorem 5.3, uses (UC1) for all open subgroups. Whether a Ramsey age, EI_d and a unary coding set suffice at level d is open. Under no algebraicity this is the open case of `conj:ramsey` (`rmk:ramsey-main` (1)). By Corollary 5.7 (3), least supports up to length d are at least necessary.
+3. *Structures without EI.* In CE, G2 and Ord_2 the imaginaries are needed, and they suffice ([12c]). Without a unary coding set and without EI, the question is Problem 5.2 of [11].
+
+---
+
+## 9. Computations
+
+The programs are in `experiments/local-coefficients/examples/`. All linear algebra is exact.
+
+**C1 (Example 4.6, Theorem 4.1 at d = 2 in the grid).** Program `acl14a_h9_grid.rs`. The grid is the theory `Grid` of `examples/imaginaries_tests.rs` (copied, since examples are not a library): Q × Q with the lexicographic order, the rows and the order of the columns; its group is Aut(Q, <)², and its age is a Ramsey class (Lemma 7.1). The generator is y − y' with y = (x_1, x_2) and y' = (x_1, x), as in Example 4.6. For every isomorphism type S with at most the given number of points, the program computes W ∩ V_S by the complete search of the criterion of Evans (`OmegaSpan::add_joint_types`, exact for a Ramsey structure), Ŵ ∩ V_S by the local side of the note (`local_side`), and W' ∩ V_S from the explicit description of Theorem 4.1 (1) and (3): v vanishes outside O ∪ O', and v(b') + φ_*(v|_O)(b') = 0 for every b' ∈ O', also when the corner point of a pair of S lies outside S. It checks W ∩ V_S = W' ∩ V_S ⊆ Ŵ ∩ V_S.
+
+Command: `RAYON_NUM_THREADS=2 timeout 900 ./target/release/examples/acl14a_h9_grid 4` (56 seconds). Output:
+
+```text
+isomorphism types of the grid with 1 points: 1
+isomorphism types of the grid with 2 points: 4
+isomorphism types of the grid with 3 points: 24
+isomorphism types of the grid with 4 points: 196
+| field | max |S| | instances | search incomplete | W = W' (explicit Ŵ^cl) | W ≠ W' | W' ⊄ Ŵ | W ≠ Ŵ |
+|---|---|---|---|---|---|---|---|
+| F_2 | 4 | 224 | 0 | 224 | 0 | 0 | 116 |
+first S with W ∩ V_S ≠ Ŵ ∩ V_S: S = 3 points; R0 = []; R1 = [[0, 1], [2, 1], [0, 2]]: dim W ∩ V_S = 0, dim Ŵ ∩ V_S = 1
+| F_3 | 4 | 224 | 0 | 224 | 0 | 0 | 116 |
+(same first S)
+| F_5 | 4 | 224 | 0 | 224 | 0 | 0 | 116 |
+(same first S)
+```
+
+So on all 224 test sets with at most 4 points, over F_2, F_3 and F_5, W ∩ V_S is the space that Theorem 4.1 predicts, and it is strictly smaller than Ŵ ∩ V_S on 116 of them. The first S has three points in three rows with the columns in the order 0, 2, 1; the vector (0, 1) − (0, 2) lies in Ŵ, and not in W, since the corners (r(0), s(1)) and (r(0), s(2)) differ.
+
+**C1' (the same with at most 5 points).** Command: `RAYON_NUM_THREADS=2 timeout 3000 ./target/release/examples/acl14a_h9_grid 5`. The runs over F_2 and F_3 took about 12 minutes each; their output lines are
+
+```text
+| F_2 | 5 | 2240 | 0 | 2240 | 0 | 0 | 1718 |
+| F_3 | 5 | 2240 | 0 | 2240 | 0 | 0 | 1718 |
+```
+
+The run over F_5 did not finish before I wrote this file.
+
+So over F_2 and F_3, on all 2240 test sets with at most 5 points (2016 of them with 5 points), W ∩ V_S = W' ∩ V_S ⊆ Ŵ ∩ V_S, and W ∩ V_S ≠ Ŵ ∩ V_S on 1718 of them.
+
+**C2 (Example 4.5 and Proposition 7.2 (3), `paired` at d = 1).** Program `check11a_paired_d1.rs` (written for the check of [11a]). It computes, for every generator up to a scalar with at most k points and every S with at most s points, W ∩ V_S by the criterion of Evans, Ŵ ∩ V_S by the local side, and W^eq ∩ V_S from the coupled conditions at the pairs and at the one-point sort. In `paired`, W^eq = Ŵ^cl (Proposition 5.4, EI), and these conditions are those of Example 2.2. Command: `RAYON_NUM_THREADS=2 cargo run --release --example check11a_paired_d1 3 4` (6 seconds). Output:
+
+```text
+| structure | field | (k, s) | instances | search incomplete | W = W^eq | W ≠ W^eq | W^eq ⊄ Ŵ | W ≠ Ŵ |
+|---|---|---|---|---|---|---|---|---|
+| Q x {0, 1} with pairs (negative control) | F_2 | (3, 4) | 912 | 0 | 912 | 0 | 0 | 45 |
+| Q x {0, 1} with pairs (negative control) | F_3 | (3, 4) | 2880 | 0 | 2880 | 0 | 0 | 90 |
+| Q x {0, 1} with pairs (negative control) | F_5 | (2, 4) | 1056 | 0 | 1056 | 0 | 0 | 180 |
+```
+
+So W = Ŵ^cl in all 4848 instances, and W ≠ Ŵ in 315 of them, as Proposition 7.2 (1), (2) predict.
+
+**Cross-check (not my computation).** The parallel report `proof/14b-acl-computations.md` (work in progress, unchecked) implements Ŵ^cl and Ŵ^var in general. Its preliminary table agrees with this file: W = Ŵ^cl ≠ Ŵ in `paired` (Example 4.5), W ≠ Ŵ^cl = Ŵ and W = W^eq in G2 at d = 1 (Proposition 7.3 (2)), Ŵ^var ⊋ Ŵ^cl in G2 at d = 2 (Proposition 2.8 (4)), and W = Ŵ^cl in a grid with the rows and columns added as points, which has EI and a non-unary closure (like Ord_2⁺, Proposition 7.2 (4)).
+
+---
+
+## 10. Conclusion: the answer to the question
+
+*Question.* For atoms with algebraicity, should we always work with algebraically closed tuples and take local coefficients that way?
+
+*Answer.* Yes, in the precise sense below. Closed tuples are the right replacement of tuples when A has elimination of imaginaries; without it, imaginaries are needed.
+
+1. **What it means.** In the setting of the note, algebraically closed means definably closed, and the closure of a finite set is finite (Lemma 1.4). Replacing each d-tuple by its closure does not change the module Lin_F binom(A, d) (Proposition 3.1). The right local coefficients are taken at all closed sets B ⊆ dcl(a), that is, along all G-maps from orbits of d-tuples to orbits of closed tuples (Definition 2.1, Proposition 2.3). Taking only the closures of the sub-tuples of a is not enough (Proposition 2.8: CE⁺ at d = 1, G2 at d = 2).
+2. **It never loses, and with essential algebraicity it is needed.** Always W ⊆ W^eq ⊆ Ŵ^cl ⊆ Ŵ (Proposition 2.4). Ŵ^cl = Ŵ for all W if and only if A has no essential algebraicity, that is, if dcl(X) = X ∪ dcl(∅) for every finite X (Proposition 2.5, Remark 4.4 (d)). With essential algebraicity, the closure Ŵ of the note fails at every level d ≥ n, and the closed local closure repairs the subspaces that show this (Theorem 4.1, Corollary 4.3; in `paired` this is (H4)). Algebraicity that comes only from points that G fixes does no harm (Ord^c).
+3. **Exactly when closed tuples suffice.** At level d, W = Ŵ^cl for every W if and only if A has EI_d (every imaginary of level d is coded by a finite set of points; equivalently, least closed supports up to length d) and W = W^eq for every W (Corollary 5.7 (2)). In particular W^eq = Ŵ^cl for all W if and only if EI_d holds (Corollary 5.7 (1)).
+4. **A sufficient condition.** A Ramsey age, EI and a unary coding set give W = Ŵ^cl for every d, F and W (Theorem 6.2); unary closure on points is one way to get the unary coding set (Corollary 6.3). This contains `cor:ramsey-main` (Corollary 6.4) and covers `paired`, Q × F and all lexicographic products B[k] of structures B as in `cor:ramsey-main`, Ord^c, CE⁺ and Ord_2⁺ (Proposition 7.2).
+5. **When imaginaries are needed.** Without EI, closed tuples do not suffice: CE (no algebraicity), G2 and Ord_2 (algebraicity) have W = W^eq for all W, but W ≠ Ŵ^cl for some W at d = 1 (Proposition 7.3). In general Ŵ^cl is exactly the part of W^eq at the real orbits (Proposition 2.3).
+6. **Without the Ramsey property**, EI does not help: A_1[k] has algebraicity and EI_2, and W ≠ Ŵ^cl = W^eq for some W at d = 2 (Proposition 7.4).
+7. **Open.** A Ramsey age with EI but without a unary coding set (Problem 8.1); a candidate is the C-relation with its nodes as points (Section 8.2). Under EI this is Conjecture 5.1 of [11].
+8. **A by-product for the note.** Under no algebraicity, least supports up to length d are necessary for W = Ŵ at level d (Corollary 5.7 (3)). So the four structures of `cor:four-structures` have least supports for tuples of every length (Corollary 5.8), which `rmk:four-structures` (4) leaves open.
+
+In short: work with closed tuples and with all closed sub-configurations, not only with the closures of sub-tuples. This is correct whenever the structure eliminates imaginaries and the imaginary local closure is correct (for example, Ramsey with EI and a unary coding set). When the structure does not eliminate imaginaries, use the imaginary local coefficients of [11a]; the closed local coefficients are their real part.
