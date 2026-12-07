@@ -538,12 +538,19 @@ struct Prepared {
     sites : Vec<Site>,
 }
 
+/// For refined keys one enumeration of each set c suffices: a permutation
+/// of the enumeration b̄ maps the orbits of pairs (a, b̄) bijectively to the
+/// orbits of pairs (a, b̄ σ), and it maps the local coefficients and the set
+/// E of b̄ to those of b̄ σ. So the conditions at b̄ σ are the conditions at
+/// b̄ with the coordinates renamed. (The sets E_Q are still computed from all
+/// enumerations, in `local_spaces`.)
 fn prepare(s : &Structure, d : usize, keying : Keying) -> Prepared {
     let n = s.size();
     let columns = subsets(n, d);
     let mut sites = Vec::new();
+    let site_keying = if keying == Keying::Refined { Keying::Coarse } else { keying };
     for m in 0..=d.min(n) {
-        for (c, e) in keying.tuples(n, m) {
+        for (c, e) in site_keying.tuples(n, m) {
             let column_keys = columns.iter().map(|&a| (c & !a == 0).then(|| keying.key(s, a, c, &e))).collect();
             sites.push(Site { c, orbit : keying.orbit(s, c, &e), column_keys });
         }
