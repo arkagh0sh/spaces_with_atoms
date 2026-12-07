@@ -6,7 +6,7 @@
 
 **Verdict words.** *correct*: I found no error. *correct after repair*: the claim is true, and it is fully justified after the repair that I give. *wrong*: the claim is false. *unverified*: I could not decide it.
 
-**Method.** I read [14a] completely. For each claim of its Section 0, I checked every step of the proof against the exact definitions, the order of the quantifiers and the hypotheses of each cited result. I read each cited statement at its source. I reran both commands of [14a], Section 9. I wrote one new program, `experiments/local-coefficients/examples/check14a_closed.rs`, that shares no code with the programs of [14a] and [14b] (Section 4). I edited no other file.
+**Method.** I read [14a] completely. For each claim of its Section 0, I checked every step of the proof against the exact definitions, the order of the quantifiers and the hypotheses of each cited result. I read each cited statement at its source. I reran both commands of [14a], Section 9. I wrote two new programs (Section 4): `experiments/local-coefficients/examples/check14a_closed.rs`, which shares no code with the crate or with the programs of [14a] and [14b], and `experiments/local-coefficients/examples/check14a_crate.rs`, which uses the exact membership test of the crate. I edited no other file.
 
 ---
 
@@ -140,10 +140,10 @@ The proof is correct: `rmk:four-structures` (3) gives no algebraicity, `cor:four
 ### 3.2 Lemma 7.1 (claim 24)
 
 Correct. I checked each structure.
-- B[k]: σ(b, i) = (g(b), i) since σ keeps E and each P_i; a partial isomorphism induces ψ on π(X), which keeps the relations of B in both directions (choose the same representative for equal entries), and B is homogeneous. G ≅ Aut(B) as topological groups. The equivalence of the Ramsey properties uses both directions of [KPT], Theorem 4.8 (line 1112 to 1114 of `kpt.txt`), not only `thm:kpt`.
+- B[k]: σ(b, i) = (g(b), i) since σ keeps E and each P_i; a partial isomorphism induces ψ on π(X), which keeps the relations of B in both directions (choose the same representative for equal entries), and B is homogeneous. G ≅ Aut(B) as topological groups. The equivalence of the Ramsey properties uses both directions of [KPT], Theorem 4.8 (`kpt.txt`, lines 1109 to 1112), not only `thm:kpt` (which gives one direction); [14a] cites Theorem 4.8 itself, so this is correct.
 - Ord^c, Q[k]: direct.
-- CE, CE⁺: [KPT], Theorem 6.6 and the text before it (lines 1328 to 1343) give the Fraïssé limit and extreme amenability.
-- G2: G = Aut(Q, <)²; [KPT], Lemma 6.7 (iii) (line 1365).
+- CE, CE⁺: [KPT], Theorem 6.6 and the text before it (`kpt.txt`, lines 1324 to 1339) give the Fraïssé limit and extreme amenability; Theorem 6.5 is at line 1318.
+- G2: G = Aut(Q, <)²; [KPT], Lemma 6.7 (iii) (`kpt.txt`, line 1358).
 - Ord_2, Ord_2⁺: I checked the reconstruction of f from σ in Ord_2 (f(r) = smaller entry of σ({r, s}); "same smaller entry" and "the larger entry of x is the smaller entry of x''" are unions of orbits; f is injective because σ^(-1) also keeps these relations, and surjective because σ is onto).
 - (3): Fact F of [12c] (proof of Proposition 6.2) is checked in [12c-c]. In Ord_2, a rational has no code: a non-empty finite set of 2-sets has stabiliser Aut(Q/Y) with |Y| ≥ 2.
 - (4) (d): I checked the argument that an open H ⊆ Aut(Q, <)² is a product: H_1 is normal in P_1, so every f ∈ P_1 keeps E_1 setwise, hence pointwise.
@@ -174,4 +174,49 @@ Correct. (1) The G-maps from ε(O) to closed orbits are a ↦ (a ∘ ι) × [k],
 
 `RAYON_NUM_THREADS=2 timeout 600 ./target/release/examples/check11a_paired_d1 3 4` (6 s) gives exactly the table of [14a], C2: 912, 2880 and 1056 instances, W = W^eq in all, W ≠ Ŵ in 45, 90, 180.
 
-**Independent program.** In progress.
+**Independent programs.** I wrote two programs, both new files in `experiments/local-coefficients/examples/`.
+
+*(a) `check14a_closed.rs`.* It shares no code with the crate or with the programs of [14a] and [14b]: it has its own model of G2 (points are pairs of integers; two increasing tuples lie in one orbit if and only if they have the same pattern of row ranks and column ranks; G = Aut(Q, <)²) and its own linear algebra mod p. It computes Ŵ^cl ∩ V_S directly from Definition 2.1 of [14a]: the closed sets are ∅ and the rectangles R × C, the orbit of R × C is (|R|, |C|), and the G-maps from the orbit of a d-tuple a to closed orbits are a ↦ rows_a[ρ] × cols_a[γ] (Lemma 1.5 (1)); E^cl is spanned by the coefficients of the generators at all closed sets. It computes Ŵ^var ∩ V_S (only the keys whose rectangle is the closure of a sub-tuple) and Ŵ ∩ V_S (the local coefficients of the note) in the same way. W ∩ V_S comes from an explicit description of W. The test sets S are all subsets of a grid in normal form (every row and column used), one for each isomorphism type; the counts 1, 4, 24, 196, 2016 agree with [14a], Section 9. Tests:
+- T1: Theorem 4.1 for *every* configuration (y, y') at d = 2 (10 configurations: y in one of the two orbits of pairs in different rows and columns, y' any other 2-subset of dcl(y)) and at d = 3 (650 configurations that satisfy the hypothesis; 88 more that do not, for information). W = {u − φ_*(u)} (Theorem 4.1 (1), which is elementary). The test checks W ∩ V_S = Ŵ^cl ∩ V_S (this is Theorem 4.1 (3), which C1 of [14a] does not test) and counts the S with W ≠ Ŵ.
+- T2: Proposition 2.8 (4). W = {v vanishing outside O, κ_*(v) = 0}, spanned by the translates of (x, y) − (x, y_2) (y, y_2 in one column) and (x, y) − (x_2, y) (x, x_2 in one row). The test checks W = Ŵ^cl and counts Ŵ^var ≠ Ŵ^cl.
+- T3: Proposition 7.3 (2). W = (row sums 0) at d = 1. The test checks Ŵ^cl = Ŵ and counts W ≠ Ŵ^cl.
+In all tests it also checks W ⊆ Ŵ^cl ⊆ Ŵ^var ⊆ Ŵ.
+
+Command: `timeout 3000 ./target/release/examples/check14a_closed 5 4 2 3 5 7` (d = 2 and d = 1 with at most 5 points, d = 3 with at most 4 points, over F_2, F_3, F_5, F_7). Running time 5 min 25 s. Output (the lines for F_2; the lines for F_3, F_5 and F_7 have the same counts in every column):
+
+```text
+| test | field | max |S| | sets | W = Ŵ^cl | W ≠ Ŵ^cl | W ⊄ Ŵ^cl | chain fails | W ≠ Ŵ | Ŵ^cl ≠ Ŵ^var | Ŵ^cl ≠ Ŵ |
+| T3 rows d=1 | F_2 | 5 | 2241 | 5 | 2236 | 0 | 0 | 2236 | 0 | 0 |
+| T2 kernel κ d=2 | F_2 | 5 | 2240 | 2240 | 0 | 0 | 0 | 1774 | 1774 | 1774 |
+|   d=2 config y = [(0, 0), (1, 1)], y' = [(0, 0), (0, 1)] | F_2 | 5 | 2240 | 2240 | 0 | 0 | 0 | 1718 | 1718 | 1718 |
+| T1 Thm 4.1 d=2 (10 configs; 10 with W ≠ Ŵ on some S) | F_2 | 5 | 22400 | 22400 | 0 | 0 | 0 | 18194 | 13744 | 18194 |
+| T1 Thm 4.1 d=3 (650 configs; 650 with W ≠ Ŵ on some S) | F_2 | 4 | 143000 | 143000 | 0 | 0 | 0 | 6164 | 3540 | 6164 |
+| (info) d=3, hypothesis of Thm 4.1 fails (88 configs) | F_2 | 4 | 19360 | 19360 | 0 | 0 | 0 | 0 | 0 | 0 |
+```
+
+Conclusions. (1) Theorem 4.1 (3) holds on every test set, for every configuration at d = 2 and d = 3, and Theorem 4.1 (2) (W ≠ Ŵ on some S) holds for every configuration. (2) For the configuration of Example 4.6, the program finds W ≠ Ŵ on 116 of the 224 sets with at most 4 points (separate run `check14a_closed 4 1 2`) and on 1718 of the 2240 sets with at most 5 points, over F_2, F_3, F_5 and F_7. These are the numbers of [14a], C1 and C1'; the F_5 line also completes the run that [14a] could not finish (for the column W ≠ Ŵ). (3) Proposition 2.8 (4): W = Ŵ^cl everywhere, and Ŵ^var ≠ Ŵ^cl on 1774 sets. (4) Proposition 7.3 (2): Ŵ^cl = Ŵ everywhere, and W ≠ Ŵ^cl on every S with at least two rows (the 5 sets with W = Ŵ^cl lie in one row). (5) No inclusion of Proposition 2.4 or 2.8 (1) fails.
+
+*(b) `check14a_crate.rs`.* It uses the crate for the exact membership test (the criterion of Evans, `OmegaSpan::add_joint_types`, exact for Ramsey structures) and for the local side of the note. It adds a theory for Ord^c (relation 0 holds only at the least point) and its own closed local coefficients for `paired` (closed sets are unions of units {(q, 0), (q, 1)}; the orbit of a closed set is its number of units; the G-maps from the orbit of a are a ↦ (a set of units of a), with key (pattern, set of unit ranks)). It enumerates all generators with at most k points (up to a scalar) and all test sets with at most s points.
+
+Commands and outputs (`RAYON_NUM_THREADS=2 timeout 3000 ./target/release/examples/check14a_crate ARGS`):
+
+```text
+ARGS = ord_c 1 3 4
+| Ord^c | F_2 | 1 | (3, 4) | 48 | 0 | W = Ŵ: 48 | W ≠ Ŵ: 0 | W ⊄ Ŵ: 0 | W ≠ Ŵ: 0 | control (W ≠ local side without orbits): 7 |
+| Ord^c | F_3 | 1 | (3, 4) | 112 | 0 | W = Ŵ: 112 | W ≠ Ŵ: 0 | W ⊄ Ŵ: 0 | W ≠ Ŵ: 0 | control (W ≠ local side without orbits): 30 |
+ARGS = ord_c 2 4 6   (13 s)
+| Ord^c | F_2 | 2 | (4, 6) | 920 | 0 | W = Ŵ: 920 | W ≠ Ŵ: 0 | W ⊄ Ŵ: 0 | W ≠ Ŵ: 0 | control (W ≠ local side without orbits): 167 |
+| Ord^c | F_3 | 2 | (4, 6) | 6580 | 0 | W = Ŵ: 6580 | W ≠ Ŵ: 0 | W ⊄ Ŵ: 0 | W ≠ Ŵ: 0 | control (W ≠ local side without orbits): 1609 |
+ARGS = ord_c 3 4 6   (2 s)
+| Ord^c | F_2 | 3 | (4, 6) | 192 | 0 | W = Ŵ: 192 | W ≠ Ŵ: 0 | W ⊄ Ŵ: 0 | W ≠ Ŵ: 0 | control (W ≠ local side without orbits): 17 |
+| Ord^c | F_3 | 3 | (4, 6) | 592 | 0 | W = Ŵ: 592 | W ≠ Ŵ: 0 | W ⊄ Ŵ: 0 | W ≠ Ŵ: 0 | control (W ≠ local side without orbits): 108 |
+ARGS = paired 1 3 4   (7 s)
+| Q x {0, 1} with pairs (negative control) | F_2 | 1 | (3, 4) | 912 | 0 | W = Ŵ^cl: 912 | W ≠ Ŵ^cl: 0 | W ⊄ Ŵ^cl: 0 | W ≠ Ŵ: 45 |
+| Q x {0, 1} with pairs (negative control) | F_3 | 1 | (3, 4) | 2880 | 0 | W = Ŵ^cl: 2880 | W ≠ Ŵ^cl: 0 | W ⊄ Ŵ^cl: 0 | W ≠ Ŵ: 90 |
+ARGS = paired 2 3 5   (3 min 28 s)
+| Q x {0, 1} with pairs (negative control) | F_2 | 2 | (3, 5) | 6148 | 0 | W = Ŵ^cl: 6148 | W ≠ Ŵ^cl: 0 | W ⊄ Ŵ^cl: 0 | W ≠ Ŵ: 468 |
+| Q x {0, 1} with pairs (negative control) | F_3 | 2 | (3, 5) | 14500 | 0 | W = Ŵ^cl: 14500 | W ≠ Ŵ^cl: 0 | W ⊄ Ŵ^cl: 0 | W ≠ Ŵ: 1192 |
+```
+
+Conclusions. (1) In Ord^c, W = Ŵ on every instance at d = 1, 2, 3; the negative control (the local side without orbits) is strictly larger than W on many instances, so the test can see a difference. This supports claim 11 (the refutation of (H9) as stated) and Proposition 7.2 (2), independently of [12c], Theorem 5.3. (2) In `paired`, my own Ŵ^cl agrees with W on every instance at d = 1 (the same counts as [14a], C2) and at d = 2 (20648 instances), while W ≠ Ŵ on 1660 of the instances at d = 2. This supports Proposition 7.2 (3) at d = 2, which [14a] proves but does not compute.
+
