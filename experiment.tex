@@ -5563,6 +5563,433 @@
   \end{enumerate}
 \end{rmk}
 
+\section{Solvability}\label{sec:solvability}
+
+\begin{rmk}\label{rmk:solvability}
+  This section compares two ways to decide whether a vector lies in an
+  equivariant subspace. Let $T \subseteq \Lin_\F \binom{\A}{d}$ be a
+  finite set, let $W$ be the smallest equivariant subspace that
+  contains $T$, and let $u \in \Lin_\F \binom{\A}{d}$. The linear span
+  of the vectors $\pi(t)$ with $\pi \in \Aut(\A)$ and $t \in T$ is an
+  equivariant subspace that contains $T$, and every equivariant
+  subspace that contains $T$ contains it. So $W$ is this span, and
+  $u \in W$ if and only if the system of linear equations
+  \[
+    u = \sum_{\pi \in \Aut(\A),\, t \in T} x_{\pi, t} \cdot \pi(t)
+  \]
+  has a solution in which only finitely many of the unknowns
+  $x_{\pi, t} \in \F$ are not $0$. This is the solvability problem for
+  orbit-finite systems of linear equations of \cite{GHL22}.
+  Theorem~6.1 of \cite{GHL22} solves it for the structure $\Eq$, which
+  has no linear order (cf.\ \cite[Remarks~2.11]{Eva26}).
+  \begin{enumerate}[label=(\arabic*)]
+  \item The criterion of Evans (\cref{thm:evans}) needs that the age of
+    $\A$ is a Ramsey class. It reduces the problem to one finite system
+    of linear equations over $\F$. The size of this system grows with
+    the number of orbits of $\Aut(\A/S)$, where $S$ is the set of atoms
+    of $u$ (\cref{defn:orbit-count}).
+  \item Local coefficients (\cref{lem:local-test}) need that
+    $W = \widehat W$, for example under the hypotheses of
+    \cref{cor:ramsey-main}. They reduce the problem to a test in a fixed
+    finite-dimensional space for each tuple whose entries are atoms of
+    $u$.
+  \end{enumerate}
+  \Cref{rmk:solvability-cost} compares the costs of the two methods.
+\end{rmk}
+
+\begin{defn}\label{defn:orbit-count}
+  Let $S \subseteq \A$ be a finite set, and let
+  $m \in \{0, 1, \dots\}$. We denote by $N_m(S)$ the number of orbits
+  of the group $\Aut(\A/S)$ on the set $\binom{\A}{m}$. This number is
+  finite by \cref{lem:finitely-many-orbits}.
+\end{defn}
+
+\begin{eg}\label{eg:orbit-count}
+  Let $\A = \Ord$ (cf.\ \cref{eg:structures}), let $a < b < c$ be
+  rational numbers, and let $S = \{a, b, c\}$. We show that
+  $N_1(S) = 7$. The seven sets
+  \[
+    \begin{aligned}
+      C_1 &= \{x \in \mathbb Q \mid x < a\}, & C_2 &= \{a\}, \\
+      C_3 &= \{x \in \mathbb Q \mid a < x < b\}, & C_4 &= \{b\}, \\
+      C_5 &= \{x \in \mathbb Q \mid b < x < c\}, & C_6 &= \{c\}, \\
+      C_7 &= \{x \in \mathbb Q \mid c < x\} & &
+    \end{aligned}
+  \]
+  form a partition of $\mathbb Q$. We call them the \emph{cells} of
+  $S$. Every $\pi \in \Aut(\Ord/S)$ maps each cell onto itself, since
+  $\pi$ fixes $a$, $b$ and $c$ and preserves $<$. Let $x$ and $x'$ lie
+  in one cell. The map that fixes $S$ and sends $x$ to $x'$ preserves
+  $<$. Since $\Ord$ is homogeneous, it extends to an automorphism, and
+  this automorphism fixes $S$. So the orbits of $\Aut(\Ord/S)$ on
+  $\binom{\mathbb Q}{1}$ are the seven cells.
+\end{eg}
+
+\begin{lem}\label{lem:orbit-count-ord}
+  Let $\A = \Ord$, let $S \subseteq \mathbb Q$ be a finite set with
+  $n$ elements, and let $d \in \{0, 1, \dots\}$. Then
+  \[
+    N_d(S) = \sum_{j=0}^{d} \binom{n}{j} \binom{n + d - j}{d - j}.
+  \]
+\end{lem}
+
+\begin{proof}
+  The idea is as follows. An orbit of $\Aut(\Ord/S)$ on
+  $\binom{\mathbb Q}{d}$ is determined by the cells of the entries of
+  its tuples. We count the possible sequences of cells.
+
+  Let $s_1 < \dots < s_n$ be the elements of $S$. For
+  $i \in \{1, \dots, n\}$, let $C_{2i} = \{s_i\}$. For
+  $i \in \{0, \dots, n\}$, let $C_{2i + 1}$ be the set of all
+  $x \in \mathbb Q$ with $s_i < x < s_{i+1}$, where we omit the
+  condition $s_0 < x$ for $i = 0$ and the condition $x < s_{n+1}$ for
+  $i = n$. As in \cref{eg:orbit-count}, these $2n + 1$ sets form a
+  partition of $\mathbb Q$, and every $\pi \in \Aut(\Ord/S)$ maps each
+  of them onto itself. If $x \in C_i$, $y \in C_{i'}$ and $i < i'$,
+  then $x < y$. For
+  $\tuple{a} \in \binom{\mathbb Q}{d}$, let
+  $\kappa(\tuple{a}) = (\kappa_1, \dots, \kappa_d)$, where
+  $a_j \in C_{\kappa_j}$ for every $j$.
+
+  \emph{Step 1: $\tuple{a}$ and $\tuple{a}'$ lie in one orbit if and
+  only if $\kappa(\tuple{a}) = \kappa(\tuple{a}')$.} If
+  $\pi \in \Aut(\Ord/S)$ maps $\tuple{a}$ to $\tuple{a}'$, then
+  $\kappa(\tuple{a}) = \kappa(\tuple{a}')$, since $\pi$ maps each cell
+  onto itself. Conversely, let
+  $\kappa(\tuple{a}) = \kappa(\tuple{a}')$. If $a_j \in S$, then
+  $a_j$ and $a'_j$ lie in the same cell with one element, so
+  $a'_j = a_j$. Hence the map $f$ that fixes $S$ and sends $a_j$ to
+  $a'_j$ for every $j$ is well defined and injective. We show that $f$
+  preserves $<$. Let $s \in S$. Whether $s < a_j$ holds depends only on
+  the cell $C_{\kappa_j}$. So $s < a_j$ if and only if $s < a'_j$, and
+  $a_j < s$ if and only if $a'_j < s$. For $j < j'$, we have
+  $a_j < a_{j'}$ and $a'_j < a'_{j'}$, since both tuples are
+  increasing. Since $\Ord$ is homogeneous, $f$ extends to an
+  automorphism. This automorphism fixes $S$ and maps $\tuple{a}$ to
+  $\tuple{a}'$.
+
+  \emph{Step 2: the possible sequences.} We show that a sequence
+  $(\kappa_1, \dots, \kappa_d)$ of numbers in $\{1, \dots, 2n + 1\}$
+  is $\kappa(\tuple{a})$ for some $\tuple{a} \in \binom{\mathbb Q}{d}$
+  if and only if $\kappa_1 \leq \dots \leq \kappa_d$ and no even number
+  occurs twice. Let $\tuple{a} \in \binom{\mathbb Q}{d}$. If
+  $\kappa_{j+1} < \kappa_j$, then $a_{j+1} < a_j$, which is false. The
+  entries of $\tuple{a}$ are distinct, so no cell with one element
+  occurs twice. Conversely, let the sequence have the two properties.
+  For every odd $i$, the set $C_i$ is infinite, since $\mathbb Q$ is
+  dense and has no least and no largest element. Choose, for every odd
+  $i$, as many distinct elements of $C_i$ as the sequence contains
+  copies of $i$, and take $s_{i/2}$ for every even $i$ in the
+  sequence. Let $\tuple{a}$ list the chosen elements in increasing
+  order. Then $\kappa(\tuple{a})$ is the given sequence.
+
+  \emph{Step 3: counting.} Let $j$ be the number of even entries of a
+  sequence as in Step~2. The even entries form a $j$-element subset of
+  $\{2, 4, \dots, 2n\}$, and there are $\binom{n}{j}$ such subsets. The
+  odd entries form a multiset with $d - j$ elements from the $n + 1$
+  odd numbers, and there are
+  \[
+    \binom{(n + 1) + (d - j) - 1}{d - j} = \binom{n + d - j}{d - j}
+  \]
+  such multisets. A non-decreasing sequence is determined by the set
+  of its even entries and the multiset of its odd entries. By Step~1,
+  $N_d(S)$ is the number of these sequences. This proves the formula.
+\end{proof}
+
+\begin{rmk}\label{rmk:orbit-count-ord}
+  In \cref{eg:orbit-count}, we have $n = 3$. So
+  \cref{lem:orbit-count-ord} gives
+  \[
+    N_1(S) = \binom{3}{0}\binom{4}{1} + \binom{3}{1}\binom{3}{0}
+      = 4 + 3 = 7
+  \]
+  and
+  \[
+    N_2(S) = \binom{3}{0}\binom{5}{2} + \binom{3}{1}\binom{4}{1}
+      + \binom{3}{2}\binom{3}{0} = 10 + 12 + 3 = 25.
+  \]
+  For fixed $d$, the number $N_d(S)$ is a polynomial in $n$ of degree
+  $d$. Its leading coefficient is
+  \[
+    \sum_{j=0}^{d} \frac{1}{j!\,(d - j)!} = \frac{2^d}{d!}.
+  \]
+\end{rmk}
+
+\begin{lem}\label{lem:orbit-count-graph}
+  Let $\A = (A, E, <)$ be the random ordered graph
+  (entry~\ref{row:ordered-graph} of \cref{tab:list}), and let
+  $S \subseteq A$ be a finite set with $n$ elements. Then
+  \[
+    N_1(S) = n + (n + 1) \cdot 2^n.
+  \]
+\end{lem}
+
+\begin{proof}
+  We first describe the orbits of $\Aut(\A/S)$ on $A \setminus S$, and
+  then we count them. For $x \in A \setminus S$, let $\ell(x)$ be the
+  number of elements $s \in S$ with $s < x$, and let $N(x)$ be the set
+  of all $s \in S$ with $(x, s) \in E$.
+
+  \emph{Step 1: two points $x, x' \in A \setminus S$ lie in one orbit
+  if and only if $\ell(x) = \ell(x')$ and $N(x) = N(x')$.} An
+  automorphism that fixes $S$ preserves $<$ and $E$. So it preserves
+  $\ell$ and $N$. Conversely, let $\ell(x) = \ell(x')$ and
+  $N(x) = N(x')$. Let $s \in S$. Then $s < x$ if and only if $s$ is one
+  of the $\ell(x)$ smallest elements of $S$. So $s < x$ if and only if
+  $s < x'$. Also $(x, s) \in E$ if and only if $(x', s) \in E$, and $E$
+  is symmetric. So the pairs $(x, s)$ and $(x', s)$ have the same type
+  (cf.\ \cref{defn:pair-types}), and so do $(s, x)$ and $(s, x')$. The
+  structure $\A$ is binary. All its points have the same $1$-type,
+  since no relation of $\A$ holds for a single point. By
+  \cref{lem:binary}, the map that fixes
+  $S$ and sends $x$ to $x'$ extends to an automorphism. This
+  automorphism fixes $S$.
+
+  \emph{Step 2: every pair occurs.} Let
+  $\ell_0 \in \{0, \dots, n\}$, and let $N_0 \subseteq S$. Let
+  $\mathbb Y$ be the finite ordered graph on $S \cup \{\ast\}$ that
+  extends $\A|_S$, in which $\ast$ is larger than exactly the $\ell_0$
+  smallest elements of $S$ and adjacent exactly to the elements of
+  $N_0$. It embeds into $\A$, since every finite ordered graph does. By
+  \cref{lem:extension}~(1), some embedding $h$ of $\mathbb Y$ into $\A$
+  fixes every element of $S$. Then $x = h(\ast)$ is not in $S$, since
+  $h$ is injective. Also $\ell(x) = \ell_0$ and $N(x) = N_0$.
+
+  \emph{Step 3: counting.} By Steps~1 and~2, $\Aut(\A/S)$ has
+  $(n + 1) \cdot 2^n$ orbits on $A \setminus S$. Each element of $S$
+  forms an orbit with one element. This proves the formula.
+\end{proof}
+
+\begin{rmk}\label{rmk:orbit-count-bound}
+  We give an upper bound for $N_1(S)$ for every structure $\A$. Let
+  $R_1, \dots, R_r$ be the relations of $\A$, with arities
+  $k_1, \dots, k_r$, and let $S \subseteq \A$ be a finite set with $n$
+  elements. Let $x, x' \in \A \setminus S$. Since $\A$ is homogeneous,
+  $x$ and $x'$ lie in one orbit of $\Aut(\A/S)$ if and only if the map
+  that fixes $S$ and sends $x$ to $x'$ is an isomorphism from
+  $\A|_{S \cup \{x\}}$ to $\A|_{S \cup \{x'\}}$. This depends only on
+  the tuples in $(S \cup \{x\})^{k_i}$ that contain $x$ and lie in
+  $R_i$, for $i = 1, \dots, r$. There are $(n + 1)^{k_i} - n^{k_i}$
+  tuples in $(S \cup \{x\})^{k_i}$ that contain $x$. So
+  \[
+    N_1(S) \leq n + 2^{\,\sum_{i=1}^{r} ((n + 1)^{k_i} - n^{k_i})}.
+  \]
+  Let $k$ be the largest arity. Since
+  $(n + 1)^{k_i} - n^{k_i} \leq k (n + 1)^{k - 1}$, the bound is
+  exponential in $n^{k - 1}$. For $\Ord$, the number $N_1(S) = 2n + 1$
+  grows linearly (\cref{lem:orbit-count-ord}). For the random ordered
+  graph, it grows exponentially (\cref{lem:orbit-count-graph}).
+\end{rmk}
+
+\begin{defn}[{\cite[Definition~2.6]{Eva26}}]\label{defn:omega}
+  Let $S \subseteq \A$ be a finite set, let
+  $d \in \{0, 1, \dots\}$, and let $O_1, \dots, O_\ell$ be the orbits
+  of $\Aut(\A/S)$ on $\binom{\A}{d}$, so that $\ell = N_d(S)$. For
+  $v \in \Lin_\F \binom{\A}{d}$, let
+  \[
+    \Omega_S(v) = \Bigl(\, \sum_{\tuple{a} \in O_1} v(\tuple{a}),\
+    \dots,\ \sum_{\tuple{a} \in O_\ell} v(\tuple{a}) \Bigr)
+    \in \F^\ell.
+  \]
+  Each sum is finite, since $v(\tuple{a}) \neq 0$ for only finitely
+  many $\tuple{a}$. The map $\Omega_S$ is linear.
+\end{defn}
+
+\begin{eg}\label{eg:omega}
+  In \cref{eg:orbit-count}, let $d = 1$, and list the orbits as the
+  cells $C_1, \dots, C_7$. Let $u = 3a - b - 2c$, i.e., $u$ is $3$ at
+  $a$, $-1$ at $b$, $-2$ at $c$ and $0$ elsewhere. Then
+  \[
+    \Omega_S(u) = (0, 3, 0, -1, 0, -2, 0).
+  \]
+\end{eg}
+
+\begin{thm}[{\cite[Theorem~1.4 and Theorem~2.8]{Eva26}}]\label{thm:evans}
+  Suppose that the age of $\A$ is a Ramsey class. Let
+  $T \subseteq \Lin_\F \binom{\A}{d}$ be a finite set, and let $W$ be
+  the smallest equivariant subspace that contains $T$. Let
+  $S \subseteq \A$ be a finite set, and let $u \in V_S$ (cf.\
+  \cref{defn:instance}). Let $P$ be a set that contains exactly one
+  vector from each orbit of $\Aut(\A/S)$ on the set
+  $\{\pi(t) \mid \pi \in \Aut(\A),\ t \in T\}$. Then $P$ is finite,
+  and $u \in W$ if and only if $\Omega_S(u)$ is a linear combination of
+  the vectors $\Omega_S(p)$ with $p \in P$.
+\end{thm}
+
+\begin{proof}
+  We explain how the claim follows from the cited results. We first
+  show that $P$ is finite. For $t \in T$, let $\tuple{x}_t$ be the
+  increasing tuple of the atoms of $t$. The vector $\pi(t)$ is
+  determined by $\pi(\tuple{x}_t)$. If $\sigma \in \Aut(\A/S)$ maps
+  $\pi(\tuple{x}_t)$ to $\pi'(\tuple{x}_t)$, then it maps $\pi(t)$ to
+  $\pi'(t)$. So $P$ has at most
+  $\sum_{t \in T} N_{k_t}(S)$ elements, where $k_t$ is the number of
+  atoms of $t$. This number is finite by \cref{defn:orbit-count}.
+
+  The structure $\A$ is countable and homogeneous, so it is a
+  Fra\"iss\'e structure. Its finite substructures are rigid, since one
+  of its relations is a linear order. So $\A$ is a Ramsey structure in
+  the sense of \cite[Section~1.3]{Eva26} (cf.\ the proof of
+  \cref{thm:kpt}), and it is $\omega$-categorical
+  by \cref{thm:homogeneous-oligomorphic}. We apply
+  \cite[Theorem~1.4]{Eva26} to the sort $\A^d$. The space
+  $\Lin_\F \binom{\A}{d}$ is a subspace of $\Lin_\F \A^d$, and $u$ is
+  fixed by $\Aut(\A/S)$, since its atoms lie in $S$. The orbits of
+  $\Aut(\A/S)$ on $\A^d$ that meet $\binom{\A}{d}$ are the orbits of
+  \cref{defn:omega}, and the vectors of $\Lin_\F \binom{\A}{d}$ sum to
+  $0$ over the other orbits. So the map $\Omega_S$ of
+  \cite[Definition~2.6]{Eva26} agrees with the map of
+  \cref{defn:omega} on $\Lin_\F \binom{\A}{d}$, up to coordinates that
+  are $0$ there.
+\end{proof}
+
+\begin{eg}\label{eg:evans}
+  Let $\A = \Ord$, $d = 1$, and let $x < y$ be rational numbers. Let
+  $g = x - y$, i.e., $g$ is $1$ at $x$, $-1$ at $y$ and $0$ elsewhere,
+  and let $T = \{g\}$. We first show that $W$ is the set of all vectors
+  whose coefficients sum to $0$. For distinct $a', b' \in \mathbb Q$,
+  the vector $a' - b'$ is $\pi(g)$ or $-\pi(g)$ for some
+  $\pi \in \Aut(\Ord)$, since $\Ord$ is homogeneous. A vector $v$ whose
+  coefficients sum to $0$ satisfies
+  $v = \sum_{a'} v(a') \cdot (a' - b')$ for a fixed $b'$. So $W$
+  contains all such vectors. They form an equivariant subspace that
+  contains $g$. So they form $W$.
+
+  We now apply \cref{thm:evans} with $S = \{a, b, c\}$ and $u$ as in
+  \cref{eg:omega}. The vector $\pi(g)$ is determined by the pair
+  $(\pi(x), \pi(y)) \in \binom{\mathbb Q}{2}$. So the orbits of
+  $\Aut(\Ord/S)$ on the vectors $\pi(g)$ correspond to the orbits on
+  $\binom{\mathbb Q}{2}$, and $P$ has $N_2(S) = 25$ elements
+  (\cref{rmk:orbit-count-ord}). For $\pi(x) \in C_i$ and
+  $\pi(y) \in C_{i'}$, the vector $\Omega_S(\pi(g))$ is $1$ at $i$,
+  $-1$ at $i'$ and $0$ elsewhere if $i \neq i'$, and it is $0$ if
+  $i = i'$. These vectors span the vectors of $\F^7$ whose coefficients
+  sum to $0$. The coefficients of $\Omega_S(u)$ sum to $3 - 1 - 2 = 0$.
+  So $u \in W$, by \cref{thm:evans}. This test needs the $25$ vectors
+  $\Omega_S(p)$.
+\end{eg}
+
+\begin{lem}\label{lem:local-test}
+  Let $T \subseteq \Lin_\F \binom{\A}{d}$ be a finite set, and let $W$
+  be the smallest equivariant subspace that contains $T$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $m \leq d$, and let $Q$ be the orbit of a tuple in
+    $\binom{\A}{m}$. Then $E_Q$ is the linear span of the vectors
+    $t{\restriction_Q}(\tuple{c})$ such that $t \in T$,
+    $\tuple{c} \in Q$ and every entry of $\tuple{c}$ is an atom of
+    $t$.
+  \item Suppose that $W = \widehat W$. Let
+    $u \in \Lin_\F \binom{\A}{d}$. Then $u \in W$ if and only if
+    $u{\restriction_Q}(\tuple{b}) \in E_Q$ for every $m \leq d$, every
+    orbit $Q$ of a tuple in $\binom{\A}{m}$ and every $\tuple{b} \in Q$
+    whose entries are atoms of $u$.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  Both parts use the following fact. Let
+  $v \in \Lin_\F \binom{\A}{d}$, and let $\tuple{c} \in Q$ have an
+  entry that is not an atom of $v$. Then
+  $v{\restriction_Q}(\tuple{c}) = 0$. Indeed, each coordinate
+  $v_{O, \iota}(\tuple{c})$ is a sum of values $v(\tuple{a})$ with
+  $\tuple{a} \circ \iota = \tuple{c}$ (cf.\
+  \cref{defn:local-coefficients}). Such a tuple $\tuple{a}$ has an
+  entry that is not an atom of $v$. So $v(\tuple{a}) = 0$.
+
+  (1) Let $E'$ be the span of the vectors in the claim. Then
+  $E' \subseteq E_Q$, since $T \subseteq W$. Conversely, let $w \in W$
+  and $\tuple{c} \in Q$. By \cref{rmk:solvability}, $w$ is a linear
+  combination of vectors $\pi(t)$ with $\pi \in \Aut(\A)$ and
+  $t \in T$. By \cref{lem:local-closure}~(1), the map
+  $v \mapsto v{\restriction_Q}(\tuple{c})$ is linear, and
+  $\pi(t){\restriction_Q}(\tuple{c}) =
+  t{\restriction_Q}(\pi^{-1}(\tuple{c}))$. Let
+  $\tuple{c}' = \pi^{-1}(\tuple{c})$. Then $\tuple{c}' \in Q$. If every
+  entry of $\tuple{c}'$ is an atom of $t$, then
+  $t{\restriction_Q}(\tuple{c}') \in E'$. Otherwise
+  $t{\restriction_Q}(\tuple{c}') = 0$, by the fact above. So
+  $w{\restriction_Q}(\tuple{c}) \in E'$. Hence $E_Q = E'$.
+
+  (2) If $u \in W$, then $u \in \widehat W$ by
+  \cref{lem:local-closure}~(3), and the conditions hold. Conversely,
+  suppose that the conditions hold. Let $\tuple{b} \in Q$ have an entry
+  that is not an atom of $u$. Then
+  $u{\restriction_Q}(\tuple{b}) = 0$, by the fact above, and
+  $0 \in E_Q$, since $E_Q$ is a linear subspace. So
+  $u \in \widehat W = W$.
+\end{proof}
+
+\begin{eg}\label{eg:local-test}
+  We repeat the test of \cref{eg:evans} with local coefficients. The
+  structure $\Ord$ satisfies $W = \widehat W$ for every equivariant
+  subspace $W$ (\cref{rmk:conj-known}). As in \cref{eg:conj-ord}, the
+  orbits are $Q_1 = \binom{\mathbb Q}{1}$ and $Q_0 = \binom{\mathbb Q}{0}$,
+  and the local coefficients are
+  $v{\restriction_{Q_1}}(a') = v(a')$ and
+  $v{\restriction_{Q_0}}() = \sum_{a'} v(a')$. By
+  \cref{lem:local-test}~(1), $E_{Q_1} = \F$, since
+  $g{\restriction_{Q_1}}(x) = 1$, and $E_{Q_0} = \{0\}$, since
+  $g{\restriction_{Q_0}}() = 1 - 1 = 0$. The local coefficients of $u$
+  at $a$, $b$ and $c$ lie in $E_{Q_1} = \F$. The coefficients of $u$
+  sum to $0$, so $u{\restriction_{Q_0}}() \in E_{Q_0}$. By
+  \cref{lem:local-test}~(2), $u \in W$. Apart from conditions that hold
+  for every vector, this test needs one sum.
+\end{eg}
+
+\begin{rmk}\label{rmk:solvability-cost}
+  We compare the costs of the two tests. Let $T$, $W$ and $u$ be as in
+  \cref{rmk:solvability}, let $S$ be the set of atoms of $u$, and let
+  $n$ be the number of elements of $S$. Let $k$ be the largest number
+  of atoms of a vector in $T$. Then $k \geq d$ if $T$ contains a vector
+  that is not $0$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item \emph{Evans.} The vectors $\Omega_S(u)$ and $\Omega_S(p)$ have
+    $N_d(S)$ coordinates, and $P$ has at most
+    $\sum_{t \in T} N_{k_t}(S)$ elements, where $k_t$ is the number of
+    atoms of $t$ (proof of \cref{thm:evans}). The test is one rank
+    computation with a matrix of this size. Gaussian elimination needs
+    at most $|P| \cdot N_d(S) \cdot \min(|P|, N_d(S))$ operations in
+    $\F$. The test also needs a list of the orbits of $\Aut(\A/S)$ on
+    $\binom{\A}{d}$ and on the sets $\binom{\A}{k_t}$. For $\Ord$, by
+    \cref{rmk:orbit-count-ord}, $N_d(S)$ and $N_{k_t}(S)$ are
+    polynomials in $n$ of degrees $d$ and $k_t \leq k$. So the test
+    needs a number of
+    operations that is bounded by a polynomial in $n$ of degree
+    $k + 2d$. For the random ordered graph and $d = 1$, the vector
+    $\Omega_S(u)$ already has more than $2^n$ coordinates
+    (\cref{lem:orbit-count-graph}).
+  \item \emph{Local coefficients.} The spaces $E_Q$ depend only on $T$
+    (\cref{lem:local-test}~(1)). We compute them once. To test $u$, we
+    compute its local coefficients. Each tuple $\tuple{a}$ with
+    $u(\tuple{a}) \neq 0$ contributes to the coordinates
+    $u_{O, \iota}(\tuple{a} \circ \iota)$ for the $2^d$ functions
+    $\iota \in \Inj(m, d)$ with $m \leq d$, where $O$ is the orbit of
+    $\tuple{a}$. So this needs at most $2^d$ additions for each tuple
+    $\tuple{a}$ with $u(\tuple{a}) \neq 0$. Only the tuples
+    $\tuple{a} \circ \iota$ with $u(\tuple{a}) \neq 0$ can have a local
+    coefficient that is not $0$, and $0$ lies in every space $E_Q$. So
+    at most $2^d$ tests for each such tuple $\tuple{a}$ remain. Each
+    test takes place in the space $\F^{I_d(Q)}$, whose dimension does
+    not depend on $u$. So the cost is linear in the number of tuples
+    $\tuple{a}$ with $u(\tuple{a}) \neq 0$. This number is at most
+    $\binom{n}{d}$. So the cost is bounded by a polynomial in $n$ of
+    degree $d$, for every structure.
+  \item \emph{Scope.} The test of Evans is correct whenever the age of
+    $\A$ is a Ramsey class. The test with local coefficients is correct
+    only if $W = \widehat W$. For example, let
+    $\A = (\mathbb Q^2, E, <_{\mathrm{lex}})$, where $<_{\mathrm{lex}}$
+    is the lexicographic order and $(r, s) \mathrel{E} (r', s')$ if and
+    only if $r = r'$. This structure is not in \cref{tab:list}. Its age
+    is a Ramsey class \cite[Theorem~6.6 and Corollary~6.8]{KPT05}. The
+    structure satisfies the three conditions of
+    \cref{rmk:counterexample-general}. So the subspace $W$ of
+    \cref{eg:counterexample} satisfies $W \neq \widehat W$ for $d = 1$.
+    For a vector $u \in \widehat W \setminus W$, the test with local
+    coefficients gives a wrong answer, and the test of Evans gives the
+    right one.
+  \end{enumerate}
+\end{rmk}
+
 \begin{thebibliography}{99}
 
 \bibitem{ABH17}
@@ -5628,6 +6055,13 @@
   nombres rationnels.
   \newblock \emph{Comptes Rendus de l'Acad\'emie des Sciences de
   Paris}, 237:540--542, 1953.
+
+\bibitem{GHL22}
+  A.~Ghosh, P.~Hofman, and S.~Lasota.
+  \newblock Solvability of orbit-finite systems of linear equations.
+  \newblock In \emph{Proceedings of the 37th Annual ACM/IEEE Symposium
+    on Logic in Computer Science (LICS 2022)}, 2022.
+  \newblock arXiv:2201.09060.
 
 \bibitem{Hen71}
   C.~W. Henson.
