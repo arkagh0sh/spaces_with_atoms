@@ -1,14 +1,14 @@
 # 15b. EPPA over the rationals, reading (R2): structures without order, refined local coefficients
 
-Status of this file: run 1, in progress. Sections 0 to 4 are written; Section 5 (computations) is in progress. Nobody has checked this file.
+Status of this file: run 1, complete (Sections 0 to 6). Nobody has checked this file.
 
 **Question.** The user asks (Q1): "If we replace Ramsey with EPPA, does a similar proof structure work?", and adds: "Actually I was thinking about rationals only for EPPA." So the field is F = Q (characteristic 0). This file treats reading (R2) of [13a], Section 1.3: A is a countable homogeneous relational structure with finitely many relations, Age(A) has EPPA, A has no linear order (an infinite structure with a linear order in a finite language never has an EPPA age, [13a], Corollary 1.2), W ⊆ Lin_F binom(A, d) is Aut(A)-equivariant, and the local closure is the refined closure Ŵ^r of [13a], Definition 5.2 (local coefficients at enumerated subsets). The coarse closure is false already for the random graph ([13a], Proposition 5.1; [13d], D4, COMPUTED there), so we do not treat it.
 
-**Short answer.** Over Q the proof structure of Chapter 4 works in reading (R2) with one remaining hypothesis: twin rules. Precisely (Theorem 4.1): if Age(A) has EPPA, A has no algebraicity and least supports, and twin rules exist for every z over every finite S with |S| ≤ d − 2, then W = Ŵ^r for every equivariant W ⊆ Lin_Q binom(A, d). For d ≤ 1 neither EPPA nor twin rules are needed. I checked [13a], Propositions 5.8 and 5.10, Theorem 5.11 and Corollary 5.12 step by step, and I found no mathematical error, only small gaps (Section 1.11). Whether EPPA, no algebraicity and least supports imply twin rules ([13a], C36) is still OPEN. I show that no algebraicity and least supports alone do not imply twin rules: the generic "relative orientation" structure A_Q has no algebraicity and least supports, but no twin rule over ∅ (Proposition 2.6); its age does not have EPPA (Proposition 2.7). A second structure, A_P ("relative pointing"), has no algebraicity, least supports and no twin rule over ∅; whether its age has EPPA is OPEN (Proposition 2.8). So a proof of C36 must use EPPA, and A_P is a test case. Averages do not replace the fixed point of `lem:twin-rule-exists`: under no algebraicity and least supports, a finitely supported invariant average exists only if a twin rule exists (Proposition 3.2), and the proof of `lem:twin-rule-cogs` needs exact invariance of the chosen orbit, not invariance of a distribution (Section 3.3).
+**Short answer.** Over Q the proof structure of Chapter 4 works in reading (R2) with one remaining hypothesis: twin rules. Precisely (Theorem 4.1): if Age(A) has EPPA, A has no algebraicity and least supports, and twin rules exist for every z over every finite S with |S| ≤ d − 2, then W = Ŵ^r for every equivariant W ⊆ Lin_Q binom(A, d). For d ≤ 1 neither EPPA nor twin rules are needed. I checked [13a], Propositions 5.8 and 5.10, Theorem 5.11 and Corollary 5.12 step by step, and I found no mathematical error, only small gaps (Section 1.11). Whether EPPA, no algebraicity and least supports imply twin rules ([13a], C36) is still OPEN. I show that no algebraicity and least supports alone do not imply twin rules: the generic "relative orientation" structure A_Q has no algebraicity and least supports, but no twin rule over ∅ (Proposition 2.6); its age does not have EPPA (Proposition 2.7). A second structure, A_P ("relative pointing"), has no algebraicity, least supports and no twin rule over ∅; whether its age has EPPA is OPEN (Proposition 2.8). So a proof of C36 must use EPPA, and A_P is a test case. Averages do not replace the fixed point of `lem:twin-rule-exists`: under no algebraicity and least supports, a finitely supported invariant average exists only if a twin rule exists (Proposition 3.2), and the proof of `lem:twin-rule-cogs` needs exact invariance of the chosen orbit, not invariance of a distribution (Section 3.3). The method of Step 2 needs less than a twin rule: a "lifting property" (LP) suffices (Lemma 3.4), and it is strictly weaker (A_Q and A_P have (LP_1) over ∅); but (LP) is again a coherent choice and can fail (Example 3.1). So if K_P has EPPA, then W = Ŵ^r holds for A_P and d = 2 over Q.
 
 **References.**
 - The note: `experiment.tex`, Chapters 3 and 4.
-- [13a] `proof/13a-eppa-method.md` (draft; nobody has checked it; a check is in progress). [13b] `proof/13b-eppa-counterexamples.md` (draft; the check `proof/13b-eppa-counterexamples-check.md` verifies its Theorem 3.4 (EPPA for Γ-two-graphs) and Proposition 3.5, see its verdicts C2, C3). [13c] `proof/13c-eppa-ramsey-literature.md`, [13d] `proof/13d-eppa-computations.md` (drafts, not checked).
+- [13a] `proof/13a-eppa-method.md` (draft). Its check `proof/13a-eppa-method-check.md` (finished while I wrote this file) finds no wrong claim; for Section 5 it confirms C41 to C49 (verdicts "correct"), independently of Section 1 below. [15a] `proof/15a-eppa-rationals-ordered.md` (the sibling report on reading (R1) over Q; draft, not checked). [13b] `proof/13b-eppa-counterexamples.md` (draft; the check `proof/13b-eppa-counterexamples-check.md` verifies its Theorem 3.4 (EPPA for Γ-two-graphs) and Proposition 3.5, see its verdicts C2, C3). [13c] `proof/13c-eppa-ramsey-literature.md`, [13d] `proof/13d-eppa-computations.md` (drafts, not checked).
 - [09] `proof/09-least-supports.md`, Lemmas 1.2, 1.3, 1.7 (checked: `proof/09-check-judgement.md`, Section 0.2). [09] states (Setting 1.1) that its Sections 1 and 2 do not use a linear order; I reread the proofs of Lemmas 1.2, 1.3 and 1.7 and they do not use one.
 - [HK26] J. Hubička, M. Konečný, Twenty years of Nešetřil's classification programme of Ramsey classes, arXiv:2501.17293v5, Section 7.1 (`scratchpad/dl/13c-hk26/hk26.txt`, lines 2076 to 2340).
 - [HKN-E] J. Hubička, M. Konečný, J. Nešetřil, All those EPPA classes, arXiv:1902.03855v4 (`scratchpad/dl/13c-hkn-eppa/hkn-eppa.txt`), Section 12 (list of applications, lines 2449 to 2800).
@@ -51,6 +51,9 @@ Status of this file: run 1, in progress. Sections 0 to 4 are written; Section 5 
 | B24 | an invariant measure ν on L(S, z) exists under EPPA; in the averaged proof of `lem:twin-rule-cogs`, the correction step needs π''_j(ω) = ω for every orbit ω in the support, while invariance of ν gives only (π''_j)_*ν_(D_2) = ν_(D_1); and measures μ with (1 − μ)v ∈ Cog form a semigroup, not a group, so `lem:support` does not apply | PROVED (the two points where the averaged proof breaks) | Section 3.3 |
 | B29 | a necessary condition for the lifted pair (I_z(a), I_(z')(b)) to lie in a duo orbit: b_j has the type of a_j over S ∪ {z, z'} ∪ rest | PROVED | Lemma 3.1 |
 | B30 | in A_Q there are three duo pairs of one slice orbit for which no single z' satisfies the condition of B29; so the lifting step is a coherent-choice problem like twin rules | PROVED; COMPUTED | Example 3.1 |
+| B31 | the lifting property (LP_k) suffices for Step 2 in place of twin rules, and twin rules imply it | PROVED | Definition 3.3, Lemma 3.4 |
+| B32 | (LP) is strictly weaker than twin rules: A_Q and A_P have (LP_1) at (∅, z); A_Q fails (LP_2) at (∅, z) | PROVED | Proposition 3.5 |
+| B33 | if K_P has EPPA, then W = Ŵ^r for every equivariant W ⊆ Lin_Q binom(A_P, 2) | PROVED (conditional on the OPEN B21) | Section 3.4 |
 | B25 | the conclusion of Step 2 (a single-atom move in K for every atom) under EPPA, NA, LS in characteristic 0, without twin rules | OPEN | Section 3.4 |
 | B26 | reading (R2) over Q: EPPA, NA, LS and twin rules over all S with \|S\| ≤ d − 2 give W = Ŵ^r for every equivariant W ⊆ Lin_Q binom(A, d), and W' = Ŵ'^inj for injective tuples | PROVED (EPPA of the examples CITED) | Theorem 4.1 |
 | B27 | for d ≤ 1, NA and LS suffice, in every characteristic | PROVED | Theorem 4.1 (2) |
@@ -310,12 +313,27 @@ Under EPPA, G_(S∪{z}) is amenable ([13a], Lemma 2.4 (1), checked: the proof ta
 
 So the replacement of the fixed point by an average does not give Step 2 by these arguments.
 
-### 3.4 Decision for item 3
+### 3.4 A weaker hypothesis than twin rules
+
+**Definition 3.3.** Let S be finite, z ∉ S and k ≥ 1. The *lifting property* (LP_k) at (S, z) says: for every finite D_0 ⊇ S ∪ {z} there is a point z' ∉ D_0 with the type of z over D_0 ∖ {z} such that, for every S-orbit Q of length k + 1, every position i with z = c_i for some c ∈ Q, and every pair (a, b) in a duo orbit of the slice orbit Θ = {c∘δ_i : c ∈ Q, c_i = z} with entries in D_0, the pair (I^i_z(a), I^i_(z')(b)) lies in a duo orbit of Q.
+
+**Lemma 3.4. PROVED.** (a) A twin rule for z over S gives (LP_k) at (S, z) for every k. (b) Theorem 1.10 and Corollary 1.11 remain true if the hypothesis "there is a twin rule for z over S'" is replaced by "(LP_(m−1−|S'∖S|)) holds at (S', z)"; for Corollary 1.11 this is "(LP_j) holds at (S', z) whenever j ≥ 1 and |S'| + j ≤ d − 1".
+
+*Proof.* (a) Take z' ∈ τ(D_0) and apply `lem:twin-rule-cogs` (Lemma 1.1). (b) The proof of `lem:generic-slice-replacement` uses the twin rule only to choose z' ∈ τ(D_0) and to apply `lem:twin-rule-cogs` to the pairs of the decompositions of the slices, which have entries in D_0. A point z' given by (LP) does the same job: h ∈ G fixes D_0 ∖ {z} with h(z) = z', and h(v) − v = −Σ_(i, r) α_(i, r) cog(I^i_z(a^(i, r)), I^i_(z')(b^(i, r))) ∈ Cog_F(Q). In the induction of Theorem 1.10, Step 2 at the base S' and length m' = m − |S' ∖ S| ≥ 2 uses (LP_(m'−1)) at (S', z). ∎
+
+**Proposition 3.5. PROVED.** In A_Q and in A_P, (LP_1) holds at (∅, z) for every z, and every z' with the type of z over D_0 ∖ {z} works. In A_Q, (LP_2) fails at (∅, z). Over every non-empty S, (LP_k) holds in A_Q and A_P for every k.
+
+*Proof.* (LP_1) in A_Q: Q is the orbit of all injective pairs (2- and 3-point substructures have no relations), and Θ is the set of points ≠ z. Let (a, b) be a twin pair over {z} with a, b ∈ D_0, and z' as stated; consider i = 1 (i = 2 is symmetric). Let D' ⊇ {z, a} be finite. Define a structure on D' ∪ {z'', b''}: a 4-set that contains z'' but not z gets the structure of the set with z'' replaced by z; a 4-set that contains b'' but not a gets that of the set with b'' replaced by a; when both rules apply they commute; the 4-set {z, a, z'', b''} gets the structure of {z, a, z', b}; all other 4-sets are free. No 4-set gets two different prescriptions, since {z, a, z'', b''} contains z and a. Every assignment lies in K_Q, so the structure embeds into A_Q over D'. The map that fixes (D' ∖ {z}) ∪ {b''} and sends z to z'', and the map that fixes (D' ∖ {a}) ∪ {z''} and sends a to b'', are isomorphisms, so they extend to automorphisms; this is a switch (z'', b'') of (z, a) over D', and ((z, a), (z'', b'')) lies in the G-orbit of ((z, a), (z', b)) (the 3-point subsets carry no relations). By `lem:duo-orbit-one-pair`, the lifted pair lies in a duo orbit. For A_P the same construction works with 5-sets; there is no prescription from {z, a, z', b}, since a 4-point set carries no relation. (LP_2) fails in A_Q: take D_0 ⊇ {z, x, y, w, w_1, x_1, y_1} as in Example 3.1; for any z', Lemma 3.1 and Example 3.1 show that one of the three lifted pairs does not lie in a duo orbit. Over S ≠ ∅: Propositions 2.6 and 2.8 give twin rules, and Lemma 3.4 (a) applies. ∎
+
+So (LP) is strictly weaker than twin rules: A_Q and A_P have (LP_1) at (∅, z) but no twin rule over ∅. For d = 2, Lemma 3.4 (b) needs only (LP_1) at (∅, z). Hence: **if K_P has EPPA, then W = Ŵ^r for every equivariant W ⊆ Lin_Q binom(A_P, 2)** (Theorem 1.10 with Lemma 3.4 (b), Propositions 1.6, 1.7, 3.5). For A_Q, Step 4 is the obstacle (no EPPA), and (LP_2) fails over ∅.
+
+### 3.5 Decision for item 3
 
 - Step 2 holds whenever a twin rule exists for z over S (Lemma 1.1); for m = 1 it holds with NA alone (Theorem 1.10, Step 2).
 - Averages over finite orbits are equivalent to twin rules under NA and LS (Proposition 3.2).
 - General invariant measures do not give Step 2 by the arguments of Section 3.3.
-- Whether the conclusion of Step 2 (and of Theorem 1.10) holds under EPPA, NA and LS in characteristic 0 without twin rules is OPEN. It holds if C36 holds. The test case is A_P (if K_P has EPPA).
+- The method of Step 2 needs less than a twin rule: the lifting property (LP) of Definition 3.3 suffices (Lemma 3.4), and it is strictly weaker (Proposition 3.5). But (LP) is again a coherent-choice condition, and it can fail (Example 3.1).
+- Whether the conclusion of Step 2 (and of Theorem 1.10) holds under EPPA, NA and LS in characteristic 0 without twin rules or (LP) is OPEN. It holds if C36 holds. The test case is A_P (if K_P has EPPA): there Step 2 works for d = 2 by (LP_1).
 
 ---
 
@@ -326,8 +344,9 @@ So the replacement of the fixed point by an average does not give Step 2 by thes
 **Theorem 4.1. PROVED (from the cited ingredients below).** Let A be a countable homogeneous relational structure with finitely many relations, G = Aut(A), d ≥ 0, and let F be a field of characteristic 0 (for example F = Q).
 1. Suppose that Age(A) has EPPA, A has NA and LS, and for every finite S with |S| ≤ d − 2 and every z ∉ S there is a twin rule for z over S. Then every G-equivariant subspace W ⊆ Lin_F binom(A, d) satisfies W = Ŵ^r, and every equivariant W' ⊆ Lin_F Inj_d satisfies W' = Ŵ'^inj.
 2. If d ≤ 1, the conclusion of (1) holds if A has NA and LS, for every field F.
+3. In (1), the twin-rule hypothesis can be replaced by: (LP_j) holds at (S, z) for all finite S, z ∉ S and j ≥ 1 with |S| + j ≤ d − 1 (Definition 3.3). For d = 2 this is (LP_1) at (∅, z).
 
-*Proof.* (1) is Corollary 1.11. (2) For d ≤ 1 the orbits of length m ≤ 1 have Σ_Q = {1} and the sets c have |Aut(A|c)| = 1, so Propositions 1.6 and 1.7 hold in every characteristic. For an S-orbit Q of points, BLin_F(Q) is the set of vectors with coefficient sum 0, and Cog_F(Q) is spanned by the differences z − z' of twin pairs over S. By [09], Lemma 1.3 (1), LS gives primitivity of G_S on Q; by [09], Lemma 1.7 (3) (with NA), any two points of Q are joined by a chain of twin pairs; so x − y ∈ Cog_F(Q) for x, y ∈ Q, and BLin_F(Q) = Cog_F(Q). This is the argument of [09], Corollary 1.8, which does not use the order. ∎
+*Proof.* (1) is Corollary 1.11. (3) is Lemma 3.4 (b). (2) For d ≤ 1 the orbits of length m ≤ 1 have Σ_Q = {1} and the sets c have |Aut(A|c)| = 1, so Propositions 1.6 and 1.7 hold in every characteristic. For an S-orbit Q of points, BLin_F(Q) is the set of vectors with coefficient sum 0, and Cog_F(Q) is spanned by the differences z − z' of twin pairs over S. By [09], Lemma 1.3 (1), LS gives primitivity of G_S on Q; by [09], Lemma 1.7 (3) (with NA), any two points of Q are joined by a chain of twin pairs; so x − y ∈ Cog_F(Q) for x, y ∈ Q, and BLin_F(Q) = Cog_F(Q). This is the argument of [09], Corollary 1.8, which does not use the order. ∎
 
 **The ingredients.**
 
@@ -338,7 +357,7 @@ So the replacement of the fixed point by an average does not give Step 2 by thes
 | transfer of Chapters 3–4 | to injective tuples | PROVED (Lemma 1.1) |
 | Step 1 | K is a group ⊇ G_(S∪T) | PROVED |
 | Step 2, m = 1 | twin pairs (NA) | PROVED ([09], Lemma 1.7 (2), checked) |
-| Step 2, m ≥ 2 | twin rule for z over S | hypothesis; true for free twins and binary structures ([13a], Lemmas 4.2, 4.4, checked here); C36 OPEN |
+| Step 2, m ≥ 2 | twin rule for z over S, or the weaker (LP_(m−1)) at (S, z) | hypothesis; twin rules hold for free twins and binary structures ([13a], Lemmas 4.2, 4.4, checked here); C36 OPEN; (LP) strictly weaker (Prop. 3.5) |
 | Step 3 | `lem:support` (LS) | PROVED (no order) |
 | Step 4 | averaging over a finite group from EPPA, characteristic 0 | PROVED (Lemmas 1.8, 1.9) |
 | EPPA of the examples | see Section 4.2 | CITED |
@@ -406,4 +425,5 @@ ALL: PASS
 1. (C36) Do EPPA, NA, LS and finitely many relations imply twin rules? Equivalently (Proposition 2.3): does every finite group H of automorphisms that fix S ∪ {z}, acting on a finite set C, preserve some twin structure on C ∪ {∗}?
 2. Does K_P (relative pointing) have EPPA? A positive answer refutes C36.
 3. Under EPPA, NA, LS and char F = 0, does the conclusion of Step 2 hold without twin rules? Does W = Ŵ^r hold for A_P (d ≥ 2)?
-4. Is there a "lifting property" weaker than twin rules that still gives Step 2 and follows from EPPA? Section 3.1 gives a necessary condition.
+4. Does EPPA (with NA and LS) imply the lifting property (LP) of Definition 3.3, or at least its restriction to the pairs of suitable decompositions of the slices? Lemma 3.1 gives a necessary condition; Example 3.1 shows that it can fail for some families of pairs.
+5. Via the generic order: [15a], C18, shows Ŵ^< = Ŵ^r whenever W = Ŵ^r (and cites [13a], Corollary 5.12, which Section 1 verifies). Does a positive answer in reading (R1) for A^< give W = Ŵ^r for A without [13a], C40?
