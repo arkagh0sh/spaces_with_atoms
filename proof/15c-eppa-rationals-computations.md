@@ -1,6 +1,6 @@
 # 15c. EPPA over the rationals: exact computations
 
-Status of this file: run 1, in progress (Sections 1 and 2.1 written; the runs of Sections 2.2 to 3 are still running). Nobody has checked this file.
+Status of this file: run 2 (resumed after a restart), in progress: Sections 0 to 2 are complete; the last runs of Section 3.4 (the random graph, d = 3 and d = 4) are running. Nobody has checked this file.
 
 **Question.** Q1 over F = Q: "If we replace Ramsey with EPPA, does a similar proof structure work?", with the user's remark "Actually I was thinking about rationals only for EPPA." This file reports exact computations over Q, with finite fields as controls. It tests the two readings of [13a], Section 1.3:
 - **(R1)** A = A⁻ with an independent generic linear order, where Age(A⁻) has EPPA; the local closure Ŵ is the one of the note. Test structures: A_3 = T^< (the two-graph with a generic order) and T_3^< = T_(Z/3)^< (the Z/3-two-graph with a generic order).
@@ -121,7 +121,7 @@ Agreement with earlier programs (COMPUTED):
 
 Over Q every instance is exact, for A_3 and for T_3^<, for d = 1, 2, 3, for all generator families of Section 1.3 and for all cog tests. The controls behave as predicted: over F_2 the cog test for pairs of A_3 fails, and over F_3 the cog test for pairs of T_3^< fails; every failure is separated by a condition at the empty tuple, and this condition is the cocycle functional φ_T of [13b], Theorem 2.5, on balanced vectors (Remark 2.3). Over F_3 for A_3 and over F_2 for T_3^< every instance is exact. Over F_2 for A_3 and over F_3 for T_3^< the generic families also fail at d = 3 (separated at c = ∅), while the cog tests for triples show no failure. These results agree with [15a], Theorem 5.3 (C11: for T_Γ^<, W = Ŵ for all d if and only if char F ∤ |Γ|; provisionally verdict "correct" in `proof/15a-eppa-rationals-ordered-check.md`, in progress) and with [13b], Theorems 4.1 and 4.3 (c) (checked).
 
-In the tables, "with a non-zero local side" counts the instances in which Ŵ^A ∩ V_S ≠ 0; the other instances are exact for a trivial reason. `nonzero=1` keeps only structures S on which some generator set has a non-zero local side; `around=R` builds S from the support of each generator by R random one-point extensions in B (Section 1.3 of the program header). "separated at |c|" gives, for the failures, the size of the smallest tuple c whose condition for B separates the witness.
+In the tables, "with a non-zero local side" counts the instances in which Ŵ^A ∩ V_S ≠ 0; the other instances are exact for a trivial reason. `nonzero=1` keeps only structures S on which some generator set has a non-zero local side; `around=R` builds S from the support of each generator by R random one-point extensions in B (Section 1.3 of the program header). "separated at |c|" gives, for the failures, the size of the smallest tuple c whose condition for B separates the witness. The program looks for a separating condition in every non-exact instance and would count a failure without one under the key 99; no key 99 occurs, so every non-exact instance of this file has a separating function f (Lemma 1.2 (3)). The column "not exact" counts dimensions only through a == b, where a = dim(Ŵ^A ∩ V_S) and b = dim(W ∩ V_S); the largest difference a − b printed in the logs is at most 10 in every run (10 for `run t3 0 3 4 6 coef=pm1 local=coarse`), so no run has b > a (which would show as a wrapped, huge difference).
 
 ### 2.2 A_3 = T^< (B = random ordered graph)
 
@@ -180,7 +180,7 @@ In the tables, "with a non-zero local side" counts the instances in which Ŵ^A �
 | `run t3ord 2 2 0 5 coef=cog` | F_2 | 9 of 9 (gens=1) | 729 (n=5) | 6561 | 6561 | 0 (0 sets) | {} | 0.3 s |
 | `run t3ord 0 2 0 6 coef=cog max-s=5000` | Q | 9 of 9 (gens=1) | 5000 (n=6) | 45000 | 45000 | 0 (0 sets) | {} | 15.5 s |
 | `run t3ord 3 2 0 6 coef=cog max-s=1000` | F_3 | 9 of 9 (gens=1) | 1000 (n=6) | 9000 | 9000 | 8991 (9 sets) | {0: 8991} | 1.7 s |
-| `run t3ord 0 3 0 6 coef=cog max-s=3000` | Q | 162 of 162 (gens=1) | 3000 (n=6) | 486000 | - | 0 (0 sets) | {} | 477.7 s |
+| `run t3ord 0 3 0 6 coef=cog max-s=3000` | Q | 162 of 162 (gens=1) | 3000 (n=6) | 486000 | 216 | 0 (0 sets) | {} | 685.1 s |
 | `run t3ord 3 3 0 6 coef=cog max-s=1000` | F_3 | 162 of 162 (gens=1) | 1000 (n=6) | 162000 | 108 | 0 (0 sets) | {} | 75.9 s |
 | `run t3ord 2 3 0 6 coef=cog max-s=1000` | F_2 | 81 of 81 (gens=1) | 1000 (n=6) | 81000 | 54 | 0 (0 sets) | {} | 38.0 s |
 | `run t3ord 0 3 0 7 coef=cog max-s=60 nonzero=1` | Q | 162 of 162 (gens=1) | 15 (n=7) (S drawn 1200, kept 15) | 2430 | 810 | 0 (0 sets) | {} | 161.9 s |
@@ -321,6 +321,12 @@ For the pure set the refined and the coarse coefficients coincide ([13d], Sectio
 |---|---|---|---|---|---|---|---|---|
 | `run graph 0 3 4 6 coef=pm1 local=refined` | Q | 166 of 166 (gens=1) | 156 (n=6) | 25896 | 23064 | 0 (0 sets) | {} | 15.3 s |
 | `run graph 0 3 4 6 coef=pm1 local=coarse` | Q | 166 of 166 (gens=1) | 156 (n=6) | 25896 | 23112 | 202 (2 sets) | {0: 95, 1: 25, 2: 82} | 11.6 s |
+| `run graph 0 3 4 7 coef=pm1 max-gen=60 max-s=300 local=refined` | Q | 60 of 166 (gens=1) | 300 (n=7) | 18000 | 17165 | 0 (0 sets) | {} | 26.3 s |
+| `run graph 0 3 4 7 coef=pm1 max-gen=60 max-s=300 local=coarse` | Q | 60 of 166 (gens=1) | 300 (n=7) | 18000 | 17185 | 261 (1 sets) | {0: 91, 1: 26, 2: 144} | 19.5 s |
+| `run graph 0 3 5 6 coef=rand rand=5 local=refined` | Q | 170 of 170 (gens=1) | 156 (n=6) | 26520 | 25809 | 0 (0 sets) | {} | 40.7 s |
+| `run graph 0 3 5 6 coef=rand rand=5 local=coarse` | Q | 170 of 170 (gens=1) | 156 (n=6) | 26520 | 25809 | 0 (0 sets) | {} | 36.5 s |
+| `run graph 0 3 0 6 coef=cog local=refined` | Q | 128 of 128 (gens=1) | 156 (n=6) | 19968 | 704 | 0 (0 sets) | {} | 13.2 s |
+| `run graph 0 3 0 6 coef=cog local=coarse` | Q | 128 of 128 (gens=1) | 156 (n=6) | 19968 | 1472 | 768 (96 sets) | {0: 336, 1: 336, 2: 96} | 11.4 s |
 
 
 ### 3.5 Observations on reading R2
@@ -331,7 +337,7 @@ For the pure set the refined and the coarse coefficients coincide ([13d], Sectio
 
 **Example 3.1 (T_3, d = 3, coarse; COMPUTED).** `run t3 0 3 4 6 coef=pm1 local=coarse`: the only failing generator is g = {0,1,2} + {0,1,3} − {0,2,3} − {1,2,3} on a 4-point structure of T_3 in which all four 3-sets have c ≠ 0 (324 versions); this is the vector w = ∂(x, y, z, u) of [13b], Proposition 6.5, up to the numbering. S: the reduct of the oriented graph on 6 points with the single arc 5 → 0, so that exactly the four 3-sets {0, i, 5} (i = 1, ..., 4) have c ≠ 0. Coarse local side of dimension 3, W ∩ V_S = 0. Witness u = −{0,1,5} + {0,2,5}, a difference of two chiral 3-sets (they share the pair {0, 5}; [13b] uses disjoint ones). Separating function f = {0,1,5}, a condition of B at the point c = 1; f(u) = −1. The refined run (`local=refined`) on the same generators and structures has no failure: the refined coordinates at the enumerated pairs (0, 1) and (1, 0) see the orientation that the coarse coordinates add up.
 
-The cogs of length 3 give more coarse failures for T_3 (`run t3 0 3 0 6 coef=cog max-gen=4 local=coarse`: 138 of 480 instances, 3 of 4 cogs, separated at |c| = 0, 1, 2). Example: the twin cog of the B-structure on 3 points with the arc 0 → 2 and ε = (none, ←, none), b_i above a_i (87480 versions); S = the reduct of the oriented graph on 6 points with the arcs 3 → 0, 4 → 1, 5 → 2; the coarse local side has dimension 1 and W ∩ V_S = 0; the witness is a ±1 combination of the twelve 3-sets of S with c ≠ 0; the separating condition is f = {0,1,3} at the point c = 1. With refined coefficients the same 480 instances are exact (23 of them with a non-zero local side).
+The cogs of length 3 give more coarse failures for T_3 (`run t3 0 3 0 6 coef=cog max-gen=4 local=coarse`: 138 of 480 instances, 3 of 4 cogs, separated at |c| = 0, 1, 2). Example: the twin cog of the B-structure on 3 points with the arc 0 → 2 (that is, a_1 → a_3), the arc b_2 → a_2 and no arc between a_i and b_i for i = 1, 3, with b_i directly above a_i (87480 versions); S = the reduct of the oriented graph on 6 points with the arcs 3 → 0, 4 → 1, 5 → 2; the coarse local side has dimension 1 and W ∩ V_S = 0; the witness is a ±1 combination of the twelve 3-sets of S with c ≠ 0; the separating condition is f = {0,1,3} at the point c = 1. With refined coefficients the same 480 instances are exact (23 of them with a non-zero local side).
 
 ---
 
