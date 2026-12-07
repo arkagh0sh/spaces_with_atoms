@@ -167,7 +167,7 @@ enum Kind {
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
 struct Str {
     n : usize,
-    adj : Vec<u16>,
+    adj : Vec<u32>,
 }
 
 impl Str {
@@ -876,7 +876,7 @@ fn single(args : &[String]) {
     let d : usize = args[1].parse().unwrap();
     let keying = if args[2] == "refined" { Keying::Refined } else { Keying::Coarse };
     let parse_adj = |t : &str| -> Str {
-        let adj : Vec<u16> = t.split(',').map(|x| x.parse().unwrap()).collect();
+        let adj : Vec<u32> = t.split(',').map(|x| x.parse().unwrap()).collect();
         Str { n : adj.len(), adj }
     };
     let x = parse_adj(&args[3]);

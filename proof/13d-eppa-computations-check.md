@@ -1,6 +1,6 @@
 # Check of 13d-eppa-computations.md
 
-Status: run 1. Referee report on `proof/13d-eppa-computations.md` ([13d]). I did not edit [13d].
+Status: run 2 in progress (run 1 complete; run 2 adds the pending rows of Section 3.2 and Section 3.3). Referee report on `proof/13d-eppa-computations.md` ([13d]). I did not edit [13d].
 
 **Method of the check.** (1) I checked by hand every proof of [13d] (Lemmas 1.1, 1.2, 1.3, 4.1, Proposition 5.1, Remarks 5.2, 5.3) and the argument "a failure needs no theorem". (2) I read the program `examples/eppa13d_reducts.rs` in full. (3) I reran the self-test, the four controls, `o6`, `rg3 F`, `rg3b F`, `rg4 F` for F = 2, 3, 5, 0, and 26 runs of the tables. (4) I wrote an independent program, `examples/check13d_independent.rs`. It uses nothing from the crate: it has its own prime fields, linear algebra, canonical forms, keys, enumerations of isomorphism types and generators, and versions. It also computes a *lower bound* for W ∩ V_S that uses no theorem (Section 3.2). (5) I checked each citation in the downloaded texts.
 
@@ -14,19 +14,19 @@ All logs are in `/tmp/claude-0/-home-user-spaces-with-atoms/b13a1395-573f-580d-9
 |---|---|---|
 | D1 | correct | Rerun: identical output (64/14, 160/0, 20992/720, 81920/0). The numbers are those of `proof/02-gaps.md`, lines 716, 717, 731. |
 | D2 | correct | Rerun of `o6`: identical (dimensions 1, 0 and 3, 2; f = {1,2} at c = ∅). I checked (O6) by hand (Section 1.4). |
-| D3 | correct | Reruns of three rows identical (F_2 K = 4 N = 7: 1728/156; F_3 and Q K = 4 N = 6: 2672/0). Independent program: same counts for these rows. The rows with 5-point generators were not rerun. |
+| D3 | correct after repair | Reruns of three rows identical (F_2 K = 4 N = 7: 1728/156; F_3 and Q K = 4 N = 6: 2672/0). Independent program: same counts for these rows. The rows with 5-point generators were not rerun. Over Q only generators with coefficients 0, ±1 were run; Section 0 does not say so (repair R7). |
 | D4 | correct | Rerun of `rg3 F`, F = 2, 3, 5, 0: identical. Note: the program also reports "refined: exact" over F_5 and Q, so the parenthesis "(over F_2 and F_3, the fields tested)" understates what `rg3` does. |
 | D5 | correct | Rerun of `rg4 F`: identical (coarse: exact over F_2, dimensions 1, 0 over F_3, F_5, Q; refined: exact over all four). |
 | D6 | correct | Every step of Proposition 5.1 checked by hand (Section 1.2). Rerun of `rg3b 2`: identical. Independent program (`prop51`): dim Ŵ^A = 1 for coarse and refined keys (refined conditions at all 6 enumerations of every 3-set), dim Ŵ^B = 0, the same witness u, h(u) = 1, h = 0 on the 3 versions, lower bound 0. |
 | D7 | correct | The proof uses only adjacency inside the triangle-free sets X and S and the universality of the generic order expansion; it transfers to K_n-free graphs, n ≥ 3. Both programs find exactly one refined failure for the K_3-free graph with 4-point generators over F_2, and it is the instance of D6. |
 | D8 | correct | The exchange argument of Remark 5.2 is correct; it also works for an order on any finite superset of the points of the support, which gives linearity (Section 1.3). |
 | D9 | correct after repair | What is proved: the function φ that separates u also shows that the conclusion of `lem:fixed-classes` fails for Γ = Aut(R), X = ∅ and Q = the 3-sets of type K (Remark 5.3 with [13a], Lemma 3.1 (iv), both checked). The sentence "D6 and (O6) are failures of the conclusion of `lem:fixed-classes`" identifies two different statements. Repair R3. |
-| D10 | correct after repair | Counts reproduced for all rows that were rerun (random graph and K_3-free graph with 4-point generators; K_3-free graph over F_2 with 5-point generators, 211 of 142,690). Two scope errors: the 5-point samples over F_5 and Q exist only for the random graph (the K_3-free graph has a 5-point sample only over F_3); "the instance of D6 and its complement" holds for the random graph, while the K_3-free graph has only the instance of D6. Repair R5. |
+| D10 | correct after repair | Counts reproduced for all rows that were rerun (random graph and K_3-free graph with 4-point generators; K_3-free graph over F_2 with 5-point generators, 211 of 142,690). Two scope errors: the 5-point samples over F_5 and Q exist only for the random graph (the K_3-free graph has a 5-point sample only over F_3); "the instance of D6 and its complement" holds for the random graph, while the K_3-free graph has only the instance of D6. Repair R5. Also R7 (Q). |
 | D11 | correct | Reruns (graph F_2, F_3, Q coarse; independent: graph F_2, F_3 coarse, K_3-free F_2 coarse) reproduce 260, 204, 202 and 36. |
-| D12 | correct | The totals 2,513,932 and 1,340,784 are the sums of the table rows (I added them). Rerun of `run k3free 2 2 5 6`: the total number of generators is indeed 3000 (not a sample). |
-| D13 | correct | Reruns of `run set 2 3 5 7` and `run set 3 3 5 7`: identical. Independent program, F_2, d = 3, K = 5: 29 generators, all exact, and for all 29 the lower bound equals Ŵ^A, so these instances are exact without any theorem. |
-| D14 | correct | Reruns of `run twograph 2 3 4 7` (coarse and refined: 648/10), `run twograph 3 3 4 7 local=refined` (1674/0) and `run twograph 2 3 5 6 local=refined` (12640/26): identical. Independent program: 648/10 for both keyings. |
-| D15 | correct | Rerun of `run hypergraph 2 3 4 6 local=refined`: 46992/0. The total 9,462,480 is the sum of the Appendix lines (I added them). |
+| D12 | correct after repair | The totals 2,513,932 and 1,340,784 are the sums of the table rows (I added them). Rerun of `run k3free 2 2 5 6`: the total number of generators is indeed 3000 (not a sample). Over Q only coefficients 0, ±1 (R7). |
+| D13 | correct after repair | Reruns of `run set 2 3 5 7` and `run set 3 3 5 7`: identical. Independent program, F_2, d = 3, K = 5: 29 generators, all exact, and for all 29 the lower bound equals Ŵ^A, so these instances are exact without any theorem. Scope: for d = 4 over F_3 the 6-point generators are a sample (3000 of 12784), over F_5 only K ≤ 5, and over Q only coefficients 0, ±1 (repairs R7, R9). |
+| D14 | correct after repair | Reruns of `run twograph 2 3 4 7` (coarse and refined: 648/10), `run twograph 3 3 4 7 local=refined` (1674/0) and `run twograph 2 3 5 6 local=refined` (12640/26): identical. Independent program: 648/10 for both keyings. Over Q only coefficients 0, ±1 (R7). |
+| D15 | correct after repair | Rerun of `run hypergraph 2 3 4 6 local=refined`: 46992/0. The total 9,462,480 is the sum of the Appendix lines (I added them). Over Q only coefficients 0, ±1 (R7). |
 | D16 | correct | Lemma 4.1 checked (Section 1.5). Reruns of `run equivalence 2 1 2 5` (14/6), `3 1 3 5` (49/6), `0 1 3 5` (49/0): identical. |
 | D17 | correct | Reruns: "methods compared 110" and "methods compared 12", with 4 failures in the second run. |
 | D18 | correct | Rerun of `run graph 2 4 5 6 local=refined`: 420 generators, 65520 instances, all exact (identical). The rows over F_3 and F_5 were not rerun. |
@@ -137,10 +137,41 @@ Command `./target/release/examples/check13d_independent run KIND P D K N KEYING 
 | `twograph 2 3 4 7 refined low=20` | 648 | 638 | 10 (2) | 42: 30 / 38 |
 | `twograph 2 3 4 7 coarse` | 648 | 638 | 10 (2) | |
 | `set 2 3 5 7 coarse low=1` | 29 | 29 | 0 | 29: 29 / 29 |
+| `set 3 3 5 7 coarse` | 397 | 397 | 0 | (not computed; see below) |
+| `graph 3 3 4 6 refined low=200 t=4 ext=6` | 25896 | 25896 | 0 | 129: 80 / 80 |
+| `graph 3 3 4 6 coarse` | 25896 | 25692 | 204 (2) | |
+| `graph 2 2 4 6 coarse low=500` | 27612 | 27612 | 0 | 55: 23 / 23 |
+| `graph 5 3 4 6 refined` | 87360 | 87360 | 0 | |
+| `twograph 2 3 5 6 refined low=50` | 12640 | 12614 | 26 (26) | 278: 155 / 170 |
+| `k3free 2 3 5 6 refined` | 142690 | 142479 | 211 (45) | |
 
-(PENDING rows are added at the end of the run.) The numbers of generators (59, 37, 32, 167, 12, 29) and all counts of failures agree with [13d]. The failures printed by the independent program are the instances of Section 4.3 of [13d] (the matching and the 5-cycle with an isolated point, and its complement).
+The numbers of generators (59, 37, 32, 167, 12, 29, 397, 166, 177, 560, 790, 3755) and all counts of failures agree with [13d] (Appendix A and Sections 4.3 to 4.5, 4.8 of [13d]). The run `set 3 3 5 7 coarse low=1` of run 1 stopped after 210 s without output; without the lower bound the same run gives the row above in 0.6 s. The failures printed by the independent program are the instances of Section 4.3 of [13d] (the matching and the 5-cycle with an isolated point, and its complement).
 
 Interpretation of the lower bound. For every failure where L = B, the space W ∩ V_S is determined without any theorem. For an exact instance where L = A, exactness is proved without `cor:ramsey-main`. Where L < A, the lower bound with these small extensions is too weak to decide, and exactness rests on `cor:ramsey-main` for B, as [13d] says. In no instance does L exceed Ŵ^B.
+
+### 3.3 Lower bounds with larger extensions (run 2)
+
+In run 1 the lower bound L used extensions by at most 6 new points, and for some exact instances L stayed below Ŵ^A. In run 2 I widened the adjacency masks of `check13d_independent.rs` from 16 to 32 bits (the extensions of run 1 had at most 12 points, so run 1 is not affected) and used extensions by 14 to 20 points. (The extensions are random; each new point is, with probability 1/2, a twin of an earlier point.)
+
+*One instance in detail.* Random graph, F_3, d = 3, refined keys. The generator is g = {0,1,2} + {0,1,3} + {0,2,3} + 2·{1,2,3} on the path 1–0–2 with an isolated point 3; S is the graph on 6 points with the edges 02, 04, 05, 12, 13, 15, 23, 24, 34. Here dim Ŵ^A = dim Ŵ^B = 2. Command `check13d_independent single 3 3 refined 6,1,1,0 7:1,11:1,13:1,14:2 52,44,27,22,13,3 T E` (E random extensions by T points), and the same with `T 0 twins` (all extensions in which every new point is a twin of an earlier point):
+
+| extensions | L |
+|---|---|
+| 400 random, T = 4 or 8 | 0 |
+| all 2688 twin extensions by 3 points, all 48384 by 4 points | 0 |
+| 60 random, T = 12 | 0 |
+| 60 random, T = 16 | 2 (reached after 24 extensions) |
+| 60 random, T = 20 | 2 (reached after 6 extensions) |
+
+So this instance is exact without any theorem, but the vectors of W ∩ V_S need configurations with more than 12 points outside S. (A computation of the same instance with Evans, Theorem 2.8, through the crate, `check13d_evans.rs`, used 9.4 GB of memory after 3.5 minutes; I stopped it.)
+
+*Sweeps.* `check13d_independent run KIND P D K N KEYING low=R t=T ext=E` (log `indep5.log`):
+
+| run | lower bound computed | L = A | L = B | L > B |
+|---|---|---|---|---|
+| `graph 3 3 4 6 refined low=200 t=16 ext=20` | 129 | 129 | 129 | 0 |
+
+So, for every sampled instance, L = Ŵ^A: exactness holds without `cor:ramsey-main`. In no instance does L exceed Ŵ^B. This confirms the exact instances of [13d] that were sampled; the other exact instances rest on `cor:ramsey-main` for B, as [13d] says.
 
 ## 4. Repairs
 
@@ -155,5 +186,11 @@ Interpretation of the lower bound. For every failure where L = B, the space W �
 **R5 (D10).** Replace "(all generators with 4 points; samples of 1500 to 3000 generators with 5 points; all S with 6 points)" by "(all generators with 4 points; samples of 1500 to 3000 generators with 5 points for the random graph over F_3, F_5, Q and for the K_3-free graph over F_3; all S with 6 points)", and "the only failures are the instance of D6 and its complement" by "the only failures are the instance of D6 and its complement for the random graph, and the instance of D6 for the K_3-free graph".
 
 **R6 (Section 0, Summary, item (2)).** Replace "(d ≤ 3; d ≤ 4 for the pure set)" by "(d ≤ 3; for the pure set also d = 4 over F_3 and F_5, and for the random graph also d = 4 over F_3 and F_5, with the generators of Section 4.8)".
+
+**R7 (Section 0: D3, D10, D12, D13, D14, D15).** The program uses the coefficients 0, 1, −1 for generators over Q (`eppa13d_reducts.rs`, line 60 and line 611; [13d], Section 2). Section 0 says "all generators" also for Q. Add after the sentence "(4) The controls reproduce the known numbers for A_3." of the Summary: "Over Q every run uses generators with coefficients in {0, 1, −1} (Section 2); in Section 0, "all generators" over Q means all such generators."
+
+**R8 (Section 6, item 3).** Replace "because the moves between expansions (switching; exchange of two neighbours in the order) change the count by twice a local coefficient." by "because each move between expansions changes the count by a combination of local coefficients of A that vanishes on this subspace: switching a presentation graph at a point x changes the edge count of v by deg_v(x) modulo 2, and the exchange of two neighbours p, q in the order changes the count of Remark 5.2 by α_v(p, q) + α_v(q, p)." (For switching the change is one local coefficient, not twice one: Σ_y v({x, y})(1 − 2[xy is an edge]) = deg_v(x) modulo 2.)
+
+**R9 (D13).** Replace "(generators with at most 5 or 6 points; S with 7 or 8 points)" by "(all generators with at most 5 points, and for d = 4 also all generators with 6 points over F_2 and 3000 of 12784 over F_3; S with 8 points for d = 1, 4 and 7 points for d = 2, 3)".
 
 Optional (D4, Section 4.3): "Refined: exact over F_2 and F_3." may become "Refined: exact over F_2, F_3, F_5 and Q."
