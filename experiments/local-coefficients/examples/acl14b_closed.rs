@@ -898,6 +898,382 @@ impl Theory for ConvexEquivalence {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Theory 5: the convexly ordered binary branching tree with leaves and nodes
+// ---------------------------------------------------------------------------
+
+/// A vertex of the meet-closure τ of a finite set X of leaves and nodes: a
+/// leaf of the C-relation or a node; a member of X, or an auxiliary meet of
+/// two members; its parent and its side (0 left, 1 right) at the parent.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct TVertex {
+    leaf : bool,
+    member : bool,
+    parent : Option<usize>,
+    side : usize,
+}
+
+type Tau = Vec<TVertex>;
+
+/// The tree T = L ⊔ N of the convexly ordered binary branching C-relation
+/// A_C = (L; C, <), with its nodes N (the meets of pairs of leaves) as
+/// elements. Relation 0 (unary) U_N: the element is a node. Relation 1
+/// (ternary) R(a, b, c): meet(a, b) ≤ c in the tree order (meet(a, b) is an
+/// ancestor of c or equal to c; meet(a, a) = a). The order `<` is the
+/// in-order: for a node n, L_n < n < R_n.
+///
+/// The relations on a finite set X determine its meet-closure τ (the meets
+/// of pairs of elements, with the tree order given by R and the sides given
+/// by `<`), and an isomorphism between finite substructures extends to the
+/// meet-closures and then to an automorphism. Aut(T) = Aut(A_C) as
+/// topological groups, which is extremely amenable since the age of A_C is a
+/// Ramsey class ([Bod12], Example 8.1.8, as cited in [11b], Section 4.2).
+/// The closure is not unary: meet(x, y) ∈ dcl(x, y).
+struct Tree;
+
+impl Tree {
+    fn children(tau : &Tau, i : usize) -> [Option<usize>; 2] {
+        let mut c = [None, None];
+        for (j, v) in tau.iter().enumerate() {
+            if v.parent == Some(i) {
+                c[v.side] = Some(j);
+            }
+        }
+        c
+    }
+
+    fn root(tau : &Tau) -> Option<usize> {
+        tau.iter().position(|v| v.parent.is_none())
+    }
+
+    /// The vertices below and including i in in-order.
+    fn inorder_from(tau : &Tau, i : usize, out : &mut Vec<usize>) {
+        let c = Self::children(tau, i);
+        if let Some(l) = c[0] {
+            Self::inorder_from(tau, l, out);
+        }
+        out.push(i);
+        if let Some(r) = c[1] {
+            Self::inorder_from(tau, r, out);
+        }
+    }
+
+    /// The members of τ in in-order.
+    fn members(tau : &Tau) -> Vec<usize> {
+        let mut all = Vec::new();
+        if let Some(r) = Self::root(tau) {
+            Self::inorder_from(tau, r, &mut all);
+        }
+        all.into_iter().filter(|&i| tau[i].member).collect()
+    }
+
+    fn ancestors(tau : &Tau, i : usize) -> Vec<usize> {
+        let mut out = vec![i];
+        let mut x = i;
+        while let Some(p) = tau[x].parent {
+            out.push(p);
+            x = p;
+        }
+        out
+    }
+
+    fn meet(tau : &Tau, i : usize, j : usize) -> usize {
+        let ai = Self::ancestors(tau, i);
+        let aj = Self::ancestors(tau, j);
+        *ai.iter().find(|x| aj.contains(x)).expect("a common ancestor")
+    }
+
+    fn encode(tau : &Tau) -> Structure {
+        let m = Self::members(tau);
+        let n = m.len();
+        let mut c = Structure::discrete(&[1, 3], n);
+        for a in 0..n {
+            if !tau[m[a]].leaf {
+                c.set(0, &[a], true);
+            }
+        }
+        let anc : Vec<Vec<usize>> = m.iter().map(|&i| Self::ancestors(tau, i)).collect();
+        for a in 0..n {
+            for b in 0..n {
+                let k = Self::meet(tau, m[a], m[b]);
+                for cc in 0..n {
+                    if anc[cc].contains(&k) {
+                        c.set(1, &[a, b, cc], true);
+                    }
+                }
+            }
+        }
+        c
+    }
+
+    /// Auxiliary vertices are nodes with two children; leaves are members
+    /// without children; one root; at most one child on each side.
+    fn valid(tau : &Tau) -> bool {
+        if tau.iter().filter(|v| v.parent.is_none()).count() > 1 {
+            return false;
+        }
+        for (i, v) in tau.iter().enumerate() {
+            let kids : Vec<usize> = (0..tau.len()).filter(|&j| tau[j].parent == Some(i)).collect();
+            let sides : Vec<usize> = kids.iter().map(|&j| tau[j].side).collect();
+            if sides.len() == 2 && sides[0] == sides[1] || kids.len() > 2 {
+                return false;
+            }
+            if v.leaf && (!v.member || !kids.is_empty()) {
+                return false;
+            }
+            if !v.member && kids.len() != 2 {
+                return false;
+            }
+        }
+        true
+    }
+
+    /// The meet-closure of a structure, read from R and `<`; `None` if the
+    /// relations are not those of a tree.
+    fn decode(s : &Structure) -> Option<Tau> {
+        let n = s.size();
+        if n == 0 {
+            return Some(Vec::new());
+        }
+        let r = |a : usize, b : usize, c : usize| s.holds(1, &[a, b, c]);
+        let objs : Vec<(usize, usize)> = (0..n).flat_map(|a| (a..n).map(move |b| (a, b))).collect();
+        let le = |o : (usize, usize), p : (usize, usize)| r(o.0, o.1, p.0) && r(o.0, o.1, p.1);
+        // Classes of objects with the same meet.
+        let mut reps : Vec<(usize, usize)> = Vec::new();
+        let mut class_of_member = vec![usize::MAX; n];
+        for &o in &objs {
+            if !le(o, o) {
+                return None;
+            }
+            let k = match reps.iter().position(|&q| le(o, q) && le(q, o)) {
+                Some(k) => k,
+                None => {
+                    reps.push(o);
+                    reps.len() - 1
+                }
+            };
+            if o.0 == o.1 {
+                if class_of_member.contains(&k) {
+                    return None;
+                }
+                class_of_member[o.0] = k;
+            }
+        }
+        let kc = reps.len();
+        let anc = |k1 : usize, k2 : usize| le(reps[k1], reps[k2]);
+        // A tree order with one root.
+        for a in 0..kc {
+            for b in 0..kc {
+                if a != b && anc(a, b) && anc(b, a) {
+                    return None;
+                }
+                for c in 0..kc {
+                    if anc(a, b) && anc(b, c) && !anc(a, c) {
+                        return None;
+                    }
+                    if anc(a, c) && anc(b, c) && !anc(a, b) && !anc(b, a) {
+                        return None;
+                    }
+                }
+            }
+        }
+        let depth : Vec<usize> = (0..kc).map(|k| (0..kc).filter(|&j| j != k && anc(j, k)).count()).collect();
+        if depth.iter().filter(|&&x| x == 0).count() != 1 {
+            return None;
+        }
+        let member_of_class : Vec<Option<usize>> = (0..kc).map(|k| class_of_member.iter().position(|&c| c == k)).collect();
+        let mut tau : Tau = (0..kc)
+            .map(|k| {
+                let leaf = member_of_class[k].is_some_and(|t| !s.holds(0, &[t]));
+                TVertex { leaf, member : member_of_class[k].is_some(), parent : None, side : 0 }
+            })
+            .collect();
+        for k in 0..kc {
+            if depth[k] == 0 {
+                continue;
+            }
+            let p = (0..kc).filter(|&j| j != k && anc(j, k)).max_by_key(|&j| depth[j]).unwrap();
+            tau[k].parent = Some(p);
+        }
+        // Sides: the members below a child are on one side of the parent.
+        let below = |k : usize| -> Vec<usize> { (0..n).filter(|&t| anc(k, class_of_member[t])).collect() };
+        for p in 0..kc {
+            let kids : Vec<usize> = (0..kc).filter(|&k| tau[k].parent == Some(p)).collect();
+            match member_of_class[p] {
+                Some(e) => {
+                    for &k in &kids {
+                        let b = below(k);
+                        if b.iter().all(|&t| t < e) {
+                            tau[k].side = 0;
+                        } else if b.iter().all(|&t| t > e) {
+                            tau[k].side = 1;
+                        } else {
+                            return None;
+                        }
+                    }
+                }
+                None => {
+                    if kids.len() != 2 {
+                        return None;
+                    }
+                    let (b0, b1) = (below(kids[0]), below(kids[1]));
+                    if b0.iter().all(|x| b1.iter().all(|y| x < y)) {
+                        tau[kids[0]].side = 0;
+                        tau[kids[1]].side = 1;
+                    } else if b1.iter().all(|x| b0.iter().all(|y| x < y)) {
+                        tau[kids[1]].side = 0;
+                        tau[kids[0]].side = 1;
+                    } else {
+                        return None;
+                    }
+                }
+            }
+        }
+        Some(tau)
+    }
+
+    fn all_extensions(&self, s : &Structure, pos : usize) -> Vec<Structure> {
+        let tau = Self::decode(s).expect("a structure of the age");
+        let k = tau.len();
+        let mut cands : Vec<(Tau, usize)> = Vec::new();
+        let vertex = |leaf : bool, member : bool, parent : Option<usize>, side : usize| TVertex { leaf, member, parent, side };
+        if k == 0 {
+            for leaf in [true, false] {
+                cands.push((vec![vertex(leaf, true, None, 0)], 0));
+            }
+        }
+        // An auxiliary meet becomes a member.
+        for i in 0..k {
+            if !tau[i].member {
+                let mut t = tau.clone();
+                t[i].member = true;
+                cands.push((t, i));
+            }
+        }
+        for i in 0..k {
+            if tau[i].leaf {
+                continue;
+            }
+            let kids = Self::children(&tau, i);
+            for side in 0..2 {
+                match kids[side] {
+                    None => {
+                        for leaf in [true, false] {
+                            let mut t = tau.clone();
+                            t.push(vertex(leaf, true, Some(i), side));
+                            cands.push((t, k));
+                        }
+                    }
+                    Some(c) => {
+                        // A new node on the edge from i to c, with c on one side.
+                        for cside in 0..2 {
+                            let mut t = tau.clone();
+                            t.push(vertex(false, true, Some(i), side));
+                            t[c].parent = Some(k);
+                            t[c].side = cside;
+                            cands.push((t, k));
+                        }
+                        // A new meet on the edge, with c and the new element
+                        // on its two sides.
+                        for eside in 0..2 {
+                            for leaf in [true, false] {
+                                let mut t = tau.clone();
+                                t.push(vertex(false, false, Some(i), side));
+                                t.push(vertex(leaf, true, Some(k), eside));
+                                t[c].parent = Some(k);
+                                t[c].side = 1 - eside;
+                                cands.push((t, k + 1));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(r) = Self::root(&tau) {
+            for rside in 0..2 {
+                let mut t = tau.clone();
+                t.push(vertex(false, true, None, 0));
+                t[r].parent = Some(k);
+                t[r].side = rside;
+                cands.push((t, k));
+            }
+            for eside in 0..2 {
+                for leaf in [true, false] {
+                    let mut t = tau.clone();
+                    t.push(vertex(false, false, None, 0));
+                    t.push(vertex(leaf, true, Some(k), eside));
+                    t[r].parent = Some(k);
+                    t[r].side = 1 - eside;
+                    cands.push((t, k + 1));
+                }
+            }
+        }
+        let mut out = Vec::new();
+        for (t, e) in cands {
+            debug_assert!(Self::valid(&t));
+            if Self::members(&t).iter().position(|&x| x == e) == Some(pos) {
+                out.push(Self::encode(&t));
+            }
+        }
+        out.sort();
+        out.dedup();
+        out
+    }
+}
+
+impl Theory for Tree {
+    fn name(&self) -> &'static str {
+        "the binary branching tree with leaves and nodes (C-relation with its meets)"
+    }
+
+    fn arities(&self) -> Vec<usize> {
+        vec![1, 3]
+    }
+
+    fn admits(&self, s : &Structure) -> bool {
+        match Self::decode(s) {
+            Some(tau) => Self::valid(&tau) && Self::encode(&tau) == *s,
+            None => false,
+        }
+    }
+
+    fn slots(&self, s : &Structure, p : usize) -> Vec<Slot> {
+        all_tuple_slots(&self.arities(), s, p)
+    }
+
+    fn is_ramsey(&self) -> bool {
+        true
+    }
+
+    fn restricted_extensions(&self, s : &Structure, pos : usize, _first_only : &dyn Fn(&[usize]) -> bool) -> Vec<Structure> {
+        self.all_extensions(s, pos)
+    }
+
+    fn random_extension(&self, s : &Structure, pos : usize, rng : &mut Rng) -> Option<Structure> {
+        let all = self.all_extensions(s, pos);
+        (!all.is_empty()).then(|| all[rng.below(all.len())].clone())
+    }
+}
+
+/// The number of meet-closures with m members: a leaf; a member node with
+/// two optional sides; or an auxiliary node with two non-empty sides
+/// (an independent count of the structures of the age of `Tree`).
+fn tree_count(m : usize) -> usize {
+    let mut t = vec![0usize; m + 1];
+    for k in 1..=m {
+        let opt = |j : usize, t : &[usize]| if j == 0 { 1 } else { t[j] };
+        let mut x = usize::from(k == 1);
+        for l in 0..k {
+            x += opt(l, &t) * opt(k - 1 - l, &t);
+        }
+        for l in 1..k {
+            x += t[l] * t[k - l];
+        }
+        t[k] = x;
+    }
+    t[m]
+}
+
 fn theory_by_name(name : &str) -> Box<dyn Theory> {
     match name {
         "paired" => Box::new(PairedOrder),
@@ -906,6 +1282,7 @@ fn theory_by_name(name : &str) -> Box<dyn Theory> {
         "pairedgraph" => Box::new(ChainProduct::new(Box::new(OrderedGraph), 2, "random ordered graph × {0,1}")),
         "grid2" => Box::new(Grid2),
         "grid3" => Box::new(Grid3),
+        "tree" => Box::new(Tree),
         "ce" => Box::new(ConvexEquivalence),
         "ord" => Box::new(Ord),
         "graph" => Box::new(OrderedGraph),
@@ -1872,6 +2249,7 @@ fn independent_counts(name : &str) -> Option<Vec<usize>> {
         "ce" => Some((1..=6).map(|k| 1usize << (k - 1)).collect()),
         "grid2" => Some((1..=6).map(grid2_count).collect()),
         "grid3" => Some((1..=6).map(grid3_count).collect()),
+        "tree" => Some((1..=6).map(tree_count).collect()),
         "pairedgraph" => {
             // compositions into blocks of size 1 or 2, with a graph on the blocks
             let mut out = Vec::new();
@@ -1900,11 +2278,11 @@ fn check(name : &str) {
     let theory = theory_by_name(name);
     let t = theory.as_ref();
     let start = std::time::Instant::now();
-    let brute_max = match name {
-        "grid3" => 1,
+    let brute_max = std::env::var("BRUTE_MAX").ok().and_then(|x| x.parse().ok()).unwrap_or(match name {
+        "grid3" | "tree" => 1,
         "grid2" => 2,
         _ => 3,
-    };
+    });
     let mut agree = true;
     let mut compared = 0;
     for size in 0..=brute_max {
@@ -1922,7 +2300,7 @@ fn check(name : &str) {
             }
         }
     }
-    let max_count = if name == "grid3" { 5 } else { 6 };
+    let max_count = if name == "grid3" || name == "tree" { 5 } else { 6 };
     let counts : Vec<usize> = (1..=max_count).map(|k| types(t, k).len()).collect();
     let independent = independent_counts(name).map(|v| v[..max_count].to_vec());
     let hereditary = check_hereditary(t, if name == "grid3" { 4 } else { 5 });
@@ -2118,6 +2496,29 @@ fn h9<F : Field>() {
     }
 }
 
+/// (H9) in the tree: Y = {x, y} (leaves), n = meet(x, y) ∈ dcl(Y) \ Y.
+fn h9_tree<F : Field>() {
+    let v = |leaf : bool, member : bool, parent : Option<usize>, side : usize| TVertex { leaf, member, parent, side };
+    // The support {x, n, y}: n is the root, x on its left, y on its right.
+    let x = Tree::encode(&vec![v(false, true, None, 0), v(true, true, Some(0), 0), v(true, true, Some(0), 1)]);
+    // y_i = y: y' = (x, n); v = (x, y) − (x, n') with x ∈ L_{n'}.
+    let g = generator::<F>(&x, &[(&[0, 2], 1), (&[0, 1], -1)]);
+    let above = Tree::encode(&vec![v(false, true, None, 0), v(false, false, Some(0), 0), v(true, true, Some(1), 0), v(true, true, Some(1), 1)]);
+    let below = Tree::encode(&vec![v(false, false, None, 0), v(false, true, Some(0), 0), v(true, true, Some(1), 0), v(true, true, Some(0), 1)]);
+    let va = vector::<F>(3, 2, &[(&[0, 1], 1), (&[0, 2], -1)]);
+    let vb = vector::<F>(3, 2, &[(&[0, 2], 1), (&[0, 1], -1)]);
+    println!("  tree, d = 2, y_i = y, n' above n: {}", membership(&Tree, 2, &[g.clone()], &above, &va, false));
+    println!("  tree, d = 2, y_i = y, n' below n: {}", membership(&Tree, 2, &[g], &below, &vb, false));
+    // y_i = x: y' = (n, y); v = (x, y) − (n'', y) with y ∈ R_{n''}.
+    let g2 = generator::<F>(&x, &[(&[0, 2], 1), (&[1, 2], -1)]);
+    let above2 = Tree::encode(&vec![v(false, true, None, 0), v(false, false, Some(0), 1), v(true, true, Some(1), 0), v(true, true, Some(1), 1)]);
+    let below2 = Tree::encode(&vec![v(false, false, None, 0), v(true, true, Some(0), 0), v(false, true, Some(0), 1), v(true, true, Some(2), 1)]);
+    let vc = vector::<F>(3, 2, &[(&[1, 2], 1), (&[0, 2], -1)]);
+    let vd = vector::<F>(3, 2, &[(&[0, 2], 1), (&[1, 2], -1)]);
+    println!("  tree, d = 2, y_i = x, n'' above n: {}", membership(&Tree, 2, &[g2.clone()], &above2, &vc, false));
+    println!("  tree, d = 2, y_i = x, n'' below n: {}", membership(&Tree, 2, &[g2], &below2, &vd, false));
+}
+
 /// The example of (H7): in G2 with d = 1, W is generated by a − b for two
 /// points a < b of one row; W is the space of the vectors with all row sums
 /// 0. The program compares W, W^eq, Ŵ^cl and Ŵ on all S with at most 4
@@ -2183,6 +2584,21 @@ fn h4<F : Field>() {
     println!("(H4) over {}: for all {count} structures S with 1 to 5 points, dim W ∩ V_S = dim Ŵ^cl ∩ V_S = #pairs in S and dim Ŵ ∩ V_S = |S| − 1: {agree}; W ≠ Ŵ on {differ} of them", F::field_name());
 }
 
+/// The row sums at d = 2 in G2 and at d = 1 in Grid3. In G2 the generator
+/// is (a, b) − (c, e) for a < b < c < e in one row; in Grid3 it is p − q for
+/// two grid points p < q of one row (so W is the space of the vectors on the
+/// grid points with all row sums 0). In Grid3 the row is an element, and the
+/// closed coefficient at the closed set {row} is the row sum.
+fn rowsums<F : Field>() {
+    let x = Grid2::encode(&[0, 0, 0, 0], &[0, 1, 2, 3]);
+    let g = generator::<F>(&x, &[(&[0, 1], 1), (&[2, 3], -1)]);
+    header();
+    run_sets(&Grid2, 2, vec![vec![g]], 4, true, usize::MAX, "(a, b) − (c, e), a < b < c < e in one row; S ≤ 4 points");
+    let y = Grid3::encode(&[Kind::Pt(0, 0), Kind::Pt(0, 1)]);
+    let g3 = generator::<F>(&y, &[(&[0], 1), (&[1], -1)]);
+    run_sets(&Grid3, 1, vec![vec![g3]], 4, true, usize::MAX, "p − q, p < q grid points in one row; S ≤ 4 elements");
+}
+
 fn main() {
     let args : Vec<String> = std::env::args().collect();
     match args.get(1).map(|s| s.as_str()) {
@@ -2193,10 +2609,18 @@ fn main() {
             h9::<F2>();
             h9::<F3>();
         }
+        Some("h9tree") => {
+            h9_tree::<F2>();
+            h9_tree::<F3>();
+        }
         Some("h4") => {
             h4::<F2>();
             h4::<F3>();
             h4::<F5>();
+        }
+        Some("rowsums") => {
+            rowsums::<F2>();
+            rowsums::<F3>();
         }
         Some("rowsum") => {
             rowsum::<F2>();
