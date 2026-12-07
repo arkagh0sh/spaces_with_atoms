@@ -1,28 +1,38 @@
 # 14b. Local coefficients at closed tuples: computations
 
-Status: WORK IN PROGRESS. Some runs of Section 3 are still being made; the table of Section 0 is updated as they finish.
+Status: finished (first run, not checked by a referee). New program: `experiments/local-coefficients/examples/acl14b_closed.rs`; no other file of the repository was changed.
 
 The user asks whether, for atoms with algebraicity, one should always work with algebraically closed tuples and take local coefficients there. This report implements that idea (the closure Ŵ^cl of hypothesis (H2) of the main session) and compares it on finite instances with W, with the imaginary closure W^eq of [11a] and with the closure Ŵ of the note.
 
-**Short answer from the computations.** (1) Where every imaginary is interdefinable with a finite set of points (EI), the closed-tuple closure Ŵ^cl is the right object: in `paired`, Q × {0,1,2}, the random ordered graph × {0,1} (unary closures) and in Grid3 (non-unary closure, but with a unary coding set of points), no instance has W ≠ Ŵ^cl, while many have W ≠ Ŵ. Under EI, Ŵ^cl = W^eq (Corollary 1.6), and the program confirms that all sorts are real there. (2) Without EI the closed tuples are not enough: in the ordered grid G2, W ≠ Ŵ^cl already at d = 1 (the row sums, (H7)) and again at d = 2, while W = W^eq on every instance; in CE (no algebraicity) Ŵ^cl = Ŵ ≠ W. So one should take local coefficients at closed tuples of a structure that eliminates imaginaries (for G2: add the rows and the columns as points, which gives Grid3), or use the imaginary local coefficients W^eq directly. (3) One must use all closed subsets B ⊆ dcl(a); the variant with only the closures of sub-tuples of a is strictly weaker in G2, Grid3 and the tree. (4) The open case of (H8) (Ramsey, EI, no unary coding set) has a natural test structure, the tree of the C-relation with its nodes as points; Section 3.5 reports what the program finds there.
+**Short answer from the computations.** (1) Where every imaginary is interdefinable with a finite set of points (EI), the closed-tuple closure Ŵ^cl is the right object. In `paired`, Q × {0,1,2}, the random ordered graph × {0,1} (unary closures), in Grid3 (non-unary closure, with a unary coding set of points), and in the tree of the C-relation with its nodes (non-unary closure, no unary coding set, EI checked at levels 1 and 2), no instance has W ≠ Ŵ^cl, while many have W ≠ Ŵ. Under EI, Ŵ^cl = W^eq (Corollary 1.6), and the program finds all sorts real there. (2) Without EI the closed tuples are not enough: in the ordered grid G2, W ≠ Ŵ^cl already at d = 1 (the row sums, (H7)) and again at d = 2, while W = W^eq on every instance; in CE (no algebraicity) Ŵ^cl = Ŵ ≠ W. So one should take local coefficients at closed tuples of a structure that eliminates imaginaries (for G2: add the rows and the columns as points, which gives Grid3), or use the imaginary local coefficients W^eq directly. (3) One must use all closed subsets B ⊆ dcl(a); the variant with only the closures of sub-tuples of a is strictly weaker in G2, Grid3 and the tree. (4) The tree is a test case for the open class of (H8) (Ramsey, EI, no unary coding set); it gives no counterexample at d ≤ 2.
 
 ## 0. Claims
+
+Counts of instances refer to finite instances (one or two generators with at most 3 to 5 points; test sets S with at most 3 to 5 points); "COMPUTED" always means "on these instances". The exact command and output of every run are in Section 3.
 
 | # | Claim | Status | Place |
 |---|---|---|---|
 | 1 | (H1): with an invariant linear order, acl(X) = dcl(X), and dcl(X) is finite for finite X | PROVED | Lemma 1.2 |
-| 2 | W ⊆ W^eq ⊆ Ŵ^cl ⊆ Ŵ^var ⊆ Ŵ; Ŵ^cl is the real part of W^eq; Ŵ^cl = Ŵ^var = Ŵ under no algebraicity ((H2) (a), (b), (c)) | PROVED (short proofs) and COMPUTED (checked on every instance, 0 failures) | Lemma 1.5, Section 2.2 |
-| 3 | The program computes dcl from the age correctly | PROVED | Lemma 2.1 |
-| 4 | The new theories (chain products, G2, Grid3, the tree, CE) are correct on small structures | COMPUTED | Section 2.3, Section 3.1 |
-| 5 | G2 and Grid3 have Ramsey ages; R ∪ C is a unary coding set for both; Grid3 has EI and a non-unary closure; G2 has no EI | PROVED (with [KPT] CITED) | Section 2.3 (b), (d), Lemma 2.2 |
-| 6 | (H4): in `paired`, W = {v(a) + v(a') = 0 on every pair} has W = Ŵ^cl ≠ Ŵ | COMPUTED (all S with at most 5 points; F_2, F_3, F_5) and PROVED (direct) | Section 3.2 |
-| 7 | (H7) example: in G2, d = 1, W = (row sums 0) has W ≠ Ŵ^cl = Ŵ and W = W^eq | COMPUTED (all S with at most 4 points; F_2, F_3) | Section 3.3 |
-| 8 | The same phenomenon at d = 2 in G2: W = (sums 0 over the pairs in each row) has W ≠ Ŵ^cl, W = W^eq | COMPUTED | Section 3.3 |
-| 9 | In Grid3 (EI, non-unary closure), W = (row sums 0 on grid points) has W = Ŵ^cl ≠ Ŵ | COMPUTED | Section 3.3 |
-| 10 | (H9): every instance tested (in `paired`, Q × {0,1,2}, G2, Grid3 and the tree) gives v ∈ Ŵ \ W, and v ∉ Ŵ^cl | COMPUTED | Section 3.6 |
-| 11 | (H9) bookkeeping: if g(x) is put on the wrong side (not order-preserving), the vector is not in Ŵ (in G2) | COMPUTED | Section 3.6 |
-| 12 | The variant Ŵ^var is strictly larger than Ŵ^cl in G2 (d = 2), Grid3 (d = 1) and the tree (d = 2); it is equal to Ŵ^cl in the structures with a unary closure | COMPUTED | Sections 3.3, 3.6 |
-| 13 | Runs on `paired`, Q × {0,1,2}, graph × {0,1}, G2, Grid3, the tree, CE, Ord, the random ordered graph | IN PROGRESS | Section 3 |
+| 2 | (H2) (a), (b), (c): W ⊆ W^eq ⊆ Ŵ^cl ⊆ Ŵ^var ⊆ Ŵ; Ŵ^cl is the real part of W^eq; Ŵ^cl = Ŵ^var = Ŵ under no algebraicity | PROVED (short proofs; also [14a]) and COMPUTED (checked on every instance; 0 failures in about 1.9 million instances) | Lemma 1.5, Section 2.2 |
+| 3 | Under EI, W^eq = Ŵ^cl; a non-real sort refutes EI | PROVED | Corollary 1.6 |
+| 4 | dcl is computed correctly from the age | PROVED | Lemma 2.1 |
+| 5 | The theories `paired2`, `triples`, `pairedgraph`, `grid2`, `grid3`, `tree`, `ce` are correct on small structures (extensions = brute force, independent counts, heredity, amalgamation) | COMPUTED | Section 3.1 |
+| 6 | G2 and Grid3 are homogeneous with Ramsey ages; R ∪ C is a unary coding set for both; Grid3 has EI and a non-unary closure; G2 has no EI | PROVED ([KPT] Theorems 4.8, 6.5, Lemma 6.7 CITED) | Section 2.3 (b), (d), Lemma 2.2 |
+| 7 | Chain products B × m (B = Ord, random ordered graph) are homogeneous with Ramsey ages, EI and a unary closure | PROVED (from [KPT], [12c] Prop. 6.1, [09]) | Section 2.3 (a), (c) |
+| 8 | (H4): in `paired`, W = {v(a) + v(a') = 0 on every pair} has W = Ŵ^cl ≠ Ŵ | PROVED (direct) and COMPUTED (all S with ≤ 5 points; F_2, F_3, F_5) | Section 3.2 |
+| 9 | `paired`, d = 1, 2, 3, over F_2, F_3, F_5: no instance with W ≠ Ŵ^cl (in 772 915 instances); W ≠ Ŵ in 37 495 of them | COMPUTED | Section 3.2 |
+| 10 | (H7) example: in G2, d = 1, W = (row sums 0) has W ≠ Ŵ^cl = Ŵ and W = W^eq | COMPUTED (all S with ≤ 4 points; F_2, F_3) | Section 3.3 |
+| 11 | G2, d = 1, 2: W = W^eq on all instances; W ≠ Ŵ^cl on many (also at d = 2, e.g. the row sums of pairs); every W ≠ Ŵ^cl comes with W^eq ≠ Ŵ^cl | COMPUTED | Section 3.3 |
+| 12 | Grid3 (EI, non-unary closure, unary coding set of points), d = 1, 2: no instance with W ≠ Ŵ^cl; all sorts real at levels 1 and 2 | COMPUTED | Sections 3.3, 3.4 |
+| 13 | The tree T (leaves and nodes of the C-relation): EI at levels 1 and 2 (all 4 and 44 sorts real) | COMPUTED (the program; conditional on the homogeneity of T in its language, Section 2.3 (f)) | Section 3.5 |
+| 14 | The tree, d = 1, 2: no instance with W ≠ Ŵ^cl (129 912 instances); W ≠ Ŵ at d = 2 in 1722 of them | COMPUTED (exactness of W uses the Ramsey property of T, up to the homogeneity sketch) | Section 3.5 |
+| 15 | (H9): all valid instances tested (`paired`, Q × {0,1,2}, G2, Grid3, the tree) give v ∈ Ŵ \ W and v ∉ Ŵ^cl | COMPUTED | Section 3.6 |
+| 16 | (H9) bookkeeping: g must preserve the order; with the moved point on the other side, v ∉ Ŵ (G2). The case "y, y' in one orbit" never occurred | COMPUTED | Section 3.6 |
+| 17 | The variant (closures of sub-tuples only) does not give the same closure: Ŵ^cl ≠ Ŵ^var in G2 (d = 2), Grid3 (d = 1, 2) and the tree (d = 2), even when W = Ŵ^cl; it agrees with Ŵ^cl for unary and symmetric closures | COMPUTED; the positive part PROVED | Sections 3.3 to 3.6 |
+| 18 | Q × {0,1,2} (d ≤ 2) and graph × {0,1} (d ≤ 2): no instance with W ≠ Ŵ^cl; W ≠ Ŵ in many | COMPUTED | Section 3.7 |
+| 19 | Controls: `paired` has W ≠ Ŵ (negative control); CE has Ŵ^cl = Ŵ^var = Ŵ, W ≠ Ŵ in some instances and W = W^eq in all ((H6)); Ord and the random ordered graph have W = Ŵ^cl = Ŵ | COMPUTED | Sections 3.2, 3.7 |
+| 20 | Item 4: Grid3 is a Ramsey structure in a finite relational language with EI and a non-unary closure, and W = Ŵ^cl there; so "unary closure" in (H5) can be weakened to "a unary coding set" | PROVED (W = W^eq from [12c] Thm. 5.3, CITED from a checked report, with Lemma 2.2; W^eq = Ŵ^cl from Cor. 1.6; the general form is [14a], Thm. 6.2) and COMPUTED | Section 4 |
+| 21 | (H8): a Ramsey age, EI and no unary coding set; is W = Ŵ^cl? | OPEN; the tree is a test case and gives no counterexample at d ≤ 2 | Sections 3.5, 4 |
 
 ## 1. Definitions and basic facts
 
@@ -103,13 +113,13 @@ Each structure is given by its age, as in the crate (`src/theory.rs`). The point
 
 *Proof. Goursat's argument with "Fact F" of [12c].* Fact F ([12c], proof of Proposition 6.2, checked): every subgroup of H that contains H_{E_0} (E_0 finite) is H_{E'} for some E' ⊆ E_0, and H_{E} = H_{E'} only if E = E'. Let K ⊇ H_{E_0} × H_{F_0}. Let K_1 = {f : (f, 1) ∈ K} and P_1 = {f : (f, g) ∈ K for some g}. Both contain H_{E_0}, so K_1 = H_{E_1} and P_1 = H_{E_2} with E_2 ⊆ E_1 (since K_1 ⊆ P_1). K_1 is normal in P_1: if (f, g) ∈ K and (k, 1) ∈ K, then (f k f^{-1}, 1) ∈ K. For f ∈ P_1, f H_{E_1} f^{-1} = H_{f(E_1)}, so f(E_1) = E_1 by Fact F, and f fixes E_1 pointwise since it preserves <. So H_{E_2} ⊆ H_{E_1}, and E_1 ⊆ E_2 because H_{E_2} fixes only the points of E_2 (Fact F). Hence K_1 = P_1. In the same way K_2 = P_2 = H_F for the second factor. Then K ⊆ P_1 × P_2 = K_1 × K_2 ⊆ K. So K = H_{E_1} × H_F. This is the pointwise stabiliser of the rows E_1 and the columns F; this gives (UC1) and EI for Grid3. (UC2): H_E × H_F fixes a row r only if r ∈ E, and a column only if it is in F. (UC3) is clear. ∎
 
-(f) *The tree.* Aut(T) = Aut(A_C) as topological groups (every automorphism of A_C extends uniquely to the nodes, which are classes of pairs of leaves, and preserves the in-order). The age of A_C is a Ramsey class ([Bod12], Example 8.1.8, CITED in [11b], Section 4.2, checked in [11b-check]), so Aut(T) is extremely amenable and, if T is homogeneous, its age is a Ramsey class ([KPT], Theorem 4.8). Homogeneity: the relations U_N, R and < on a finite set X determine its meet-closure with the tree order and the sides (the program reconstructs it in `Tree::decode`), and an isomorphism of finite meet-closed configurations with sides extends to an automorphism (realise each node by two leaves in its two cones and use the homogeneity of A_C). I did not write this argument in full detail; the computational checks of Section 3 (extensions, the count 2, 8, 52, 408, 3552 against an independent recursion, heredity, amalgamation) support it. So the Ramsey property of the age of `tree` is PROVED only up to this homogeneity argument, and the results on `tree` that use the criterion of Evans carry this caveat.
+(f) *The tree.* Aut(T) = Aut(A_C) as topological groups (every automorphism of A_C extends uniquely to the nodes, which are classes of pairs of leaves, and preserves the in-order). The age of A_C is a Ramsey class ([Bod12], Example 8.1.8, CITED in [11b], Section 4.2, checked in [11b-check]), so Aut(T) is extremely amenable and, if T is homogeneous, its age is a Ramsey class ([KPT], Theorem 4.8). Homogeneity: the relations U_N, R and < on a finite set X determine its meet-closure with the tree order and the sides (the program reconstructs it in `Tree::decode`), and an isomorphism of finite meet-closed configurations with sides extends to an automorphism (realise each node by two leaves in its two cones and use the homogeneity of A_C). I did not write this argument in full detail; the computational checks of Section 3.1 (extensions against the brute force up to 3 points, the count 2, 8, 52, 408, 3552 against an independent recursion, heredity, amalgamation) support it. So the Ramsey property of the age of `tree` is PROVED only up to this homogeneity argument, and the results on `tree` that use the criterion of Evans carry this caveat.
 
 **Checks on every instance.** The program verifies Ŵ^cl ⊆ Ŵ^var ⊆ Ŵ, W ⊆ W^eq ⊆ (real part of W^eq), W ⊆ Ŵ^cl, and (real part of W^eq) = Ŵ^cl. A violation is counted in the column "failures" of the tables. The last check compares two independent computations: `closed_side` works with closures of finite structures, and the real part works with compositions of pair types and their kernels. **No failure occurred in any run.**
 
 ## 3. Results
 
-All commands are run in `experiments/local-coefficients` as `RAYON_NUM_THREADS=2 ./target/release/examples/acl14b_closed ARGS` after `cargo build --release --example acl14b_closed`. The full logs of the batch runs are in `scratchpad/14b/batch*.log` (scratchpad directory of this session).
+All commands are run in `experiments/local-coefficients` as `RAYON_NUM_THREADS=2 ./target/release/examples/acl14b_closed ARGS` after `cargo build --release --example acl14b_closed`. The full logs of the batch runs are in `scratchpad/14b/batch*.log` (scratchpad directory of this session). The binary was rebuilt three times while the batches ran; the rebuilds only added commands (`h4`, `h9tree`, `rowsums`), the theory `tree` and the variable `BRUTE_MAX`, and did not change the code of `run` and `sample`.
 
 ### 3.1 Checks of the theories (`check THEORY`)
 
@@ -127,6 +137,20 @@ All commands are run in `experiments/local-coefficients` as `RAYON_NUM_THREADS=2
 Heredity is checked on structures with at most 5 points (4 for `grid3`), amalgamation over bases with at most 3 points. Strong amalgamation fails exactly for the structures with algebraicity, as it must ([Bod12], Theorem 3.2.3, via `thm:no-algebraicity-strong-amalgamation`).
 
 **The closures** (`closures THEORY D`). In `paired` (d = 1) the closure of a point is its pair; there are 2 orbits of closed tuples, ∅ and the pairs, with |I^cl_1| = 2 each. In G2 with d = 2 there are 4 orbits of increasing pairs; for the two orbits with different rows and columns the closure is a rectangle with 4 points (non-unary). The orbits of closed tuples and the sizes |I^cl_2(Q)| are: ∅: 4; a point: 12; a row pair: 5; a column pair: 5; a rectangle: 2. These are exactly the numbers |J_2(P_{i,j})| of [11d], R12, for (i, j) = (0,0), (1,1), (1,2), (2,1), (2,2), as Lemma 1.5 (2) predicts. In the tree with d = 2 there are 8 orbits of pairs; for 4 of them (two leaves, two incomparable nodes, a leaf and a node whose cone does not contain it, in two orders) the closure contains the meet (non-unary).
+
+**Real sorts** (`sorts THEORY D`; Corollary 1.6 (2)). Numbers of sorts O/~ and of real ones:
+
+| structure | d = 1 | d = 2 | d = 3 |
+|---|---|---|---|
+| `paired` | 4, all real | 18, all real | 80, all real (165.7 s) |
+| `triples` | 6, all real | 42, all real | – |
+| `pairedgraph` | 4, all real | – | – |
+| G2 | 4, 2 real | 48, 28 real | – |
+| Grid3 | 8, all real | 100, all real | – |
+| tree | 4, all real | 44, all real | – |
+| CE | 3, 2 real | 14, 8 real | – |
+
+This agrees with EI for the chain products and Grid3 (Section 2.3 (c), Lemma 2.2), and with its failure for G2 and CE. For G2 at d = 2 the 28 real sorts are exactly those of the types P_{i,j} of [11d], Lemma 3.3, with i, j ≥ 1 or i = j = 0 (10 on each of the two orbits with different rows and columns, 4 on each of the other two orbits); the 20 others keep only rows or only columns.
 
 ### 3.2 `paired` (EI, unary closure): (H4) and the runs
 
@@ -155,6 +179,9 @@ This agrees with a direct proof: E^cl at the orbit of the closed pairs is spanne
 | `acl14b_closed sample paired 2 3 4 5 150 2 eq 9` | 2 | F_3 | 17400 | 0 | 2678 | 0 | 0 | 0 | 0 | 0 | 2678 | 0 | 203.6 | 150 random sets of 2, 4 points; S ≤ 5 points |
 | `acl14b_closed run paired 3 2 4 5 eq` | 3 | F_2 | 36741 | 0 | 544 | 0 | 0 | 0 | 0 | 0 | 544 | 0 | 327.3 | all single, ≤ 4 points; S ≤ 5 points |
 | `acl14b_closed run paired 3 3 4 5 eq` | 3 | F_3 | 117216 | 0 | 1312 | 0 | 0 | 0 | 0 | 0 | 1312 | 0 | 794.1 | all single, ≤ 4 points; S ≤ 5 points |
+| `acl14b_closed sample paired 3 5 4 5 300 1 eq 10` | 3 | F_5 | 33300 | 0 | 468 | 0 | 0 | 0 | 0 | 0 | 468 | 0 | 591.1 | 300 random sets of 1, 4 points; S ≤ 5 points |
+| `acl14b_closed sample paired 3 2 5 5 150 1 eq 11` | 3 | F_2 | 16650 | 0 | 696 | 0 | 0 | 0 | 0 | 0 | 696 | 0 | 418.1 | 150 random sets of 1, 5 points; S ≤ 5 points |
+| `acl14b_closed sample paired 3 3 5 5 100 2 eq 12` | 3 | F_3 | 11100 | 0 | 646 | 0 | 0 | 0 | 0 | 0 | 646 | 0 | 354.0 | 100 random sets of 2, 5 points; S ≤ 5 points |
 
 So, for `paired`, d = 1, 2, 3 and F_2, F_3, F_5: **no instance has W ≠ Ŵ^cl, while W ≠ Ŵ in many instances**; W = W^eq = Ŵ^cl = Ŵ^var everywhere. The sorts are all real (`sorts paired 1`: 4 of 4; `sorts paired 2`: 18 of 18; `sorts paired 3`: 80 of 80), as EI predicts (Corollary 1.6).
 
@@ -207,9 +234,17 @@ In every instance W = W^eq (in agreement with [11d], Theorem 3.4, and [12c], The
 
 `sorts grid3 1`: 8 sorts, all real; `sorts grid3 2`: 100 sorts, all real (89.8 seconds). This agrees with Lemma 2.2 (EI). The runs:
 
-<<ROWS GRID3>>
+| command | d | field | instances | undecided | W < Ŵ | W < Ŵ^var | W < Ŵ^cl | W < W^eq | W^eq < Ŵ^cl | Ŵ^cl < Ŵ^var | Ŵ^var < Ŵ | failures | seconds | generators; S |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `acl14b_closed run grid3 1 2 3 4 eq` | 1 | F_2 | 79200 | 0 | 17073 | 17073 | 0 | 0 | 0 | 17073 | 0 | 0 | 179.5 | all single, ≤ 3 points; S ≤ 4 points |
+| `acl14b_closed sample grid3 1 3 3 4 60 1 eq 30` | 1 | F_3 | 48000 | 0 | 4164 | 4164 | 0 | 0 | 0 | 4164 | 0 | 0 | 184.7 | 60 random sets of 1, 3 points; S ≤ 4 points |
+| `acl14b_closed run grid3 1 5 2 4 eq` | 1 | F_5 | 44000 | 0 | 7180 | 7180 | 0 | 0 | 0 | 7180 | 0 | 0 | 50.0 | all single, ≤ 2 points; S ≤ 4 points |
+| `acl14b_closed run grid3 2 2 3 3 eq` | 2 | F_2 | 33120 | 0 | 288 | 264 | 0 | 0 | 0 | 264 | 24 | 0 | 149.3 | all single, ≤ 3 points; S ≤ 3 points |
+| `acl14b_closed run grid3 2 3 3 3 eq` | 2 | F_3 | 80928 | 0 | 528 | 480 | 0 | 0 | 0 | 480 | 48 | 0 | 195.7 | all single, ≤ 3 points; S ≤ 3 points |
+| `acl14b_closed sample grid3 2 2 3 4 60 1 eq 31` | 2 | F_2 | 47820 | 0 | 1307 | 1307 | 0 | 0 | 0 | 1307 | 0 | 0 | 324.1 | 60 random sets of 1, 3 points; S ≤ 4 points |
+| `acl14b_closed sample grid3 2 3 4 4 30 1 eq 32` | 2 | F_3 | 23910 | 0 | 2034 | 2034 | 0 | 0 | 0 | 2034 | 0 | 0 | 323.5 | 30 random sets of 1, 4 points; S ≤ 4 points |
 
-So **no instance has W ≠ Ŵ^cl in Grid3**, at d = 1 and d = 2, while W ≠ Ŵ in many instances. The variant fails often (Ŵ^cl < Ŵ^var), since the closure is not unary: at d = 1 the closed sets {row} and {column} lie in dcl(p) for a grid point p, but they are not closures of sub-tuples of (p).
+(The run `run grid3 1 3 3 4 eq`, about 289 000 instances, was stopped by me after 20 minutes to save time and replaced by the sample with seed 30.) So **no instance has W ≠ Ŵ^cl in Grid3**, at d = 1 and d = 2, while W ≠ Ŵ in many instances. The variant fails often (Ŵ^cl < Ŵ^var), since the closure is not unary: at d = 1 the closed sets {row} and {column} lie in dcl(p) for a grid point p, but they are not closures of sub-tuples of (p).
 
 ### 3.5 The tree T (C-relation with its nodes): EI at levels 1 and 2
 
@@ -222,15 +257,18 @@ tree, d = 2: 8 orbits of d-sets, 44 sorts, 44 real (123.6 seconds)
 
 At level 1 the sorts are the leaves, the nodes and the one-point sort twice; this agrees with the primitivity of G on the leaves and on the nodes ([12b], (F6) and Lemma 5.2 (1)). At level 2, the orbit of the pairs of leaves carries 7 sorts, with 1, 3, 3, 5, 5, 9 and 43 pair types; this agrees with [12b], Lemma 5.2 (3) (exactly seven invariant equivalence relations: equality, R_1, R_2, same x, same y, same meet, all), and the flags and the nodes that code them are now elements of T. At level 2 every one of the 44 sorts O/~ (on the 8 orbits of pairs) is real. By Corollary 1.6 (2) and [11a], Lemma 1.7 (2): **every imaginary of T that is defined by two elements of T is interdefinable with a finite set of elements (EI at level 2), and W^eq = Ŵ^cl for every W at levels 1 and 2** (COMPUTED). This is new evidence for EI of the tree, the question of [12b] after Proposition 3.4, at the first two levels. With [12c], Proposition 7.1 (no unary coding set), T is a structure of exactly the open class of (H8) up to level 2 (Ramsey age up to the homogeneity argument of Section 2.3 (f); EI at levels ≤ 2; non-unary closure; no unary coding set).
 
-### 3.7 More structures with EI and a unary closure (item 3), and the controls (item 5)
+**Runs on the tree** (batch 5; the criterion of Evans is exact here up to the homogeneity argument of Section 2.3 (f)):
 
-**Q × {0, 1, 2}** (`triples`; algebraicity, EI, unary closure, d ≤ 2), **the random ordered graph × {0, 1}** (`pairedgraph`; d ≤ 2) and **the second implementation of `paired`** (`paired2`). `run paired2 1 3 3 4 eq` and `run paired 1 3 3 4 eq` give the same numbers (2880 instances, 90 with W ≠ Ŵ), a check of the chain-product code against the crate's `PairedOrder`.
+| command | d | field | instances | undecided | W < Ŵ | W < Ŵ^var | W < Ŵ^cl | W < W^eq | W^eq < Ŵ^cl | Ŵ^cl < Ŵ^var | Ŵ^var < Ŵ | failures | seconds | generators; S |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `acl14b_closed run tree 1 2 3 4 eq` | 1 | F_2 | 29140 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 415.7 | all single, ≤ 3 points; S ≤ 4 points |
+| `acl14b_closed run tree 1 3 3 3 eq` | 1 | F_3 | 14012 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 66.9 | all single, ≤ 3 points; S ≤ 3 points |
+| `acl14b_closed run tree 2 2 3 3 eq` | 2 | F_2 | 12960 | 0 | 120 | 120 | 0 | 0 | 0 | 120 | 0 | 0 | 96.9 | all single, ≤ 3 points; S ≤ 3 points |
+| `acl14b_closed run tree 2 3 3 3 eq` | 2 | F_3 | 31680 | 0 | 232 | 232 | 0 | 0 | 0 | 232 | 0 | 0 | 105.0 | all single, ≤ 3 points; S ≤ 3 points |
+| `acl14b_closed sample tree 2 2 3 4 60 1 eq 41` | 2 | F_2 | 28080 | 0 | 919 | 919 | 0 | 0 | 0 | 919 | 0 | 0 | 121.8 | 60 random sets of 1, 3 points; S ≤ 4 points |
+| `acl14b_closed sample tree 2 3 4 4 30 1 eq 42` | 2 | F_3 | 14040 | 0 | 451 | 451 | 0 | 0 | 0 | 451 | 0 | 0 | 321.8 | 30 random sets of 1, 4 points; S ≤ 4 points |
 
-<<ROWS EI>>
-
-**Controls.** `paired` is the known negative control for Ŵ (Section 3.2: W ≠ Ŵ in many instances, as in the README of the crate). CE has no algebraicity, so Ŵ^cl = Ŵ^var = Ŵ (Lemma 1.5 (3)); the program finds exactly this (columns Ŵ^cl < Ŵ^var and Ŵ^var < Ŵ are 0), together with W ≠ Ŵ in some instances and W = W^eq in all of them. This is **(H6)**: closed tuples do not replace least supports. Ord and the random ordered graph (no algebraicity, least supports) give W = Ŵ^cl = Ŵ on every instance (`cor:ramsey-main`).
-
-<<ROWS CONTROLS>>
+So **no instance has W ≠ Ŵ^cl in the tree**, at d = 1 and d = 2, and W = W^eq on every instance (by EI at level 2, W^eq = Ŵ^cl here). At d = 1 even W = Ŵ on all instances: the closure of a single element is the element itself, so Ŵ^cl = Ŵ at d = 1. At d = 2 there are instances with W ≠ Ŵ (the closure of two leaves contains their meet), and the variant is never better than Ŵ (Ŵ^var = Ŵ on all instances). These are the first computations for a structure of the open class of (H8); they find no counterexample to "W = Ŵ^cl" at levels 1 and 2 (generators with at most 4 elements, S with at most 4 elements).
 
 ### 3.6 The instances of (H9), and the variant
 
@@ -251,13 +289,42 @@ So in every instance v ∈ Ŵ \ W, as (H9) claims. The vector v is not in Ŵ^cl:
 
 **The variant.** Ŵ^var ≠ Ŵ^cl in G2 (d = 2), in Grid3 (d = 1, Section 3.3) and in the tree (d = 2), and in each case already for subspaces W with W = Ŵ^cl. So the variant does not give the same closure in general. In the chain products (`paired`, `triples`, `pairedgraph`) the two closures agree on all instances; this is a general fact for these structures: **if the closure is unary and symmetric (u ∈ dcl(x) implies dcl(u) = dcl(x)), then every closed B ⊆ dcl(a) equals dcl(b) for the sub-tuple b of the entries of a in B**, since each u ∈ B lies in dcl(x) for an entry x of a, and then x ∈ dcl(u) ⊆ B. (PROVED.) In Grid3 the closure of a grid point contains its row, but the closure of the row does not contain the point, and the variant fails there already at d = 1.
 
+### 3.7 More structures with EI and a unary closure (item 3), and the controls (item 5)
+
+**Q × {0, 1, 2}** (`triples`; algebraicity, EI, unary closure, d ≤ 2), **the random ordered graph × {0, 1}** (`pairedgraph`; d ≤ 2) and **the second implementation of `paired`** (`paired2`). `run paired2 1 3 3 4 eq` and `run paired 1 3 3 4 eq` give the same numbers (2880 instances, 90 with W ≠ Ŵ), a check of the chain-product code against the crate's `PairedOrder`.
+
+| command | d | field | instances | undecided | W < Ŵ | W < Ŵ^var | W < Ŵ^cl | W < W^eq | W^eq < Ŵ^cl | Ŵ^cl < Ŵ^var | Ŵ^var < Ŵ | failures | seconds | generators; S |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `acl14b_closed run triples 1 2 4 4 eq` | 1 | F_2 | 56644 | 0 | 6660 | 0 | 0 | 0 | 0 | 0 | 6660 | 0 | 32.5 | all single, ≤ 4 points; S ≤ 4 points |
+| `acl14b_closed run triples 1 3 3 4 eq` | 1 | F_3 | 50218 | 0 | 6642 | 0 | 0 | 0 | 0 | 0 | 6642 | 0 | 14.7 | all single, ≤ 3 points; S ≤ 4 points |
+| `acl14b_closed sample triples 1 5 4 4 200 1 eq 20` | 1 | F_5 | 47600 | 0 | 7298 | 0 | 0 | 0 | 0 | 0 | 7298 | 0 | 36.1 | 200 random sets of 1, 4 points; S ≤ 4 points |
+| `acl14b_closed run triples 2 2 3 4 eq` | 2 | F_2 | 46060 | 0 | 1008 | 0 | 0 | 0 | 0 | 0 | 1008 | 0 | 41.5 | all single, ≤ 3 points; S ≤ 4 points |
+| `acl14b_closed sample triples 2 3 3 4 200 1 eq 21` | 2 | F_3 | 47000 | 0 | 1120 | 0 | 0 | 0 | 0 | 0 | 1120 | 0 | 41.9 | 200 random sets of 1, 3 points; S ≤ 4 points |
+| `acl14b_closed sample triples 2 5 4 4 100 1 eq 22` | 2 | F_5 | 23500 | 0 | 1138 | 0 | 0 | 0 | 0 | 0 | 1138 | 0 | 28.7 | 100 random sets of 1, 4 points; S ≤ 4 points |
+| `acl14b_closed sample triples 2 2 4 4 100 2 eq 23` | 2 | F_2 | 23500 | 0 | 2414 | 0 | 0 | 0 | 0 | 0 | 2414 | 0 | 32.5 | 100 random sets of 2, 4 points; S ≤ 4 points |
+| `acl14b_closed run paired2 1 3 3 4 eq` | 1 | F_3 | 2880 | 0 | 90 | 0 | 0 | 0 | 0 | 0 | 90 | 0 | 0.6 | all single, ≤ 3 points; S ≤ 4 points |
+| `acl14b_closed run pairedgraph 1 2 3 3 eq` | 1 | F_2 | 6889 | 0 | 80 | 0 | 0 | 0 | 0 | 0 | 80 | 0 | 44.6 | all single, ≤ 3 points; S ≤ 3 points |
+| `acl14b_closed run pairedgraph 1 3 2 4 eq` | 1 | F_3 | 24100 | 0 | 2404 | 0 | 0 | 0 | 0 | 0 | 2404 | 0 | 104.3 | all single, ≤ 2 points; S ≤ 4 points |
+| `acl14b_closed run pairedgraph 2 2 3 3 eq` | 2 | F_2 | 24057 | 0 | 64 | 0 | 0 | 0 | 0 | 0 | 64 | 0 | 971.0 | all single, ≤ 3 points; S ≤ 3 points |
+
+**Controls.** `paired` is the known negative control for Ŵ (Section 3.2: W ≠ Ŵ in many instances, as in the README of the crate). CE has no algebraicity, so Ŵ^cl = Ŵ^var = Ŵ (Lemma 1.5 (3)); the program finds exactly this (columns Ŵ^cl < Ŵ^var and Ŵ^var < Ŵ are 0), together with W ≠ Ŵ in some instances and W = W^eq in all of them. This is **(H6)**: closed tuples do not replace least supports. Ord and the random ordered graph (no algebraicity, least supports) give W = Ŵ^cl = Ŵ on every instance (`cor:ramsey-main`).
+
+| command | d | field | instances | undecided | W < Ŵ | W < Ŵ^var | W < Ŵ^cl | W < W^eq | W^eq < Ŵ^cl | Ŵ^cl < Ŵ^var | Ŵ^var < Ŵ | failures | seconds | generators; S |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `acl14b_closed run ce 1 2 4 5 eq` | 1 | F_2 | 465 | 0 | 78 | 78 | 78 | 0 | 78 | 0 | 0 | 0 | 0.3 | all single, ≤ 4 points; S ≤ 5 points |
+| `acl14b_closed run ce 1 3 4 5 eq` | 1 | F_3 | 2635 | 0 | 182 | 182 | 182 | 0 | 182 | 0 | 0 | 0 | 1.5 | all single, ≤ 4 points; S ≤ 5 points |
+| `acl14b_closed run ce 2 2 4 5 eq` | 2 | F_2 | 10380 | 0 | 1808 | 1808 | 1808 | 0 | 1808 | 0 | 0 | 0 | 12.9 | all single, ≤ 4 points; S ≤ 5 points |
+| `acl14b_closed run ce 2 3 3 5 eq` | 2 | F_3 | 1260 | 0 | 84 | 84 | 84 | 0 | 84 | 0 | 0 | 0 | 0.7 | all single, ≤ 3 points; S ≤ 5 points |
+| `acl14b_closed run ord 2 3 4 5 eq` | 2 | F_3 | 1316 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0.4 | all single, ≤ 4 points; S ≤ 5 points |
+| `acl14b_closed run graph 2 2 3 4 eq` | 2 | F_2 | 2516 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 11.4 | all single, ≤ 3 points; S ≤ 4 points |
+
 ## 4. Item 4: a Ramsey structure with EI and a non-unary closure
 
 **Grid3** is such a structure (Section 2.3 (b), (e)): finite relational language (two unary and seven binary relations, and <), homogeneous, Ramsey age, EI to finite sets of elements, and dcl(r, c) ∋ (r, c) with (r, c) ∉ dcl(r) ∪ dcl(c). So the hypothesis "unary closure" of (H5) is not necessary for W = Ŵ^cl: Grid3 has the unary coding set R ∪ C *made of elements*, so [12c], Theorem 5.3, gives W = W^eq at every level, and Corollary 1.6 gives W^eq = Ŵ^cl. The runs on Grid3 (Section 3.4) agree. So the relevant condition in (H5) is "EI and a unary coding set", not "EI and a unary closure on all points".
 
-**The tree** T = L ⊔ N of the convexly ordered binary branching C-relation (Section 2.3 (f)) is the candidate for the open case (H8): Ramsey age (up to the homogeneity argument of 2.3 (f)), non-unary closure (meet(x, y) ∈ dcl(x, y)), and no unary coding set at all ([12c], Proposition 7.1, which depends only on the topological group). Whether T has EI is OPEN ([12b], after Proposition 3.4: "Whether the C-relation satisfies the analogue of (EI_pt) with leaves and nodes in place of point-imaginaries is OPEN"). By Corollary 1.6 (2), the program tests EI at level d: a non-real sort refutes EI, and if all sorts at level d are real, every imaginary defined by d elements of T is interdefinable with a finite set of elements. Results: Section 3.5.
+**The tree** T = L ⊔ N of the convexly ordered binary branching C-relation (Section 2.3 (f)) is the candidate for the open case (H8): Ramsey age (up to the homogeneity argument of 2.3 (f)), non-unary closure (meet(x, y) ∈ dcl(x, y)), and no unary coding set at all ([12c], Proposition 7.1, which depends only on the topological group). Whether T has EI is OPEN ([12b], after Proposition 3.4: "Whether the C-relation satisfies the analogue of (EI_pt) with leaves and nodes in place of point-imaginaries is OPEN"). By Corollary 1.6 (2), the program tests EI at level d: a non-real sort refutes EI, and if all sorts at level d are real, every imaginary defined by d elements of T is interdefinable with a finite set of elements. **Result (Section 3.5): all sorts at levels 1 and 2 are real, and no instance at d = 1, 2 has W ≠ Ŵ^cl.** So T is, up to level 2 and up to the homogeneity sketch, a structure of the open class of (H8), and it gives no counterexample there.
 
-What I tried besides: the blow-ups and products of the crate's structures with finite chains (unary closures); the grid without its rows and columns (G2, no EI); adding the rows and columns (Grid3, EI, but with a unary coding set). A structure with EI, a Ramsey age and *no* unary coding set would decide (H8) negatively if W ≠ Ŵ^cl there, or give evidence for it otherwise; the tree is the natural candidate, and its EI is open.
+What I tried besides: the blow-ups and products of the crate's structures with finite chains (unary closures); the grid without its rows and columns (G2, no EI); adding the rows and columns (Grid3, EI, but with a unary coding set). A structure with EI, a Ramsey age and *no* unary coding set would decide (H8) negatively if W ≠ Ŵ^cl there, or give evidence for it otherwise; the tree is the natural candidate ([14a], Section 8.2, suggests the same structure). Its full EI and its level 3 remain open; at level 3 the catalog of sorts (pairs of triples of elements) is beyond what the program can do in reasonable time.
 
 ## 5. The known results that the exact computations use
 
@@ -269,7 +336,16 @@ What I tried besides: the blow-ups and products of the crate's structures with f
 
 ## 6. Open questions
 
-1. **(H8) / Problem 8.1 of [14a].** Is W = Ŵ^cl for every Ramsey structure with EI, also without a unary coding set? The tree T is a test case; its EI is open beyond the level that the program checks (Section 3.5), and its homogeneity in the language (U_N, R, <) is only sketched (Section 2.3 (f)).
-2. **EI for the tree.** Does T eliminate imaginaries (every open subgroup of Aut(A_C) is the pointwise stabiliser of a finite set of leaves and nodes)? This is the question of [12b] after Proposition 3.4.
-3. **Larger instances.** All statements "W = Ŵ^cl" here are on finite instances (generators with at most 4 or 5 points, S with at most 5 points, d ≤ 3). They are evidence, not proofs; the proofs for the structures with EI and a unary coding set are [14a], Theorem 6.2, from [12c], Theorem 5.3.
-4. **The case "y and y' in one orbit" of (H9)** did not occur in any structure tested here; [14a], Remark 4.4, shows that it never occurs.
+1. **(H8), Problem 8.1 of [14a].** Is W = Ŵ^cl for every Ramsey structure with EI, also without a unary coding set? The tree T is a test case: EI holds at levels 1 and 2, and no instance at d ≤ 2 has W ≠ Ŵ^cl (Section 3.5). Level 3 is not tested.
+2. **EI for the tree.** Does T eliminate imaginaries (every open subgroup of Aut(A_C) is the pointwise stabiliser of a finite set of leaves and nodes)? This is the question of [12b] after Proposition 3.4; the program confirms it for the imaginaries defined by at most two elements.
+3. **Homogeneity of the tree in the language (U_N, R, <).** It is sketched in Section 2.3 (f) and supported by the checks of Section 3.1, but not written in full.
+4. **Larger instances.** All statements "W = Ŵ^cl" here are on finite instances (generators with at most 5 points, S with at most 5 points, d ≤ 3). They are evidence, not proofs. For the structures with EI and a unary coding set, a proof is [14a], Theorem 6.2 (from [12c], Theorem 5.3; [14a] is not yet checked).
+5. **The case "y and y' in one orbit" of (H9)** did not occur in any structure tested here; [14a], Remark 4.4 (not yet checked), shows that it never occurs.
+
+## 7. Answer to the question, from the computations
+
+"For atoms with algebraicity, should we always work with algebraically closed tuples and take local coefficients that way?"
+
+- **Yes, if all closed subsets are used and the structure eliminates imaginaries.** Take the coefficient at every closed set B ⊆ dcl(a), indexed by the orbits of the pairs (a, B). Then Ŵ^cl is the real part of W^eq (Lemma 1.5), equal to W^eq under EI (Corollary 1.6). In all tested structures with EI (`paired`, Q × {0,1,2}, graph × {0,1}, Grid3, and the tree, whose EI is known at levels 1 and 2), W = Ŵ^cl on every instance, while W ≠ Ŵ on many.
+- **No, if the structure does not eliminate imaginaries.** In G2 the rows are imaginaries that no closed tuple of points codes, and W ≠ Ŵ^cl for the row-sum subspace at d = 1 and d = 2; in CE (no algebraicity) Ŵ^cl = Ŵ ≠ W. There W = W^eq on every instance, so the imaginary local coefficients are the right tool. Adding the missing imaginaries as points (G2 → Grid3) restores W = Ŵ^cl.
+- **Only closures of sub-tuples are not enough.** The variant Ŵ^var differs from Ŵ^cl in the three tested structures whose closure is not unary and symmetric (G2, Grid3, the tree); it agrees with Ŵ^cl when the closure is unary and symmetric (Section 3.6).
