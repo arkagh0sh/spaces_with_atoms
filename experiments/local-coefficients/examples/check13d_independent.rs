@@ -864,6 +864,80 @@ fn run(kind : Kind, p : u32, d : usize, k : usize, n : usize, keying : Keying, l
     );
 }
 
+
+/// One instance of the random graph, given by adjacency masks, with a long
+/// search for the lower bound: `single P D KEYING XADJ XVEC SADJ T EXT`,
+/// where XADJ and SADJ are comma-separated masks and XVEC is a
+/// comma-separated list mask:value.
+fn single(args : &[String]) {
+    let perms = Perms::new();
+    let kind = Kind::Graph;
+    let f = Fp { p : args[0].parse().unwrap() };
+    let d : usize = args[1].parse().unwrap();
+    let keying = if args[2] == "refined" { Keying::Refined } else { Keying::Coarse };
+    let parse_adj = |t : &str| -> Str {
+        let adj : Vec<u16> = t.split(',').map(|x| x.parse().unwrap()).collect();
+        Str { n : adj.len(), adj }
+    };
+    let x = parse_adj(&args[3]);
+    let v : Vec<(u32, u32)> = args[4].split(',').map(|e| { let (a, b) = e.split_once(':').unwrap(); (a.parse().unwrap(), b.parse().unwrap()) }).collect();
+    let s = parse_adj(&args[5]);
+    let t : usize = args[6].parse().unwrap();
+    let ext : usize = args[7].parse().unwrap();
+    let g = Gen { s : x, v };
+    let vers = versions(kind, &g, &perms);
+    let sp_a = e_spaces(f, kind, &[g.clone()], d, keying, &perms);
+    let sp_b = e_spaces(f, kind, &vers, d, Keying::Note, &perms);
+    let r = instance(f, kind, &g, &vers, &s, d, keying, &sp_a, &sp_b, &perms);
+    println!("dims: hatA {} hatB {} (B inside A: {})", r.dim_a, r.dim_b, r.b_in_a);
+    let width = subsets(s.n, d).len();
+    let rows_a = conditions(f, kind, &s, d, keying, &sp_a, &perms);
+    for u in nullspace(f, &rows_a, width) {
+        println!("  basis of hatA: {}", vec_name(s.n, d, &u));
+    }
+    let mut rng = Rng(98765);
+    let mut acc = Echelon::new();
+    if args.len() > 8 && args[8] == "systematic" {
+        // All extensions of S by t points (every adjacency to the earlier
+        // points), for the graph case.
+        let total_bits : usize = (0..t).map(|i| s.n + i).sum();
+        let count = 1u64 << total_bits;
+        println!("  systematic: {count} extensions by {t} points");
+        for code in 0..count {
+            let n = s.n + t;
+            let mut y = Str::empty(n);
+            for i in 0..s.n {
+                for j in i + 1..s.n {
+                    y.set(i, j, s.e(i, j));
+                }
+            }
+            let mut bit = 0;
+            for new in s.n..n {
+                for old in 0..new {
+                    y.set(old, new, (code >> bit) & 1 == 1);
+                    bit += 1;
+                }
+            }
+            lower_bound(f, kind, &g, s.n, &y, d, &mut acc);
+        }
+        println!("  systematic lower bound: {}", acc.rows.len());
+        for (_, r) in &acc.rows {
+            println!("  lower bound vector: {}", vec_name(s.n, d, r));
+        }
+        return;
+    }
+    for round in 0..ext {
+        let y = extension(kind, &s, t, &mut rng);
+        lower_bound(f, kind, &g, s.n, &y, d, &mut acc);
+        if (round + 1) % (ext / 10).max(1) == 0 {
+            println!("  after {} extensions by {} points: lower bound {}", round + 1, t, acc.rows.len());
+        }
+    }
+    for (_, r) in &acc.rows {
+        println!("  lower bound vector: {}", vec_name(s.n, d, r));
+    }
+}
+
 fn prop51() {
     let perms = Perms::new();
     let kind = Kind::Graph;
@@ -939,6 +1013,7 @@ fn main() {
     let args : Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(|s| s.as_str()) {
         Some("prop51") => prop51(),
+        Some("single") => single(&args[1..]),
         Some("run") => {
             let kind = match args[1].as_str() {
                 "set" => Kind::Set,
