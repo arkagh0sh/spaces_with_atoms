@@ -22,7 +22,7 @@ I checked every proof of the author's file step by step, against the definitions
 | C8 | correct | [KR] Definition 6.3 and Proposition 6.4 are at `dl/13a-kr/kr.txt` lines 1570 to 1595, as cited. The Hrushovski property of [KR] is EPPA (finitely many partial isomorphisms of a finite structure). |
 | C9 | correct | Lemma 2.2 checked: the chain C_n, the extensions by EPPA and `lem:extension` (1), the union f_i, the finite orbits, and the compactness of the closure (pointwise limits map each C_n injectively, so bijectively, into C_n). |
 | C10 | correct | Corollary 2.3 checked. Nit: the compactness of the closures uses the last paragraph of the proof of Lemma 2.2, not its statement. |
-| C11 | correct after repair | [SS] Proposition 5.1 (lines 1116 to 1154), Proposition 5.3 (lines 1165 to 1176), Corollaries 1.9 and 5.2, [EHKN] Theorem 5.1 (line 368) and Introduction item (4) (line 74), [BHK] Theorem 1.1 (`dl/reducts-rg/rrg.txt` line 55): all as cited. The "PROVED for Aut(A/X)" part has a gap: the proof of [SS] starts with H_0 = Aut(A_0), which need not fix X. Repair 2. |
+| C11 | correct after repair | [SS] Proposition 5.1 (lines 1116 to 1154), Proposition 5.3 (lines 1165 to 1176), Corollaries 1.9 and 5.2, [EHKN] Theorem 5.1 (line 368) and Introduction item (4) (line 73), [BHK] Theorem 1.1 (`dl/reducts-rg/rrg.txt` line 63): all as cited. The "PROVED for Aut(A/X)" part has a gap: the proof of [SS] starts with H_0 = Aut(A_0), which need not fix X. Repair 2. |
 | C12 | correct (OPEN) | Nothing in the sources decides it. |
 | C13 | correct | Lemma 2.4 checked: (1) by Haar averages and compactness of the space of probability measures; (2) a fixed point on the space of linear orders, then Lemma 1.3 (4); (3) a dense union of trivial groups gives G_X = {1}, which contradicts no algebraicity. |
 | C14 | correct | Lemma 3.1: all four implications checked; J(v) is Γ-invariant, J(v) ⊆ I_Q, and χ on F v + J(v) is well defined and invariant. |
@@ -42,11 +42,11 @@ I checked every proof of the author's file step by step, against the definitions
 | C28 | correct | Lemma 4.6: (y, p) and (y', p) are twin pairs over X, by the free twin y* and an isomorphism over X ∪ {y}; then [09] Lemma 1.7 (3) and Lemma 1.3 (2) (checked in `09-least-supports.md` lines 91 to 130). |
 | C29 | correct | Lemma 4.7: R(a, b, c) = e_x(a, b) + e_x(b, c) + e_x(a, c) mod 2; the extension property of e_x through the two-graph of a graph with x isolated; primitivity via [09] Lemma 1.3. |
 | C30 | correct | Table of Section 4.5 checked row by row (for M_δ: the configuration with d(y, z) ∈ {1, 2} is a metric space; for the rational Urysohn space: the constant distance r of Lemma 4.2 and a point c with d(z, c) < r/2). |
-| C31 | correct | Lemma 4.8: z ⫝̸_(D') z by Existence, Symmetry, Monotonicity and Stationarity; (t1), (t2), (t4) and (t3) under (DM) checked. The free amalgamation SIR is [TZ] Example 2.2 (1)(c) (`dl/13a-tz/tz.txt` line 158). |
+| C31 | correct | Lemma 4.8: z ⫝̸_(D') z by Existence, Symmetry, Monotonicity and Stationarity; (t1), (t2), (t4) and (t3) under (DM) checked. The free amalgamation SIR is [TZ] Example 2.2 (1)(c) (`dl/13a-tz/tz.txt` line 159). |
 | C32 | correct | Lemma 4.9: τ(D) = {d(y, z) = δ}, τ(D_1) = {d(y, c) = 1, d(y, z) = 2}, disjoint for δ ≥ 3. [TZ] Example 2.2 (1)(b) (line 150) is the bounded Urysohn space with min{…, 1}; the integer version for M_δ is an analogy, as [A] says. |
 | C33 | correct (OPEN) | — |
 | C34 | correct | Proposition 4.10 (a) to (d) checked; i ↦ 2i mod 5 maps edges {i, i+1} to non-edges {2i, 2i+2} and non-edges {i, i+2} to edges {2i, 2i−1}; an element of Aut(R^±) that fixes two points is in Aut(R). |
-| C35 | correct (CITED) | [BHK] Theorem 1.1 (`rrg.txt` lines 55 to 63): G^± has no EPPA. G^± is quantifier-free interdefinable with Age(R^±), so the partial automorphisms agree. |
+| C35 | correct (CITED) | [BHK] Theorem 1.1 (`rrg.txt` lines 63 to 72): G^± has no EPPA. G^± is quantifier-free interdefinable with Age(R^±), so the partial automorphisms agree. |
 | C36 | correct (OPEN) | — |
 | C37 | correct | I searched Chapters 3 and 4 for "increasing" and "<". The only essential use outside `thm:kpt` is line 2428 of `lem:extraction`. Line 2885 (`lem:slice` (1)) is inessential. `lem:switches-exist` uses the order of {1, …, N} only. |
 | C38 | correct | Proposition 5.1 recomputed by hand: all coarse coefficients of v at points, edges and ∅ vanish, v is supported on Q_3, α_v(y_0, y_1) = 1. Program P1 recomputes this with canonical forms of the pairs (a, b), and confirms that the coarse orbit at an edge merges the two centres while the refined orbits separate them. |
@@ -111,7 +111,7 @@ In Section 6.1, first item, replace "**negative.**" by:
 - Lemma 3.1 (iv) ⇒ (ii): if v ∈ J(v) and χ vanishes on J(v), then χ(v) = 0. Correct.
 - Corollary 3.4 is the main positive result of Section 3. I tried to refute it with the known failures: `eg:fixed-classes-fails` (A_1 has an order, so no EPPA), (N, E) with two classes in characteristic 0 (v = a − b fails the hypothesis, since π(v) − v has class sums ±2), injective pairs of the pure set in characteristic 0 (killed by the average over Sym(n)). None refutes it, as the proof predicts.
 - Example 3.7 (c) when the apex o is an atom of z: z({o, x}) = deg_(z − z_o)(x) for x ≠ o, since deg_z(x) is even. Then the cone sum gives (z − z_o) + z_o = z. Correct.
-- The remark after Example 3.7 on [Ev] Remark 2.12 (`dl/evans/evans.txt` line 597) is correct: f_o(e) = [e ∪ {o} ∈ R] is G_o-invariant, vanishes on W ⊆ Z ∩ ker φ, and f_o(∂t) = 1 for t ∈ R.
+- The remark after Example 3.7 on [Ev] Remark 2.12 (`dl/evans/evans.txt` line 598) is correct: f_o(e) = [e ∪ {o} ∈ R] is G_o-invariant, vanishes on W ⊆ Z ∩ ker φ, and f_o(∂t) = 1 for t ∈ R.
 
 ### 2.3 Section 4 of [A]
 
@@ -119,7 +119,7 @@ In Section 6.1, first item, replace "**negative.**" by:
 - Lemma 4.4, no algebraicity: a point of τ(F) for z = a lies outside F and has the type of a over F ∖ {a} ⊇ X, by (t2).
 - Lemma 4.6: the map that fixes X ∪ {y} and sends y* to p is an isomorphism, because tuples in X ∪ {y*} copy tuples in X ∪ {y} (free twin), tuples in X ∪ {p} copy tuples in X ∪ {y} (p has the type of y over X), and no relation tuple contains both y and y*, or both y and p.
 - Proposition 4.10 (c): the direct argument with the classes {(x, y'') : E(x, y'') ↔ E(x, y)} is also correct: {x, y} and {x, y''} support the class, {x} does not, so a least support would lie in {x} and fail to support.
-- Lemma 4.8: [TZ] Definition 2.1 is at `tz.txt` lines 56 to 95, as cited. [TZ] line 186 states the upward property for examples 1(a), 1(b) and 1(c) with binary relations; [A] says "their examples", which is accurate up to this restriction.
+- Lemma 4.8: [TZ] Definition 2.1 is at `tz.txt` lines 56 to 95, as cited. [TZ] lines 182 to 186 state the upward property for examples 1(a), 1(b) and 1(c) with binary relations; [A] says "their examples", which is accurate up to this restriction.
 
 ### 2.4 Section 5 of [A]
 
