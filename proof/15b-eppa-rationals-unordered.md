@@ -33,7 +33,7 @@ Status of this file: run 1, complete (Sections 0 to 6). Nobody has checked this 
 | B6 | [13a], Proposition 5.8 (reconstruction for injective tuples) is correct | PROVED | Proposition 1.6 |
 | B7 | [13a], Proposition 5.10 (from injective tuples to sets with refined coefficients) is correct; the multiplicities are orders of pointwise stabilisers in Aut(A\|a) | PROVED | Proposition 1.7 |
 | B8 | Step 4 under EPPA in characteristic 0 ([13a], Lemma 2.2, Lemma 3.2, Corollary 3.4) is correct; compactness is not needed, a finitely generated group with finite orbits suffices | PROVED | Lemmas 1.8, 1.9 |
-| B9 | [13a], Theorem 5.11 is correct; NA is implied by the twin-rule hypothesis; twin rules are needed only over sets S with \|S\| ≤ d − 2 when the theorem is used up to length d | PROVED | Theorem 1.10 |
+| B9 | [13a], Theorem 5.11 is correct; NA is implied when twin rules exist for all S and z; twin rules are needed only over sets S with \|S\| ≤ d − 2 when the theorem is used up to length d | PROVED | Theorem 1.10 |
 | B10 | [13a], Corollary 5.12 is correct (characteristic 0, so F = Q) | PROVED | Corollary 1.11 |
 | B11 | gaps in [13a], Section 5: none mathematical; five presentation gaps, each with a repair | PROVED | Section 1.11 |
 | B12 | twin rules for z over S are the G_(S∪{z})-invariant one-point twin extensions | PROVED | Lemma 2.1 |
@@ -43,18 +43,18 @@ Status of this file: run 1, complete (Sections 0 to 6). Nobody has checked this 
 | B16 | every known EPPA class in a finite relational language whose limit has NA and LS has twin rules (free twins, or binary) | PROVED for each listed class; EPPA of the classes CITED | Section 2.2, Table 2.5 |
 | B17 | the generic relative-orientation structure A_Q has NA and LS, has no twin rule over ∅, and has twin rules over every non-empty S | PROVED; obstruction COMPUTED | Proposition 2.6 |
 | B18 | Age(A_Q) does not have EPPA (automorphisms of members with at least 4 points have odd order) | PROVED; COMPUTED for 4 and 5 points | Proposition 2.7 |
-| B19 | NA and LS do not imply twin rules | PROVED (by B17) | Corollary 2.6 |
+| B19 | NA and LS do not imply twin rules | PROVED (by B17) | Corollary 2.6' |
 | B20 | the generic relative-pointing structure A_P has NA and LS, has no twin rule over ∅, has twin rules over every non-empty S | PROVED; obstruction COMPUTED | Proposition 2.8 |
 | B21 | Age(A_P) has EPPA | OPEN (a positive answer refutes [13a], C36) | Proposition 2.8, Remark 2.9 |
 | B22 | [13a], C36: EPPA, NA, LS and finitely many relations imply twin rules | OPEN; any proof must use EPPA (B19) | Section 2.5 |
 | B23 | under NA and LS: if G_(S∪{z}) has a finite orbit on the space L(S, z) (for example, a finitely supported invariant probability measure), then a twin rule exists; so rational averages over finite orbits give nothing beyond twin rules | PROVED | Proposition 3.2 |
 | B24 | an invariant measure ν on L(S, z) exists under EPPA; in the averaged proof of `lem:twin-rule-cogs`, the correction step needs π''_j(ω) = ω for every orbit ω in the support, while invariance of ν gives only (π''_j)_*ν_(D_2) = ν_(D_1); and measures μ with (1 − μ)v ∈ Cog form a semigroup, not a group, so `lem:support` does not apply | PROVED (the two points where the averaged proof breaks) | Section 3.3 |
+| B25 | the conclusion of Step 2 (a single-atom move in K for every atom) under EPPA, NA, LS in characteristic 0, without twin rules or (LP) | OPEN | Section 3.5 |
 | B29 | a necessary condition for the lifted pair (I_z(a), I_(z')(b)) to lie in a duo orbit: b_j has the type of a_j over S ∪ {z, z'} ∪ rest | PROVED | Lemma 3.1 |
 | B30 | in A_Q there are three duo pairs of one slice orbit for which no single z' satisfies the condition of B29; so the lifting step is a coherent-choice problem like twin rules | PROVED; COMPUTED | Example 3.1 |
 | B31 | the lifting property (LP_k) suffices for Step 2 in place of twin rules, and twin rules imply it | PROVED | Definition 3.3, Lemma 3.4 |
 | B32 | (LP) is strictly weaker than twin rules: A_Q and A_P have (LP_1) at (∅, z); A_Q fails (LP_2) at (∅, z) | PROVED | Proposition 3.5 |
 | B33 | if K_P has EPPA, then W = Ŵ^r for every equivariant W ⊆ Lin_Q binom(A_P, 2) | PROVED (conditional on the OPEN B21) | Section 3.4 |
-| B25 | the conclusion of Step 2 (a single-atom move in K for every atom) under EPPA, NA, LS in characteristic 0, without twin rules | OPEN | Section 3.4 |
 | B26 | reading (R2) over Q: EPPA, NA, LS and twin rules over all S with \|S\| ≤ d − 2 give W = Ŵ^r for every equivariant W ⊆ Lin_Q binom(A, d), and W' = Ŵ'^inj for injective tuples | PROVED (EPPA of the examples CITED) | Theorem 4.1 |
 | B27 | for d ≤ 1, NA and LS suffice, in every characteristic | PROVED | Theorem 4.1 (2) |
 | B28 | examples of Theorem 4.1: pure set, random graph, free amalgamation classes, Forb_h classes, the generic two-graph, the generic Γ-two-graphs (Γ finite abelian), binary EPPA structures with NA and LS | PROVED from CITED EPPA results | Section 4.2 |
