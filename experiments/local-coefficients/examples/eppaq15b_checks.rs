@@ -351,5 +351,75 @@ fn main() {
         all_ok &= pass;
     }
 
+    // ---------------- E
+    // Example 3.1: points z=0, z'=1, x=2, y=3, w=4. The lifting conditions
+    //   P1: {z,z',y,w} ~ {z,z',x,w} via y -> x (z, z', w fixed)
+    //   P2: {z,z',x,w} ~ {z,z',x,y} via w -> y (z, z', x fixed)
+    //   P3: {z,z',x,y} ~ {z,z',y,w} via x -> w (z, z', y fixed)
+    // have no common solution in K_Q (structures on the three 4-sets).
+    {
+        let n = 5;
+        let sl = slots(n, Kind::Q);
+        // slots inside a 4-set U
+        let inside = |u: &[usize]| -> Vec<usize> {
+            (0..sl.len())
+                .filter(|&s| sl[s].0.iter().chain(sl[s].1.iter()).all(|x| u.contains(x)))
+                .collect()
+        };
+        let sets: Vec<Vec<usize>> = vec![vec![0, 1, 2, 3], vec![0, 1, 2, 4], vec![0, 1, 3, 4]];
+        let ins: Vec<Vec<usize>> = sets.iter().map(|u| inside(u)).collect();
+        // constraints: (from set index, to set index, point map as full permutation of 0..5)
+        // P1: X_yw -> X_xw, y->x, x->y (x not in X_yw, so any completion), w,z,z' fixed
+        let cons: Vec<(usize, usize, Vec<usize>)> = vec![
+            (2, 1, vec![0, 1, 3, 2, 4]), // y(3)->x(2)
+            (1, 0, vec![0, 1, 2, 4, 3]), // w(4)->y(3)
+            (0, 2, vec![0, 1, 4, 3, 2]), // x(2)->w(4)
+        ];
+        // count solutions for all three constraints, and for P1, P2 only (control)
+        let mut solutions = 0u64;
+        let mut control = 0u64;
+        // a structure on the union of the three sets: value bit per slot
+        let all_slots: Vec<usize> = {
+            let mut v: Vec<usize> = ins.iter().flatten().cloned().collect();
+            v.sort();
+            v.dedup();
+            v
+        };
+        for mask in 0u64..(1u64 << all_slots.len()) {
+            let bit = |s: usize| -> usize {
+                let k = all_slots.iter().position(|&t| t == s).unwrap();
+                ((mask >> k) & 1) as usize
+            };
+            let val = |s: usize| values(&sl[s].1, Kind::Q)[bit(s)].clone();
+            let mut sat = vec![true; cons.len()];
+            for (ci, (from, _to, g)) in cons.iter().enumerate() {
+                for &s in &ins[*from] {
+                    let e2 = sorted(sl[s].0.iter().map(|&x| g[x]).collect());
+                    let f2 = sorted(sl[s].1.iter().map(|&x| g[x]).collect());
+                    let t = sl.iter().position(|q| q.0 == e2 && q.1 == f2).unwrap();
+                    let mapped: Vec<usize> = val(s).iter().map(|&x| g[x]).collect();
+                    if mapped != val(t) {
+                        sat[ci] = false;
+                    }
+                }
+            }
+            if sat.iter().all(|&b| b) {
+                solutions += 1;
+            }
+            if sat[0] && sat[1] {
+                control += 1;
+            }
+        }
+        println!("E. control: structures satisfying P1 and P2 only: {} (expected 64)", control);
+        println!(
+            "E. K_Q: structures on the three 4-sets {{z,z',p,q}} satisfying P1, P2, P3: {} (of 2^{})",
+            solutions,
+            all_slots.len()
+        );
+        let pass = solutions == 0 && control == 64;
+        println!("E. {}", if pass { "PASS" } else { "FAIL" });
+        all_ok &= pass;
+    }
+
     println!("ALL: {}", if all_ok { "PASS" } else { "FAIL" });
 }

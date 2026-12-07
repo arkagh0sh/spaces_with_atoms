@@ -206,9 +206,16 @@ Commands `run equivalence FIELD D K 5` (all 7 equivalence relations S with 5 poi
 | F_2 | 2 | 2: 2, 3: 7, 4: 57 | 14, 49, 399 | 0, 8, 81 |
 | F_2 | 3 | 3: 3, 4: 21 | 21, 147 | 0, 20 |
 | F_3 | 1 | 1: 1, 2: 4, 3: 7, 4: 19 | 7, 28, 49, 133 | 0, 6, 6, 12 |
-| F_3 | 2 | 2: 2, 3: 15 | 14, 105 | 0, 12 |
+| F_3 | 2 | 2: 2, 3: 15, 4: 304 | 14, 105, 2128 | 0, 12, 326 |
+| F_3 | 3 | 3: 3, 4: 30 of 55 | 21, 210 | 0, 36 |
+| F_5 | 1 | 1: 1, 2: 6, 3: 20, 4: 30 of 82 | 7, 42, 140, 210 | 0, 6, 6, 6 |
+| F_5 | 2 | 2: 2, 3: 33, 4: 30 of 2782 | 14, 231, 210 | 0, 16, 16 |
+| F_5 | 3 | 3: 3, 4: 30 of 166 | 21, 210 | 0, 33 |
+| Q (0, ±1) | 1 | 1: 1, 2: 4, 3: 7, 4: 19 | 7, 28, 49, 133 | 0, 6, 0, 12 |
+| Q (0, ±1) | 2 | 2: 2, 3: 15, 4: 30 of 304 | 14, 105, 210 | 0, 10, 32 |
+| Q (0, ±1) | 3 | 3: 3, 4: 30 of 55 | 21, 210 | 0, 28 |
 
-(F_3 with K = 4 for d = 2, 3, and F_5, Q: see Section 4.8.)
+("30 of 55" means a random sample of 30 of the 55 generators, `max-gen=30`.) The method `evans` is slow here (up to 1621 s for one run with one thread), because it visits all joint types of S and of every version.
 
 ### 4.7 The two methods agree
 
@@ -223,10 +230,15 @@ Generators with 5 points (S with 6 points; `max-gen=M` means a random sample of 
 | `run graph 2 2 5 6` | 7864 of 7864 | 1,226,784 | 0 | |
 | `run k3free 2 2 5 6` | 3000 of 3000 | 114,000 | 0 | |
 | `run graph 2 3 5 6 local=refined` | 9840 of 9840 | 1,535,040 | 1308 (118 generators) | 0: 1308 |
+| `run k3free 2 3 5 6 local=refined` | 3755 of 3755 | 142,690 | 211 (45 generators) | 0: 211 |
+| `run graph 3 3 5 6 local=refined max-gen=3000` | 3000 of 264,996 | 468,000 | 0 | |
+| `run k3free 3 3 5 6 local=refined max-gen=3000` | 3000 of 100,561 | 114,000 | 0 | |
+| `run graph 5 3 5 6 local=refined max-gen=1500` | 1500 of 21,067,376 | 234,000 | 0 | |
+| `run graph 0 3 5 6 local=refined max-gen=1500` | 1500 of 264,996 | 234,000 | 0 | |
 
-The two printed failures of the last run have the same S and the same witness u as Proposition 5.1, with generators that contain ∂{0,1,2,3} of the matching and one or two more 3-sets.
+The two printed failures of the run over F_2 for the random graph have the same S and the same witness u as Proposition 5.1, with generators that contain ∂{0,1,2,3} of the matching and one or two more 3-sets. All failures over F_2 are separated at c = ∅.
 
-(more runs in progress)
+**d = 4.** Pure set, `run set FIELD 4 K 8` (one S with 8 points): F_2 with K = 4, 5, 6: 1, 4, 150 generators; F_3 with K = 4, 5, 6: 1, 10 and (see below) generators; no failure. (Further d = 4 runs: see below.)
 
 ## 5. A failure of the refined reading in characteristic 2 for the random graph
 
