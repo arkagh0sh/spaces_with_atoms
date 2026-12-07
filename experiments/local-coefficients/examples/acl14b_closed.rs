@@ -34,14 +34,17 @@
 //! acl14b_closed sorts THEORY D
 //! acl14b_closed run THEORY D FIELD K S [eq] [SEED] [LIMIT]
 //! acl14b_closed sample THEORY D FIELD K S COUNT GENS [eq] [SEED] [LIMIT]
-//! acl14b_closed h9
-//! acl14b_closed rowsum
+//! acl14b_closed h4 | h9 | h9tree | rowsum | rowsums
 //! ```
+//!
+//! `BRUTE_MAX=k` makes `check` compare the extensions with the brute force on
+//! all structures with at most k + 1 points.
 //!
 //! THEORY: paired (library `PairedOrder`), paired2 (Q × {0,1} as a chain
 //! product), triples (Q × {0,1,2}), pairedgraph (random ordered graph ×
 //! {0,1}), grid2 (the ordered grid of (H7)), grid3 (rows, columns and grid
-//! points as one sort), ce ((Q², E, <_lex)), ord, graph.
+//! points as one sort), tree (the leaves and nodes of the convexly ordered
+//! binary branching C-relation), ce ((Q², E, <_lex)), ord, graph.
 //! FIELD: 2, 3, 5. K: largest number of points of a generator. S: largest
 //! number of points of S. `eq` also computes W^eq and its real part.
 
@@ -1418,6 +1421,7 @@ struct View {
     /// mask over big.
     a_big : Vec<u32>,
     /// dcl(a) as a mask over big.
+    #[allow(dead_code)]
     dcl_a : Vec<u32>,
     /// The closed subsets B of dcl(a).
     closed : Vec<Vec<u32>>,
@@ -2015,6 +2019,7 @@ struct Dims {
     w : usize,
     exact : bool,
     eq : Option<usize>,
+    #[allow(dead_code)]
     real : Option<usize>,
     cl : usize,
     var : usize,

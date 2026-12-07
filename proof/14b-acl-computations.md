@@ -306,6 +306,7 @@ So in every instance v ∈ Ŵ \ W, as (H9) claims. The vector v is not in Ŵ^cl:
 | `acl14b_closed run pairedgraph 1 2 3 3 eq` | 1 | F_2 | 6889 | 0 | 80 | 0 | 0 | 0 | 0 | 0 | 80 | 0 | 44.6 | all single, ≤ 3 points; S ≤ 3 points |
 | `acl14b_closed run pairedgraph 1 3 2 4 eq` | 1 | F_3 | 24100 | 0 | 2404 | 0 | 0 | 0 | 0 | 0 | 2404 | 0 | 104.3 | all single, ≤ 2 points; S ≤ 4 points |
 | `acl14b_closed run pairedgraph 2 2 3 3 eq` | 2 | F_2 | 24057 | 0 | 64 | 0 | 0 | 0 | 0 | 0 | 64 | 0 | 971.0 | all single, ≤ 3 points; S ≤ 3 points |
+| `acl14b_closed sample pairedgraph 2 3 3 3 100 1 eq 24` | 2 | F_3 | 8100 | 0 | 48 | 0 | 0 | 0 | 0 | 0 | 48 | 0 | 834.9 | 100 random sets of 1, 3 points; S ≤ 3 points |
 
 **Controls.** `paired` is the known negative control for Ŵ (Section 3.2: W ≠ Ŵ in many instances, as in the README of the crate). CE has no algebraicity, so Ŵ^cl = Ŵ^var = Ŵ (Lemma 1.5 (3)); the program finds exactly this (columns Ŵ^cl < Ŵ^var and Ŵ^var < Ŵ are 0), together with W ≠ Ŵ in some instances and W = W^eq in all of them. This is **(H6)**: closed tuples do not replace least supports. Ord and the random ordered graph (no algebraicity, least supports) give W = Ŵ^cl = Ŵ on every instance (`cor:ramsey-main`).
 
