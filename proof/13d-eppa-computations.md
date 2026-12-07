@@ -238,7 +238,7 @@ Generators with 5 points (S with 6 points; `max-gen=M` means a random sample of 
 
 The two printed failures of the run over F_2 for the random graph have the same S and the same witness u as Proposition 5.1, with generators that contain ∂{0,1,2,3} of the matching and one or two more 3-sets. All failures over F_2 are separated at c = ∅.
 
-**d = 4.** Pure set, `run set FIELD 4 K 8` (one S with 8 points): F_2 with K = 4, 5, 6: 1, 4, 150 generators; F_3 with K = 4, 5, 6: 1, 10 and (see below) generators; no failure. (Further d = 4 runs: see below.)
+**d = 4.** Pure set, `run set FIELD 4 K 8` (one S with 8 points): F_2 with K = 4, 5, 6: 1, 4, 150 generators (all); F_3 with K = 4, 5, 6: 1, 10, and 3000 of 12784 (`max-gen=3000`); F_5 with K = 4, 5: 1, 32. No failure. (For F_5 and K = 6 the enumeration of 5^15 coefficient vectors is too long; I stopped that run.)
 
 ## 5. A failure of the refined reading in characteristic 2 for the random graph
 
