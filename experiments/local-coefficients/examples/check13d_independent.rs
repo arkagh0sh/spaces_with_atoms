@@ -897,6 +897,44 @@ fn single(args : &[String]) {
     }
     let mut rng = Rng(98765);
     let mut acc = Echelon::new();
+    if args.len() > 8 && args[8] == "twins" {
+        // All extensions of S by t points, where each new point is a twin of
+        // an earlier point x (the same adjacency to every other earlier
+        // point) with either adjacency to x.
+        let n = s.n + t;
+        let mut choices : Vec<usize> = Vec::new();
+        let mut total : u64 = 1;
+        for j in 0..t {
+            choices.push(2 * (s.n + j));
+            total *= 2 * (s.n + j) as u64;
+        }
+        println!("  twins: {total} extensions by {t} points");
+        for code in 0..total {
+            let mut y = Str::empty(n);
+            for i in 0..s.n {
+                for j in i + 1..s.n {
+                    y.set(i, j, s.e(i, j));
+                }
+            }
+            let mut c = code;
+            for j in 0..t {
+                let ch = (c % choices[j] as u64) as usize;
+                c /= choices[j] as u64;
+                let x = ch / 2;
+                let new = s.n + j;
+                for old in 0..new {
+                    let v = if old == x { ch % 2 == 1 } else { y.e(x, old) };
+                    y.set(old, new, v);
+                }
+            }
+            lower_bound(f, kind, &g, s.n, &y, d, &mut acc);
+        }
+        println!("  twin lower bound: {}", acc.rows.len());
+        for (_, r) in &acc.rows {
+            println!("  lower bound vector: {}", vec_name(s.n, d, r));
+        }
+        return;
+    }
     if args.len() > 8 && args[8] == "systematic" {
         // All extensions of S by t points (every adjacency to the earlier
         // points), for the graph case.
