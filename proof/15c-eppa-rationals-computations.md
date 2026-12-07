@@ -265,11 +265,23 @@ For the pure set the refined and the coarse coefficients coincide ([13d], Sectio
 | `run twograph 0 3 5 7 coef=rand rand=30 local=refined` | Q | 210 of 210 (gens=1) | 54 (n=7) | 11340 | 11280 | 0 (0 sets) | {} | 264.3 s |
 | `run twograph 0 3 5 7 coef=rand rand=30 local=coarse` | Q | 210 of 210 (gens=1) | 54 (n=7) | 11340 | 11280 | 0 (0 sets) | {} | 230.3 s |
 | `run twograph 0 3 0 7 coef=cog local=refined` | Q | 32 of 32 (gens=1) | 54 (n=7) | 1728 | 960 | 0 (0 sets) | {} | 10.0 s |
+| `run twograph 0 3 0 7 coef=cog local=coarse` | Q | 32 of 32 (gens=1) | 54 (n=7) | 1728 | 960 | 0 (0 sets) | {} | 9.2 s |
 
 
 ### 3.3 The generic Z/3-two-graph T_3 (B = generic ordered oriented graph)
 
-(no runs)
+| command | field | generator sets | structures S | instances | with a non-zero local side | not exact | separated at \|c\| | time |
+|---|---|---|---|---|---|---|---|---|
+| `run t3 0 2 4 6 coef=pm1 local=refined` | Q | 408 of 408 (gens=1) | 120 (n=6) | 48960 | 48960 | 0 (0 sets) | {} | 10.2 s |
+| `run t3 0 2 4 6 coef=pm1 local=coarse` | Q | 408 of 408 (gens=1) | 120 (n=6) | 48960 | 48960 | 0 (0 sets) | {} | 8.3 s |
+| `run t3 0 2 5 6 coef=rand rand=10 local=refined` | Q | 140 of 140 (gens=1) | 120 (n=6) | 16800 | 16800 | 0 (0 sets) | {} | 69.4 s |
+| `run t3 0 2 5 6 coef=rand rand=10 local=coarse` | Q | 140 of 140 (gens=1) | 120 (n=6) | 16800 | 16800 | 0 (0 sets) | {} | 59.5 s |
+| `run t3 0 2 0 6 coef=cog local=refined` | Q | 9 of 9 (gens=1) | 120 (n=6) | 1080 | 1080 | 0 (0 sets) | {} | 0.6 s |
+| `run t3 0 2 0 6 coef=cog local=coarse` | Q | 9 of 9 (gens=1) | 120 (n=6) | 1080 | 1080 | 0 (0 sets) | {} | 0.6 s |
+| `run t3 0 3 3 6 coef=pm1 local=refined` | Q | 2 of 2 (gens=1) | 120 (n=6) | 240 | 238 | 0 (0 sets) | {} | 0.7 s |
+| `run t3 0 3 3 6 coef=pm1 local=coarse` | Q | 2 of 2 (gens=1) | 120 (n=6) | 240 | 238 | 0 (0 sets) | {} | 0.6 s |
+| `run t3 0 3 4 6 coef=pm1 local=refined` | Q | 57 of 57 (gens=1) | 120 (n=6) | 6840 | 6799 | 0 (0 sets) | {} | 19.2 s |
+| `run t3 0 3 4 6 coef=pm1 local=coarse` | Q | 57 of 57 (gens=1) | 120 (n=6) | 6840 | 6810 | 119 (1 sets) | {0: 9, 1: 110} | 17.7 s |
 
 
 ### 3.4 The random graph R (B = random ordered graph)
@@ -277,5 +289,29 @@ For the pure set the refined and the coarse coefficients coincide ([13d], Sectio
 (no runs)
 
 
-(In progress.)
+### 3.5 Observations on reading R2
+
+1. *Refined closure over Q.* No instance with refined coefficients fails, for any of the four structures, any d tested (pure set d ≤ 4; T d = 2, 3; T_3 d = 2, 3; R d = 3, 4) and any generator family. This agrees with [13a], Corollary 5.12, and [15b], Theorem 4.1.
+2. *Coarse closure over Q.* For d ≤ 2 the coarse closure is the refined one, and no instance fails. For T at d = 3 no coarse instance fails either: a 3-set of T has the full symmetric group as setwise stabiliser, so the coarse and the refined coefficients carry the same information on 3-sets of T. For T_3 at d = 3 the coarse closure fails (Example 3.1), in agreement with [13b], Proposition 6.5. For R at d = 3 and d = 4 the coarse closure fails (Section 3.4), in agreement with [13a], Proposition 5.1, and [13b], Proposition 6.6, and with [13d], D4, D5, D9.
+3. *Separation.* Every coarse failure is separated by a condition of B at a tuple c with |c| ≤ 2 (column "separated at |c|").
+
+**Example 3.1 (T_3, d = 3, coarse; COMPUTED).** `run t3 0 3 4 6 coef=pm1 local=coarse`: the only failing generator is g = {0,1,2} + {0,1,3} − {0,2,3} − {1,2,3} on a 4-point structure of T_3 in which all four 3-sets have c ≠ 0 (324 versions); this is the vector w = ∂(x, y, z, u) of [13b], Proposition 6.5, up to the numbering. S: the reduct of the oriented graph on 6 points with the single arc 5 → 0, so that exactly the four 3-sets {0, i, 5} (i = 1, ..., 4) have c ≠ 0. Coarse local side of dimension 3, W ∩ V_S = 0. Witness u = −{0,1,5} + {0,2,5}, a difference of two chiral 3-sets (they share the pair {0, 5}; [13b] uses disjoint ones). Separating function f = {0,1,5}, a condition of B at the point c = 1; f(u) = −1. The refined run (`local=refined`) on the same generators and structures has no failure: the refined coordinates at the enumerated pairs (0, 1) and (1, 0) see the orientation that the coarse coordinates add up.
+
+---
+
+## 4. What the computations rely on, and what they show
+
+1. *A failure* (all failures above are over F_2 or F_3 in reading R1, or for coarse coefficients in reading R2) is a vector u ∈ Ŵ^A ∩ V_S and a condition f of the local closure for B with f(u) ≠ 0. It uses Lemma 1.1, Lemma 1.3 (or [13b], Proposition 4.2, step 1) and `lem:local-closure`. It does not use any Ramsey or EPPA theorem.
+2. *An exact instance* uses in addition `cor:ramsey-main` for B (Lemma 1.4: (Q, <), the random ordered graph, the generic ordered oriented graph; checked in `proof/09-check-judgement.md`) and the correctness of the program (Section 1.4).
+3. *Scope.* The tests use one or two generators, supports with at most 5 points (6 points for the length-3 cogs, 8 points for the pure set cogs of length 4), and structures S with at most 8 points. An exact instance for S implies exactness for every substructure of S. The conclusion W = Ŵ (or W = Ŵ^r) for all W is a statement about all finite S and all finite sets of generators, so the computations are evidence, not proofs. In reading R1 the cog tests are the closest finite form of the conclusion (Lemma 1.6), but they also only see windows of at most 8 points.
+4. *Answer to Q1 over Q, as far as the computations go.* In reading R1 (A_3 and T_3^<) and in reading R2 with refined coefficients (pure set, R, T, T_3), the conclusion of `cor:ramsey-main` holds in every tested window over Q. The only failures over Q are those of the coarse closure in reading R2, which is known to be the wrong closure ([13a], Proposition 5.1). Over F_2 (for A_3) and F_3 (for T_3^<) the cog tests for pairs fail, exactly as [13b], Theorem 4.1, predicts, and the separating functions are the cocycle functionals φ_T (Remark 2.3). This matches the theorems of [15a] (reading R1, T_Γ^<: W = Ŵ if and only if char F ∤ |Γ|) and [15b] (reading R2 over Q with twin rules).
+
+---
+
+## 5. Open questions
+
+1. Reading R1 over Q beyond T_Γ^<: an EPPA structure A⁻ whose generic ordering has no extremely amenable point stabilisers ([15a], C16; [13b], C12). I know no such test structure with a computable Ramsey expansion, so I did not test this case.
+2. Over F_2 for A_3 and over F_3 for T_3^<: does BLin_F(Q) = Cog_F(Q) hold for the orbits Q of increasing triples? The cog tests for triples show no failure in windows with at most 8 points (Sections 2.2 and 2.3), while the generic family at d = 3 over F_2 fails for A_3 (2164 of 13200 instances, separated at c = ∅).
+3. Reading R2, coarse coefficients: for which structures and d does Ŵ^c = Ŵ^r hold for every W? It holds trivially if Aut(A|a) = Sym(a) for every set a with |a| ≤ d, since then every enumeration of a subset b ⊆ a is moved to every other one by an automorphism of A|a that fixes a setwise (pure set, every d; T for d ≤ 3). In the tests it fails for chiral orbits (T_3 at d = 3; R at d = 4, [13b], Proposition 6.6) and for the orbit of paths with two edges of R at d = 3 ([13a], Proposition 5.1). I did not test T at d = 4.
+4. [13a], C40 (Ŵ^< = Ŵ^r for Aut(A⁻)-equivariant W) was not tested here.
 
