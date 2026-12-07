@@ -8,7 +8,7 @@ All logs are in `/tmp/claude-0/-home-user-spaces-with-atoms/b13a1395-573f-580d-9
 
 ## 0. Verdicts
 
-**Summary.** No mathematical error was found. Every proof is correct. Every rerun reproduces the numbers of [13d] exactly, and the independent program reproduces every count that it was run on (Section 3). Proposition 5.1 (the new failure for the random graph over F_2, d = 3) is correct; I checked it by hand and with the independent program, which uses all enumerations of every subset and no lemma of [13d]. The repairs concern citations and the precision of some sentences: [SS], Corollary 1.9 does not state EPPA (R1); EPPA of the pure set is not at [KR], line 1596 (R2); "the failing step is `lem:fixed-classes`" is proved only for (O6) and Proposition 5.1 (R3, R4); some scope statements in D10 and in the summary are slightly too wide (R5, R6). The exact instances rely on `cor:ramsey-main` for B; my lower bound confirms exactness without any theorem for a part of the sampled instances and never contradicts it (Section 3.2).
+**Summary.** No mathematical error was found. Every proof is correct. Every rerun reproduces the numbers of [13d] exactly, and the independent program reproduces every count that it was run on (Section 3). Proposition 5.1 (the new failure for the random graph over F_2, d = 3) is correct; I checked it by hand and with the independent program, which uses all enumerations of every subset and no lemma of [13d]. The repairs concern citations and the precision of some sentences: [SS], Corollary 1.9 does not state EPPA (R1); EPPA of the pure set is not at [KR], line 1596 (R2); "the failing step is `lem:fixed-classes`" is proved only for (O6) and Proposition 5.1 (R3, R4); some scope statements in D10, D13 and in the summary are slightly too wide (R5, R6, R9); Section 0 of [13d] says "all generators" over Q, but over Q only the coefficients 0, ±1 were used (R7); and the switching step of Section 6, item 3, changes the count by one local coefficient, not by twice one (R8). The exact instances rely on `cor:ramsey-main` for B, as [13d] says. My theorem-free lower bound never contradicts them, and with extensions by 16 points it proves exactness without any theorem for every sampled instance (Sections 3.2, 3.3).
 
 | id | verdict | reason |
 |---|---|---|
@@ -114,6 +114,7 @@ Binary `./target/release/examples/eppa13d_reducts` (built from the current sourc
 | `run graph 2 4 5 6 local=refined` | 420 of 420 generators, 65520/0 | same |
 | `run graph 2 3 5 6 local=refined` | 9840 of 9840 generators, 1535040/1308 (118 gens), all at c = ∅, gap 1 | same |
 | `run twograph 2 2 5 7` | 628 generators, 33912/2528 (48 gens), all at c = ∅, gap 1 | same |
+| `run k3free 3 3 5 6 local=refined max-gen=3000` (run 2) | 3000 of 100561 generators, 114000/0 | same |
 
 ### 3.2 The independent program `check13d_independent.rs`
 
