@@ -1,14 +1,18 @@
 % -*- mode: LaTeX -*-
 % ramsey-least-supports.tex: a self-contained document with one
 % theorem (thm:main, in Section 1.6) and its proof. The theorem is
-% Corollary 4.20 of the note experiment.tex in this repository; the
+% Corollary 4.20 of the note experiment.tex in this repository; most
 % statements and proofs come from Chapters 3 and 4 of the note, the
 % definitions from its Chapters 1 and 2. The four chapters were
 % written and checked in the folder ramsey-parts (files ch1.tex to
 % ch4.tex and the referee logs ch1-check.md to ch4-check.md) and then
-% merged into this file. The programs
+% merged into this file. Two referees checked the merged file
+% (proof/16-document-check-1.md, proof/16-document-check-2.md); the
+% file proof/16-document-judgement.md decides their findings and
+% lists the repairs. The programs
 % experiments/local-coefficients/examples/doc16_ch1_examples.rs to
-% doc16_ch4_examples.rs check the computations of the examples.
+% doc16_ch4_examples.rs, doc16_ref1_checks.rs and
+% doc16_judge_checks.rs check the computations of the examples.
 %
 % Compile with pdflatex (three runs).
 %
@@ -243,9 +247,10 @@
 \end{rmk}
 
 \begin{rmk}\label{rmk:intro-origin}
-  The statements and proofs of this document come from Chapters~3
+  Most statements and proofs of this document come from Chapters~3
   and~4 of the note \texttt{experiment.tex} in the repository of this
-  document. The definitions come from its Chapters~1 and~2.
+  document. \Cref{thm:main} is Corollary~4.20 of the note. The
+  definitions come from its Chapters~1 and~2.
   Independent referees checked the proofs of the note. Their reports
   are in the repository: the files
   \texttt{proof/\allowbreak 02-gaps-check-$x$.md} with
@@ -258,6 +263,35 @@
   of the note are \cref{chap:proof} here, except \cref{sec:slices},
   which comes from Section~3.3 of the note. Section~4.5 of the note is
   \cref{sec:solvability} here.
+
+  These reports do not cover every part of this document. They treat
+  \cref{defn:slice,lem:slice} as items of an earlier chapter of the
+  note, and they do not cover \cref{sec:solvability}. Five statements
+  with a proof are not statements of the note.
+  \Cref{lem:character,lem:invariant-additive,lem:twin-rule-switch} are
+  parts of proofs of the note, stated as lemmas.
+  \Cref{lem:fixed-points,cor:reducts} are new. Most examples and
+  \cref{sec:hypotheses,sec:covered,sec:ramsey-expansions} are new
+  too. For this reason, referees checked this document again. The
+  files \texttt{ramsey-parts/\allowbreak ch$i$-check.md} with
+  $i \in \{1, 2, 3, 4\}$ are the reports on the four chapters. Two
+  referees then checked the whole document. Their reports are the
+  files \texttt{proof/\allowbreak 16-document-\allowbreak check-$i$.md}
+  with $i \in \{1, 2\}$. The file
+  \texttt{proof/\allowbreak 16-document-\allowbreak judgement.md}
+  decides their findings, and it lists the new material with the
+  status of its check.
+\end{rmk}
+
+\begin{rmk}\label{rmk:versions}
+  We cite the statements of the sources by their numbers in the
+  versions that we read. The bibliography names these versions. For a
+  source with a journal reference and an arXiv identifier, the numbers
+  are those of the arXiv version. For example, Problem~27 of
+  \cite{BPT13} has this number in arXiv:1012.2381v4. We did not read
+  \cite{EHN19}, \cite{Fra53} and \cite{Ram30}. The text cites their
+  results through \cite{HK25}, \cite{Bod21}, \cite{KPT05} and
+  \cite{Cam13}.
 \end{rmk}
 
 \section{Homogeneous structures}\label{sec:structures}
@@ -281,8 +315,9 @@
   structure $\A$. For example, $\tuple{a} \in \A^n$ means that
   $\tuple{a} = (a_1, \dots, a_n)$ with $a_1, \dots, a_n \in A$. We also
   call the elements of $A$ \emph{points}. A function $f$ \emph{fixes}
-  a point $c$ if $f(c) = c$. It fixes a set or a tuple if it fixes
-  every element of the set or every entry of the tuple.
+  a point $c$ if $f(c) = c$, and it \emph{moves} $c$ if
+  $f(c) \neq c$. It fixes a set or a tuple if it fixes every element
+  of the set or every entry of the tuple.
 \end{conv}
 
 \begin{eg}\label{eg:structures}
@@ -335,9 +370,9 @@
 
 \begin{eg}\label{eg:ages}
   The members of $\Age(\Ord)$ are the finite sets of rational numbers,
-  each with the usual order. The two substructures of
-  \cref{eg:substructures} are members of $\Age(\Ord)$ and of
-  $\Age(\Eq)$.
+  each with the usual order. The first substructure of
+  \cref{eg:substructures} is a member of $\Age(\Ord)$, and the second
+  one is a member of $\Age(\Eq)$.
 \end{eg}
 
 \begin{defn}\label{defn:isomorphism}
@@ -482,10 +517,27 @@
   and every two distinct elements are adjacent. It is a \emph{partial
   order} if $E$ is irreflexive and transitive. It is a \emph{linear
   order} if it is a partial order and every two distinct elements are
-  adjacent. In a partial order, adjacent elements are also called
-  \emph{comparable}. We also say that $E$ is a graph on $S$, a linear
-  order on $S$, and so on.
+  adjacent. We also say that $E$ is a graph on $S$, a linear order on
+  $S$, and so on.
 \end{defn}
+
+\begin{eg}\label{eg:binary-relations}
+  We give four relations on the set $S = \{1, 2, 3\}$ for
+  \cref{defn:binary-relations}. Let
+  \[
+    E_1 = \{(1, 2), (2, 1), (2, 3), (3, 2)\}.
+  \]
+  The pair $(S, E_1)$ is a graph. The elements $1$ and $2$ are
+  adjacent, and the elements $1$ and $3$ are not adjacent. Let
+  $E_2 = \{(1, 2), (2, 3), (3, 1)\}$. The pair $(S, E_2)$ is a
+  directed graph, and it is a tournament. It is not a partial order:
+  we have $(1, 2) \in E_2$ and $(2, 3) \in E_2$, but
+  $(1, 3) \notin E_2$. Let $E_3 = \{(1, 2), (1, 3)\}$. The pair
+  $(S, E_3)$ is a partial order. It is not a linear order, since $2$
+  and $3$ are not adjacent. Let $E_4 = \{(1, 2), (1, 3), (2, 3)\}$.
+  The pair $(S, E_4)$ is a linear order, namely the usual order of
+  the numbers $1$, $2$ and $3$. It is also a tournament.
+\end{eg}
 
 \begin{conv}\label{conv:linear-order}
   From now on, one of the relations of $\A$ is a linear order on
@@ -758,11 +810,11 @@
     induce isomorphic substructures. So the copies of $\Ord|_B$ and of
     $\Ord|_D$ in $\Ord|_C$ are the subsets of $C$ with $r$ and with
     $s$ elements. By the theorem of Ramsey \cite{Ram30}, there is a
-    number $N$ such that, for every colouring of the subsets with $r$
-    elements of a set with $N$ elements by $k$ colours, some subset
-    with $s$ elements has all its subsets with $r$ elements in one
-    colour. So every set $C \subseteq \mathbb Q$ with $N$ elements is
-    as required.
+    number $N$ with the following property. Let $X$ be a set with $N$
+    elements, and let every subset of $X$ with $r$ elements have one
+    of $k$ colours. Then some subset of $X$ with $s$ elements has all
+    its subsets with $r$ elements in one colour. So every set
+    $C \subseteq \mathbb Q$ with $N$ elements is as required.
   \item The age of the structure $\A_1 = (A, R, <)$ is not a Ramsey
     class. We show that the property of \cref{defn:ramsey-class} fails
     for $k = 2$ and for the following sets $B$ and $D$. Let $L$ be the
@@ -805,51 +857,12 @@
     $(\mathbb Q, E, <)$ with $n$ classes is not a Ramsey class: see
     \cite[Theorem~6.4]{KPT05} for $n = \omega$, and
     \cite[Theorem~6.1 and the text before Theorem~6.2]{KPT05} for
-    $n < \omega$. By \cref{rmk:ramsey-kpt}, the Ramsey property
-    of \cite[Section~3]{KPT05} for the finite structures that embed
-    into $\A$ is the property of \cref{defn:ramsey-class}.
+    $n < \omega$. These sources use the Ramsey property of
+    \cite[Section~3]{KPT05}. \Cref{rmk:ramsey-kpt} below shows that,
+    for the class of the finite structures that embed into $\A$, it
+    is the property of \cref{defn:ramsey-class}.
   \end{enumerate}
 \end{eg}
-
-\begin{rmk}\label{rmk:ramsey-kpt}
-  We compare \cref{defn:ramsey-class} with \cite[Section~3]{KPT05}.
-  There, a class $\mathcal K$ of finite structures has the
-  \emph{Ramsey property} if the following holds for all members
-  $\mathbb B$ and $\mathbb D$ of $\mathcal K$ such that $\mathbb B$
-  embeds into $\mathbb D$, and every $k \in \{2, 3, \dots\}$: there is
-  a member $\mathbb C$ of $\mathcal K$, into which $\mathbb D$ embeds,
-  such that for every function $\chi$ from the set of substructures
-  of $\mathbb C$ that are isomorphic to $\mathbb B$ to
-  $\{1, \dots, k\}$, there is a substructure $\mathbb D'$ of
-  $\mathbb C$ that is isomorphic to $\mathbb D$ such that $\chi$ is
-  constant on the set of substructures of $\mathbb D'$ that are
-  isomorphic to $\mathbb B$. Let $\mathcal K$ be the class of all
-  finite structures of the type of $\A$ that embed into $\A$ (cf.\
-  \cref{defn:isomorphism,defn:embedding}). We show that the age of
-  $\A$ is a Ramsey class if and only if $\mathcal K$ has the Ramsey
-  property.
-
-  Every member of $\mathcal K$ is isomorphic to $\A|_B$ for a finite
-  set $B \subseteq \A$, namely to the substructure induced by the
-  image of an embedding, and every such $\A|_B$ is a member of
-  $\mathcal K$. An isomorphism between two structures maps the
-  substructures of the first structure that are isomorphic to
-  $\mathbb B$ bijectively to the substructures of the second structure
-  that are isomorphic to $\mathbb B$. So it is enough to consider the
-  members $\A|_B$, $\A|_D$ and $\A|_C$ of $\mathcal K$, for finite sets
-  $B, D, C \subseteq \A$. The substructures of $\A|_C$ that are
-  isomorphic to $\A|_B$ are the structures $\A|_{B'}$ for the copies
-  $B'$ of $\A|_B$ in $\A|_C$. Also, $\A|_D$ embeds into $\A|_C$ if and
-  only if $\A|_C$ contains a copy of $\A|_D$. Hence, for $k \geq 2$
-  and for finite sets $B$ and $D$ such that $\A|_D$ contains a copy of
-  $\A|_B$, the condition of \cite{KPT05} for $\A|_B$, $\A|_D$ and $k$
-  is the condition of \cref{defn:ramsey-class} for $B$, $D$ and $k$.
-  The remaining cases of \cref{defn:ramsey-class} hold with $C = D$
-  and $D' = D$. Indeed, for $k = 1$, the function $\chi$ has one
-  value. If $B = \emptyset$, then the only copy of $\A|_B$ in $\A|_D$
-  is the empty set. If $\A|_D$ contains no copy of $\A|_B$, then
-  $\chi$ is constant on the empty set.
-\end{rmk}
 
 \begin{table}[htbp]
   \centering
@@ -868,6 +881,53 @@
     (4) $\A_1$ & yes & yes & no \\ \hline
   \end{tabular}
 \end{table}
+
+\begin{rmk}\label{rmk:ramsey-kpt}
+  We compare \cref{defn:ramsey-class} with \cite[Section~3]{KPT05}.
+  There, a class $\mathcal K$ of finite structures has the
+  \emph{Ramsey property} if it has two properties. First,
+  $\mathcal K$ is \emph{hereditary}: every finite structure that
+  embeds into a member of $\mathcal K$ is a member of $\mathcal K$.
+  Second, the following holds for all members
+  $\mathbb B$ and $\mathbb D$ of $\mathcal K$ such that $\mathbb B$
+  embeds into $\mathbb D$, and every $k \in \{2, 3, \dots\}$: there is
+  a member $\mathbb C$ of $\mathcal K$, into which $\mathbb D$ embeds,
+  such that for every function $\chi$ from the set of substructures
+  of $\mathbb C$ that are isomorphic to $\mathbb B$ to
+  $\{1, \dots, k\}$, there is a substructure $\mathbb D'$ of
+  $\mathbb C$ that is isomorphic to $\mathbb D$ such that $\chi$ is
+  constant on the set of substructures of $\mathbb D'$ that are
+  isomorphic to $\mathbb B$. Let $\mathcal K$ be the class of all
+  finite structures of the type of $\A$ that embed into $\A$ (cf.\
+  \cref{defn:isomorphism,defn:embedding}). This class is hereditary:
+  a finite structure that embeds into a member of $\mathcal K$ embeds
+  into $\A$. We show that the age of $\A$ is a Ramsey class if and
+  only if $\mathcal K$ has the second property.
+
+  Every member of $\mathcal K$ is isomorphic to $\A|_B$ for a finite
+  set $B \subseteq \A$, namely to the substructure induced by the
+  image of an embedding, and every such $\A|_B$ is a member of
+  $\mathcal K$. An isomorphism between two structures maps the
+  substructures of the first structure that are isomorphic to
+  $\mathbb B$ bijectively to the substructures of the second structure
+  that are isomorphic to $\mathbb B$. So it is enough to consider the
+  members $\A|_B$, $\A|_D$ and $\A|_C$ of $\mathcal K$, for finite sets
+  $B, D, C \subseteq \A$. The substructures of $\A|_C$ that are
+  isomorphic to $\A|_B$ are the structures $\A|_{B'}$ for the copies
+  $B'$ of $\A|_B$ in $\A|_C$. Also, $\A|_D$ embeds into $\A|_C$ if and
+  only if $\A|_C$ contains a copy of $\A|_D$. Hence, for $k \geq 2$
+  and for finite sets $B$ and $D$ such that $\A|_D$ contains a copy of
+  $\A|_B$, the second property for $\A|_B$, $\A|_D$ and $k$ is the
+  condition of \cref{defn:ramsey-class} for $B$, $D$ and $k$.
+  The remaining cases of \cref{defn:ramsey-class} hold with $C = D$
+  and $D' = D$. Indeed, for $k = 1$, the function $\chi$ has one
+  value. If $B = \emptyset$, then the only copy of $\A|_B$ in $\A|_D$
+  is the empty set. If $\A|_D$ contains no copy of $\A|_B$, then
+  $\chi$ is constant on the empty set. So the age of $\A$ is a Ramsey
+  class if and only if $\mathcal K$ has the second property. Since
+  $\mathcal K$ is hereditary, this holds if and only if $\mathcal K$
+  has the Ramsey property.
+\end{rmk}
 
 \section{Vector spaces and local coefficients}\label{sec:vector-spaces}
 
@@ -1032,7 +1092,7 @@
   this order. Let $a < b < c$ be elements with $(a, b) \in E$ and
   $(a, c) \notin E$, and let $v = (a, b) - (a, c)$. Then
   $v{\restriction_Q}(a) = (1, 0, -1, 0)$. So the local coefficient
-  has separate entries for the two orbits.
+  has separate coordinates for the two orbits.
 \end{eg}
 
 \begin{defn}[cf.\ {\cite[Definition~F.2]{YBK26}}]\label{defn:local-closure}
@@ -1148,8 +1208,8 @@
     E_{Q_0} = \F.
   \]
   So $\widehat W$ is the set of all $v$ such that $r_x(v) = s_x(v)$
-  for every $x \in \A$. This condition relates two entries of one
-  local coefficient.
+  for every $x \in \A$. This condition relates two coordinates of
+  one local coefficient.
 
   We now show that $\widehat W \subseteq W$. Let $v \in \widehat W$,
   and let $p \in \A$ be smaller than every entry of every pair
@@ -1318,8 +1378,9 @@
   The lemmas and the proposition of this chapter do not suppose that
   the age of $\A$ is a Ramsey class, that $\A$ has no algebraicity,
   or that $\A$ has least supports. \Cref{sec:cogs} works with
-  $S$-orbits for a finite set $S$, since the induction of
-  \cref{chap:proof} needs them (\cref{lem:slice}). The chapter
+  $S$-orbits for a finite set $S$ (\cref{conv:parameters}~(3)), since
+  the induction of \cref{chap:proof} needs them (\cref{lem:slice}).
+  The chapter
   follows \cite[Section~8 and Appendix~F]{YBK26} and
   \cite[Sections~2 and~6]{Pon26}.
 \end{rmk}
@@ -1579,6 +1640,48 @@
   $v_\iota = (v_{\delta_j})_{\iota''} = 0$.
 \end{proof}
 
+\begin{eg}\label{eg:projections}
+  We check \cref{lem:projections} in $\A = \Ord$ (cf.\
+  \cref{eg:structures}) for $S = \emptyset$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $Q = \binom{\A}{3}$, and let
+    \[
+      u = (1, 2, 3) - (1, 2, 4).
+    \]
+    Let $\iota$ be the function $\delta_1$ in $\Inj(2, 3)$, and let
+    $\iota'$ be the function $\delta_1$ in $\Inj(1, 2)$ (cf.\
+    \cref{conv:parameters}~(8)). So
+    $(a_1, a_2, a_3) \circ \iota = (a_2, a_3)$ and
+    $(b_1, b_2) \circ \iota' = (b_2)$. Hence
+    \[
+      u_\iota = (2, 3) - (2, 4)
+      \quad\text{and}\quad
+      (u_\iota)_{\iota'} = (3) - (4).
+    \]
+    The function $\iota \circ \iota'$ maps $1$ to $3$. So
+    $u_{\iota \circ \iota'}(b)$ is the sum of the coefficients of the
+    tuples of $Q$ with the third entry $b$. Hence
+    $u_{\iota \circ \iota'}$ is $(3) - (4)$ too, as
+    \cref{lem:projections}~(1) says.
+  \item Let $\pi$ be the automorphism $a \mapsto a + 1$ of $\Ord$
+    (\cref{eg:automorphisms}). Then
+    $\pi(u) = (2, 3, 4) - (2, 3, 5)$, and
+    \[
+      \pi(u)_\iota = (3, 4) - (3, 5) = \pi(u_\iota),
+    \]
+    as \cref{lem:projections}~(2) says. The vector $u$ is not
+    balanced, since $u_{\delta_1} \neq 0$. One of its projections is
+    $0$: we have $u_{\delta_3} = (1, 2) - (1, 2) = 0$.
+  \item The vector $v = (1, 3) - (1, 4) - (2, 3) + (2, 4)$ of
+    \cref{eg:balanced}~(2) is balanced. For the empty function
+    $\iota \in \Inj(0, 2)$, we get
+    \[
+      v_\iota() = 1 - 1 - 1 + 1 = 0,
+    \]
+    as \cref{lem:projections}~(3) says.
+  \end{enumerate}
+\end{eg}
+
 \begin{defn}[cf.\ {\cite[Remark~8.4]{YBK26}}]\label{defn:switch}
   Let $\tuple{a} = (a_1, \dots, a_m) \in \binom{\A \setminus S}{m}$,
   and let $D \subseteq \A$ be a finite set with
@@ -1699,8 +1802,9 @@
     switch $\tuple{b}''$ (with some automorphisms) of $\tuple{a}'$
     over $D$ such that $(\tuple{a}', \tuple{b}'') \in \Delta$.
   \item Let $(\tuple{a}, \tuple{b})$ be an element of a duo orbit of
-    $Q$. By \cref{lem:cogs}~(1) below, every mixed tuple
-    $\mixed{\tuple{a}}{\tuple{b}}{K}$ is in $Q$. The \emph{cog} of
+    $Q$. Every mixed tuple $\mixed{\tuple{a}}{\tuple{b}}{K}$ is in
+    $Q$. \Cref{lem:cogs}~(1) below proves this; its proof uses only
+    part~(1) of this definition. The \emph{cog} of
     $(\tuple{a}, \tuple{b})$ is the vector
     \[
       \cog(\tuple{a}, \tuple{b}) =
@@ -1931,13 +2035,68 @@
   elements (cf.\ \cref{eg:cogs}~(3)).
 \end{eg}
 
+\begin{eg}\label{eg:cogs-graph}
+  We compute a cog for $m = 2$ in the random ordered graph $\A$ (cf.\
+  \cref{eg:duo-orbit-graph}). Let $S = \emptyset$. As at the end of
+  that example, let $Q$ be the orbit of the pairs
+  $(a_1, a_2) \in \binom{\A}{2}$ such that $a_1$ and $a_2$ are
+  adjacent. Let $(a_1, a_2) \in Q$, and let
+  $D \supseteq \{a_1, a_2\}$ be a finite set.
+
+  We first find a switch of $(a_1, a_2)$ over $D$. As in
+  \cref{eg:duo-orbit-graph}, there is a point $b_1 \notin D$ with
+  $a_1 < b_1$ such that no element of $D$ lies between $a_1$ and
+  $b_1$, the point $b_1$ is adjacent to the same elements of
+  $D \setminus \{a_1\}$ as $a_1$, and $b_1$ is not adjacent to $a_1$.
+  Let $D^+ = D \cup \{b_1\}$. In the same way, there is a point
+  $b_2 \notin D^+$ with $a_2 < b_2$ such that no element of $D^+$ lies
+  between $a_2$ and $b_2$, the point $b_2$ is adjacent to the same
+  elements of $D^+ \setminus \{a_2\}$ as $a_2$, and $b_2$ is not
+  adjacent to $a_2$. Since $a_2 \in D$, we get
+  \[
+    a_1 < b_1 < a_2 < b_2.
+  \]
+  The point $b_1$ is adjacent to $a_2$, since $a_1$ is. The point
+  $b_2$ is adjacent to $a_1$ and to $b_1$, since $a_2$ is. So the map
+  that fixes every element of $(D \setminus \{a_1\}) \cup \{b_2\}$
+  and sends $a_1$ to $b_1$ preserves $<$ and the relation
+  ``adjacent''. By the choice of $b_2$, so does the map that fixes
+  every element of $(D \setminus \{a_2\}) \cup \{b_1\}$ and sends
+  $a_2$ to $b_2$. Both maps are isomorphisms between finite
+  substructures. Since $\A$ is homogeneous, they extend to
+  automorphisms $\pi_1$ and $\pi_2$. So $(b_1, b_2)$ with $\pi_1$ and
+  $\pi_2$ is a switch of $(a_1, a_2)$ over $D$
+  (\cref{defn:switch}).
+
+  We now find the duo orbit and the cog. We have $b_1 < b_2$, and
+  $b_1$ and $b_2$ are adjacent. So $(b_1, b_2) \in Q$. The order of
+  the points $a_1$, $b_1$, $a_2$ and $b_2$ does not depend on $D$.
+  The same holds for the set of the pairs of adjacent points among
+  them. So all pairs $\bigl((a_1, a_2), (b_1, b_2)\bigr)$ of this
+  form lie in one orbit $\Delta$, since $\A$ is homogeneous. By
+  \cref{lem:duo-orbit-one-pair}, $\Delta$ is a duo orbit of $Q$. By
+  \cref{defn:duo-orbit},
+  \[
+    \cog\bigl((a_1, a_2), (b_1, b_2)\bigr) =
+    (a_1, a_2) - (b_1, a_2) - (a_1, b_2) + (b_1, b_2).
+  \]
+  The four tuples are pairs of adjacent points, as
+  \cref{lem:cogs}~(1) says. The points $a_1$ and $b_1$ are not
+  adjacent, and the points $a_2$ and $b_2$ are not adjacent. The cog
+  of \cref{eg:cogs}~(2) in $\Ord$ has the same form, without
+  conditions on adjacent points. In the terms of \cref{eg:reducts},
+  the tuple $(a_1, a_2, b_1, b_2)$ is a square, and this cog is the
+  vector $\gamma(a_1, a_2, b_1, b_2)$.
+\end{eg}
+
 \begin{rmk}\label{rmk:duo-orbits-exist}
   If $\A$ has no algebraicity, then every $S$-orbit of length
   $m \geq 1$ has a duo orbit. This is Lemma~3.16 of the note
   \texttt{experiment.tex} in the repository of this document. For
-  example, the orbit $Q$ at the end of \cref{eg:duo-orbit-graph} has a
-  duo orbit, since the random ordered graph has no algebraicity
-  (\cref{eg:no-algebraicity}). We do not use this fact.
+  example, the random ordered graph has no algebraicity
+  (\cref{eg:no-algebraicity}). So each of its $S$-orbits of length
+  $m \geq 1$ has a duo orbit. \Cref{eg:cogs-graph} finds one directly
+  for one orbit. We do not use this fact.
   \Cref{chap:proof} constructs the elements of duo orbits that it
   needs (\cref{lem:twin-rule-pairs,lem:twin-rule-cogs}).
 \end{rmk}
@@ -2257,8 +2416,8 @@
   The proof composes two projections. Let $j \in \{1, \dots, m\}$, and
   let $Q' = Q \circ \delta_j$. Let $\tuple{c} \in Q'$ and
   $(O, \iota) \in I_d(Q)$. Every $\tuple{a} \in O$ satisfies
-  $\tuple{a} \circ \iota \in Q$. So the $(O, \iota)$-component of
-  $(v{\restriction_Q})_{\delta_j}(\tuple{c})$ is
+  $\tuple{a} \circ \iota \in Q$. So the coordinate with index
+  $(O, \iota)$ of $(v{\restriction_Q})_{\delta_j}(\tuple{c})$ is
   \[
     \sum_{\tuple{b} \in Q,\ \tuple{b} \circ \delta_j = \tuple{c}}\
     \sum_{\tuple{a} \in O,\ \tuple{a} \circ \iota = \tuple{b}}
@@ -2270,7 +2429,7 @@
   \]
   The pair $(O, \iota \circ \delta_j)$ is in $I_d(Q')$, since
   $\tuple{a} \circ \iota \circ \delta_j \in Q \circ \delta_j = Q'$ for
-  every $\tuple{a} \in O$. So this number is a component of
+  every $\tuple{a} \in O$. So this number is a coordinate of
   $v{\restriction_{Q'}}(\tuple{c}) = 0$. Hence
   $(v{\restriction_Q})_{\delta_j} = 0$ for every $j$. By
   \cref{rmk:balanced}~(1), $v{\restriction_Q}$ is balanced.
@@ -2504,7 +2663,7 @@
   is a linear combination of cogs (\cref{thm:ramsey-main}). The proof
   has the three steps of \cref{rmk:plan}.
   \Cref{sec:slices,sec:twin-rules} treat Step~(1): a twin rule
-  chooses a point, and an automorphism moves one atom of $v$ to this
+  chooses a point, and an automorphism maps one atom of $v$ to this
   point (\cref{lem:generic-slice-replacement}).
   \Cref{sec:supports-stabilisers} treats Step~(2): the group $K$ of
   \cref{rmk:plan} is $\Aut(\A/S)$, if $\A$ has least supports
@@ -2521,6 +2680,8 @@
 \begin{conv}\label{conv:topology}
   In this chapter, $\F$, $\A$ and $S$ are as in
   \cref{conv:parameters}, and we use the notation of that convention.
+  The words ``fixes'' and ``moves'' are as in
+  \cref{conv:underlying-set}.
   \begin{enumerate}[label=(\arabic*)]
   \item Let $\Gamma$ be a subgroup of $\Aut(\A)$. A set
     $\mathcal U \subseteq \Gamma$ is \emph{open} if, for every
@@ -2539,9 +2700,6 @@
     product of compact Hausdorff spaces is compact, by the theorem of
     Tychonoff, and it is Hausdorff. A finite set has the discrete
     topology, and it is a compact Hausdorff space.
-  \item An automorphism $\pi$ \emph{moves} a point $c$ if
-    $\pi(c) \neq c$, i.e., if it does not fix $c$
-    (\cref{conv:underlying-set}).
   \end{enumerate}
 \end{conv}
 
@@ -2595,20 +2753,51 @@
 \end{thm}
 
 \begin{proof}
-  We explain how the claim follows from the two cited results. The
-  structure $\A$ is countable and homogeneous, and one of its relations
-  is a linear order (cf.\
-  \cref{defn:relational-structure,conv:homogeneous,conv:linear-order}).
-  So the class of all finite structures that are isomorphic to
-  $\A|_B$ for a non-empty finite set $B \subseteq \A$ is a
-  Fra\"iss\'e order class in the sense of \cite{KPT05}, and $\A$ is its
-  Fra\"iss\'e limit. This class has the Ramsey property of
-  \cite[Section~3]{KPT05}, by \cref{rmk:ramsey-kpt}: for non-empty
-  members $\mathbb B$ and $\mathbb D$ of the class $\mathcal K$ of that
-  remark, the member $\mathbb C$ of $\mathcal K$ that the remark gives
-  is not empty, since $\mathbb D$ embeds into it. By the implication
-  from~(ii) to~(i) of \cite[Theorem~4.8]{KPT05}, the group $\Aut(\A)$
-  is extremely amenable. Let $X \subseteq \A$ be a finite set. The subgroup
+  We explain how the claim follows from the two cited results. We
+  first check the hypotheses of \cite[Theorem~4.8]{KPT05}. Then we
+  pass from $\Aut(\A)$ to its subgroup $\Aut(\A/X)$.
+
+  We use four terms of \cite{KPT05}, in this proof only. Let
+  $\mathcal K_0$ be the class of all finite structures that are
+  isomorphic to $\A|_B$ for a non-empty finite set $B \subseteq \A$.
+  So $\mathcal K_0$ consists of the members of the class $\mathcal K$
+  of \cref{rmk:ramsey-kpt} that are not empty. In
+  \cite[Section~2]{KPT05}, the underlying set of a substructure is
+  not empty, and the age of a structure consists of the structures
+  that are isomorphic to one of its finitely generated substructures.
+  The structure $\A$ has only relations. So a finite set generates
+  the substructure that it induces, and the age of $\A$ in that sense
+  is $\mathcal K_0$. A \emph{Fra\"iss\'e structure} is a countably
+  infinite homogeneous structure in which every finite set generates
+  a finite substructure \cite[Definition~2.4]{KPT05}. The structure
+  $\A$ is one (cf.\
+  \cref{defn:relational-structure,conv:homogeneous}). By
+  \cite[Definition~2.4 and the text after it]{KPT05}, the age of a
+  Fra\"iss\'e structure is a \emph{Fra\"iss\'e class}, and the
+  structure is the \emph{Fra\"iss\'e limit} of this class. A class of
+  structures is an \emph{order class} if one fixed relation of
+  arity~$2$ is a linear order in every member
+  \cite[text before Theorem~4.7]{KPT05}. One relation of $\A$ is a
+  linear order (\cref{conv:linear-order}). So $\mathcal K_0$ is a
+  Fra\"iss\'e order class, and $\A$ is its Fra\"iss\'e limit.
+
+  We now show that $\mathcal K_0$ has the Ramsey property of
+  \cite[Section~3]{KPT05}. The class $\mathcal K_0$ is hereditary: a
+  finite structure that is not empty and embeds into a member of
+  $\mathcal K_0$ embeds into $\A$, so it is a member of
+  $\mathcal K_0$. By the hypothesis and
+  \cref{rmk:ramsey-kpt}, the class $\mathcal K$ has the second
+  property of that remark. Let $\mathbb B$ and $\mathbb D$ be members
+  of $\mathcal K_0$ such that $\mathbb B$ embeds into $\mathbb D$, and
+  let $k \in \{2, 3, \dots\}$. The member $\mathbb C$ of $\mathcal K$
+  that this property gives is not empty, since $\mathbb D$ embeds
+  into it. So $\mathbb C$ is a member of $\mathcal K_0$. Hence
+  $\mathcal K_0$ has
+  the Ramsey property. By the implication from~(ii) to~(i) of
+  \cite[Theorem~4.8]{KPT05}, the group $\Aut(\A)$ is extremely
+  amenable.
+
+  Let $X \subseteq \A$ be a finite set. The subgroup
   $\Aut(\A/X)$ is an open subset of $\Aut(\A)$: in
   \cref{conv:topology}~(1), take $D = X$. The open sets of
   $\Aut(\A/X)$ in \cref{conv:topology}~(1) are the intersections of
@@ -2675,6 +2864,34 @@
   where $\tuple{a}$ ranges over the tuples with
   $v(\tuple{a}) \neq 0$.
 \end{proof}
+
+\begin{eg}\label{eg:character}
+  We give the function $\chi$ of \cref{lem:character} in one case,
+  and we check \cref{lem:invariant-additive} for it. Let $\F$ be the
+  field with two elements, let $\A = \Ord$ (cf.\
+  \cref{eg:structures}), let $Q = \binom{\A}{1}$, and let
+  $M = \Lin_\F Q$. Let $U$ be the set of all vectors of $M$ whose
+  coefficients sum to $0$, and let $v$ be the tuple $(1)$. Then
+  $v \notin U$. In the proof of \cref{lem:character}, we can take for
+  $f(u)$ the sum of the coefficients of $u$. We have $P = \F$, the
+  function $g$ is the identity, and $\psi$ maps the element $1$ of
+  $\F$ to $1/2 + \mathbb Z$. So $\chi(u) = 1/2 + \mathbb Z$ if $u$ has
+  an odd number of atoms, and $\chi(u) = 0$ otherwise. In particular,
+  $\chi(v) \neq 0$. An automorphism does not change the number of
+  atoms of a vector. So $\chi(\pi(u)) = \chi(u)$ for every
+  $\pi \in \Aut(\Ord)$ and every $u \in M$. The vector $(2) - (3)$
+  has two atoms, and its coefficients sum to $0$. So
+  $\chi\bigl((2) - (3)\bigr) = 0$, as \cref{lem:invariant-additive}
+  says.
+
+  The same sets show that \cref{lem:fixed-classes} below needs its
+  hypothesis on the sum of the coefficients. The set $U$ is an
+  equivariant subspace (\cref{eg:eq-subspaces}). For every
+  $\pi \in \Aut(\Ord)$, the vector $\pi(v) - v = (\pi(1)) - (1)$ is
+  in $U$. The group $\Aut(\Ord)$ is extremely amenable
+  (\cref{eg:extremely-amenable}). But $v \notin U$: the coefficients
+  of $v$ sum to $1$.
+\end{eg}
 
 \begin{lem}[cf.\ {\cite[Proposition~2.5 and Theorem~2.8]{Eva26}}]\label{lem:fixed-classes}
   Let $X \subseteq \A$ be a finite set such that $\Aut(\A/X)$ is
@@ -2803,14 +3020,15 @@
   three independent checks of that file. For a statement $P$, we
   write $[P]$ for $1$ if $P$ holds, and for $0$ otherwise.
   \begin{enumerate}[label=(\arabic*)]
-  \item \emph{The space $D$.} Let $D$ be the set of all
-    $v \in \Lin_\F \binom{\A_1}{2}$ such that
+  \item \emph{The space $\mathcal Z$.} Let $\mathcal Z$ be the set
+    of all $v \in \Lin_\F \binom{\A_1}{2}$ such that
     \[
       \sum_{b > a} v(a, b) = \sum_{b < a} v(b, a)
       \quad \text{for every $a \in A$.}
     \]
-    The set $D$ is an equivariant subspace. Indeed, let
-    $\pi \in \Aut(\A_1)$, $v \in D$ and $a \in A$. Since $\pi$
+    The file above calls this set $D$. The set $\mathcal Z$ is an
+    equivariant subspace. Indeed, let
+    $\pi \in \Aut(\A_1)$, $v \in \mathcal Z$ and $a \in A$. Since $\pi$
     preserves $<$, the map $b \mapsto \pi^{-1}(b)$ is a bijection
     from the set of all $b > a$ to the set of all
     $b > \pi^{-1}(a)$. So
@@ -2819,12 +3037,12 @@
       = \sum_{b > \pi^{-1}(a)} v(\pi^{-1}(a), b),
     \]
     and the same holds for the sums over $b < a$. Hence
-    $\pi(v) \in D$.
+    $\pi(v) \in \mathcal Z$.
   \item \emph{The vectors $t(a, b, c)$.} For $a < b < c$ in $A$, let
     \[
       t(a, b, c) = (b, c) - (a, c) + (a, b).
     \]
-    Then $t(a, b, c) \in D$: both sums are $1$ at $b$, and they are
+    Then $t(a, b, c) \in \mathcal Z$: both sums are $1$ at $b$, and they are
     $0$ at every other point.
   \item \emph{An identity.} Let $p, a, b, c \in A$ be distinct. Then
     \begin{equation}\label{eq:circular-identity}
@@ -2859,7 +3077,7 @@
     \]
     where $(a, b)$ ranges over the pairs with $v(a, b) \neq 0$. The
     function $\varphi_p$ is linear. We show that
-    $\varphi_p(v) = \varphi_q(v)$ for every $v \in D$ and all points
+    $\varphi_p(v) = \varphi_q(v)$ for every $v \in \mathcal Z$ and all points
     $p < q$ that are smaller than every atom of $v$. Let $(a, b)$ be
     a pair with $v(a, b) \neq 0$. By \eqref{eq:circular-identity} for
     the points $p$, $q$, $a$, $b$ in place of $p$, $a$, $b$, $c$,
@@ -2876,16 +3094,16 @@
         \Bigl(\sum_{a < x} v(a, x) - \sum_{b > x} v(x, b)\Bigr) = 0,
     \]
     where $x$ ranges over the atoms of $v$, and the inner difference
-    is $0$ since $v \in D$. So, for $v \in D$, the value
+    is $0$ since $v \in \mathcal Z$. So, for $v \in \mathcal Z$, the value
     $\varphi(v) = \varphi_p(v)$ does not depend on the choice of $p$.
-    The function $\varphi \colon D \to \F$ is linear: for two vectors,
+    The function $\varphi \colon \mathcal Z \to \F$ is linear: for two vectors,
     we choose one point $p$ below the atoms of both.
   \item \emph{The values at $t(a, b, c)$.} For all $a < b < c$ in
     $A$, we have $\varphi(t(a, b, c)) = [(a, b, c) \in R]$. Indeed,
     let $p < a$. By (2) and~(4), $\varphi(t(a, b, c))$ is equal to
     $\varphi_p(t(a, b, c))$, which is the left side of
     \eqref{eq:circular-identity}.
-  \item \emph{Invariance.} Let $\pi \in \Aut(\A_1)$ and $v \in D$.
+  \item \emph{Invariance.} Let $\pi \in \Aut(\A_1)$ and $v \in \mathcal Z$.
     Then $\varphi(\pi(v)) = \varphi(v)$. Indeed, let $p$ be smaller
     than every atom of $v$. Then $\pi(p)$ is smaller than every atom
     of $\pi(v)$, since $\pi$ preserves $<$. We compute
@@ -2899,10 +3117,10 @@
     Also $(\pi(p), \pi(a), \pi(b)) \in R$ if and only if
     $(p, a, b) \in R$. So $\varphi_{\pi(p)}(\pi(v)) = \varphi_p(v)$.
   \item \emph{The subspace $W$.} Let
-    $W = \{v \in D \mid \varphi(v) = 0\}$. By (1), (4) and~(6), $W$
+    $W = \{v \in \mathcal Z \mid \varphi(v) = 0\}$. By (1), (4) and~(6), $W$
     is an equivariant subspace.
   \end{enumerate}
-  The set $W$ is not $D$, and $D$ is the local closure of $W$
+  The set $W$ is not $\mathcal Z$, and $\mathcal Z$ is the local closure of $W$
   (\cref{eg:ramsey-needed}; Theorem~5.3 of the file above).
 \end{eg}
 
@@ -2910,7 +3128,7 @@
   We show that the conclusion of \cref{lem:fixed-classes} fails for
   the structure \mbox{$\A_1 = (A, R, <)$} of
   \cref{eg:test-structures}~(4) and $X = \emptyset$. So $\Aut(\A_1)$
-  is not extremely amenable. Let $D$, $t$, $\varphi$ and $W$ be as in
+  is not extremely amenable. Let $\mathcal Z$, $t$, $\varphi$ and $W$ be as in
   \cref{eg:circular-subspace}. The relation $R$ holds only for triples
   of distinct elements. So, for all $a < b$ and $a' < b'$ in $A$, the
   map with $a \mapsto a'$ and $b \mapsto b'$ is an isomorphism from
@@ -2918,7 +3136,7 @@
   homogeneous, the set \mbox{$Q = \binom{\A_1}{2}$} is one orbit. The
   set $W$ is an equivariant subspace of $\Lin_\F Q$.
 
-  We first find a vector $v \in D$ whose coefficients sum to $0$,
+  We first find a vector $v \in \mathcal Z$ whose coefficients sum to $0$,
   with $\varphi(v) = 1$. Every finite set with a linear order and a
   circular order embeds into $\A_1$ (\cref{eg:test-structures}~(4)).
   So there are $a < b < c$ in $A$ with $(a, b, c) \in R$. There are
@@ -2930,14 +3148,14 @@
   $(a', b', c') \notin C_L$. By \cref{eg:circular-subspace}~(5),
   $\varphi(t(a, b, c)) = 1$ and $\varphi(t(a', b', c')) = 0$. Let
   $v = t(a, b, c) - t(a', b', c')$. The coefficients of $t(a, b, c)$
-  sum to $1$. So the coefficients of $v$ sum to $0$. Also $v \in D$,
+  sum to $1$. So the coefficients of $v$ sum to $0$. Also $v \in \mathcal Z$,
   and $\varphi(v) = 1 - 0 = 1$, since $\varphi$ is linear. Hence
   $v \notin W$.
 
   We now show that $\pi(v) - v \in W$ for every
   $\pi \in \Aut(\A_1)$. By \cref{eg:circular-subspace}~(1) and~(6),
-  $\pi(v) \in D$ and $\varphi(\pi(v)) = \varphi(v)$. So
-  $\pi(v) - v \in D$ and $\varphi(\pi(v) - v) = 0$.
+  $\pi(v) \in \mathcal Z$ and $\varphi(\pi(v)) = \varphi(v)$. So
+  $\pi(v) - v \in \mathcal Z$ and $\varphi(\pi(v) - v) = 0$.
 
   Thus $v$ satisfies the hypotheses of \cref{lem:fixed-classes} for
   $U = W$, but $v \notin W$. By \cref{lem:fixed-classes}, the group
@@ -2963,9 +3181,10 @@
   automorphisms $\pi$ with $\pi(C) = C$, for a class $C$ of an
   invariant equivalence relation; such a set is called the
   \emph{stabiliser} of $C$. The least support of $C$
-  contains no point of $T$, since $K$ moves each point of $T$ and fixes
-  the others. So the least support is a subset of $S$, and every
-  automorphism that fixes $S$ is in $K$.
+  contains no point of $T$, since, for each point of $T$, some
+  element of $K$ moves this point and fixes the others. So the least
+  support is a subset of $S$, and every automorphism that fixes $S$
+  is in $K$.
 
   We now give the details. Let $n$ be the number of elements of
   $S \cup T$, let $\tuple{c} \in \A^n$ be a tuple whose entries are the
@@ -3060,6 +3279,19 @@
   $\tuple{c} = (1, 2, 3, 4)$, the class $C$ of that proof consists of
   the tuples $(a_1, a_2, a_3, 4)$ with $a_1 < a_2 < a_3 < 4$, and its
   least support is $\{4\}$ (cf.\ \cref{eg:least-supports}~(1)).
+
+  We also follow Step~3 of the proof of \cref{lem:support} for the
+  group $K$ itself. Let $\tuple{c} = (1, 2, 3, 4)$, and let $C$ be
+  the class of that proof. Since $\Ord$ has least supports, $C$ has a
+  least support $Y$. The set $T$ supports $C$, so
+  $Y \subseteq \{1, 2, 3, 4\}$. Suppose, for example, that
+  $h_3(3) = 7/2$. We have $h_3(C) = C$, since $h_3 \in K$. So the set
+  $h_3(T) = \{1, 2, 7/2, 4\}$ supports $C$
+  (\cref{rmk:supports}~(3)). Hence $Y \subseteq \{1, 2, 4\}$. In the
+  same way, $h_1$, $h_2$ and $h_4$ show that $1$, $2$ and $4$ are not
+  in $Y$. So $Y = \emptyset$. Hence $\pi(C) = C$ for every
+  $\pi \in \Aut(\Ord)$, and $K = \Aut(\Ord)$ by
+  \eqref{eq:support-class}.
 \end{eg}
 
 \begin{eg}\label{eg:support-fails}
@@ -3696,7 +3928,7 @@
 \end{lem}
 
 \begin{proof}
-  We move $z$ to a point that a twin rule chooses. Then $h(v) - v$ is
+  We map $z$ to a point that a twin rule chooses. Then $h(v) - v$ is
   a sum of differences of slices, and \cref{lem:twin-rule-cogs} writes
   these as linear combinations of cogs.
   \Cref{eg:generic-slice-replacement} shows the proof for two vectors.
@@ -3896,7 +4128,8 @@
   $\tuple{c}$ with $v(\tuple{c}) \neq 0$. So $\pi(v) - v = 0$, and
   $\pi \in K$.
 
-  \emph{Step 2: $K$ moves every atom.} Let $z \in T$. By
+  \emph{Step 2: for every atom $z$, some element of $K$ moves $z$.}
+  Let $z \in T$. By
   \cref{thm:kpt}, the group $\Aut(\A/S \cup \{z\})$ is extremely
   amenable. By \cref{lem:generic-slice-replacement} and, if
   $m \geq 2$, the induction hypothesis for the set $S \cup \{z\}$,
@@ -4025,9 +4258,9 @@
   \cref{eg:test-structures}~(4). It has no algebraicity and least
   supports (\cref{eg:no-algebraicity} and
   \cref{eg:least-supports}~(4)), and its age is not a Ramsey class
-  (\cref{eg:ramsey-class}~(2)). Let $d = 2$, and let $D$, $t$,
+  (\cref{eg:ramsey-class}~(2)). Let $d = 2$, and let $\mathcal Z$, $t$,
   $\varphi$ and $W$ be as in \cref{eg:circular-subspace}. We show
-  that $\widehat W = D$ and that $W \neq D$.
+  that $\widehat W = \mathcal Z$ and that $W \neq \mathcal Z$.
 
   We first describe the local coefficients. The set
   $O = \binom{\A_1}{2}$ is one orbit (\cref{eg:fixed-classes-fails}).
@@ -4042,30 +4275,30 @@
   As in \cref{eg:local-coefficients} for $\Ord$, the local coefficient
   of $v$ at a pair $(x, y)$ is $v(x, y)$, its local coefficient at a
   point $x$ is $(r_x(v), s_x(v))$, and its local coefficient at the
-  empty tuple is the sum of all coefficients of $v$. The set $D$
+  empty tuple is the sum of all coefficients of $v$. The set $\mathcal Z$
   consists of the vectors $v$ with $r_x(v) = s_x(v)$ for every
   $x \in A$.
 
   We now compute the sets $E_Q$. By \cref{eg:fixed-classes-fails},
   there are $a' < b' < c'$ in $A$ with $\varphi(t(a', b', c')) = 0$.
   Let $w = (b', c') - (a', c') + (a', b')$, i.e.,
-  $w = t(a', b', c')$. Then $w \in D$
+  $w = t(a', b', c')$. Then $w \in \mathcal Z$
   (\cref{eg:circular-subspace}~(2)), so $w \in W$. For
   $\lambda \in \F$, the vector $\lambda \cdot w$ has the coefficient
   $\lambda$ at $(a', b')$, the local coefficient $(\lambda, \lambda)$
   at $b'$, and the sum of coefficients $\lambda$. Every vector of $W$
-  lies in $D$. Hence
+  lies in $\mathcal Z$. Hence
   \[
     E_O = \F, \qquad
     E_{Q_1} = \{(\lambda, \lambda) \mid \lambda \in \F\}, \qquad
     E_{Q_0} = \F.
   \]
   So $\widehat W$ is the set of all $v$ with $r_x(v) = s_x(v)$ for
-  every $x$, i.e., $\widehat W = D$.
+  every $x$, i.e., $\widehat W = \mathcal Z$.
 
-  We now show that $W \neq D$. By \cref{eg:fixed-classes-fails},
+  We now show that $W \neq \mathcal Z$. By \cref{eg:fixed-classes-fails},
   there are $a < b < c$ in $A$ with $\varphi(t(a, b, c)) = 1$. The
-  vector $t(a, b, c)$ is in $D$, and it is not in $W$.
+  vector $t(a, b, c)$ is in $\mathcal Z$, and it is not in $W$.
 
   Hence the conclusion of \cref{thm:main} fails for $\A_1$, for
   $d = 2$ and for every field $\F$. In the proof, the conclusion of
@@ -4365,7 +4598,7 @@
     & 3.10 \\ \hline
   11 & the classes of finite metric spaces of
       \cite[Definition~1.6]{ABH17} with primitive admissible
-      parameters and $\delta \le 14$ ($1992$ classes), with any
+      parameters, $3 \le \delta \le 14$ ($1992$ classes), with any
       linear order
     & \cite[Theorem~4.19]{ABH17}
     & 3.11 \\ \hline
@@ -4393,7 +4626,8 @@
     Ramsey class by \cite[Theorem~6.2]{KPT05} (judgement,
     Section~0.1, row~5). For row~8,
     the parameters of \cite{ABH17} are $(4, 2, 4, 14, 13)$ for
-    $n = 3$, and $(4, 1, 4, 14, 13)$ with one Henson constraint for
+    $n = 3$, and $(4, 1, 4, 14, 13)$ with one Henson constraint
+    \cite[Section~3.2]{ABH17} for
     $n \geq 4$; for row~10, they are $(3, 1, 3, 8, 9)$ (judgement,
     Section~2.4).
   \item \emph{No algebraicity and least supports.} For each row, the
@@ -4489,8 +4723,13 @@
   embedding. The sentence before the problem says that the authors
   ``do not know of a single homogeneous structure $\Gamma$ with finite
   relational signature which is not the reduct of an ordered
-  homogeneous Ramsey structure with finite relational signature''. We
-  read the question in the form that this sentence suggests: does
+  homogeneous Ramsey structure with finite relational signature''.
+  In \cite[Section~1]{BPT13}, a structure $\Gamma$ is a reduct of a
+  structure $\Delta$ with the same underlying set if all relations of
+  $\Gamma$ are first-order definable in $\Delta$. A reduct in the
+  sense of \cref{defn:expansion} is a reduct in this sense. We read
+  the question in the form that this sentence suggests, with
+  expansions as in \cref{defn:expansion}: does
   every countable homogeneous relational structure $\B$ have an
   expansion $\A$ that is homogeneous, has a linear order among its
   relations, and has an age that is a Ramsey class? Such an expansion
@@ -4690,10 +4929,11 @@
   has a solution in which only finitely many of the unknowns
   $x_{\pi, t} \in \F$ are not $0$. For the structure $\Eq$, which has no
   linear order, this is the subject of \cite{GHL22}. By
-  \cite[Theorem~6.1]{GHL22}, it is decidable whether an orbit-finite
-  system of linear equations has a solution with finitely many
-  unknowns that are not $0$ (cf.\ \cite[Remarks~2.11]{Eva26}, which
-  also names a result for $\Ord$).
+  \cite[Theorem~6.1]{GHL22}, for $\Eq$ and with every effective
+  commutative ring in the sense of \cite{GHL22} in place of $\F$, it
+  is decidable whether an orbit-finite system of linear equations has
+  a solution with finitely many unknowns that are not $0$ (cf.\
+  \cite[Remarks~2.11]{Eva26}, which also names a result for $\Ord$).
 
   The criterion of Evans (\cref{thm:evans}) needs that the age of $\A$
   is a Ramsey class. It reduces the problem to one finite system of
@@ -4877,6 +5117,18 @@
   forms an orbit with one element. This proves the formula.
 \end{proof}
 
+\begin{eg}\label{eg:orbit-count-graph}
+  Let $\A = (A, E, <)$ be the random ordered graph, and let
+  $S = \{s\}$. Then \cref{lem:orbit-count-graph} gives
+  \[
+    N_1(S) = 1 + 2 \cdot 2 = 5.
+  \]
+  The five orbits of $\Aut(\A/S)$ are the set $\{s\}$, the set of the
+  points $x < s$ that are adjacent to $s$, the set of the points
+  $x < s$ that are not adjacent to $s$, and the two sets of the points
+  $x > s$ with the same two properties.
+\end{eg}
+
 \begin{rmk}\label{rmk:orbit-count-bound}
   We give an upper bound for $N_1(S)$ for every structure $\A$. Let
   $R_1, \dots, R_r$ be the relations of $\A$, with arities
@@ -4951,9 +5203,13 @@
   (cf.\ \cref{defn:orbit-count}).
 
   \emph{The hypotheses.} The structure $\A$ is countable and
-  homogeneous, and its finite substructures have no automorphism
-  other than the identity, since one of its relations is a linear
-  order. So $\A$ is a Ramsey structure in the sense of
+  homogeneous. Its finite substructures have no automorphism other
+  than the identity, since one of its relations is a linear order.
+  A Ramsey class in the sense of \cite[Section~1.3]{Eva26} is a
+  class of finite structures that is closed under isomorphisms and
+  has the two properties of \cref{rmk:ramsey-kpt}. By the hypothesis
+  and that remark, the class of the finite structures that embed into
+  $\A$ is such a class. So $\A$ is a Ramsey structure in the sense of
   \cite[Section~1.3]{Eva26} (cf.\ the proof of \cref{thm:kpt}). By
   \cref{thm:homogeneous-oligomorphic}, $\A$ is $\omega$-categorical
   (cf.\ \cref{rmk:expansion-status}~(2)),
@@ -5161,12 +5417,16 @@
 % BIBLIOGRAPHY: exactly the entries that the document cites, sorted by
 % key. The entries come from the bibliography of the note (and, for
 % Bod14, Bod15, Bod21, EHN19, EHN21, HK25 and HN19, from Chapter 4).
-% Versions that we read: [Bod14] arXiv:1204.3258v2; [Bod15]
-% arXiv:1502.05146v3; [Bod21] the postprint version of November 2026;
-% [BPT13] arXiv:1012.2381v4; [EHN21] arXiv:1705.02379v3; [HK25]
-% arXiv:2501.17293v5; [HN19] arXiv:1606.07979v4. We did not read
-% [EHN19]; the text cites it through [HK25] and [Bod21].
+% Each entry names the version that we read (cf. rmk:versions): the
+% arXiv version with its number, the journal version for [BKL14], the
+% postprint for [Bod21]. We did not read [EHN19], [Fra53] and
+% [Ram30]. Copies of [Pon26] and [YBK26] are in the repository:
+% references/pongracz-hexagon-2611.00356v1.pdf and
+% references/yang-bojanczyk-klin-2605.21681.pdf.
 
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Bibliography}
 \begin{thebibliography}{99}
 
 \bibitem{ABH17}
@@ -5179,7 +5439,7 @@
   J.~B\"ottcher and J.~Foniok.
   \newblock Ramsey properties of permutations.
   \newblock \emph{Electronic Journal of Combinatorics}, 20(1):Paper~2,
-  2013.
+  2013. arXiv:1103.5686v2.
 
 \bibitem{BKL14}
   M.~Boja\'nczyk, B.~Klin, and S.~Lasota.
@@ -5191,13 +5451,13 @@
   M.~Bodirsky.
   \newblock New Ramsey classes from old.
   \newblock \emph{Electronic Journal of Combinatorics}, 21(2):Paper~2.22,
-  2014. arXiv:1204.3258.
+  2014. arXiv:1204.3258v2.
 
 \bibitem{Bod15}
   M.~Bodirsky.
   \newblock Ramsey classes: examples and constructions.
   \newblock In \emph{Surveys in Combinatorics 2015}, volume~424,
-  2015. arXiv:1502.05146.
+  2015. arXiv:1502.05146v3.
 
 \bibitem{Bod21}
   M.~Bodirsky.
@@ -5210,11 +5470,12 @@
   M.~Bodirsky, M.~Pinsker, and T.~Tsankov.
   \newblock Decidability of definability.
   \newblock \emph{Journal of Symbolic Logic}, 78(4):1036--1054, 2013.
+  arXiv:1012.2381v4.
 
 \bibitem{Cam13}
   P.~J. Cameron.
   \newblock The random graph.
-  \newblock arXiv:1301.7544, 2013.
+  \newblock arXiv:1301.7544v1, 2013.
 
 \bibitem{EHN19}
   D.~M. Evans, J.~Hubi\v{c}ka, and J.~Ne\v{s}et\v{r}il.
@@ -5228,12 +5489,12 @@
   \newblock Ramsey properties and extending partial automorphisms for
   classes of finite structures.
   \newblock \emph{Fundamenta Mathematicae}, 253:121--153, 2021.
-  arXiv:1705.02379.
+  arXiv:1705.02379v3.
 
 \bibitem{Eva26}
   D.~M. Evans.
   \newblock Permutation modules for Ramsey structures.
-  \newblock arXiv:2603.29606, 2026.
+  \newblock arXiv:2603.29606v2, 2026.
 
 \bibitem{Fra53}
   R.~Fra\"iss\'e.
@@ -5247,7 +5508,7 @@
   \newblock Solvability of orbit-finite systems of linear equations.
   \newblock In \emph{Proceedings of the 37th Annual ACM/IEEE Symposium
     on Logic in Computer Science (LICS 2022)}, 2022.
-  \newblock arXiv:2201.09060.
+  \newblock arXiv:2201.09060v2.
 
 \bibitem{HK25}
   J.~Hubi\v{c}ka and M.~Kone\v{c}n\'y.
@@ -5260,33 +5521,35 @@
   \newblock All those Ramsey classes (Ramsey classes with closures and
   forbidden homomorphisms).
   \newblock \emph{Advances in Mathematics}, 356:106791, 2019.
-  arXiv:1606.07979.
+  arXiv:1606.07979v4.
 
 \bibitem{JLNW14}
   J.~Jasi\'nski, C.~Laflamme, L.~Nguyen Van Th\'e, and R.~Woodrow.
   \newblock Ramsey precompact expansions of homogeneous directed
   graphs.
-  \newblock arXiv:1310.6466, 2014.
+  \newblock arXiv:1310.6466v3, 2014.
 
 \bibitem{KPT05}
   A.~S. Kechris, V.~G. Pestov, and S.~Todorcevic.
   \newblock Fra\"iss\'e limits, Ramsey theory, and topological
   dynamics of automorphism groups.
   \newblock \emph{Geometric and Functional Analysis}, 15:106--189,
-  2005.
+  2005. arXiv:math/0305241v4.
 
 \bibitem{NVT10}
   L.~Nguyen Van Th\'e.
   \newblock Structural Ramsey theory of metric spaces and topological
   dynamics of isometry groups.
   \newblock \emph{Memoirs of the American Mathematical Society},
-  206(968), 2010. arXiv:0804.1593.
+  206(968), 2010. arXiv:0804.1593v2.
 
 \bibitem{Pon26}
   A.~Pongr\'acz.
   \newblock Finite-length permutation modules for free-amalgamation
   structures of arbitrary arity.
-  \newblock hexagon:2611.00356, 2026.
+  \newblock Preprint, 10 November 2026, hexagon:2611.00356v1.
+  \newblock A copy is in the folder \texttt{references} of the
+  repository of this document.
 
 \bibitem{Ram30}
   F.~P. Ramsey.
@@ -5297,7 +5560,7 @@
 \bibitem{YBK26}
   J.~Yang, M.~Boja\'nczyk, and B.~Klin.
   \newblock The finite length property of the Rado graph and friends.
-  \newblock arXiv:2605.21681, 2026.
+  \newblock arXiv:2605.21681v2, 2026.
 
 \end{thebibliography}
 
