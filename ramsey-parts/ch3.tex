@@ -814,13 +814,16 @@
   homogeneous, it extends to an automorphism. We check the conditions
   of \cref{defn:twin-rule}.
   \begin{itemize}
-  \item (t1): The set $\tau(D)$ is not empty. Indeed, let $\mathbb Y$
-    be the structure on $D \cup \{\ast\}$, for a new element $\ast$,
-    with $\mathbb Y|_D = \A|_D$ and with the relations (i)--(iii) for
-    $\ast$ in place of $y$. It is a graph with a linear order, so it
-    embeds into $\A$. By \cref{lem:extension}~(1), some embedding of
-    $\mathbb Y$ into $\A$ fixes every point of $D$. It maps $\ast$ to
-    a point of $\tau(D)$. All points of $\tau(D)$ have the same
+  \item (t1): The set $\tau(D)$ is not empty. Indeed, let $\ast$ be
+    an element outside $\A$. Let $\mathbb Y$ be the structure on
+    $D \cup \{\ast\}$ with $\mathbb Y|_D = \A|_D$, in which $\ast$
+    satisfies (i)--(iii) in place of $y$, and in which $(c, \ast)$ is
+    in the first relation if and only if $(\ast, c)$ is. The first
+    relation of $\mathbb Y$ is a graph on $D \cup \{\ast\}$, and the
+    second one is a linear order (\cref{defn:binary-relations}). So
+    $\mathbb Y$ embeds into $\A$ (\cref{eg:test-structures}~(1)). By
+    \cref{lem:extension}~(1), some embedding of $\mathbb Y$ into $\A$
+    fixes every point of $D$. It maps $\ast$ to a point of $\tau(D)$. All points of $\tau(D)$ have the same
     relations to all points of $D$. So, for $y, y' \in \tau(D)$, the
     map that fixes $D$ and sends $y$ to $y'$ extends to some
     $\rho \in \Aut(\A/D)$. Every $\rho \in \Aut(\A/D)$ maps $\tau(D)$
@@ -926,7 +929,9 @@
   it contains $\sigma$. On the open set $\mathcal N \times Y$, the map
   is $(\sigma', \tau') \mapsto \sigma(\tau'(D_0))$. It is continuous,
   since the map $\tau' \mapsto \tau'(D_0)$ is continuous and
-  $\Omega_{D_0}$ is discrete.
+  $\Omega_{D_0}$ is discrete. These open sets, for all
+  $\sigma \in \Gamma$, cover $\Gamma \times Y$. So the map is
+  continuous.
 
   \emph{Step 4: a fixed point.} By Steps~1, 2 and~3, $Y_0$ is a
   non-empty compact Hausdorff space with a continuous action of
