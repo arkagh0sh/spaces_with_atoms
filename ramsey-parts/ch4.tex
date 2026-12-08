@@ -1,0 +1,1229 @@
+% -*- mode: LaTeX -*-
+% Chapter 4 of ramsey-least-supports.tex: "Scope and applications".
+%
+% Sources: experiment.tex, Section 4.5 (lines 5566-5991, the section on
+% solvability), Remark 4.21 (lines 5527-5564), Example 2.17 and
+% Remark 2.18 (lines 1271-1336), Remark 2.24 (lines 1528-1567) and
+% Conjecture 2.27 (lines 1628-1665); the files proof/04-refutation-
+% nonfree.md, proof/09-least-supports.md, proof/09-check-judgement.md,
+% proof/14a-acl-theory.md, proof/14a-acl-theory-check.md and
+% proof/14-acl.md of the repository; and the papers cited in the text.
+% New bibliography entries: bib-ch4.tex (Bod14, Bod15, Bod21, EHN19,
+% EHN21, HK25, HN19).
+%
+% New items: rmk:chap-scope, conv:scope; in Section 4.1:
+% rmk:hypotheses-used, eg:ramsey-needed, eg:least-supports-needed,
+% rmk:least-supports-necessary, lem:fixed-points, rmk:fixed-points,
+% eg:fixed-points, rmk:imaginaries, rmk:every-length; in Section 4.2:
+% rmk:covered, tab:covered, rmk:covered-basis; in Section 4.3:
+% defn:expansion, eg:expansion, question:bpt, rmk:question-reading,
+% conj:bodirsky, rmk:expansion-status, cor:reducts, eg:reducts,
+% rmk:reducts-solvability; in Section 4.4: conv:cells,
+% eg:local-test-pairs.
+%
+% Changes of the items of Section 4.4 that come from the note:
+% - rmk:solvability: the sentence on [GHL22] says that this paper
+%   treats the structure Eq;
+% - eg:orbit-count, lem:orbit-count-ord: the cells are defined once,
+%   in conv:cells; Step 1 of the proof treats also the case that an
+%   entry of the second tuple lies in S;
+% - lem:orbit-count-graph: a direct argument replaces Lemma 3.32 and
+%   Definition 3.30 of the note; the set of neighbours is nu(x);
+% - defn:omega: the linearity of Omega_S stands in the proof of
+%   thm:evans;
+% - thm:evans: the vector u is "a vector whose atoms lie in S" (V_S of
+%   the note); the proof applies [Eva26, Theorem 2.8] to the sort
+%   binom(A, d) and writes out the step from Omega_S(W) to the set P;
+% - eg:evans: the vector g of the note is t_0;
+% - eg:local-test: uses thm:main;
+% - rmk:solvability-cost: says what is counted; the bound for Gaussian
+%   elimination is up to a constant factor; item (3) refers to
+%   eg:least-supports-needed.
+%
+% References to other chapters use labels of the outline, and the
+% label eg:circular-subspace of Chapter 3.
+%
+% The program experiments/local-coefficients/examples/doc16_ch4_examples.rs
+% checks the counts of Section 4.4 and the computations of the
+% examples. It also tests the result of eg:reducts in three finite
+% graphs.
+
+% New macros and one new environment. The merger can move these lines
+% to the preamble.
+\providecommand{\fileRefute}{\texttt{proof/\allowbreak 04-refutation-\allowbreak nonfree.md}}
+\providecommand{\fileLS}{\texttt{proof/\allowbreak 09-least-\allowbreak supports.md}}
+\providecommand{\fileJudge}{\texttt{proof/\allowbreak 09-check-\allowbreak judgement.md}}
+\providecommand{\fileAcl}{\texttt{proof/\allowbreak 14a-acl-\allowbreak theory.md}}
+\providecommand{\fileAclCheck}{\texttt{proof/\allowbreak 14a-acl-\allowbreak theory-\allowbreak check.md}}
+\providecommand{\fileAclJudge}{\texttt{proof/\allowbreak 14-acl.md}}
+\ifdefined\question\else
+  \theoremstyle{plain}
+  \defthm{question}{Question}{Questions}
+  \theoremstyle{definition}
+  \crefformat{question}{Question~#2#1#3}
+  \Crefformat{question}{Question~#2#1#3}
+\fi
+
+\chapter{Scope and applications}\label{chap:scope}
+
+\begin{rmk}\label{rmk:chap-scope}
+  This chapter treats four topics around \cref{thm:main}: the three
+  hypotheses (\cref{sec:hypotheses}), the structures that satisfy
+  them (\cref{sec:covered}), a question on Ramsey expansions with a
+  corollary for groups that contain $\Aut(\A)$
+  (\cref{sec:ramsey-expansions}), and two tests for membership in an
+  equivariant subspace (\cref{sec:solvability}). No statement of the
+  other chapters depends on this chapter.
+\end{rmk}
+
+\begin{conv}\label{conv:scope}
+  In this chapter, $\F$ and $\A$ are as in \cref{conv:vector-spaces}.
+  We use the notation $\Aut(\A/S)$ and the words ``fixes'' and
+  ``atom'' as in \cref{conv:parameters}~(1) and~(5), and the sets
+  $E_Q$ and $\widehat W$ of \cref{defn:local-closure}. \emph{The note}
+  is the file
+  \texttt{experiment.tex} in the repository of this document. The
+  files with names of the form \texttt{proof/\dots} are files of this
+  repository.
+\end{conv}
+
+\section{The hypotheses}\label{sec:hypotheses}
+
+\begin{rmk}\label{rmk:hypotheses-used}
+  We say where the proof of \cref{thm:main} uses the three
+  hypotheses. \Cref{chap:cogs} uses none of them (\cref{rmk:plan}).
+  \Cref{chap:proof} uses them as follows.
+  \begin{enumerate}[label=(\arabic*)]
+  \item \emph{Ramsey class.} The proof uses this hypothesis only
+    through \cref{thm:kpt}: the group $\Aut(\A/X)$ is extremely
+    amenable for every finite set $X \subseteq \A$. The proof of
+    \cref{thm:ramsey-main} needs this twice. Step~2 needs it for
+    $X = S \cup \{z\}$, to find a twin rule as a fixed point
+    (\cref{lem:twin-rule-exists}, through
+    \cref{lem:generic-slice-replacement}). Step~4 needs it for
+    $X = S$, to find an additive function as a fixed point
+    (\cref{lem:fixed-classes}).
+  \item \emph{No algebraicity.} The proof uses this hypothesis only
+    in Step~2 of the proof of \cref{lem:twin-rule-exists}: some
+    automorphism fixes every point of a finite set except $z$, and
+    maps $z$ to a point outside this set.
+  \item \emph{Least supports.} The proof uses this hypothesis only in
+    Step~3 of the proof of \cref{lem:support}: the class $C$ of that
+    proof has a least support.
+  \end{enumerate}
+  \Cref{eg:ramsey-needed,eg:least-supports-needed} show that
+  \cref{thm:main} fails without~(1) and without~(3).
+  \Cref{lem:fixed-points} shows what~(2) adds to~(3).
+\end{rmk}
+
+\begin{eg}\label{eg:ramsey-needed}
+  We show that \cref{thm:main} fails without the hypothesis on Ramsey
+  classes. Let $\A_1 = (A, R, <)$ be the structure of
+  \cref{eg:test-structures}~(4). It has no algebraicity and least
+  supports (\cref{eg:no-algebraicity} and
+  \cref{eg:least-supports}~(4)), and its age is not a Ramsey class
+  (\cref{eg:ramsey-class}~(2)). Let $d = 2$, and let $D$, $t$,
+  $\varphi$ and $W$ be as in \cref{eg:circular-subspace}. We show
+  that $\widehat W = D$ and that $W \neq D$.
+
+  We first describe the local coefficients. The set
+  $O = \binom{\A_1}{2}$ is one orbit (\cref{eg:fixed-classes-fails}).
+  The set $Q_1 = \binom{\A_1}{1}$ is one orbit too, since all
+  substructures of $\A_1$ with one point are isomorphic and $\A_1$ is
+  homogeneous. For $v \in \Lin_\F \binom{\A_1}{2}$ and $x \in A$, let
+  \[
+    r_x(v) = \sum_{y > x} v(x, y)
+    \quad\text{and}\quad
+    s_x(v) = \sum_{y < x} v(y, x).
+  \]
+  As in \cref{eg:local-coefficients} for $\Ord$, the local coefficient
+  of $v$ at a pair $(x, y)$ is $v(x, y)$, its local coefficient at a
+  point $x$ is $(r_x(v), s_x(v))$, and its local coefficient at the
+  empty tuple is the sum of all coefficients of $v$. The set $D$
+  consists of the vectors $v$ with $r_x(v) = s_x(v)$ for every
+  $x \in A$.
+
+  We now compute the sets $E_Q$. By \cref{eg:fixed-classes-fails},
+  there are $a' < b' < c'$ in $A$ with $\varphi(t(a', b', c')) = 0$.
+  Let $w = (b', c') - (a', c') + (a', b')$, i.e.,
+  $w = t(a', b', c')$. Then $w \in D$
+  (\cref{eg:circular-subspace}~(2)), so $w \in W$. For
+  $\lambda \in \F$, the vector $\lambda \cdot w$ has the coefficient
+  $\lambda$ at $(a', b')$, the local coefficient $(\lambda, \lambda)$
+  at $b'$, and the sum of coefficients $\lambda$. Every vector of $W$
+  lies in $D$. Hence
+  \[
+    E_O = \F, \qquad
+    E_{Q_1} = \{(\lambda, \lambda) \mid \lambda \in \F\}, \qquad
+    E_{Q_0} = \F.
+  \]
+  So $\widehat W$ is the set of all $v$ with $r_x(v) = s_x(v)$ for
+  every $x$, i.e., $\widehat W = D$.
+
+  We now show that $W \neq D$. By \cref{eg:fixed-classes-fails},
+  there are $a < b < c$ in $A$ with $\varphi(t(a, b, c)) = 1$. The
+  vector $t(a, b, c)$ is in $D$, and it is not in $W$.
+
+  Hence the conclusion of \cref{thm:main} fails for $\A_1$, for
+  $d = 2$ and for every field $\F$. In the proof, the conclusion of
+  \cref{lem:fixed-classes} fails for $\A_1$
+  (\cref{eg:fixed-classes-fails}). This example is Theorem~5.3 of the
+  file \fileRefute. Theorems~6.6 and~7.3 of that file treat two more
+  structures in the same way.
+\end{eg}
+
+\begin{eg}\label{eg:least-supports-needed}
+  We show that \cref{thm:main} fails without the hypothesis on least
+  supports. Let $\A = (\mathbb Q^2, E, <_{\mathrm{lex}})$ be the
+  structure of \cref{eg:test-structures}~(3). Its age is a Ramsey
+  class \cite[Theorem~6.6 and Corollary~6.8]{KPT05}, and $\A$ has no
+  algebraicity (\cref{eg:no-algebraicity}). But $\A$ does not have
+  least supports up to length $1$ (\cref{eg:least-supports}~(3)). Let
+  $d = 1$, and let
+  $W \subseteq \Lin_\F \A$ be the set of all vectors $v$ such that
+  \[
+    \sum_{x \in C} v(x) = 0
+    \quad \text{for every class $C$ of $E$.}
+  \]
+  Let $a = (0, 0)$, $b = (0, 1)$ and $c = (1, 0)$. So $a$ and $b$ lie
+  in one class of $E$, and $c$ lies in another class.
+
+  We first show that $W$ is an equivariant subspace. The set $W$ is a
+  linear subspace. Let $\pi \in \Aut(\A)$, let $w \in W$, and let $C$
+  be a class of $E$. The set $\pi^{-1}(C)$ is a class of $E$, since
+  $\pi$ is an automorphism. By \cref{defn:equivariant}, the sum of
+  the coefficients of $\pi(w)$ over $C$ is the sum of the coefficients
+  of $w$ over $\pi^{-1}(C)$, which is $0$. So $\pi(w) \in W$.
+
+  We now compute $\widehat W$. For all $x, y \in \A$, the map
+  $x \mapsto y$ is an isomorphism from $\A|_{\{x\}}$ to
+  $\A|_{\{y\}}$. Since $\A$ is homogeneous, $\binom{\A}{1}$ is one
+  orbit. So the orbits $Q_1$ and $Q_0$ and the local coefficients are
+  as in \cref{eg:conj-ord}: the local coefficient of $v$ at a point
+  $x$ is $v(x)$, and its local coefficient at the empty tuple is the
+  sum of all coefficients of $v$. For every $\lambda \in \F$, the
+  vector $\lambda \cdot a - \lambda \cdot b$ is in $W$. So
+  $E_{Q_1} = \F$. The classes of $E$ form a partition of $\A$. So the
+  coefficients of every vector of $W$ sum to $0$, and
+  $E_{Q_0} = \{0\}$. Hence $\widehat W$ is the set of all vectors
+  whose coefficients sum to~$0$.
+
+  Finally, the vector $a - c$ is in $\widehat W$. It is not in $W$,
+  since its coefficients sum to $1$ over the class of $a$. Hence the
+  conclusion of \cref{thm:main} fails for $\A$, for $d = 1$ and for
+  every field $\F$.
+
+  The same argument works for the structure $(\mathbb Q, E, <)$ with
+  $n$ classes of \cref{eg:test-structures}~(2), with points $a$ and
+  $b$ in one class and a point $c$ in another class (cf.\
+  \cref{eg:least-supports}~(2)). This is Example~2.17 of the note.
+  But the age of that structure is not a Ramsey class
+  (\cref{eg:ramsey-class}~(3)).
+\end{eg}
+
+\begin{rmk}\label{rmk:least-supports-necessary}
+  The hypothesis on least supports is necessary for the conclusion of
+  \cref{thm:main}. Suppose that $\A$ has no algebraicity, and let
+  $d \in \{0, 1, \dots\}$. Suppose that every equivariant subspace of
+  $\Lin_\F \binom{\A}{d}$ is equal to its local closure. Then $\A$ has
+  least supports up to length $d$. The file \fileAcl{} proves this,
+  for every field $\F$ and without a hypothesis on Ramsey classes
+  (Corollary~5.7~(3) there; the main step is Theorem~5.6). The files
+  \fileAclCheck{} (Section~2.3) and \fileAclJudge{} (Section~2)
+  contain two checks of the proof. With \cref{thm:main}, we get an
+  equivalence. Suppose that the age of $\A$ is a Ramsey class and
+  that $\A$ has no algebraicity. Then $\A$ has least supports if and
+  only if, for every $d$, every equivariant subspace of
+  $\Lin_\F \binom{\A}{d}$ is equal to its local closure.
+\end{rmk}
+
+\begin{lem}\label{lem:fixed-points}
+  Suppose that $\A$ has least supports up to length $1$ (cf.\
+  \cref{defn:least-supports}). Then $\A$ has no algebraicity if and
+  only if no point of $\A$ is fixed by every automorphism of $\A$.
+\end{lem}
+
+\begin{proof}
+  The implication from left to right is direct. For the converse, we
+  take a point $a$ with a finite orbit under $\Aut(\A/S)$, and we
+  apply the hypothesis on least supports to the class $\{a\}$ of the
+  equality relation.
+
+  We first show the implication from left to right. Suppose that $\A$
+  has no algebraicity, and let $a \in \A$. By
+  \cref{defn:no-algebraicity} for $S = \emptyset$, the set of all
+  points $\pi(a)$ with $\pi \in \Aut(\A)$ is infinite. So some
+  automorphism does not fix $a$.
+
+  We now show the implication from right to left. Suppose that no
+  point of $\A$ is fixed by every automorphism. Let $S \subseteq \A$
+  be a finite set, let $a \in \A \setminus S$, and let
+  \[
+    P = \{\, \pi(a) \mid \pi \in \Aut(\A/S) \,\}.
+  \]
+  We suppose that $P$ is finite, and we derive a contradiction.
+
+  \emph{Step 1: every $\pi \in \Aut(\A/S)$ fixes $a$.} Let
+  $\pi \in \Aut(\A/S)$. For every $\pi' \in \Aut(\A/S)$, the
+  automorphism $\pi \pi'$ is in $\Aut(\A/S)$. So $\pi$ maps $P$ into
+  $P$. Since $\pi$ is injective and $P$ is finite, $\pi$ maps $P$
+  onto $P$. Let $p_1 < \dots < p_k$ be the elements of $P$. Then
+  $\pi(p_1) < \dots < \pi(p_k)$, since $\pi$ preserves $<$, and these
+  are the $k$ elements of $P$. So $\pi(p_j) = p_j$ for every $j$.
+  The identity is in $\Aut(\A/S)$, so $a \in P$. Hence $\pi(a) = a$.
+
+  \emph{Step 2: a class and two sets that support it.} Let $O$ be the
+  orbit of $a$, where we identify the tuple $(a) \in \A^1$ with $a$
+  (\cref{conv:function-on-tuples}). Equality is an invariant
+  equivalence relation on $O$ (\cref{defn:least-supports}~(1)). The
+  class of $a$ is $C = \{a\}$. For every $\pi \in \Aut(\A)$, we have
+  $\pi(C) = \{\pi(a)\}$. So $\pi(C) = C$ if and only if $\pi(a) = a$.
+  Hence the set $\{a\}$ supports $C$. By Step~1, the set $S$ supports
+  $C$ too.
+
+  \emph{Step 3: the least support.} Since $\A$ has least supports up
+  to length $1$, the class $C$ has a least support $Y$. Then
+  $Y \subseteq \{a\}$ and $Y \subseteq S$. Since $a \notin S$, we get
+  $Y = \emptyset$. So the empty set supports $C$. Every automorphism
+  fixes every element of the empty set. Hence $\pi(C) = C$, and so
+  $\pi(a) = a$, for every $\pi \in \Aut(\A)$. This contradicts the
+  hypothesis on~$\A$.
+
+  So $P$ is infinite. Hence $\A$ has no algebraicity.
+\end{proof}
+
+\begin{rmk}\label{rmk:fixed-points}
+  A structure with least supports has least supports up to length
+  $1$. So, by \cref{lem:fixed-points}, we can replace the hypothesis
+  ``$\A$ has no algebraicity'' of \cref{thm:main} by the hypothesis
+  ``no point of $\A$ is fixed by every automorphism of $\A$''. In the
+  presence of least supports, the hypothesis of no algebraicity
+  excludes fixed points only.
+\end{rmk}
+
+\begin{eg}\label{eg:fixed-points}
+  Two structures show the limits of \cref{lem:fixed-points}.
+  \begin{enumerate}[label=(\arabic*)]
+  \item \emph{A fixed point.} Let $c$ be an element outside
+    $\mathbb Q$. Let $\Ord^c$ be the structure on the set
+    $\{c\} \cup \mathbb Q$ with two relations: the relation $\{c\}$
+    of arity $1$, and the linear order that extends the usual order of
+    $\mathbb Q$ and has the least element $c$. Every automorphism
+    fixes $c$. So $\Ord^c$ has algebraicity: for $S = \emptyset$ and
+    $a = c$, the set of \cref{defn:no-algebraicity} is $\{c\}$. Hence
+    \cref{thm:main} does not cover $\Ord^c$. The file \fileAcl{}
+    proves three facts (Lemma~7.1~(1) and~(2) and Proposition~7.2~(2)
+    there): the structure $\Ord^c$ is homogeneous; its age is a Ramsey
+    class; and every equivariant subspace of
+    $\Lin_\F \binom{\Ord^c}{d}$ is equal to its local closure, for
+    every $d$ and every field $\F$. The files \fileAclCheck{}
+    (Sections~3.2 and~3.3) and \fileAclJudge{} (Section~0.2) contain
+    checks of these proofs. So the hypothesis of no algebraicity is
+    not necessary for the conclusion of \cref{thm:main}.
+  \item \emph{Algebraicity without a fixed point.} Let $\A'$ be the
+    structure on the set $\mathbb Q \times \{0, 1\}$ with the
+    lexicographic order, the sets $\mathbb Q \times \{0\}$ and
+    $\mathbb Q \times \{1\}$ as relations of arity $1$, and the
+    relation $N$ of all pairs $((r, 0), (r, 1))$. It is homogeneous
+    (file \fileJudge, Section~1.3). The automorphism
+    $(r, i) \mapsto (r + 1, i)$ fixes no point. But every
+    automorphism $\pi$ that fixes $(0, 0)$ fixes $(0, 1)$, since the
+    pair $((0, 0), \pi(0, 1))$ is in $N$. So $\A'$ has algebraicity,
+    and \cref{lem:fixed-points} needs its hypothesis.
+  \end{enumerate}
+\end{eg}
+
+\begin{rmk}\label{rmk:imaginaries}
+  Model theory has another name for the hypothesis on least supports.
+  Let $C$ be a class of an invariant equivalence relation on the
+  orbit of a tuple (cf.\ \cref{defn:least-supports}). A finite set
+  $Y \subseteq \A$ \emph{codes} $C$ if the automorphisms $\pi$ of
+  $\A$ with $\pi(C) = C$ are exactly the elements of $\Aut(\A/Y)$.
+  For example, in $\Ord$, the set $\{0\}$ codes the class $C$ of
+  \cref{eg:least-supports}~(1). The structure $\A$ has
+  \emph{elimination of imaginaries} if every such class is coded by a
+  finite set (file \fileAcl, Definition~5.1). Suppose that $\A$ has no
+  algebraicity, and let $d \in \{0, 1, \dots\}$. Then every class on
+  the orbit of a tuple of length at most $d$ is coded by a finite set
+  if and only if $\A$ has least supports up to length $d$
+  (Proposition~5.3~(2) of that file).
+  So, for a structure with no algebraicity, elimination of
+  imaginaries and least supports are the same property.
+  \Cref{thm:main} states it with least supports, as in \cite{BKL14}.
+\end{rmk}
+
+\begin{rmk}\label{rmk:every-length}
+  For one number $d$, the proof of \cref{thm:main} uses least
+  supports for tuples of every length. Indeed, the proof of
+  \cref{thm:ramsey-main} applies \cref{lem:support} to the set $T$ of
+  the atoms of a balanced vector, and the proof of \cref{lem:support}
+  takes the least support of a class on the orbit of a tuple of
+  length $|S \cup T|$. A balanced vector of pairs can have any number
+  of atoms. For example, let $\A = \Ord$, $S = \emptyset$ and
+  $k \geq 1$. For $j \in \{0, \dots, k - 1\}$, take the vector of
+  \cref{eg:balanced}~(2) for the numbers $4j + 1$, $4j + 2$, $4j + 3$
+  and $4j + 4$. The sum $v_k$ of these $k$ vectors is balanced
+  (\cref{lem:projections}~(2)), and it has $4k$ atoms. So, already for
+  $d = 2$, the proof uses least supports up to length $4k$ for every
+  $k$.
+
+  By \cref{rmk:least-supports-necessary}, least supports up to length
+  $d$ are necessary for the conclusion of \cref{thm:main} for this
+  $d$. We do not know whether they are enough. Conjecture~2.27 of the
+  note says that they are: if the age of $\A$ is a Ramsey class, $\A$
+  has no algebraicity and $\A$ has least supports up to length $d$,
+  then every equivariant subspace of $\Lin_\F \binom{\A}{d}$ is equal
+  to its local closure. For $d \le 1$, this holds, also without the
+  hypothesis on Ramsey classes (Corollary~3.27 of the note).
+\end{rmk}
+
+\section{Structures}\label{sec:covered}
+
+\begin{rmk}\label{rmk:covered}
+  \Cref{tab:covered} lists structures that satisfy the three
+  hypotheses of \cref{thm:main}. So the conclusion of \cref{thm:main}
+  holds for them, for every $d$ and every field. The table comes from
+  the files \fileLS{} (the \emph{report}) and \fileJudge{} (the
+  \emph{judgement}). The second column describes a structure by the
+  finite structures that embed into it, as in
+  \cref{eg:test-structures}. The word \emph{ordered} means: with a
+  linear order as the last relation, where every linear order is
+  allowed. A metric space with distances in a finite set of numbers is
+  a structure with one symmetric relation of arity $2$ for each
+  distance. The third column gives the source for the first
+  hypothesis. Some of these theorems state that the automorphism
+  group is extremely amenable; this is equivalent by
+  \cite[Theorem~4.8]{KPT05}. The last column gives the section of the
+  report that proves no algebraicity and least supports.
+\end{rmk}
+
+\begin{table}[tp]
+  \centering
+  \caption{Structures that satisfy the three hypotheses of
+    \cref{thm:main} (cf.\ \cref{rmk:covered,rmk:covered-basis}).}\label{tab:covered}
+  \medskip
+  \footnotesize\renewcommand{\arraystretch}{1.07}\setlength{\tabcolsep}{3pt}
+  \begin{tabular}{|r|>{\raggedright\arraybackslash}p{1.86in}|>{\raggedright\arraybackslash}p{1.28in}|>{\raggedright\arraybackslash}p{0.5in}|}
+  \hline
+  No. & Structure: the finite structures that embed into it
+      & Ramsey class & Report \\ \hline
+  1 & $\Ord$: all finite linear orders. Also $(\mathbb Q, <, <)$ and
+      $(\mathbb Q, <, >)$, with the same automorphisms
+    & theorem of Ramsey (\cref{eg:ramsey-class}~(1));
+      \cite[Theorem~6.5]{KPT05}
+    & 3.1 \\ \hline
+  2 & the universal homogeneous permutation: all finite sets with two
+      linear orders
+    & \cite[Theorem~5.4]{BF13}
+    & 3.2 \\ \hline
+  3 & the random ordered graph: all finite ordered graphs. The random
+      $K_n$-free ordered graph, $n \geq 3$: those with no $n$ pairwise
+      adjacent points
+    & \cite[Theorems~6.2 and~6.3]{KPT05}
+    & 3.3 \\ \hline
+  4 & free amalgamation with a generic order: the members of a free
+      amalgamation class \cite[Definition~1.1]{EHN21} with finitely
+      many relations of any arity, with any linear order; for example,
+      the random ordered hypergraphs
+    & \cite[Theorem~1.2]{EHN21}; \cite[Theorems~6.9
+      and~6.11]{KPT05}
+    & 2.3, 3.4 \\ \hline
+  5 & the generic ordered tournament: all finite ordered tournaments
+    & \cite[Theorem~6.2]{KPT05} (the automorphism group of row~3);
+      \cite[Section~2]{JLNW14}
+    & 3.5 \\ \hline
+  6 & the generic partial order with a linear extension: all finite
+      partial orders $P$ with a linear order $<$ such that $a < b$
+      for all $(a, b) \in P$
+    & \cite[Theorem~4.12]{HN19}
+    & 3.6 \\ \hline
+  7 & all finite ordered metric spaces with distances in
+      $\{1, \dots, \delta\}$, for $\delta \geq 1$
+    & \cite[Chapter~2, Theorem~13]{NVT10}
+    & 3.7 (b) \\ \hline
+  8 & the spaces of row~7 for $\delta = 4$ with no $n$ points at
+      pairwise distance $1$, for $n \geq 3$
+    & \cite[Theorems~4.19 and~5.3]{ABH17}
+    & 3.7 (a) \\ \hline
+  9 & superpositions: all finite sets with a partial order, a linear
+      extension $<$ of it, and a second linear order, or a graph, or a
+      graph with no triangle; with two partial orders, each with a
+      linear extension; with a graph and two linear orders; with three
+      linear orders
+    & \cite[Theorem~1.3 and Corollaries~1.4 and~1.8]{Bod14}
+    & 3.8, 3.9 \\ \hline
+  10 & the spaces of row~7 for $\delta = 3$ with no three points at
+      distances $(2, 3, 3)$ or $(3, 3, 3)$
+    & \cite[Theorem~4.19]{ABH17}
+    & 3.10 \\ \hline
+  11 & the classes of finite metric spaces of
+      \cite[Definition~1.6]{ABH17} with primitive admissible
+      parameters and $\delta \le 14$ ($1992$ classes), with any
+      linear order
+    & \cite[Theorem~4.19]{ABH17}
+    & 3.11 \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{rmk}\label{rmk:covered-basis}
+  We say what \cref{tab:covered} rests on, and which structures it
+  does not contain.
+  \begin{enumerate}[label=(\arabic*)]
+  \item \emph{The Ramsey property.} We read every cited statement of
+    the third column at its source. Nobody checked the proofs of
+    these theorems for this document (judgement, Section~4). For
+    row~6, the judgement replaces the sources of the report by
+    \cite[Theorem~4.12]{HN19} (Section~2.3 there); the structures of
+    row~9 with a partial order rest on this theorem too. For row~8,
+    the parameters of \cite{ABH17} are $(4, 2, 4, 14, 13)$ for
+    $n = 3$, and $(4, 1, 4, 14, 13)$ with one Henson constraint for
+    $n \geq 4$; for row~10, they are $(3, 1, 3, 8, 9)$ (judgement,
+    Section~2.4).
+  \item \emph{No algebraicity and least supports.} The report proves
+    that, for every finite set $X$, every two points of one orbit of
+    $\Aut(\A/X)$ are joined by a chain of twin pairs over $X$ (cf.\
+    \cref{defn:twin-pair}). With no algebraicity, this gives least
+    supports (Lemmas~1.3 and~1.7 of the report). Two referees checked
+    the report, and the judgement decides their findings. Theorem~2.4
+    of the report has an error for relations of arity at least $3$;
+    row~4 rests on the repair in Section~1.1 of the judgement. For
+    row~11, the two properties rest on exact computations with two
+    independent programs (judgement, Sections~2.2 and~3), and the
+    existence of the structures rests on Cherlin's admissibility
+    theorem \cite[Theorem~3.2]{ABH17}, which nobody checked for this
+    document; the case $\delta \geq 15$ is open. The report uses some
+    results of the note as stated (judgement, Section~4, item~3).
+  \item \emph{Structures that the table does not contain.} The
+    structures (2), (3) and~(4) of \cref{eg:test-structures} do not
+    satisfy the three hypotheses, and the conclusion of
+    \cref{thm:main} fails for them
+    (\cref{eg:ramsey-needed,eg:least-supports-needed}). Two
+    homogeneous permutations are like the structure~(3): their ages
+    are Ramsey classes \cite[Theorem~1.2]{BF13}, and they do not have
+    least supports up to length $1$ (entries~23 and~24 of Table~1.1
+    and Remark~2.18 of the note; judgement, Section~2.1).
+  \end{enumerate}
+\end{rmk}
+
+\section{Ramsey expansions}\label{sec:ramsey-expansions}
+
+\begin{defn}[{\cite[Section~5]{KPT05}}]\label{defn:expansion}
+  Let $\B = (B, R_1, \dots, R_n)$ be a relational structure (cf.\
+  \cref{defn:relational-structure}). An \emph{expansion} of $\B$ is a
+  relational structure of the form
+  \[
+    \B^+ = (B, R_1, \dots, R_n, R_{n+1}, \dots, R_{n'})
+    \quad\text{with } n' \geq n.
+  \]
+  Then $\B$ is a \emph{reduct} of $\B^+$.
+\end{defn}
+
+\begin{eg}\label{eg:expansion}
+  We give an example for \cref{defn:expansion}, and we compare
+  automorphisms.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The random ordered graph $(A, E, <)$ of
+    \cref{eg:test-structures}~(1) is an expansion of the graph
+    $(A, E)$. This graph is the \emph{random graph}
+    \cite[text before Theorem~6.2]{KPT05}. It is homogeneous
+    \cite[Proposition~9]{Cam13}, but none of its relations is a
+    linear order (cf.\ \cref{conv:linear-order}).
+  \item Every automorphism of an expansion $\B^+$ of $\B$ preserves
+    the relations $R_1, \dots, R_n$. So
+    $\Aut(\B^+) \subseteq \Aut(\B)$. The inclusion can be strict. Let
+    $a < b$ be points of the random ordered graph. The map that
+    exchanges $a$ and $b$ is an isomorphism from the substructure of
+    $(A, E)$ on $\{a, b\}$ to itself. Since the random graph is
+    homogeneous, some automorphism of $(A, E)$ exchanges $a$ and $b$.
+    It does not preserve $<$.
+  \end{enumerate}
+\end{eg}
+
+\begin{question}[Bodirsky, Pinsker and Tsankov
+  {\cite[Problem~27]{BPT13}}]\label{question:bpt}
+  Does every structure which is homogeneous in a finite relational
+  signature have a homogeneous expansion by finitely many relations
+  such that the resulting structure is Ramsey?
+\end{question}
+
+\begin{conj}[Ramsey expansion conjecture; Bodirsky
+  {\cite[Conjecture~1.1]{Bod15}}]\label{conj:bodirsky}
+  Let $\Gamma$ be a homogeneous structure with finite relational
+  signature. Then $\Gamma$ has a homogeneous expansion by finitely many
+  relations whose age has the Ramsey property.
+\end{conj}
+
+\begin{rmk}\label{rmk:question-reading}
+  \Cref{question:bpt} and \cref{conj:bodirsky} repeat the texts of
+  their sources; we read the versions arXiv:1012.2381v4 and
+  arXiv:1502.05146v3. The conjecture turns the question into a claim:
+  by \cite[Section~1]{Bod15}, the question comes from discussions of
+  the three authors of \cite{BPT13} in 2010. We translate the question
+  into the terms of this document. In \cite{BPT13}, a structure is
+  \emph{Ramsey} if its age has the Ramsey property for colourings of
+  copies, as in \cref{defn:ramsey-class}, and it is \emph{ordered} if
+  one of its relations is a linear order. In \cite{Bod15}, the Ramsey
+  property is for colourings of embeddings
+  \cite[Definition~2.3]{Bod15}. For an ordered structure, this is the
+  same property, since every copy is the image of exactly one
+  embedding. The sentence before the problem says that the authors
+  ``do not know of a single homogeneous structure $\Gamma$ with finite
+  relational signature which is not the reduct of an ordered
+  homogeneous Ramsey structure with finite relational signature''. So
+  the form of the question for this
+  document is: does every countable homogeneous relational structure
+  $\B$ have an expansion $\A$ that is homogeneous, has a linear order
+  among its relations, and has an age that is a Ramsey class? Such an
+  expansion satisfies the first hypothesis of \cref{thm:main}.
+\end{rmk}
+
+\begin{rmk}\label{rmk:expansion-status}
+  We report what the literature says about \cref{question:bpt} and
+  \cref{conj:bodirsky}.
+  \begin{enumerate}[label=(\arabic*)]
+  \item \emph{The conjecture is open.} The survey \cite{HK25} states
+    the question as follows: ``Does every amalgamation class in a
+    finite relational language have a Ramsey expansion in a finite
+    relational language?'' \cite[Question~6.2]{HK25}. It lists it
+    among the open problems, and it names the class of all finite
+    $H_4$-free $3$-hypertournaments as a possible counterexample
+    \cite[Section~8.1]{HK25}.
+  \item \emph{Variants with $\omega$-categorical structures.} A
+    countable structure is \emph{$\omega$-categorical} if it is
+    oligomorphic (\cite[Section~6]{HK25}; cf.\
+    \cref{defn:oligomorphic}). \cite[Problem~28]{BPT13} asks: ``Does
+    every $\omega$-categorical structure have an $\omega$-categorical
+    expansion which is Ramsey?'' The answer is no, by a theorem of
+    Evans, Hubi\v{c}ka and Ne\v{s}et\v{r}il \cite{EHN19}, which we
+    cite from \cite[Theorem~6.31]{HK25} and
+    \cite[Theorem~11.1.14]{Bod21}. \cite[Section~7.3]{Bod15} also names
+    the question ``whether every structure which is homogeneous in a
+    finite relational language has an $\omega$-categorical Ramsey
+    expansion''. By \cref{thm:homogeneous-oligomorphic},
+    \cref{conj:bodirsky} implies a positive answer to this question.
+  \item \emph{A variant for fewer structures.} A relational structure
+    $\B$ is \emph{finitely bounded} if there is a finite set
+    $\mathcal F$ of finite structures such that a finite structure
+    $\mathbb Y$ embeds into $\B$ if and only if no member of
+    $\mathcal F$ embeds into $\mathbb Y$ \cite[Section~1]{BPT13}. For
+    example, $\Ord$ is finitely bounded: let $\mathcal F$ consist of
+    the structures on $\{1\}$, $\{1, 2\}$ and $\{1, 2, 3\}$ that are
+    not linear orders. The book \cite{Bod21} states the conjecture in
+    this form:
+    ``Let $\mathfrak C$ be a finitely bounded homogeneous structure.
+    Then $\mathfrak C$ has a finitely bounded homogeneous ordered
+    Ramsey expansion'' (\cite[Conjecture~11.1.1]{Bod21}, postprint
+    version of November~2026; cf.\ \cite[Conjecture~6.37]{HK25}).
+  \item \emph{Reducts.} \cite[Section~1.2]{Eva26} says that the
+    reducts of $\omega$-categorical Ramsey structures form a class
+    ``which is conjectured to include all finitely homogeneous
+    structures''. This agrees with \cref{conj:bodirsky}.
+  \end{enumerate}
+\end{rmk}
+
+\begin{cor}\label{cor:reducts}
+  Suppose that $\A$ satisfies the three hypotheses of
+  \cref{thm:main}. Let $G$ be a group of bijections from $\A$ to $\A$
+  with $\Aut(\A) \subseteq G$; for example, $G = \Aut(\B)$ for a
+  reduct $\B$ of $\A$. Let $d \in \{0, 1, \dots\}$. For $g \in G$ and
+  $\tuple{a} \in \binom{\A}{d}$, the points $g(a_1), \dots, g(a_d)$
+  are distinct; let $g \cdot \tuple{a}$ be the tuple of $\binom{\A}{d}$
+  with these entries. For $v \in \Lin_\F \binom{\A}{d}$, let
+  \[
+    g \cdot v = \sum_{\tuple{a}} v(\tuple{a}) \cdot (g \cdot \tuple{a}),
+  \]
+  where $\tuple{a}$ ranges over the tuples with
+  $v(\tuple{a}) \neq 0$. Let $W \subseteq \Lin_\F \binom{\A}{d}$ be a
+  linear subspace such that $g \cdot w \in W$ for every $g \in G$ and
+  every $w \in W$. Then $W$ is an equivariant subspace (cf.\
+  \cref{defn:equivariant}), and $W$ is equal to its local closure
+  $\widehat W$.
+\end{cor}
+
+\begin{proof}
+  We show that $\pi \cdot w = \pi(w)$ for every automorphism $\pi$ of
+  $\A$. Then we apply \cref{thm:main}. Let $\pi \in \Aut(\A)$ and
+  $\tuple{a} \in \binom{\A}{d}$. Since $\pi$ preserves $<$, the tuple
+  $\pi(\tuple{a}) = (\pi(a_1), \dots, \pi(a_d))$ is in
+  $\binom{\A}{d}$. So $\pi \cdot \tuple{a} = \pi(\tuple{a})$. Hence
+  $\pi \cdot w = \pi(w)$ for every $w \in \Lin_\F \binom{\A}{d}$
+  (cf.\ \cref{defn:equivariant}). Since $\Aut(\A) \subseteq G$, we
+  get $\pi(w) \in W$ for every $\pi \in \Aut(\A)$ and every
+  $w \in W$. So $W$ is an equivariant subspace. By \cref{thm:main},
+  $W = \widehat W$. For a reduct $\B$ of $\A$, we have
+  $\Aut(\A) \subseteq \Aut(\B)$ by \cref{eg:expansion}~(2).
+\end{proof}
+
+\begin{eg}\label{eg:reducts}
+  We apply \cref{cor:reducts} to the random graph. Let
+  $\A = (A, E, <)$ be the random ordered graph, and let
+  $G = \Aut(A, E)$ (cf.\ \cref{eg:expansion}). The structure $\A$
+  satisfies the three hypotheses of \cref{thm:main}
+  (\cref{eg:no-algebraicity}, \cref{eg:least-supports}~(4) and
+  \cref{eg:ramsey-class}~(3)). Let $d = 2$. For distinct points $x$
+  and $y$, we write $\{x, y\}$ for the tuple of $\binom{\A}{2}$ with
+  the entries $x$ and $y$. So $g \cdot \{x, y\} = \{g(x), g(y)\}$ for
+  $g \in G$. A \emph{square} is a tuple
+  $\tuple{x} = (x_1, x_2, x_3, x_4)$ of distinct points such that the
+  four pairs of the vector
+  \[
+    \gamma(\tuple{x}) = \{x_1, x_2\} - \{x_2, x_3\} + \{x_3, x_4\}
+    - \{x_4, x_1\}
+  \]
+  are adjacent, and the pairs $\{x_1, x_3\}$ and $\{x_2, x_4\}$ are
+  not adjacent. Let $W$ be the set of all linear combinations of the
+  vectors $\gamma(\tuple{x})$ for squares $\tuple{x}$. Every
+  $g \in G$ maps squares to squares, and
+  $g \cdot \gamma(\tuple{x}) = \gamma(g(\tuple{x}))$. So
+  $g \cdot w \in W$ for all $g \in G$ and $w \in W$. By
+  \cref{cor:reducts}, $W = \widehat W$. We compute $\widehat W$.
+
+  By \cref{eg:local-coefficients}, $\binom{\A}{2}$ consists of the
+  orbit $O_1$ of the adjacent pairs and the orbit $O_2$ of the other
+  pairs, and $Q_1 = \binom{\A}{1}$ is one orbit. Let
+  $v \in \Lin_\F \binom{\A}{2}$. The local coefficient of $v$ at a
+  pair is the coefficient of this pair. Its local coefficient at the
+  empty tuple is the pair of the sums of its coefficients over $O_1$
+  and over $O_2$. Its local coefficient at a point $x$ is
+  $(p_x(v), q_x(v), p'_x(v), q'_x(v))$. Here $p_x(v)$ is the sum of
+  the coefficients $v(\{x, y\})$ over the points $y > x$ that are
+  adjacent to $x$, and $q_x(v)$ is the same sum over the points
+  $y < x$. The numbers $p'_x(v)$ and $q'_x(v)$ are the same sums over
+  the points $y$ that are not adjacent to $x$.
+
+  Let $\tuple{x}$ be a square, and let $u = \gamma(\tuple{x})$. The
+  coefficients of $u$ at the pairs of $O_2$ are $0$, and its
+  coefficient at $\{x_1, x_2\}$ is $1$. Each point $x_j$ lies in two
+  pairs of $u$, with the coefficients $1$ and $-1$. So
+  $p_x(u) + q_x(u) = 0$ and $p'_x(u) = q'_x(u) = 0$ for every point
+  $x$, and the coefficients of $u$ sum to $0$. Every finite ordered
+  graph embeds into $\A$. So there is a square with
+  $x_4 < x_1 < x_2$, and then $p_{x_1}(u) = 1$ and
+  $q_{x_1}(u) = -1$. By \cref{lem:local-closure}, each set $E_Q$ is
+  the linear span of the local coefficients of the vectors
+  $\gamma(\tuple{x})$ at the tuples of $Q$. Hence
+  \begin{gather*}
+    E_{O_1} = \F, \qquad
+    E_{O_2} = \{0\}, \qquad
+    E_{Q_0} = \{(0, 0)\}, \\
+    E_{Q_1} = \{(\lambda, -\lambda, 0, 0) \mid \lambda \in \F\}.
+  \end{gather*}
+
+  So a vector $v$ is a linear combination of vectors
+  $\gamma(\tuple{x})$ if and only if it has three properties: its
+  coefficients at the pairs that are not adjacent are $0$; for every
+  point $x$, the coefficients of the pairs $\{x, y\}$ sum to $0$; and
+  all its coefficients sum to $0$. These properties do not speak
+  about the order $<$. For example, let $y_1, y_2, y_3, y_4$ be four
+  points that are pairwise adjacent. Then $(y_1, y_2, y_3, y_4)$ is
+  not a square, but the vector
+  $\{y_1, y_2\} - \{y_2, y_3\} + \{y_3, y_4\} - \{y_4, y_1\}$ has the
+  three properties. So it is a linear combination of vectors
+  $\gamma(\tuple{x})$.
+\end{eg}
+
+\begin{rmk}\label{rmk:reducts-solvability}
+  We say what \cref{question:bpt} means for the two tests of
+  \cref{sec:solvability}. Let $\B$ be a countable homogeneous
+  relational structure with an expansion $\A$ as in
+  \cref{rmk:question-reading}, and let $G = \Aut(\B)$. Let $W$ be the
+  smallest subspace of $\Lin_\F \binom{\A}{d}$ that contains given
+  vectors $t_1, \dots, t_k$ and satisfies $g \cdot w \in W$ for all
+  $g \in G$ and $w \in W$ (cf.\ \cref{cor:reducts}). The test of Evans
+  (\cref{thm:evans}) decides membership in $W$: the vectors
+  $g \cdot t_i$ with $g \in G$ lie in finitely many orbits of
+  $\Aut(\A)$, and $W$ is the smallest equivariant subspace that
+  contains one vector from each of these orbits
+  \cite[Remarks~2.10]{Eva26}. The test with local coefficients
+  (\cref{lem:local-test}) is correct if $\A$ also has no algebraicity
+  and least supports, by \cref{cor:reducts}. \Cref{question:bpt} does
+  not ask for these two properties. For example,
+  $(\mathbb Q^2, E, <_{\mathrm{lex}})$ is an expansion of
+  $(\mathbb Q^2, E)$ whose age is a Ramsey class, and it does not have
+  least supports (\cref{eg:least-supports-needed}). We do not know
+  which homogeneous structures have an expansion that satisfies the
+  three hypotheses of \cref{thm:main}.
+\end{rmk}
+
+\section{Solvability}\label{sec:solvability}
+
+\begin{rmk}\label{rmk:solvability}
+  This section compares two ways to decide whether a vector lies in an
+  equivariant subspace. Let $T \subseteq \Lin_\F \binom{\A}{d}$ be a
+  finite set, let $W$ be the smallest equivariant subspace that
+  contains $T$, and let $u \in \Lin_\F \binom{\A}{d}$. The linear span
+  of the vectors $\pi(t)$ with $\pi \in \Aut(\A)$ and $t \in T$ is an
+  equivariant subspace that contains $T$, and every equivariant
+  subspace that contains $T$ contains it. So $W$ is this span, and
+  $u \in W$ if and only if the system of linear equations
+  \[
+    u = \sum_{\pi \in \Aut(\A),\, t \in T} x_{\pi, t} \cdot \pi(t)
+  \]
+  has a solution in which only finitely many of the unknowns
+  $x_{\pi, t} \in \F$ are not $0$. For the structure $\Eq$, which has no
+  linear order, this is the subject of \cite{GHL22}:
+  \cite[Theorem~6.1]{GHL22} decides whether an orbit-finite system of
+  linear equations has a solution with finitely many unknowns that
+  are not $0$ (cf.\ \cite[Remarks~2.11]{Eva26}, which also names a
+  result for $\Ord$).
+
+  The criterion of Evans (\cref{thm:evans}) needs that the age of $\A$
+  is a Ramsey class. It reduces the problem to one finite system of
+  linear equations over $\F$. The size of this system grows with the
+  number of orbits of $\Aut(\A/S)$, where $S$ is the set of atoms of
+  $u$ (\cref{defn:orbit-count}). Local coefficients
+  (\cref{lem:local-test}) need that $W = \widehat W$, for example
+  under the hypotheses of \cref{thm:main}. They reduce the problem to
+  a test in a fixed finite-dimensional space for each tuple whose
+  entries are atoms of $u$. \Cref{rmk:solvability-cost} compares the
+  costs of the two methods.
+\end{rmk}
+
+\begin{defn}\label{defn:orbit-count}
+  Let $S \subseteq \A$ be a finite set, and let
+  $m \in \{0, 1, \dots\}$. We denote by $N_m(S)$ the number of orbits
+  of the group $\Aut(\A/S)$ on the set $\binom{\A}{m}$. This number is
+  finite by \cref{lem:finitely-many-orbits}.
+\end{defn}
+
+\begin{eg}\label{eg:orbit-count}
+  Let $\A = \Ord$ (cf.\ \cref{eg:structures}), let $a < b < c$ be
+  rational numbers, and let $S = \{a, b, c\}$. We show that
+  $N_1(S) = 7$. The seven sets
+  \[
+    \begin{aligned}
+      C_1 &= \{x \in \mathbb Q \mid x < a\}, & C_2 &= \{a\}, \\
+      C_3 &= \{x \in \mathbb Q \mid a < x < b\}, & C_4 &= \{b\}, \\
+      C_5 &= \{x \in \mathbb Q \mid b < x < c\}, & C_6 &= \{c\}, \\
+      C_7 &= \{x \in \mathbb Q \mid c < x\} & &
+    \end{aligned}
+  \]
+  form a partition of $\mathbb Q$. Every $\pi \in \Aut(\Ord/S)$ maps
+  each of them onto itself, since $\pi$ fixes $a$, $b$ and $c$ and
+  preserves $<$. Let $x$ and $x'$ lie in one of the seven sets. The
+  map that fixes $S$ and sends $x$ to $x'$ preserves $<$. Since $\Ord$
+  is homogeneous, it extends to an automorphism, and this automorphism
+  fixes $S$. So the orbits of $\Aut(\Ord/S)$ on $\binom{\mathbb Q}{1}$
+  are the seven sets $C_1, \dots, C_7$.
+\end{eg}
+
+\begin{conv}\label{conv:cells}
+  We extend the notation of \cref{eg:orbit-count} to every finite set
+  $S \subseteq \mathbb Q$. Let $s_1 < \dots < s_n$ be the elements of
+  $S$. For $i \in \{1, \dots, n\}$, let $C_{2i} = \{s_i\}$. For
+  $i \in \{0, \dots, n\}$, let $C_{2i + 1}$ be the set of all
+  $x \in \mathbb Q$ with $s_i < x < s_{i+1}$, where we omit the
+  condition $s_0 < x$ for $i = 0$ and the condition $x < s_{n+1}$ for
+  $i = n$. We call these $2n + 1$ sets the \emph{cells} of $S$. They
+  form a partition of $\mathbb Q$. If $x \in C_i$, $y \in C_{i'}$ and
+  $i < i'$, then $x < y$.
+\end{conv}
+
+\begin{lem}\label{lem:orbit-count-ord}
+  Let $\A = \Ord$, let $S \subseteq \mathbb Q$ be a finite set with
+  $n$ elements, and let $d \in \{0, 1, \dots\}$. Then
+  \[
+    N_d(S) = \sum_{j=0}^{d} \binom{n}{j} \binom{n + d - j}{d - j}.
+  \]
+\end{lem}
+
+\begin{proof}
+  The idea is as follows. An orbit of $\Aut(\Ord/S)$ on
+  $\binom{\mathbb Q}{d}$ is determined by the cells of the entries of
+  its tuples (cf.\ \cref{conv:cells}). We count the possible sequences
+  of cells.
+
+  Let $C_1, \dots, C_{2n+1}$ be the cells of $S$. As in
+  \cref{eg:orbit-count}, every $\pi \in \Aut(\Ord/S)$ maps each cell
+  onto itself. For $\tuple{a} \in \binom{\mathbb Q}{d}$, let
+  $\kappa(\tuple{a}) = (\kappa_1, \dots, \kappa_d)$, where
+  $a_j \in C_{\kappa_j}$ for every $j$.
+
+  \emph{Step 1: $\tuple{a}$ and $\tuple{a}'$ lie in one orbit if and
+  only if $\kappa(\tuple{a}) = \kappa(\tuple{a}')$.} If
+  $\pi \in \Aut(\Ord/S)$ maps $\tuple{a}$ to $\tuple{a}'$, then
+  $\kappa(\tuple{a}) = \kappa(\tuple{a}')$, since $\pi$ maps each cell
+  onto itself. Conversely, let
+  $\kappa(\tuple{a}) = \kappa(\tuple{a}')$. If $a_j \in S$ or
+  $a'_j \in S$, then $a_j$ and $a'_j$ lie in the same cell with one
+  element, so $a'_j = a_j$. Hence the map $f$ that fixes $S$ and sends
+  $a_j$ to $a'_j$ for every $j$ is well defined and injective. We show
+  that $f$ preserves $<$. Let $s \in S$. Whether $s < a_j$ holds
+  depends only on the cell $C_{\kappa_j}$. So $s < a_j$ if and only if
+  $s < a'_j$, and $a_j < s$ if and only if $a'_j < s$. For $j < j'$,
+  we have $a_j < a_{j'}$ and $a'_j < a'_{j'}$, since both tuples are
+  increasing. Since $\Ord$ is homogeneous, $f$ extends to an
+  automorphism. This automorphism fixes $S$ and maps $\tuple{a}$ to
+  $\tuple{a}'$.
+
+  \emph{Step 2: the possible sequences.} We show that a sequence
+  $(\kappa_1, \dots, \kappa_d)$ of numbers in $\{1, \dots, 2n + 1\}$
+  is $\kappa(\tuple{a})$ for some $\tuple{a} \in \binom{\mathbb Q}{d}$
+  if and only if $\kappa_1 \leq \dots \leq \kappa_d$ and no even number
+  occurs twice. Let $\tuple{a} \in \binom{\mathbb Q}{d}$. If
+  $\kappa_{j+1} < \kappa_j$, then $a_{j+1} < a_j$, which is false. The
+  entries of $\tuple{a}$ are distinct, so no cell with one element
+  occurs twice. Conversely, let the sequence have the two properties.
+  For every odd $i$, the set $C_i$ is infinite, since $\mathbb Q$ is
+  dense and has no least and no largest element. Choose, for every odd
+  $i$, as many distinct elements of $C_i$ as the sequence contains
+  copies of $i$, and take $s_{i/2}$ for every even $i$ in the
+  sequence. Let $\tuple{a}$ list the chosen elements in increasing
+  order. Then $\kappa(\tuple{a})$ is the given sequence.
+
+  \emph{Step 3: counting.} Let $j$ be the number of even entries of a
+  sequence as in Step~2. The even entries form a $j$-element subset of
+  $\{2, 4, \dots, 2n\}$, and there are $\binom{n}{j}$ such subsets. The
+  odd entries form a multiset with $d - j$ elements from the $n + 1$
+  odd numbers, and there are
+  \[
+    \binom{(n + 1) + (d - j) - 1}{d - j} = \binom{n + d - j}{d - j}
+  \]
+  such multisets. A non-decreasing sequence is determined by the set
+  of its even entries and the multiset of its odd entries. By Step~1,
+  $N_d(S)$ is the number of these sequences. This proves the formula.
+\end{proof}
+
+\begin{rmk}\label{rmk:orbit-count-ord}
+  In \cref{eg:orbit-count}, we have $n = 3$. So
+  \cref{lem:orbit-count-ord} gives
+  \begin{align*}
+    N_1(S) &= \tbinom{3}{0}\tbinom{4}{1} + \tbinom{3}{1}\tbinom{3}{0}
+      = 4 + 3 = 7, \\
+    N_2(S) &= \tbinom{3}{0}\tbinom{5}{2} + \tbinom{3}{1}\tbinom{4}{1}
+      + \tbinom{3}{2}\tbinom{3}{0} = 10 + 12 + 3 = 25.
+  \end{align*}
+  For fixed $d$, the number $N_d(S)$ is a polynomial in $n$ of degree
+  $d$. Its leading coefficient is
+  \[
+    \sum_{j=0}^{d} \frac{1}{j!\,(d - j)!} = \frac{2^d}{d!}.
+  \]
+\end{rmk}
+
+\begin{lem}\label{lem:orbit-count-graph}
+  Let $\A = (A, E, <)$ be the random ordered graph
+  (\cref{eg:test-structures}~(1)), and let $S \subseteq A$ be a
+  finite set with $n$ elements. Then
+  \[
+    N_1(S) = n + (n + 1) \cdot 2^n.
+  \]
+\end{lem}
+
+\begin{proof}
+  We first describe the orbits of $\Aut(\A/S)$ on $A \setminus S$, and
+  then we count them. For $x \in A \setminus S$, let $\ell(x)$ be the
+  number of elements $s \in S$ with $s < x$, and let $\nu(x)$ be the
+  set of all $s \in S$ with $(x, s) \in E$.
+
+  \emph{Step 1: two points $x, x' \in A \setminus S$ lie in one orbit
+  if and only if $\ell(x) = \ell(x')$ and $\nu(x) = \nu(x')$.} An
+  automorphism that fixes $S$ preserves $<$ and $E$. So it preserves
+  $\ell$ and $\nu$. Conversely, let $\ell(x) = \ell(x')$ and
+  $\nu(x) = \nu(x')$. Let $f$ be the map that fixes $S$ and sends $x$
+  to $x'$. We show that $f$ is an isomorphism from
+  $\A|_{S \cup \{x\}}$ to $\A|_{S \cup \{x'\}}$. The relations $E$ and
+  $<$ have arity $2$, and they are irreflexive. So it is enough to
+  consider the pairs $(x, s)$ and $(s, x)$ with $s \in S$. We have
+  $s < x$ if and only if $s$ is one of the $\ell(x)$ smallest elements
+  of $S$. So $s < x$ if and only if $s < x'$. Since $<$ is a linear
+  order and $x, x' \notin S$, also $x < s$ if and only if $x' < s$.
+  Finally, $(x, s) \in E$ if and only if $(x', s) \in E$, and $E$ is
+  symmetric. So $f$ is an isomorphism.
+  Since $\A$ is homogeneous, $f$ extends to an automorphism. This
+  automorphism fixes $S$ and maps $x$ to $x'$.
+
+  \emph{Step 2: every pair occurs.} Let
+  $\ell_0 \in \{0, \dots, n\}$, and let $\nu_0 \subseteq S$. Let
+  $\ast$ be an element outside $A$, and let $\mathbb Y$ be the finite
+  ordered graph on $S \cup \{\ast\}$ that extends $\A|_S$, in which
+  $\ast$ is larger than exactly the $\ell_0$ smallest elements of $S$
+  and adjacent exactly to the elements of $\nu_0$. It embeds into
+  $\A$, since every finite ordered graph does
+  (\cref{eg:test-structures}~(1)). By \cref{lem:extension}~(1), some
+  embedding $h$ of $\mathbb Y$ into $\A$ fixes every element of $S$.
+  Then $x = h(\ast)$ is not in $S$, since $h$ is injective. Also
+  $\ell(x) = \ell_0$ and $\nu(x) = \nu_0$.
+
+  \emph{Step 3: counting.} By Steps~1 and~2, $\Aut(\A/S)$ has
+  $(n + 1) \cdot 2^n$ orbits on $A \setminus S$. Each element of $S$
+  forms an orbit with one element. This proves the formula.
+\end{proof}
+
+\begin{rmk}\label{rmk:orbit-count-bound}
+  We give an upper bound for $N_1(S)$ for every structure $\A$. Let
+  $R_1, \dots, R_r$ be the relations of $\A$, with arities
+  $k_1, \dots, k_r$, and let $S \subseteq \A$ be a finite set with $n$
+  elements. Let $x, x' \in \A \setminus S$. Since $\A$ is homogeneous,
+  $x$ and $x'$ lie in one orbit of $\Aut(\A/S)$ if and only if the map
+  that fixes $S$ and sends $x$ to $x'$ is an isomorphism from
+  $\A|_{S \cup \{x\}}$ to $\A|_{S \cup \{x'\}}$. This depends only on
+  the tuples in $(S \cup \{x\})^{k_i}$ that contain $x$ and lie in
+  $R_i$, for $i = 1, \dots, r$. There are $(n + 1)^{k_i} - n^{k_i}$
+  tuples in $(S \cup \{x\})^{k_i}$ that contain $x$. So
+  \[
+    N_1(S) \leq n + 2^{\,\sum_{i=1}^{r} ((n + 1)^{k_i} - n^{k_i})}.
+  \]
+  Let $k$ be the largest arity. Since
+  $(n + 1)^{k_i} - n^{k_i} \leq k (n + 1)^{k - 1}$, the bound is
+  exponential in $n^{k - 1}$. For $\Ord$, the number
+  $N_1(S) = 2n + 1$ grows linearly (\cref{lem:orbit-count-ord}). For
+  the random ordered graph, it grows exponentially
+  (\cref{lem:orbit-count-graph}).
+\end{rmk}
+
+\begin{defn}[{\cite[Definition~2.6]{Eva26}}]\label{defn:omega}
+  Let $S \subseteq \A$ be a finite set, let
+  $d \in \{0, 1, \dots\}$, and let $O_1, \dots, O_\ell$ be the orbits
+  of $\Aut(\A/S)$ on $\binom{\A}{d}$, so that $\ell = N_d(S)$. For
+  $v \in \Lin_\F \binom{\A}{d}$, let
+  \[
+    \Omega_S(v) = \Bigl(\, \sum_{\tuple{a} \in O_1} v(\tuple{a}),\
+    \dots,\ \sum_{\tuple{a} \in O_\ell} v(\tuple{a}) \Bigr)
+    \in \F^\ell.
+  \]
+  Each sum is finite, since $v(\tuple{a}) \neq 0$ for only finitely
+  many $\tuple{a}$.
+\end{defn}
+
+\begin{eg}\label{eg:omega}
+  We compute the map of \cref{defn:omega} in the setting of
+  \cref{eg:orbit-count}. Let $d = 1$, and list the orbits as the
+  cells $C_1, \dots, C_7$. Let $u = 3a - b - 2c$, i.e., $u$ is $3$ at
+  $a$, $-1$ at $b$, $-2$ at $c$ and $0$ elsewhere. Then
+  \[
+    \Omega_S(u) = (0, 3, 0, -1, 0, -2, 0).
+  \]
+\end{eg}
+
+\begin{thm}[{\cite[Theorems~1.4 and~2.8]{Eva26}}]\label{thm:evans}
+  Suppose that the age of $\A$ is a Ramsey class. Let
+  $T \subseteq \Lin_\F \binom{\A}{d}$ be a finite set, and let $W$ be
+  the smallest equivariant subspace that contains $T$. Let
+  $S \subseteq \A$ be a finite set, and let
+  $u \in \Lin_\F \binom{\A}{d}$ be a vector whose atoms lie in $S$.
+  Let $P$ be a set that contains exactly one vector from each orbit of
+  $\Aut(\A/S)$ on the set
+  $\{\pi(t) \mid \pi \in \Aut(\A),\ t \in T\}$. Then $P$ is finite,
+  and $u \in W$ if and only if $\Omega_S(u)$ is a linear combination of
+  the vectors $\Omega_S(p)$ with $p \in P$.
+\end{thm}
+
+\begin{proof}
+  We explain how the claim follows from the cited results. We first
+  show that $P$ is finite. Then we check the hypotheses of
+  \cite[Theorem~2.8]{Eva26}, and we compute the set $\Omega_S(W)$.
+
+  \emph{$P$ is finite.} For $t \in T$, let $k_t$ be the number of
+  atoms of $t$, and let $\tuple{x}_t \in \binom{\A}{k_t}$ be the
+  increasing tuple of the atoms of $t$. Let $\pi \in \Aut(\A)$. The
+  vector $\pi(t)$ is determined by the tuple $\pi(\tuple{x}_t)$. If
+  $\sigma \in \Aut(\A/S)$ maps $\pi(\tuple{x}_t)$ to
+  $\pi'(\tuple{x}_t)$, then it maps $\pi(t)$ to $\pi'(t)$. So $P$ has
+  at most $\sum_{t \in T} N_{k_t}(S)$ elements
+  (cf.\ \cref{defn:orbit-count}).
+
+  \emph{The hypotheses.} The structure $\A$ is countable and
+  homogeneous, and its finite substructures have no automorphism
+  other than the identity, since one of its relations is a linear
+  order. So $\A$ is a Ramsey structure in the sense of
+  \cite[Section~1.3]{Eva26} (cf.\ the proof of \cref{thm:kpt}). By
+  \cref{thm:homogeneous-oligomorphic}, $\A$ is $\omega$-categorical,
+  and $\binom{\A}{d}$ is the union of finitely many orbits of
+  $\Aut(\A)$ on $\A^d$. So $\binom{\A}{d}$ is a sort in the sense of
+  \cite[Section~1.3]{Eva26}, and the map $\Omega_S$ of
+  \cref{defn:omega} is the map of \cite[Definition~2.6]{Eva26} for
+  this sort. Every element of $\Aut(\A/S)$ fixes $u$, since the atoms
+  of $u$ lie in $S$. So the support of $u$ is contained in $S$ in the
+  sense of \cite[Definition~2.4]{Eva26}. By
+  \cite[Theorem~2.8]{Eva26}, $u \in W$ if and only if
+  $\Omega_S(u) \in \Omega_S(W)$.
+
+  \emph{The set $\Omega_S(W)$.} We follow the proof of
+  \cite[Theorem~1.4]{Eva26}. The map $\Omega_S$ is linear, and
+  $\Omega_S(\sigma(v)) = \Omega_S(v)$ for every
+  $\sigma \in \Aut(\A/S)$ and every $v$, since $\sigma$ maps each
+  orbit $O_i$ onto itself. By \cref{rmk:solvability}, $W$ is the
+  linear span of the vectors $\pi(t)$. Each of them is $\sigma(p)$
+  for some $\sigma \in \Aut(\A/S)$ and some $p \in P$. So
+  $\Omega_S(W)$ is the linear span of the vectors $\Omega_S(p)$ with
+  $p \in P$.
+\end{proof}
+
+\begin{eg}\label{eg:evans}
+  Let $\A = \Ord$, $d = 1$, and let $x < y$ be rational numbers. Let
+  $t_0 = x - y$, i.e., $t_0$ is $1$ at $x$, $-1$ at $y$ and $0$
+  elsewhere, and let $T = \{t_0\}$. We first show that $W$ is the set
+  of all vectors whose coefficients sum to $0$. For distinct
+  $a', b' \in \mathbb Q$, the vector $a' - b'$ is $\pi(t_0)$ or
+  $-\pi(t_0)$ for some $\pi \in \Aut(\Ord)$, since $\Ord$ is
+  homogeneous. A vector $v$ whose coefficients sum to $0$ satisfies
+  $v = \sum_{a'} v(a') \cdot (a' - b')$ for a number $b'$ that is not
+  an atom of $v$. So $W$ contains all such vectors. They form an
+  equivariant subspace that contains $t_0$. So they form $W$.
+
+  We now apply \cref{thm:evans} with $S = \{a, b, c\}$ and $u$ as in
+  \cref{eg:omega}. The vector $\pi(t_0)$ is determined by the pair
+  $(\pi(x), \pi(y)) \in \binom{\mathbb Q}{2}$. So the orbits of
+  $\Aut(\Ord/S)$ on the vectors $\pi(t_0)$ correspond to the orbits on
+  $\binom{\mathbb Q}{2}$, and $P$ has $N_2(S) = 25$ elements
+  (\cref{rmk:orbit-count-ord}). For $\pi(x) \in C_i$ and
+  $\pi(y) \in C_{i'}$, the vector $\Omega_S(\pi(t_0))$ is $1$ at $i$,
+  $-1$ at $i'$ and $0$ elsewhere if $i \neq i'$, and it is $0$ if
+  $i = i'$. All pairs $(i, i')$ with $i < i'$ occur (proof of
+  \cref{lem:orbit-count-ord}). So these vectors span the vectors of
+  $\F^7$ whose coefficients sum to $0$. The coefficients of
+  $\Omega_S(u)$ sum to $3 - 1 - 2 = 0$. So $u \in W$, by
+  \cref{thm:evans}. This test needs the $25$ vectors $\Omega_S(p)$.
+\end{eg}
+
+\begin{lem}\label{lem:local-test}
+  Let $T \subseteq \Lin_\F \binom{\A}{d}$ be a finite set, and let $W$
+  be the smallest equivariant subspace that contains $T$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $m \leq d$, and let $Q$ be the orbit of a tuple in
+    $\binom{\A}{m}$. Then $E_Q$ is the linear span of the vectors
+    $t{\restriction_Q}(\tuple{c})$ such that $t \in T$,
+    $\tuple{c} \in Q$ and every entry of $\tuple{c}$ is an atom of
+    $t$.
+  \item Suppose that $W = \widehat W$. Let
+    $u \in \Lin_\F \binom{\A}{d}$. Then $u \in W$ if and only if
+    $u{\restriction_Q}(\tuple{b}) \in E_Q$ for every $m \leq d$, every
+    orbit $Q$ of a tuple in $\binom{\A}{m}$ and every $\tuple{b} \in Q$
+    whose entries are atoms of $u$.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  Both parts use the following fact. Let
+  $v \in \Lin_\F \binom{\A}{d}$, and let $\tuple{c} \in Q$ have an
+  entry that is not an atom of $v$. Then
+  $v{\restriction_Q}(\tuple{c}) = 0$. Indeed, each coordinate
+  $v_{O, \iota}(\tuple{c})$ is a sum of values $v(\tuple{a})$ with
+  $\tuple{a} \circ \iota = \tuple{c}$ (cf.\
+  \cref{defn:local-coefficients}). Such a tuple $\tuple{a}$ has an
+  entry that is not an atom of $v$. So $v(\tuple{a}) = 0$.
+
+  (1) Let $E'$ be the span of the vectors in the claim. Then
+  $E' \subseteq E_Q$, since $T \subseteq W$ and $E_Q$ is a linear
+  subspace (\cref{lem:local-closure}~(2)). Conversely, let $w \in W$
+  and $\tuple{c} \in Q$. By \cref{rmk:solvability}, $w$ is a linear
+  combination of vectors $\pi(t)$ with $\pi \in \Aut(\A)$ and
+  $t \in T$. By \cref{lem:local-closure}~(1), the map
+  $v \mapsto v{\restriction_Q}(\tuple{c})$ is linear, and
+  $\pi(t){\restriction_Q}(\tuple{c}) =
+  t{\restriction_Q}(\pi^{-1}(\tuple{c}))$. Let
+  $\tuple{c}' = \pi^{-1}(\tuple{c})$. Then $\tuple{c}' \in Q$. If every
+  entry of $\tuple{c}'$ is an atom of $t$, then
+  $t{\restriction_Q}(\tuple{c}') \in E'$. Otherwise
+  $t{\restriction_Q}(\tuple{c}') = 0$, by the fact above. So
+  $w{\restriction_Q}(\tuple{c}) \in E'$. Hence $E_Q = E'$.
+
+  (2) If $u \in W$, then $u \in \widehat W$ by
+  \cref{lem:local-closure}~(3), and the conditions hold. Conversely,
+  suppose that the conditions hold. Let $\tuple{b} \in Q$ have an entry
+  that is not an atom of $u$. Then
+  $u{\restriction_Q}(\tuple{b}) = 0$, by the fact above, and
+  $0 \in E_Q$, since $E_Q$ is a linear subspace. So
+  $u \in \widehat W = W$.
+\end{proof}
+
+\begin{eg}\label{eg:local-test}
+  We repeat the test of \cref{eg:evans} with local coefficients. The
+  structure $\Ord$ satisfies the hypotheses of \cref{thm:main}
+  (\cref{eg:no-algebraicity}, \cref{eg:least-supports}~(1) and
+  \cref{eg:ramsey-class}~(1)). So $W = \widehat W$. As in
+  \cref{eg:conj-ord}, the orbits are $Q_1 = \binom{\mathbb Q}{1}$ and
+  $Q_0 = \binom{\mathbb Q}{0}$, and the local coefficients are
+  $v{\restriction_{Q_1}}(a') = v(a')$ and
+  $v{\restriction_{Q_0}}() = \sum_{a'} v(a')$. By
+  \cref{lem:local-test}~(1), $E_{Q_1} = \F$, since
+  $t_0{\restriction_{Q_1}}(x) = 1$, and $E_{Q_0} = \{0\}$, since
+  $t_0{\restriction_{Q_0}}() = 1 - 1 = 0$. The local coefficients of
+  $u$ at $a$, $b$ and $c$ lie in $E_{Q_1} = \F$. The coefficients of
+  $u$ sum to $0$, so $u{\restriction_{Q_0}}() \in E_{Q_0}$. By
+  \cref{lem:local-test}~(2), $u \in W$. Apart from conditions that
+  hold for every vector, this test needs one sum.
+\end{eg}
+
+\begin{eg}\label{eg:local-test-pairs}
+  We compare the two tests for pairs. Let $\A = \Ord$ and $d = 2$.
+  Let $T = \{t_0\}$ with $t_0 = (1, 3) - (1, 5)$, and let
+  \[
+    u = (1, 3) - (1, 4) - (2, 3) + (2, 4),
+  \]
+  the vector of \cref{eg:balanced}~(2). Its set of atoms is
+  $S = \{1, 2, 3, 4\}$. As in \cref{eg:local-coefficients}, the local
+  coefficient of a vector $v$ at a point $x$ is the pair of the sums
+  $\sum_{y > x} v(x, y)$ and $\sum_{y < x} v(y, x)$. For $t_0$, it is
+  $(1 - 1, 0)$ at $1$, $(0, 1)$ at $3$ and $(0, -1)$ at $5$, and the
+  coefficients of $t_0$ sum to $0$. So, by \cref{lem:local-test}~(1),
+  the spaces $E_Q$ are $\F$ for the pairs, the set of all
+  $(0, \lambda)$ with $\lambda \in \F$ for the points, and $\{0\}$
+  for the empty tuple. For $u$, it is $(1 - 1, 0)$ at $1$,
+  $(-1 + 1, 0)$ at $2$, $(0, 1 - 1)$ at $3$ and $(0, -1 + 1)$ at $4$,
+  and the coefficients of $u$ sum to $0$. So $u \in W$, by
+  \cref{lem:local-test}~(2) and \cref{thm:main}. This test computes
+  nine sums. For the test of Evans, the vector $\Omega_S(u)$ has
+  $N_2(S) = 15 + 20 + 6 = 41$ coordinates
+  (\cref{lem:orbit-count-ord} for $n = 4$). The vectors $\pi(t_0)$
+  correspond to the triples $(\pi(1), \pi(3), \pi(5))$. So $P$ has
+  $N_3(S) = 35 + 60 + 30 + 4 = 129$ elements, and the test asks
+  whether a vector of $\F^{41}$ is a linear combination of $129$
+  given vectors.
+\end{eg}
+
+\begin{rmk}\label{rmk:solvability-cost}
+  We compare the costs of the two tests. We count the operations in
+  $\F$. We do not count the work to list orbits or to find the orbit
+  of a tuple. Let $T$, $W$ and $u$ be as in \cref{rmk:solvability},
+  let $S$ be the set of atoms of $u$, and let $n$ be the number of
+  elements of $S$. Let $k$ be the largest number of atoms of a vector
+  in $T$. Then $k \geq d$ if $T$ contains a vector that is not $0$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item \emph{Evans.} The vectors $\Omega_S(u)$ and $\Omega_S(p)$ have
+    $N_d(S)$ coordinates, and $P$ has at most
+    $\sum_{t \in T} N_{k_t}(S)$ elements, where $k_t$ is the number of
+    atoms of $t$ (proof of \cref{thm:evans}). The test solves one
+    system of $N_d(S)$ linear equations with $|P|$ unknowns. For
+    Gaussian elimination, the number of operations in $\F$ is at most
+    a constant times
+    \[
+      |P| \cdot N_d(S) \cdot \min(|P|, N_d(S)).
+    \]
+    For $\Ord$, by \cref{rmk:orbit-count-ord}, $N_d(S)$ and
+    $N_{k_t}(S)$ are polynomials in $n$ of degrees $d$ and
+    $k_t \leq k$. So the number of operations is bounded by a
+    polynomial in $n$ of degree $k + 2d$. For the random ordered
+    graph and $d = 1$, the vector $\Omega_S(u)$ already has more than
+    $2^n$ coordinates (\cref{lem:orbit-count-graph}).
+  \item \emph{Local coefficients.} The spaces $E_Q$ depend only on $T$
+    (\cref{lem:local-test}~(1)). We compute them once. To test $u$, we
+    compute its local coefficients. Each tuple $\tuple{a}$ with
+    $u(\tuple{a}) \neq 0$ contributes to the coordinates
+    $u_{O, \iota}(\tuple{a} \circ \iota)$ for the $2^d$ functions
+    $\iota \in \Inj(m, d)$ with $m \leq d$, where $O$ is the orbit of
+    $\tuple{a}$. So this needs at most $2^d$ additions for each tuple
+    $\tuple{a}$ with $u(\tuple{a}) \neq 0$. Only the tuples
+    $\tuple{a} \circ \iota$ with $u(\tuple{a}) \neq 0$ can have a local
+    coefficient that is not $0$, and $0$ lies in every space $E_Q$. So
+    at most $2^d$ tests for each such tuple $\tuple{a}$ remain. Each
+    test takes place in the space $\F^{I_d(Q)}$, whose dimension does
+    not depend on $u$. So the cost is linear in the number of tuples
+    $\tuple{a}$ with $u(\tuple{a}) \neq 0$. This number is at most
+    $\binom{n}{d}$. So the cost is bounded by a polynomial in $n$ of
+    degree $d$, for every structure.
+  \item \emph{Scope.} The test of Evans is correct whenever the age of
+    $\A$ is a Ramsey class. The test with local coefficients is correct
+    only if $W = \widehat W$. For example, let
+    $\A = (\mathbb Q^2, E, <_{\mathrm{lex}})$, and let $a$, $b$ and
+    $c$ be as in \cref{eg:least-supports-needed}. The age of $\A$ is a
+    Ramsey class. Let $T = \{a - b\}$. The subspace of
+    \cref{eg:least-supports-needed} is equivariant and contains
+    $a - b$, so it contains $W$. Hence $a - c \notin W$. As in that
+    example, $\widehat W$ is the set of all vectors whose coefficients
+    sum to $0$. So the vector $u = a - c$ satisfies the conditions of
+    \cref{lem:local-test}~(2), but $u \notin W$. The test with local
+    coefficients gives a wrong answer for $u$, and the test of Evans
+    gives the right answer.
+  \end{enumerate}
+\end{rmk}

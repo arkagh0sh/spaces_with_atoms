@@ -30,12 +30,23 @@
 %   inside defn:least-supports; item (4) of the note is not needed;
 % - eg:eq-subspaces: the example in Ord and the equivariant subspace
 %   of the vectors with coefficient sum 0 are new;
-% - eg:conj-ord uses thm:main (the note uses Theorem 8.14 of [YBK26]).
+% - eg:conj-ord proves W = \widehat W directly (the note uses
+%   Theorem 8.14 of [YBK26]); the example does not depend on thm:main.
 %
 % The program experiments/local-coefficients/examples/doc16_ch1_examples.rs
 % checks the computations of eg:local-coefficients, eg:conj-ord,
 % eg:local-closure-pairs, eg:ramsey-class (2) and of the structure (4)
 % in eg:no-algebraicity.
+%
+% The referee check of this chapter is in ch1-check.md. Items of other
+% chapters use the following names and numbers of this chapter:
+% iota_1, iota_2, O, O_1 and O_2 in eg:local-coefficients; Q_1 and Q_0
+% in eg:conj-ord; defn:least-supports (1); eg:least-supports (1) to
+% (4); eg:ramsey-class (1) to (3); eg:test-structures (1) to (4);
+% rmk:supports (1) to (3); lem:extension (1); Steps (1) to (3) and the
+% group K of rmk:plan. The vector t(a, b, c) and the sums r_x, s_x of
+% eg:local-closure-pairs have the same names in eg:circular-subspace
+% (Chapter 3) and in eg:ramsey-needed (Chapter 4).
 
 \chapter{The theorem}\label{chap:theorem}
 
@@ -49,15 +60,17 @@
   $\Lin_\F \binom{\A}{d}$ consists of the finite formal linear
   combinations of the tuples $(a_1, \dots, a_d)$ of elements of $\A$
   with $a_1 < \dots < a_d$. A linear subspace $W$ of this space is
-  \emph{equivariant} if every automorphism of $\A$ maps $W$ into $W$.
-  The \emph{local coefficient} of a vector $v$ at a tuple $\tuple{b}$
-  with at most $d$ entries is a finite list of sums of coefficients of
-  $v$, over tuples that contain the entries of $\tuple{b}$ at fixed
-  positions. The tuples $\tuple{b}$ form finitely many orbits $Q$. Let
-  $E_Q$ be the set of the local coefficients of the vectors of $W$ at
-  the tuples of $Q$. The theorem says: under three hypotheses on $\A$,
-  a vector $v$ lies in $W$ if and only if, for every orbit $Q$, each
-  local coefficient of $v$ at a tuple of $Q$ lies in $E_Q$.
+  \emph{equivariant} if every automorphism of $\A$ maps $W$ into $W$
+  (\cref{defn:equivariant}). The \emph{local coefficient} of a vector
+  $v$ at a tuple $\tuple{b}$ with at most $d$ entries is a finite list
+  of sums of coefficients of $v$, over tuples that contain the entries
+  of $\tuple{b}$ at fixed positions (\cref{defn:local-coefficients}).
+  The tuples $\tuple{b}$ form finitely many orbits $Q$. Let $E_Q$ be
+  the set of the local coefficients of the vectors of $W$ at the
+  tuples of $Q$ (\cref{defn:local-closure}). The theorem says: under
+  three hypotheses on $\A$, a vector $v$ lies in $W$ if and only if,
+  for every orbit $Q$, each local coefficient of $v$ at a tuple of $Q$
+  lies in $E_Q$.
 \end{rmk}
 
 \begin{eg}\label{eg:intro-smallest}
@@ -91,7 +104,7 @@
 \end{rmk}
 
 \begin{rmk}\label{rmk:intro-sources}
-  We name the sources. \cite[Theorem~8.14]{YBK26} proves the
+  We name the sources. Theorem~8.14 of \cite{YBK26} proves the
   conclusion of the theorem for the structures of
   \cite[Theorem~7.3]{YBK26} (\cref{rmk:related}). \Cref{chap:cogs}
   follows \cite[Section~8 and Appendix~F]{YBK26} and
@@ -120,28 +133,31 @@
 \end{rmk}
 
 \begin{rmk}\label{rmk:intro-origin}
-  This document is extracted from Chapters~3 and~4 of the note
-  \texttt{experiment.tex} in the repository of this document; the
-  definitions come from its Chapters~1 and~2. Independent referees
-  checked the proofs of the note. Their reports are in the
-  repository: the files
+  The statements and proofs of this document come from Chapters~3
+  and~4 of the note \texttt{experiment.tex} in the repository of this
+  document. The definitions come from its Chapters~1 and~2.
+  Independent referees checked the proofs of the note. Their reports
+  are in the repository: the files
   \texttt{proof/\allowbreak 02-gaps-check-$x$.md} with
   $x \in \{\texttt{A1}, \texttt{A2}, \texttt{B}\}$ for Sections~3.1
   and~3.2 of the note (\cref{chap:cogs} here), and the files
   \texttt{proof/\allowbreak 08-check-$x$.md} with
   $x \in \{\texttt{A}, \texttt{B}, \texttt{C}, \texttt{D}\}$ and their
   judgement \texttt{proof/\allowbreak 08-check-chapter4.md} for
-  Chapter~4 of the note without its Section~4.5
-  (\cref{sec:solvability} here).
+  Chapter~4 of the note without its Section~4.5. Sections~4.1 to~4.4
+  of the note are \cref{chap:proof} here, except \cref{sec:slices},
+  which comes from Section~3.3 of the note. Section~4.5 of the note is
+  \cref{sec:solvability} here.
 \end{rmk}
 
 \section{Homogeneous structures}\label{sec:structures}
 
 \begin{defn}\label{defn:relational-structure}
-  A \emph{relational structure} $\A = (A, R_1, \dots, R_n)$ is given
-  by a countably infinite set $A$ and, for each $i \in \{1, \dots, n\}$,
-  a relation $R_i$ with \emph{arity} $\arity(R_i) \in \{1, 2, \dots\}$,
-  that is, a set $R_i \subseteq A^{\arity(R_i)}$.
+  A \emph{relational structure} $\A = (A, R_1, \dots, R_n)$ consists
+  of a countably infinite set $A$ and, for each
+  $i \in \{1, \dots, n\}$, a relation $R_i$ with \emph{arity}
+  $\arity(R_i) \in \{1, 2, \dots\}$, that is, a set
+  $R_i \subseteq A^{\arity(R_i)}$.
 \end{defn}
 
 \begin{rmk}\label{rmk:finitely-many-relations}
@@ -216,10 +232,10 @@
   Let $\A = (A, R_1, \dots, R_n)$ be a relational structure. A
   \emph{structure of the type of $\A$} is a tuple
   $\B = (B, R'_1, \dots, R'_n)$, where $B$ is a set and
-  $R'_i \subseteq B^{\arity(R_i)}$ for every $i$; for example, $\A$
-  itself. It is \emph{finite} if the set $B$ is finite. For
-  $T \subseteq B$, we define the substructure $\B|_T$ as in
-  \cref{defn:substructure}. Let
+  $R'_i \subseteq B^{\arity(R_i)}$ for every $i$. For example, $\A$
+  is a structure of the type of $\A$. The structure $\B$ is
+  \emph{finite} if the set $B$ is finite. For $T \subseteq B$, we
+  define the substructure $\B|_T$ as in \cref{defn:substructure}. Let
   $\B' = (B', R''_1, \dots, R''_n)$ be another structure of the type
   of $\A$, and let $S \subseteq B$ and $T \subseteq B'$. An
   \emph{isomorphism} from $\B|_S$ to $\B'|_T$ is a bijection
@@ -230,8 +246,9 @@
 \end{defn}
 
 \begin{eg}\label{eg:isomorphisms}
-  In $\Ord$, the map $a \mapsto a/2$ is an isomorphism from
-  $\Ord|_{\{0, 1, 2\}}$ to $\Ord|_{\{0, 1/2, 1\}}$. In $\Eq$, every
+  In $\Ord$, the map $a \mapsto a/2$ is an isomorphism from the
+  substructure $\Ord|_{\{0, 1, 2\}}$ to the substructure
+  $\Ord|_{\{0, 1/2, 1\}}$. In $\Eq$, every
   bijection between sets $S, T \subseteq \mathbb N$ is an isomorphism
   from $\Eq|_S$ to $\Eq|_T$.
 \end{eg}
@@ -400,9 +417,9 @@
   homogeneous, and its second relation is a linear order. For (1),
   (2) and~(4), we say which finite structures embed into the structure
   (cf.\ \cref{defn:embedding}). By \cref{thm:fraisse-uniqueness}, at
-  most one homogeneous structure has this property, up to isomorphism.
-  There is one by the theorem of Fra\"iss\'e \cite{Fra53}; see
-  \cite[Theorem~2.2 and Section~6~(A)]{KPT05}.
+  most one homogeneous relational structure has this property, up to
+  isomorphism. There is one by the theorem of Fra\"iss\'e
+  \cite{Fra53}; see \cite[Theorem~2.2 and Section~6~(A)]{KPT05}.
   \begin{enumerate}[label=(\arabic*)]
   \item \emph{The random ordered graph} $(A, E, <)$. A finite structure
     $(Y, E', <')$ embeds into it if and only if $E'$ is a graph on $Y$
@@ -473,25 +490,32 @@
   Let $X \subseteq \A$ be a finite set with
   $S \cup \{a\} \subseteq X$. We find an element of $P$ outside $X$.
   Let $\ast$ be an element outside $\A$. We define a structure
-  $\mathbb Y$ on $X \cup \{\ast\}$ with $\mathbb Y|_X = \A|_X$. In its
-  linear order, $\ast$ is the next element above $a$. For~(1), $\ast$
-  is adjacent to the same elements of $X \setminus \{a\}$ as $a$, and
-  $\ast$ is not adjacent to $a$. For (2) and~(3), $\ast$ is in the
-  class of $a$. For~(4), the relation $R \cap X^3$ is a circular order
-  on $X$. Let $L$ be a linear order on $X$ with $R \cap X^3 = C_L$, and
-  let $L'$ be the linear order on $X \cup \{\ast\}$ that extends $L$
-  and in which $\ast$ is the next element above $a$. The relation of
-  arity~$3$ of $\mathbb Y$ is $C_{L'}$. In each case, $\mathbb Y$ embeds into $\A$, by
+  $\mathbb Y$ of the type of $\A$ on $X \cup \{\ast\}$ with
+  $\mathbb Y|_X = \A|_X$. In its linear order, $\ast$ is the
+  \emph{next element above} $a$: it is larger than $a$, and no element
+  of $X$ lies between $a$ and $\ast$. For~(1), $\ast$ is adjacent to
+  the same elements of $X \setminus \{a\}$ as $a$, and $\ast$ is not
+  adjacent to $a$.
+  For (2) and~(3), $\ast$ is in the class of $a$. For~(4), the
+  relation $R \cap X^3$ is a circular order on $X$, since $\A|_X$
+  embeds into $\A$. Let $L$ be a linear order on $X$ with
+  $R \cap X^3 = C_L$, and let $L'$ be the linear order on
+  $X \cup \{\ast\}$ that extends $L$ and in which $\ast$ is the next
+  element above $a$. The relation of arity~$3$ of $\mathbb Y$ is
+  $C_{L'}$. In each case, $\mathbb Y$ embeds into $\A$, by
   \cref{eg:test-structures}: for~(2), $\mathbb Y$ has as many classes
-  as $\A|_X$; for~(3), every class of $\mathbb Y$ is convex, since
-  $\ast$ is next to $a$. Also, the map $f$ that fixes every element of
-  $X \setminus \{a\}$ and sends $a$ to $\ast$ is an isomorphism from
-  $\A|_X$ to $\mathbb Y|_{(X \setminus \{a\}) \cup \{\ast\}}$. By
+  as $\A|_X$; for~(3), every class of $\A|_X$ is convex and $\ast$ is
+  the next element above $a$, so every class of $\mathbb Y$ is convex.
+  Also, the map
+  $f$ that fixes every element of $X \setminus \{a\}$ and sends $a$ to
+  $\ast$ is an isomorphism from $\A|_X$ to
+  $\mathbb Y|_{(X \setminus \{a\}) \cup \{\ast\}}$. By
   \cref{lem:extension}~(1), some embedding $h$ of $\mathbb Y$ into
   $\A$ fixes every element of $X$. Then $h(\ast) \notin X$, since $h$
-  is injective. The isomorphism $h \circ f$ fixes every element of $S$
-  and sends $a$ to $h(\ast)$. So $h(\ast) \in P \setminus X$. Hence no
-  finite set contains $P$.
+  is injective. The map $h \circ f$ is an isomorphism from $\A|_X$ to
+  $\A|_{(X \setminus \{a\}) \cup \{h(\ast)\}}$. It fixes every element
+  of $S$ and sends $a$ to $h(\ast)$. So $h(\ast) \in P \setminus X$.
+  Hence no finite set contains $P$, and $P$ is infinite.
 \end{eg}
 
 \begin{rmk}\label{rmk:extension}
@@ -510,8 +534,8 @@
     $\tuple{a} \sim \tuple{b}$.
   \item Let $\sim$ be an invariant equivalence relation on $O$, and
     let $C$ be an equivalence class of $\sim$. For
-    $\pi \in \Aut(\A)$, we write
-    $\pi(C) = \{\pi(\tuple{c}) \mid \tuple{c} \in C\}$. A finite set
+    $\pi \in \Aut(\A)$, we denote by $\pi(C)$ the set of all tuples
+    $\pi(\tuple{c})$ with $\tuple{c} \in C$. A finite set
     $S \subseteq \A$ \emph{supports} $C$ if $\pi(C) = C$ for every
     $\pi \in \Aut(\A)$ with $\pi(b) = b$ for every $b \in S$.
   \item A finite set $S$ that supports $C$ is a \emph{least support}
@@ -528,10 +552,10 @@
 \end{defn}
 
 \begin{rmk}\label{rmk:supports}
-  A least support of $C$ is unique if it exists, since two least
-  supports are subsets of each other. Let $\sim$ be an invariant
-  equivalence relation on an orbit $O$, let $\tuple{c} \in O$, and let
-  $C$ be the class of $\tuple{c}$. Let $\pi \in \Aut(\A)$.
+  Let $\sim$ be an invariant equivalence relation on an orbit $O$, let
+  $\tuple{c} \in O$, and let $C$ be the class of $\tuple{c}$. A least
+  support of $C$ is unique if it exists, since two least supports are
+  subsets of each other. Let $\pi \in \Aut(\A)$.
   \begin{enumerate}[label=(\arabic*)]
   \item The set $\pi(C)$ is the class of $\pi(\tuple{c})$. To see
     this, let $\tuple{b} \in C$. Then
@@ -568,8 +592,9 @@
     If $0 \notin T$, then some automorphism fixes every element of $T$
     and does not fix $0$ (\cref{eg:no-algebraicity}), so $T$ does not
     support $C$. Hence the least support of $C$ is $\{0\}$.
-  \item The structure $\A = (\mathbb Q, E, <)$ with $n$ classes does
-    not have least supports up to length $1$. For all $a, b \in \A$,
+  \item Let $\A = (\mathbb Q, E, <)$ be the structure with $n$
+    classes. It does not have least supports up to length $1$. For
+    all $a, b \in \A$,
     the map $a \mapsto b$ is an isomorphism from $\A|_{\{a\}}$ to
     $\A|_{\{b\}}$. Since $\A$ is homogeneous, the set $\A$ is the
     orbit of each of its elements. The relation $E$ is an invariant
@@ -591,10 +616,11 @@
   \item The random ordered graph and the structure $\A_1$ have least
     supports. The file
     \texttt{proof/\allowbreak 09-least-\allowbreak supports.md} of the
-    repository of this document proves this (Theorem~2.4, for
-    relations of arity at most~$2$, and Proposition~4.1). The file
-    \texttt{proof/\allowbreak 09-check-\allowbreak judgement.md}
-    contains a check of both proofs (Sections~1.1 and~2.4).
+    repository of this document proves this: Theorem~2.4 there treats
+    the random ordered graph, and Proposition~4.1 there treats $\A_1$.
+    We use Theorem~2.4 only for relations of arity at most~$2$. The
+    file \texttt{proof/\allowbreak 09-check-\allowbreak judgement.md}
+    contains a check of both proofs (Sections~1.1 and~2.4 there).
   \end{enumerate}
 \end{eg}
 
@@ -642,16 +668,25 @@
     class. We show that the property of \cref{defn:ramsey-class} fails
     for $k = 2$ and for the following sets $B$ and $D$. Let $L$ be the
     linear order $0 \mathrel{L} 2 \mathrel{L} 1 \mathrel{L} 3$ on
-    $\{0, 1, 2, 3\}$. By \cref{eg:test-structures}~(4), the structure
-    $(\{0, 1, 2, 3\}, C_L, <)$ is isomorphic to a finite substructure
-    $\A_1|_D$. Let
-    $d_0 < d_1 < d_2 < d_3$ be the elements of $D$. Then
-    $(d_0, d_1, d_2) \notin R$ and $(d_0, d_1, d_3) \in R$. Let
-    $B = \{d_0, d_1\}$. Let $C \subseteq A$ be a finite set. The
-    relation $R \cap C^3$ is a circular order on $C$. So there is a
-    linear order $M$ on $C$ with $R \cap C^3 = C_M$. The copies
-    of $\A_1|_B$ in $\A_1|_C$ are the sets $\{a, b\}$ with $a < b$ in
-    $C$. Let $\chi(\{a, b\}) = 1$ if $a \mathrel{M} b$, and
+    $\{0, 1, 2, 3\}$. Then $(0, 1, 3) \in C_L$, since
+    $0 \mathrel{L} 1 \mathrel{L} 3$. Also $(0, 1, 2) \notin C_L$:
+    each of the three conditions for this triple contains
+    $1 \mathrel{L} 2$ or $2 \mathrel{L} 0$, and both fail. By
+    \cref{eg:test-structures}~(4), the structure
+    $(\{0, 1, 2, 3\}, C_L, <)$, with the usual order $<$ of the
+    numbers, is isomorphic to a finite substructure $\A_1|_D$. Let
+    $d_0 < d_1 < d_2 < d_3$ be the elements of $D$. The
+    isomorphism preserves $<$, so it maps $j$ to $d_j$ for every $j$.
+    Hence $(d_0, d_1, d_2) \notin R$ and $(d_0, d_1, d_3) \in R$. Let
+    $B = \{d_0, d_1\}$.
+
+    Let $C \subseteq A$ be a finite set. The relation $R \cap C^3$ is
+    a circular order on $C$, since $\A_1|_C$ embeds into $\A_1$. So
+    there is a linear order $M$ on $C$ with $R \cap C^3 = C_M$. A
+    circular order contains no triple with two equal entries. So all
+    substructures of $\A_1$ with two elements are isomorphic, and the
+    copies of $\A_1|_B$ in $\A_1|_C$ are the sets $\{a, b\}$ with
+    $a < b$ in $C$. Let $\chi(\{a, b\}) = 1$ if $a \mathrel{M} b$, and
     $\chi(\{a, b\}) = 2$ otherwise. Let $D'$ be a copy of $\A_1|_D$ in
     $\A_1|_C$, with elements $d_0' < d_1' < d_2' < d_3'$. An
     isomorphism from $\A_1|_D$ to $\A_1|_{D'}$ preserves $<$, so it
@@ -659,8 +694,10 @@
     $(d_0', d_1', d_2') \notin R$ and $(d_0', d_1', d_3') \in R$.
     Suppose that $\chi$ is constant on the subsets of $D'$ with two
     elements. Then $M$ agrees on $D'$ with $<$ or with the reverse
-    order. So the two triples are both in $C_M$ or both not in $C_M$,
-    a contradiction. So $\chi$ is not constant.
+    order. In the first case, both triples are in $C_M$. In the second
+    case, neither triple is in $C_M$. This contradicts
+    $R \cap C^3 = C_M$. So $\chi$ is not constant on the copies of
+    $\A_1|_B$ in $\A_1|_{D'}$, and no set $C$ is as required.
   \item The age of the random ordered graph is a Ramsey class, by a
     theorem of Ne\v{s}et\v{r}il and R\"odl (see
     \cite[Theorem~6.2 and the text before it]{KPT05}). The age of
@@ -696,10 +733,10 @@
 \section{Vector spaces and local coefficients}\label{sec:vector-spaces}
 
 \begin{conv}\label{conv:vector-spaces}
-  From now on, $\F$ is a field. By
-  \cref{conv:homogeneous,conv:linear-order}, $\A$ is a homogeneous
+  From now on, $\F$ is a field. As before, $\A$ is a homogeneous
   relational structure, and one of its relations is a linear
-  order~$<$. The definitions of this section are from~\cite{YBK26}.
+  order~$<$ (\cref{conv:homogeneous,conv:linear-order}). The
+  definitions of this section are from~\cite{YBK26}.
 \end{conv}
 
 \begin{defn}[{\cite[Definition~4.1]{YBK26}; cf.\ \cite[Section~6.2]{Pon26}}]\label{defn:lin}
@@ -856,7 +893,7 @@
   this order. Let $a < b < c$ be elements with $(a, b) \in E$ and
   $(a, c) \notin E$, and let $v = (a, b) - (a, c)$. Then
   $v{\restriction_Q}(a) = (1, 0, -1, 0)$. So the local coefficient
-  keeps the two orbits apart.
+  has separate entries for the two orbits.
 \end{eg}
 
 \begin{defn}[cf.\ {\cite[Definition~F.2]{YBK26}}]\label{defn:local-closure}
@@ -870,41 +907,69 @@
     w \in W,\ \tuple{c} \in Q \,\} \subseteq \F^{I_d(Q)}.
   \]
   The \emph{local closure} of $W$ is the set $\widehat W$ of all
-  $v \in \Lin_\F \binom{\A}{d}$ such that
+  vectors $v$ of $\Lin_\F \binom{\A}{d}$ such that
   $v{\restriction_Q}(\tuple{b}) \in E_Q$ for every
   $m \in \{0, \dots, d\}$, every orbit $Q$ of a tuple in
   $\binom{\A}{m}$ and every $\tuple{b} \in Q$.
 \end{defn}
 
-\begin{eg}[{\cite[Example~8.15]{YBK26}}]\label{eg:conj-ord}
-  Let $\A = \Ord$ and $d = 1$. We determine the local closure of every
-  equivariant subspace of $\Lin_\F \A$. The set $\binom{\A}{1}$ is the
-  orbit of each of its tuples. So the orbits $Q$ of
-  \cref{defn:local-closure} are $Q_1 = \binom{\A}{1}$ and
+\begin{eg}[cf.\ {\cite[Example~8.15]{YBK26}}]\label{eg:conj-ord}
+  Let $\A = \Ord$ and $d = 1$, and let $W \subseteq \Lin_\F \A$ be an
+  equivariant subspace. We compute the local closure $\widehat W$,
+  and we show that $W = \widehat W$, as \cref{thm:main} says.
+
+  We first compute $\widehat W$. As in \cref{eg:orbits}, the set
+  $\binom{\A}{1}$ is the orbit of each of its tuples. So the orbits
+  $Q$ of \cref{defn:local-closure} are $Q_1 = \binom{\A}{1}$ and
   $Q_0 = \binom{\A}{0}$. The sets $I_1(Q_1)$ and $I_1(Q_0)$ have one
-  element each, and
+  element each. For every $v \in \Lin_\F \A$ and every $a \in \A$,
   \[
     v{\restriction_{Q_1}}(a) = v(a), \qquad
-    v{\restriction_{Q_0}}() = \sum_{a \in \A} v(a).
+    v{\restriction_{Q_0}}() = \sum_{b \in \A} v(b).
   \]
-  Let $W \subseteq \Lin_\F \A$ be an equivariant subspace. Each of
-  $E_{Q_1}$ and $E_{Q_0}$ is $\{0\}$ or $\F$, since $0 \in W$ and $W$
-  is closed under multiplication by elements of $\F$. If
+  Each of $E_{Q_1}$ and $E_{Q_0}$ is $\{0\}$ or $\F$, since $0 \in W$
+  and $W$ is closed under multiplication by elements of $\F$. If
   $E_{Q_1} = \{0\}$, then $W = \{0\}$. So the pair
   $(E_{Q_1}, E_{Q_0})$ is $(\{0\}, \{0\})$, $(\F, \{0\})$ or
   $(\F, \F)$. In these three cases, $\widehat W$ is $\{0\}$, the set
   $W_1$ of all vectors whose coefficients sum to $0$, and
-  $\Lin_\F \A$. These three sets are equivariant subspaces (cf.\
-  \cref{eg:eq-subspaces}). The structure $\Ord$ satisfies the
-  hypotheses of \cref{thm:main} below (\cref{tab:test-structures}). So
-  $W = \widehat W$. Hence $\Lin_\F \A$ has exactly three equivariant
-  subspaces, and the pair $(E_{Q_1}, E_{Q_0})$ tells them apart.
+  $\Lin_\F \A$.
+
+  We now show that $\widehat W \subseteq W$. This holds if
+  $E_{Q_1} = \{0\}$, since then $\widehat W = \{0\}$. So let
+  $E_{Q_1} = \F$. Then some $w \in W$ has a coefficient
+  $w(c) \neq 0$. Since $\Ord$ has no algebraicity
+  (\cref{eg:no-algebraicity}), some $\pi \in \Aut(\A)$ satisfies
+  $\pi(c) \neq c$ and fixes every other element whose coefficient in
+  $w$ is not $0$. Then
+  \[
+    \pi(w) - w = w(c) \cdot \bigl(\pi(c) - c\bigr),
+  \]
+  so $\pi(c) - c \in W$ (cf.\ \cref{lem:extraction} for $m = 1$). By
+  \cref{eg:oligomorphic}, for all distinct $a, b \in \A$, some
+  automorphism maps the pair $(c, \pi(c))$ to $(a, b)$ or to
+  $(b, a)$. So $a - b \in W$. Fix $b \in \A$. Every $v \in W_1$ is
+  equal to the sum of the vectors $v(a) \cdot (a - b)$ with
+  $a \neq b$, since the coefficients of $v$ sum to $0$. So
+  $W_1 \subseteq W$. This proves the claim if $E_{Q_0} = \{0\}$, since
+  then $\widehat W = W_1$. Let $E_{Q_0} = \F$. Then some $w' \in W$
+  has a sum of coefficients $\lambda \neq 0$. For every $a \in \A$,
+  the vector $w' - \lambda \cdot a$ is in $W_1$, so it is in $W$.
+  Hence $a \in W$ for every $a \in \A$, and $W = \Lin_\F \A$.
+
+  By the definition of $E_{Q_1}$ and $E_{Q_0}$, we also have
+  $W \subseteq \widehat W$. So $W = \widehat W$. Each of the sets
+  $\{0\}$, $W_1$ and $\Lin_\F \A$ is an equivariant subspace (cf.\
+  \cref{eg:eq-subspaces}). Hence $\Lin_\F \A$ has exactly three
+  equivariant subspaces, and the pair $(E_{Q_1}, E_{Q_0})$ tells them
+  apart.
 \end{eg}
 
 \begin{rmk}\label{rmk:local-closure}
-  By the definition of the sets $E_Q$, we have
-  $W \subseteq \widehat W$. \Cref{lem:local-closure} shows that the
-  sets $E_Q$ and $\widehat W$ are linear subspaces.
+  Let $W$ be as in \cref{defn:local-closure}. By the definition of the
+  sets $E_Q$, we have $W \subseteq \widehat W$.
+  \Cref{lem:local-closure} shows that the sets $E_Q$ and $\widehat W$
+  are linear subspaces.
 \end{rmk}
 
 \begin{eg}\label{eg:local-closure-pairs}
@@ -925,13 +990,15 @@
   empty tuple is the sum of all coefficients of $v$. The local
   coefficient of $v$ at $x \in Q_1$ is $(r_x(v), s_x(v))$, where
   \[
-    r_x(v) = \sum_{c > x} v(x, c)
+    r_x(v) = \sum_{y > x} v(x, y)
     \quad\text{and}\quad
-    s_x(v) = \sum_{a < x} v(a, x).
+    s_x(v) = \sum_{y < x} v(y, x).
   \]
-  Let $t = t(a, b, c)$. The local coefficients of $t$ at $a$, $b$ and
-  $c$ are $(0, 0)$, $(1, 1)$ and $(0, 0)$, since $r_a(t) = 1 - 1$ and
-  $s_c(t) = 1 - 1$. So $r_x(w) = s_x(w)$ for all $w \in W$ and
+  Let $a < b < c$, and let $t = t(a, b, c)$. Then
+  $r_a(t) = 1 - 1 = 0$ and $s_c(t) = 1 - 1 = 0$. So the local
+  coefficients of $t$ at $a$, $b$ and $c$ are $(0, 0)$, $(1, 1)$ and
+  $(0, 0)$. The local coefficient of $t$ at every other element is
+  $(0, 0)$. So $r_x(w) = s_x(w)$ for all $w \in W$ and all
   $x \in \A$. For $\lambda \in \F$, the vector $\lambda \cdot t$ has
   the coefficient $\lambda$ at $(a, b)$, the local coefficient
   $(\lambda, \lambda)$ at $b$, and the sum of coefficients $\lambda$.
@@ -951,12 +1018,13 @@
   $t(p, a, b) + (p, b) - (p, a)$. So
   \[
     v - \sum_{(a, b)} v(a, b) \cdot t(p, a, b)
-    = \sum_{x} \bigl(s_x(v) - r_x(v)\bigr) \cdot (p, x) = 0.
+    = \sum_{x} \bigl(s_x(v) - r_x(v)\bigr) \cdot (p, x) = 0,
   \]
-  Hence $v \in W$. With \cref{rmk:local-closure}, we get
-  $W = \widehat W$, as \cref{thm:main} says. For example, the vector
+  where $x$ ranges over the entries of these pairs. Hence $v \in W$.
+  With \cref{rmk:local-closure}, we get $W = \widehat W$, as
+  \cref{thm:main} says. For example, the vector
   $v = (1, 3) - (1, 4) - (2, 3) + (2, 4)$ of \cref{eg:balanced}
-  satisfies $r_x(v) = s_x(v) = 0$ for every $x$, and
+  satisfies $r_x(v) = s_x(v) = 0$ for every $x \in \A$, and
   $v = t(1, 3, 4) - t(2, 3, 4)$.
 \end{eg}
 
@@ -995,12 +1063,13 @@
 
   \Cref{chap:proof} proves that, under the three hypotheses, every
   balanced vector $v$ is a linear combination of cogs
-  (\cref{thm:ramsey-main}). The statement is for the group
-  $\Aut(\A/S)$ of all automorphisms that fix every element of a finite
-  set $S \subseteq \A$ (\cref{conv:parameters}). The \emph{atoms} of
-  $v$ are the entries of the tuples with a coefficient that is not
-  $0$. The proof is an induction on the length of the tuples, with
-  three steps (cf.\ \cref{eg:ramsey-main}).
+  (\cref{thm:ramsey-main}). The statement there is for the orbits of
+  the group $\Aut(\A/S)$ of all automorphisms that fix every element
+  of a finite set $S \subseteq \A$ (\cref{conv:parameters}), since the
+  induction needs these orbits. The \emph{atoms} of $v$ are the
+  entries of the tuples with a coefficient that is not $0$. The proof
+  is an induction on the length of the tuples, with three steps (cf.\
+  \cref{eg:ramsey-main}).
   \begin{enumerate}[label=(\arabic*)]
   \item \emph{Move one atom.} For every atom $z$ of $v$, there is an
     automorphism $h \in \Aut(\A/S)$ that moves $z$ and fixes the other
@@ -1022,17 +1091,22 @@
 \end{rmk}
 
 \begin{rmk}\label{rmk:related}
-  We compare \cref{thm:main} with earlier results.
-  \cite[Theorem~8.14]{YBK26} states the conclusion of \cref{thm:main},
-  for equivariant subspaces of $\Lin_\F \A^d$, for the structures $\A$
-  of \cite[Theorem~7.3]{YBK26}. These are the
-  homogeneous structures that \cite[Section~7]{YBK26} obtains from
-  free amalgamation classes of finite structures with relations of
-  arity at most $2$, by adding all linear orders. Examples are $\Ord$
-  and the random ordered graph. The proof in
-  \cite[Appendix~F]{YBK26} treats subspaces of $\Lin_\F O$ for one
+  We compare \cref{thm:main} with earlier results. Theorem~8.14 of
+  \cite{YBK26} states the conclusion of \cref{thm:main}, for
+  equivariant subspaces of $\Lin_\F \A^d$, for the structures $\A$ of
+  \cite[Theorem~7.3]{YBK26}. These are the homogeneous structures that
+  \cite[Section~7]{YBK26} obtains from free amalgamation classes of
+  finite structures with relations of arity at most $2$, by adding all
+  linear orders. A class of finite structures has \emph{free
+  amalgamation} if it has the following property. Let two members of
+  the class induce the same substructure on the intersection of their
+  underlying sets. Then the class contains the structure on the union
+  of these sets whose relations are the unions of the relations.
+  Examples of such structures $\A$ are $\Ord$ and the random ordered
+  graph. The proof
+  in \cite[Appendix~F]{YBK26} treats subspaces of $\Lin_\F O$ for one
   orbit $O$, and the authors state that the general case is similar.
-  \cite[Theorem~6.1]{Pon26} proves the same description for free
+  Theorem~6.1 of \cite{Pon26} proves the same description for free
   amalgamation classes with relations of every arity. \Cref{thm:main}
   does not assume free amalgamation. The structures of both earlier
   results satisfy its three hypotheses (file

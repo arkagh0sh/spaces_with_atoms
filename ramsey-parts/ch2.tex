@@ -36,41 +36,55 @@
   holds for every orbit of a tuple in $\binom{\A}{m}$ with
   $1 \le m \le d$. Then every equivariant subspace of
   $\Lin_\F \binom{\A}{d}$ is equal to its local closure
-  (\cref{defn:local-closure}). \Cref{chap:proof} proves the statement
+  (\cref{defn:local-closure}). Under the hypotheses of
+  \cref{thm:main}, \cref{chap:proof} proves the statement
   (\cref{thm:ramsey-main}). The reduction has four steps.
   \begin{enumerate}[label=(\arabic*)]
-  \item Let $Q$ be an orbit of tuples of length $m$. A vector on $Q$
-    is \emph{balanced} if, for every position $j$ and every tuple
-    $\tuple{c}$, its coefficients sum to $0$ over the tuples of $Q$
-    that become $\tuple{c}$ when we delete their $j$-th entry
-    (\cref{defn:balanced}). The local coefficients at shorter tuples
-    do not see a balanced vector (\cref{rmk:balanced-invisible}).
-    Conversely, if the local coefficients of a vector at all tuples
-    of length $m - 1$ are $0$, then its local coefficients at $Q$
-    form a balanced vector (\cref{lem:balanced-local}).
-  \item A \emph{switch} of a tuple $\tuple{a}$ is a tuple $\tuple{b}$
-    with automorphisms $\pi_1, \dots, \pi_m$ such that $\pi_j$ maps
-    $a_j$ to $b_j$ and fixes the other entries of $\tuple{a}$ and
-    $\tuple{b}$ (\cref{defn:switch}). A \emph{cog} is the alternating
-    sum of the $2^m$ tuples that mix $\tuple{a}$ and $\tuple{b}$
-    (\cref{defn:duo-orbit}). Every cog is balanced (\cref{lem:cogs}).
+  \item Let $Q$ be an orbit of tuples of length $m \geq 1$. A vector
+    $v \in \Lin_\F Q$ is \emph{balanced} if, for every position $j$
+    and every tuple $\tuple{c}$, the coefficients of $v$ sum to $0$
+    over the tuples of $Q$ that become $\tuple{c}$ when we delete
+    their $j$-th entry (\cref{defn:balanced}). The local coefficients
+    of a balanced vector at all tuples of length less than $m$ are
+    $0$ (\cref{rmk:balanced-invisible}). Conversely, if the local
+    coefficients of a vector at all tuples of length $m - 1$ are $0$,
+    then its local coefficients at the tuples of $Q$ form a balanced
+    vector (\cref{lem:balanced-local}).
+  \item Let $\tuple{a} \in Q$, and let $D$ be a finite set that
+    contains the entries of $\tuple{a}$. A \emph{switch} of
+    $\tuple{a}$ over $D$ is a tuple $\tuple{b}$ with automorphisms
+    $\pi_1, \dots, \pi_m$ such that $\pi_j$ maps $a_j$ to
+    $b_j \neq a_j$ and fixes the other elements of $D$ and the other
+    entries of $\tuple{b}$ (\cref{defn:switch}). A \emph{cog} is the
+    alternating sum of the $2^m$ tuples that we obtain from
+    $\tuple{a}$ when we replace some entries $a_j$ by $b_j$. The
+    definition is for the pairs $(\tuple{a}, \tuple{b})$ of a
+    \emph{duo orbit}. This is an orbit of pairs that contains, for
+    every such set $D$, a pair $(\tuple{a}, \tuple{b}'')$ such that
+    $\tuple{b}''$ is a switch of $\tuple{a}$ over $D$
+    (\cref{defn:duo-orbit,lem:duo-orbit-one-pair}). Every cog is
+    balanced (\cref{lem:cogs}).
   \item The linear map $(1 - \pi_m) \circ \dots \circ (1 - \pi_1)$
-    sends a vector to a multiple of a cog (\cref{lem:extraction}). So
-    an equivariant subspace $W$ contains vectors with the following
-    local coefficients: a multiple of a given cog at $Q$, and $0$ at
-    the other orbits of tuples of length at most $m$
-    (\cref{lem:lifting}).
-  \item Let $v$ be a vector of the local closure of $W$. With~(1)
+    sends a vector $u \in \Lin_\F Q$ with all atoms in $D$ to the
+    product of $u(\tuple{a})$ and this alternating sum
+    (\cref{lem:extraction}). Let $W$ be an equivariant subspace, let
+    $u \in \Lin_\F Q$ be a cog, and let $\lambda \in E_Q$. Then $W$
+    contains a vector with the local coefficient
+    $u(\tuple{c}) \lambda$ at every tuple $\tuple{c} \in Q$, and with
+    the local coefficient $0$ at every tuple of another orbit of
+    length at most $m$ (\cref{lem:lifting}).
+  \item Let $v$ be a vector of the local closure of $W$. Suppose that
+    every balanced vector is a linear combination of cogs. With~(1)
     and~(3), we subtract vectors of $W$ from $v$ until all local
     coefficients are $0$. We treat the shortest tuples first. In the
     end, the vector is $0$. So $v \in W$.
   \end{enumerate}
-  No statement of this chapter supposes that the age of $\A$ is a
-  Ramsey class, that $\A$ has no algebraicity, or that $\A$ has least
-  supports. \Cref{sec:cogs} works with $S$-orbits for a finite set
-  $S$, since the induction of \cref{chap:proof} needs them
-  (\cref{lem:slice}). The chapter follows
-  \cite[Section~8 and Appendix~F]{YBK26} and
+  The lemmas and the proposition of this chapter do not suppose that
+  the age of $\A$ is a Ramsey class, that $\A$ has no algebraicity,
+  or that $\A$ has least supports. \Cref{sec:cogs} works with
+  $S$-orbits for a finite set $S$, since the induction of
+  \cref{chap:proof} needs them (\cref{lem:slice}). The chapter
+  follows \cite[Section~8 and Appendix~F]{YBK26} and
   \cite[Sections~2 and~6]{Pon26}.
 \end{rmk}
 
@@ -83,7 +97,10 @@
   $S \subseteq \A$ be a finite set.
   \begin{enumerate}[label=(\arabic*)]
   \item We denote by $\Aut(\A/S)$ the set of all $\pi \in \Aut(\A)$
-    such that $\pi(b) = b$ for every $b \in S$.
+    such that $\pi(b) = b$ for every $b \in S$. A function $f$
+    \emph{fixes} an element $c$ if $f(c) = c$. It fixes a set or a
+    tuple if it fixes every element of the set or every entry of the
+    tuple.
   \item For a set $X \subseteq \A$ and $m \in \{0, 1, \dots\}$, we
     denote by $\binom{X}{m}$ the set of all tuples
     $(a_1, \dots, a_m) \in X^m$ with $a_1 < \dots < a_m$. For
@@ -99,8 +116,9 @@
     $\binom{\A}{m}$ (cf.\ \cref{defn:orbit}).
   \item We use \cref{defn:equivariant} for $S$-orbits $Q$, with
     $\Aut(\A/S)$ in place of $\Aut(\A)$, and we then say
-    \emph{$S$-equivariant}. By \cref{rmk:tensor}, we view an element
-    of $\F^I \otimes \Lin_\F Q$ as a function from $Q$ to $\F^I$.
+    \emph{$S$-equivariant}. Let $I$ be a finite set. By
+    \cref{rmk:tensor}, we view an element of
+    $\F^I \otimes \Lin_\F Q$ as a function from $Q$ to $\F^I$.
   \item Let $X$ be a set of tuples, and let $I$ be a finite set. The
     \emph{atoms} of a vector $v \in \F^I \otimes \Lin_\F X$ are the
     entries of the tuples $\tuple{c} \in X$ with
@@ -136,14 +154,30 @@
 \end{conv}
 
 \begin{eg}\label{eg:parameters}
-  We give the $S$-orbits of length $1$ in $\A = \Ord$ (cf.\
-  \cref{eg:structures}) for $S = \{0\}$. There are two of them: the
-  set of all $(c)$ with $c < 0$, and the set of all $(c)$ with
-  $c > 0$. Indeed, every
-  automorphism that fixes $0$ maps each of these sets into itself.
-  For $c$ and $c'$ in one of these sets, the map that fixes $0$ and
-  sends $c$ to $c'$ preserves $<$. So it extends to an automorphism,
-  since $\Ord$ is homogeneous (cf.\ \cref{eg:homogeneous}).
+  We illustrate \cref{conv:parameters} in $\A = \Ord$ (cf.\
+  \cref{eg:structures}).
+  \begin{enumerate}[label=(\arabic*)]
+  \item \emph{$S$-orbits.} Let $S = \{0\}$. There are two $S$-orbits
+    of length $1$: the set of all $(c)$ with $c < 0$, and the set of
+    all $(c)$ with $c > 0$. Indeed, every automorphism that fixes $0$
+    maps each of these sets into itself. Let $c$ and $c'$ be in one
+    of these sets, and let $f$ be the map that fixes $0$ and sends
+    $c$ to $c'$. Then $f$ \emph{preserves $<$}: for all $a$ and $b$
+    in its domain, $a < b$ if and only if $f(a) < f(b)$. So $f$ is an
+    isomorphism between finite substructures of $\Ord$. It extends to
+    an automorphism, since $\Ord$ is homogeneous (cf.\
+    \cref{eg:homogeneous}).
+  \item \emph{Tuples and vectors.} Let $S = \emptyset$,
+    $\tuple{a} = (1, 3)$ and $\tuple{b} = (2, 4)$. Then
+    $\mixed{\tuple{a}}{\tuple{b}}{\{2\}} = (1, 4)$,
+    $\tuple{a} \circ \delta_1 = (3)$ and
+    $\tuple{a} \circ \delta_2 = (1)$. The atoms of the vector
+    $(1, 3) - (1, 5)$ are $1$, $3$ and $5$. Let $I = \{1, 2\}$, so
+    that the elements of $\F^I$ are pairs, and let
+    $\lambda = (0, 1)$. The vector
+    $\lambda \cdot \bigl((3) - (5)\bigr)$ maps $(3)$ to $(0, 1)$,
+    $(5)$ to $(0, -1)$, and every other tuple to $(0, 0)$.
+  \end{enumerate}
 \end{eg}
 
 \begin{lem}\label{lem:finitely-many-orbits}
@@ -182,9 +216,10 @@
   \item We denote by $\Lin_E Q$ the set of all
     $v \in \F^I \otimes \Lin_\F Q$ such that $v(\tuple{a}) \in E$ for
     every $\tuple{a} \in Q$.
-  \item Let $m' \le m$ and $\iota \in \Inj(m', m)$. For
-    $v \in \Lin_E Q$, we define $v_\iota \in \Lin_E (Q \circ \iota)$
-    by
+  \item Let $m' \le m$ and $\iota \in \Inj(m', m)$. The set
+    $Q \circ \iota$ is an $S$-orbit of length $m'$
+    (\cref{conv:parameters}~(9)). For $v \in \Lin_E Q$, we define
+    $v_\iota \in \Lin_E (Q \circ \iota)$ by
     \[
       v_\iota(\tuple{b}) =
       \sum_{\tuple{a} \in Q,\ \tuple{a} \circ \iota = \tuple{b}}
@@ -197,18 +232,6 @@
     by $\BLin_E(Q)$ the set of all balanced vectors in $\Lin_E Q$.
   \end{enumerate}
 \end{defn}
-
-\begin{rmk}\label{rmk:balanced}
-  The elements of $\Inj(m - 1, m)$ are the functions
-  $\delta_1, \dots, \delta_m$ of \cref{conv:parameters}~(8). So $v$ is
-  balanced if and only if $v_{\delta_j} = 0$ for every
-  $j \in \{1, \dots, m\}$. The value $v_{\delta_j}(\tuple{c})$ is the
-  sum of the coefficients of the tuples of $Q$ that become $\tuple{c}$
-  when we delete their $j$-th entry. For $S = \emptyset$ and
-  $E = \F$, the formula for $v_\iota$ is the formula for the function
-  $v_{O, \iota}$ of \cref{defn:local-coefficients}, with $d = m$ and
-  $O = Q$.
-\end{rmk}
 
 \begin{eg}\label{eg:balanced}
   We give the balanced vectors for $m = 1$ and one balanced vector for
@@ -229,14 +252,38 @@
     $v_{\iota_1}(a_1) = 1 - 1 = 0$ and
     $v_{\iota_1}(a_2) = -1 + 1 = 0$. In the same way,
     $v_{\iota_2} = 0$. So $v$ is balanced (cf.\
-    \cite[Example~2.2]{Pon26}). The vector $(a, b) - (a, c)$ of
-    \cref{eg:local-coefficients} is not balanced, since its image
-    under $\iota_2$ is $1$ at $b$. The examples of this chapter and
-    of \cref{chap:proof} use the vector $v$ for
+    \cite[Example~2.2]{Pon26}). The vector $u = (a, b) - (a, c)$ of
+    \cref{eg:local-coefficients}, with $a < b < c$, is not balanced,
+    since $u_{\iota_2}(b) = 1$. The examples of this chapter and of
+    \cref{chap:proof} use the vector $v$ for
     $(a_1, a_2, a_3, a_4) = (1, 2, 3, 4)$, i.e., the vector
     $v = (1, 3) - (1, 4) - (2, 3) + (2, 4)$.
   \end{enumerate}
 \end{eg}
+
+\begin{rmk}\label{rmk:balanced}
+  We add three facts to \cref{defn:balanced}.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $m \geq 1$. A function in $\Inj(m - 1, m)$ is increasing.
+    So exactly one number $j \in \{1, \dots, m\}$ is not in its image,
+    and the function is the function $\delta_j$ of
+    \cref{conv:parameters}~(8). Hence $v$ is balanced if and only if
+    $v_{\delta_j} = 0$ for every $j \in \{1, \dots, m\}$. The value
+    $v_{\delta_j}(\tuple{c})$ is the sum of the coefficients of the
+    tuples of $Q$ that become $\tuple{c}$ when we delete their $j$-th
+    entry. In \cref{eg:balanced}~(2), we have $\iota_1 = \delta_2$ and
+    $\iota_2 = \delta_1$.
+  \item Let $I$ have one element, and let $E = \F$ (cf.\
+    \cref{conv:parameters}~(10)). Then $\Lin_E Q$ is the space
+    $\Lin_\F Q$ of \cref{defn:lin}. So $\BLin_\F(Q)$ is the set of all
+    balanced vectors of this space.
+  \item Let $S = \emptyset$ and $E = \F$. Then the sum that defines
+    $v_\iota(\tuple{b})$ is the sum that defines
+    $v_{O, \iota}(\tuple{b})$ in \cref{defn:local-coefficients}~(1),
+    for $O = Q$. The numbers $m'$ and $m$ have the roles of the
+    numbers $m$ and $d$ of that definition.
+  \end{enumerate}
+\end{rmk}
 
 \begin{lem}\label{lem:projections}
   Let $Q$ be an $S$-orbit of length $m$, let $I$ be a finite set, and
@@ -246,9 +293,10 @@
     $\iota' \in \Inj(m'', m')$. Then
     $(v_\iota)_{\iota'} = v_{\iota \circ \iota'}$ for every
     $v \in \Lin_E Q$.
-  \item Let $\iota \in \Inj(m', m)$. The map $v \mapsto v_\iota$ is
-    linear and $S$-equivariant. So $\BLin_E(Q)$ is an $S$-equivariant
-    subspace of $\Lin_E Q$.
+  \item Let $m' \le m$ and $\iota \in \Inj(m', m)$. The map
+    $v \mapsto v_\iota$ is linear and $S$-equivariant. So, for
+    $m \geq 1$, the set $\BLin_E(Q)$ is an $S$-equivariant subspace of
+    $\Lin_E Q$.
   \item Let $m \geq 1$ and $v \in \BLin_E(Q)$. Then $v_\iota = 0$ for
     every $m' < m$ and every $\iota \in \Inj(m', m)$.
   \end{enumerate}
@@ -326,8 +374,8 @@
     $\pi_1(1) = 2$ and $\pi_2(3) = 4$. Finally, (sw3) holds, since
     $\pi_1(4) = 4$ and $\pi_2(2) = 2$. The set $D$ limits the
     switches: no automorphisms make $(2, 6)$ a switch of $(1, 3)$
-    over $D$. Indeed, an automorphism that fixes $5$ does not map $3$
-    to $6$.
+    over $D$. Indeed, an automorphism that fixes $5$ maps $3$ to a
+    number smaller than $5$.
   \end{enumerate}
 \end{eg}
 
@@ -445,8 +493,9 @@
   is a duo orbit. The third orbit of pairs is the set of all pairs
   $(a, a)$. It is not a duo orbit, since a switch $b''$ of $a$
   satisfies $b'' \neq a$ by (sw2). So $Q$ has exactly two duo orbits.
-  In \cite[Section~8.2]{YBK26}, by contrast, all duos of an orbit lie
-  in one orbit.
+  In \cite[Section~8.2]{YBK26}, the pairs that have the role of the
+  elements of duo orbits are called duos, and all duos of an orbit
+  lie in one orbit.
 
   We now show that $\Cog_\F(Q) = \BLin_\F(Q)$. Let $a \neq b$ be
   rational numbers. The mixed tuples are
@@ -471,7 +520,8 @@
 \end{lem}
 
 \begin{proof}
-  We move the switches with automorphisms. Let
+  We check the property of \cref{defn:duo-orbit}~(1). For this, we
+  apply an automorphism to a switch of $\tuple{a}$. Let
   $(\tuple{a}', \tuple{b}') \in \Delta$, and let $D'$ be a finite set
   with $S \cup \tuple{a}' \subseteq D'$. Choose
   $\sigma \in \Aut(\A/S)$ with
@@ -533,7 +583,7 @@
   $\tuple{c} \mapsto \tuple{c} \circ \delta_j$. By~(1), their
   coefficients in $\cog(\tuple{a}, \tuple{b})$ are $(-1)^{|K|}$ and
   $-(-1)^{|K|}$. So $\cog(\tuple{a}, \tuple{b})_{\delta_j} = 0$. By
-  \cref{rmk:balanced}, the cog is balanced.
+  \cref{rmk:balanced}~(1), the cog is balanced.
 
   (3) The pair $(\pi(\tuple{a}), \pi(\tuple{b}))$ is in $\Delta$,
   since $\Delta$ is an orbit of $\Aut(\A/S)$. Also
@@ -558,11 +608,12 @@
     $\cog(3, 4) = (3) - (4)$. Its coefficients sum to $0$, as
     \cref{lem:cogs}~(2) and \cref{eg:balanced}~(1) say.
   \item Let $m = 2$ and $Q = \binom{\A}{2}$. Let $\Delta$ be the orbit
-    of the pair $\bigl((1, 3), (2, 4)\bigr)$. Since $\Ord$ is
-    homogeneous, $\Delta$ is the set of all pairs
+    of the pair $\bigl((1, 3), (2, 4)\bigr)$. As in \cref{eg:orbits},
+    $\Delta$ is the set of all pairs
     $\bigl((a_1, a_2), (b_1, b_2)\bigr)$ with
-    $a_1 < b_1 < a_2 < b_2$. We show that $\Delta$ is a duo orbit of
-    $Q$. Let $D \supseteq \{1, 3\}$ be a finite set. Choose
+    $a_1 < b_1 < a_2 < b_2$, since $\Ord$ is homogeneous. We show
+    that $\Delta$ is a duo orbit of $Q$. Let $D \supseteq \{1, 3\}$
+    be a finite set. Choose
     $b_1 \notin D$ and $b_2 \notin D$ with $1 < b_1$ and $3 < b_2$
     such that no element of $D$ lies between $1$ and $b_1$ or between
     $3$ and $b_2$. Then $b_1 < 3$, since $3 \in D$. As in
@@ -578,7 +629,11 @@
     The mixed tuples of $\tuple{a} = (1, 3)$ and $\tuple{b} = (2, 4)$
     are $(1, 3)$ for $K = \emptyset$, $(2, 3)$ for $K = \{1\}$,
     $(1, 4)$ for $K = \{2\}$, and $(2, 4)$ for $K = \{1, 2\}$. They
-    are four distinct tuples of $Q$, as \cref{lem:cogs}~(1) says. So
+    are four distinct tuples of $Q$, as \cref{lem:cogs}~(1) says.
+    With the automorphisms $\pi_1$ and $\pi_2$ of
+    \cref{eg:switch}~(2), they are the tuples $(1, 3)$,
+    $\pi_1(1, 3)$, $\pi_2(1, 3)$ and $\pi_2 \pi_1(1, 3)$, as
+    \cref{lem:switch}~(3) says. So
     \[
       \cog\bigl((1, 3), (2, 4)\bigr) =
       (1, 3) - (2, 3) - (1, 4) + (2, 4).
@@ -593,9 +648,12 @@
 \end{eg}
 
 \begin{eg}\label{eg:duo-orbit-graph}
-  We find a switch and a duo orbit in the random ordered graph
-  $\A = (A, E, <)$ of \cref{eg:test-structures}. Here a switch must
-  also copy edges. Let $S = \emptyset$, let $a \in \A$, and let
+  We find a switch (\cref{defn:switch}) and a duo orbit
+  (\cref{defn:duo-orbit}) in the random ordered graph $\A$ of
+  \cref{eg:test-structures}~(1). In this structure, the automorphisms
+  of a switch also preserve the relation ``adjacent'' (cf.\
+  \cref{defn:binary-relations}). Let $S = \emptyset$, let $a \in \A$,
+  and let
   $D \ni a$ be a finite set. We add to $\A|_D$ a new element $y$ with
   $a < y$, such that no element of $D$ lies between $a$ and $y$. We
   make $y$ adjacent to the same elements of $D \setminus \{a\}$ as
@@ -615,15 +673,28 @@
   every choice of $a$ and $D$. So $\Delta$ is a duo orbit of
   $\binom{\A}{1}$. If we make $y$ adjacent to $a$, or if we choose
   $y < a$ in place of $a < y$, we obtain three more duo orbits.
+
+  The relation ``adjacent'' also restricts the cogs for $m = 2$. Let
+  $Q$ be the set of all pairs $(a_1, a_2) \in \binom{\A}{2}$ such
+  that $a_1$ and $a_2$ are adjacent. It is the orbit $O_1$ of
+  \cref{eg:local-coefficients}. Let
+  $\bigl((a_1, a_2), (b_1, b_2)\bigr)$ be an element of a duo orbit of
+  $Q$. By \cref{lem:cogs}~(1), the mixed tuples $(a_1, a_2)$,
+  $(b_1, a_2)$, $(a_1, b_2)$ and $(b_1, b_2)$ are in $Q$. So each of
+  $a_1$ and $b_1$ is adjacent to each of $a_2$ and $b_2$. In $\Ord$,
+  \cref{lem:cogs}~(1) gives only conditions on the order of the four
+  elements (cf.\ \cref{eg:cogs}~(3)).
 \end{eg}
 
 \begin{rmk}\label{rmk:duo-orbits-exist}
   If $\A$ has no algebraicity, then every $S$-orbit of length
   $m \geq 1$ has a duo orbit. This is Lemma~3.16 of the note
-  \texttt{experiment.tex} in the repository of this document. We do
-  not use this fact. \Cref{chap:proof} constructs the elements of duo
-  orbits that it needs
-  (\cref{lem:twin-rule-pairs,lem:twin-rule-cogs}).
+  \texttt{experiment.tex} in the repository of this document. For
+  example, the orbit $Q$ at the end of \cref{eg:duo-orbit-graph} has a
+  duo orbit, since the random ordered graph has no algebraicity
+  (\cref{eg:no-algebraicity}). We do not use this fact.
+  \Cref{chap:proof} constructs the elements of duo orbits that it
+  needs (\cref{lem:twin-rule-pairs,lem:twin-rule-cogs}).
 \end{rmk}
 
 \begin{lem}[cf.\ {\cite[Remark~8.13]{YBK26}}]\label{lem:coefficient-spaces}
@@ -734,9 +805,10 @@
 \end{proof}
 
 \begin{eg}\label{eg:local-closure-ord}
-  We compute the spaces $E_Q$ and the local closure for one
-  equivariant subspace. Let $\A = \Ord$ (cf.\ \cref{eg:structures})
-  and $d = 2$. As in \cref{eg:local-coefficients}, the set
+  We compute the spaces $E_Q$ and the local closure $\widehat W$ for
+  one equivariant subspace $W$, and we show that $W = \widehat W$.
+  Let $\A = \Ord$ (cf.\ \cref{eg:structures}) and $d = 2$. As in
+  \cref{eg:local-coefficients}, the set
   $O = \binom{\A}{2}$ is one orbit, and $\Inj(1, 2)$ consists of
   $\iota_1$ and $\iota_2$. As in \cref{eg:conj-ord}, let
   $Q_1 = \binom{\A}{1}$ and $Q_0 = \binom{\A}{0}$. The sets $I_2(O)$
@@ -760,8 +832,10 @@
     $w_0{\restriction_{Q_1}} = \lambda \cdot (3) - \lambda \cdot (5)$
     with $\lambda = (0, 1)$. Its coefficients sum to $(0, 0)$. So
     it is a balanced vector of $\Lin_E Q_1$ for
-    $E = \{(0, x) \mid x \in \F\}$, by \cref{eg:balanced}~(1). Also
-    $w_0{\restriction_{Q_0}}() = 1 - 1 = 0$.
+    $E = \{(0, \mu) \mid \mu \in \F\}$, by \cref{eg:balanced}~(1). It
+    is equal to $\lambda \cdot \cog(3, 5)$ (cf.\ \cref{eg:duo-orbit}).
+    So it is in $\Cog_E(Q_1)$, as \cref{lem:coefficient-spaces} says.
+    Also $w_0{\restriction_{Q_0}}() = 1 - 1 = 0$.
   \item \emph{The spaces $E_Q$.} Let $Q$ be one of the three orbits,
     and let $\tuple{c} \in Q$. By \cref{lem:local-closure}~(1), the
     map $w \mapsto w{\restriction_Q}(\tuple{c})$ is linear, and it
@@ -771,7 +845,7 @@
     the linear span of the values of $w_0{\restriction_Q}$. By~(1),
     \[
       E_O = \F, \qquad
-      E_{Q_1} = \{(0, x) \mid x \in \F\}, \qquad
+      E_{Q_1} = \{(0, \mu) \mid \mu \in \F\}, \qquad
       E_{Q_0} = \{0\}.
     \]
   \item \emph{The local closure.} The number
@@ -788,7 +862,23 @@
     The vector $v$ of \cref{eg:balanced}~(2) satisfies
     \eqref{eq:local-closure-ord}: the sums are $1 - 1$ for $a = 1$
     and $-1 + 1$ for $a = 2$. So $v \in \widehat W$.
-    \Cref{eg:lifting} shows that $v \in W$.
+  \item \emph{The equality $W = \widehat W$.} Let
+    $x \in \widehat W$. For every $a \in \mathbb Q$, choose a number
+    $c_a$ such that $c_a > a$, and $c_a > b$ for every $b$ with
+    $x(a, b) \neq 0$. By \eqref{eq:local-closure-ord},
+    \[
+      x = \sum_{(a, b)} x(a, b) \cdot \bigl((a, b) - (a, c_a)\bigr),
+    \]
+    where $(a, b)$ ranges over the pairs with $x(a, b) \neq 0$. For
+    such a pair, the map with $1 \mapsto a$, $3 \mapsto b$ and
+    $5 \mapsto c_a$ preserves $<$. So it extends to some
+    $\pi \in \Aut(\Ord)$, and $(a, b) - (a, c_a) = \pi(w_0)$. Hence
+    $x \in W$. With \cref{lem:local-closure}~(3), we get
+    $W = \widehat W$, as \cref{thm:main} says. \Cref{eg:lifting}
+    obtains the vector $v$ from $w_0$ with the map $P$ of
+    \cref{lem:extraction}. \Cref{eg:reconstruction} follows the proof
+    of \cref{prop:reconstruction} for another vector of
+    $\widehat W$.
   \end{enumerate}
 \end{eg}
 
@@ -802,7 +892,9 @@
   \[
     P = (1 - \pi_m) \circ \dots \circ (1 - \pi_1),
   \]
-  where $1$ is the identity map of $\F^I \otimes \Lin_\F Q'$.
+  where $1$ is the identity map of $\F^I \otimes \Lin_\F Q'$. By
+  \cref{lem:switch}~(3), every mixed tuple
+  $\mixed{\tuple{a}}{\tuple{b}}{K}$ is in $Q$.
   \begin{enumerate}[label=(\arabic*)]
   \item If $Q' = Q$, then
     $P(u) = u(\tuple{a}) \cdot \sum_K (-1)^{|K|} \cdot
@@ -821,7 +913,13 @@
   we obtain from $\tuple{c}$ if we replace every entry $a_j$ with
   $j \in K$ by $b_j$. For $k \in \{0, \dots, m\}$, let
   $P_k = (1 - \pi_k) \circ \dots \circ (1 - \pi_1)$, so that $P_0 = 1$
-  and $P_m = P$. We show by induction on $k$: if some $a_j$ with
+  and $P_m = P$. An automorphism $\pi$ acts on
+  $\F^I \otimes \Lin_\F Q'$ by the map $\mathrm{id} \otimes \pi$
+  (\cref{defn:equivariant}). So
+  $P_k(\lambda \cdot x) = \lambda \cdot P_k(x)$ for all
+  $\lambda \in \F^I$ and all $x \in \Lin_\F Q'$, where $P_k$ on the
+  right side is the same composition of maps of $\Lin_\F Q'$. We
+  show by induction on $k$: if some $a_j$ with
   $j \le k$ is not an entry of $\tuple{c}$, then
   $P_k(\tuple{c}) = 0$; otherwise
   \[
@@ -884,16 +982,18 @@
     tuples of $\tuple{a}$ and $\tuple{b}$, with the factor
     $u(\tuple{a}) = 1$, as \cref{lem:extraction}~(1) says. It is the
     balanced vector $v$ of \cref{eg:balanced}~(2). The term $-(1, 5)$
-    of $u$ is lost: the tuple $\tuple{c} = (1, 5)$ does not have the
-    entry $a_2 = 3$. So $P_1(\tuple{c}) = (1, 5) - (2, 5)$, and
+    of $u$ does not contribute: the tuple $\tuple{c} = (1, 5)$ does
+    not have the entry $a_2 = 3$. In the notation of the proof of
+    \cref{lem:extraction}, $P_1(\tuple{c}) = (1, 5) - (2, 5)$, and
     $P_2(\tuple{c}) = 0$, since $\pi_2$ fixes $1$, $2$ and $5$.
   \item Let $Q' = \binom{\A}{1}$, so $m' = 1$. A tuple of length $1$
     does not have both entries of $\tuple{a}$. For the vector $(1)$,
-    the first factor gives $(1) - (2)$, and the second factor gives
-    $0$, since $\pi_2$ fixes $1$ and $2$. For the vector
-    $w_0{\restriction_{Q'}}$ of \cref{eg:local-closure-ord}, the first
-    factor gives $0$, since $\pi_1$ fixes the atoms $3$ and $5$. So
-    $P$ maps both vectors to $0$, as \cref{lem:extraction}~(2) says.
+    the map $1 - \pi_1$ gives $(1) - (2)$. The map $1 - \pi_2$ sends
+    this vector to $0$, since $\pi_2$ fixes $1$ and $2$. For the
+    vector $w_0{\restriction_{Q'}}$ of \cref{eg:local-closure-ord},
+    the map $1 - \pi_1$ gives $0$, since $\pi_1$ fixes the atoms $3$
+    and $5$. So $P$ maps both vectors to $0$, as
+    \cref{lem:extraction}~(2) says.
   \end{enumerate}
 \end{eg}
 
@@ -925,14 +1025,14 @@
   every $\tuple{a} \in O$. So this number is a component of
   $v{\restriction_{Q'}}(\tuple{c}) = 0$. Hence
   $(v{\restriction_Q})_{\delta_j} = 0$ for every $j$. By
-  \cref{rmk:balanced}, $v{\restriction_Q}$ is balanced.
+  \cref{rmk:balanced}~(1), $v{\restriction_Q}$ is balanced.
 \end{proof}
 
 \begin{rmk}\label{rmk:balanced-invisible}
-  \Cref{lem:balanced-local} has a converse for vectors on one orbit:
-  the local coefficients at shorter tuples do not see a balanced
-  vector. Let $Q$ be an orbit of a tuple in $\binom{\A}{m}$ with
-  $m \geq 1$, and let $v \in \BLin_\F(Q)$. By
+  \Cref{lem:balanced-local} has a converse for the vectors of
+  $\Lin_\F Q$: all local coefficients of a balanced vector at tuples
+  of smaller length are $0$. Let $Q$ be an orbit of a tuple in
+  $\binom{\A}{m}$ with $m \geq 1$, and let $v \in \BLin_\F(Q)$. By
   \cref{conv:local-coefficients}~(2), $v$ is a vector of
   $\Lin_\F \binom{\A}{m}$. We show that $v{\restriction_{Q'}} = 0$
   for every $m' < m$ and every orbit $Q'$ of a tuple in
@@ -942,8 +1042,12 @@
   $O = Q$. The sets $Q \circ \iota$ and $Q'$ are orbits, and
   $Q \circ \iota \subseteq Q'$ by the definition of $I_m(Q')$. So
   $Q \circ \iota = Q'$. Hence
-  $v_{Q, \iota}(\tuple{b}) = v_\iota(\tuple{b})$, and this is $0$ by
-  \cref{lem:projections}~(3).
+  $v_{Q, \iota}(\tuple{b}) = v_\iota(\tuple{b})$ by
+  \cref{rmk:balanced}~(3), and this is $0$ by
+  \cref{lem:projections}~(3). For example, in $\Ord$, the vector $v$
+  of \cref{eg:balanced}~(2) is balanced, and the formulas of
+  \cref{eg:local-closure-ord} give $v{\restriction_{Q_1}} = 0$ and
+  $v{\restriction_{Q_0}} = 0$.
 \end{rmk}
 
 \begin{lem}[cf.\ {\cite[Claim~F.5]{YBK26}}]\label{lem:lifting}
@@ -959,18 +1063,22 @@
 
 \begin{proof}
   We apply \cref{lem:extraction} to the local coefficients of a vector
-  of $W$. Then we move the result with an automorphism.
+  of $W$. Then we apply an automorphism to the result.
 
   By \cref{lem:local-closure}~(2), there is a $w \in W$ with
   $w{\restriction_Q}(\tuple{a}) = \lambda$. Let $D$ be the union of
   $\tuple{a}$ and the set of atoms of $w$. By \cref{defn:duo-orbit},
-  there is a switch $\tuple{b}''$ of $\tuple{a}$ over $D$ with
-  $(\tuple{a}, \tuple{b}'') \in \Delta$. Let $P$ be the map of
-  \cref{lem:extraction} for this switch, and let $w'' = P(w)$. Then
-  $w'' \in W$, since $W$ is equivariant. By
+  there is a switch $\tuple{b}''$, with automorphisms
+  $\pi_1, \dots, \pi_m$, of $\tuple{a}$ over $D$ such that
+  $(\tuple{a}, \tuple{b}'') \in \Delta$. As in \cref{lem:extraction},
+  let $P = (1 - \pi_m) \circ \dots \circ (1 - \pi_1)$. We use this
+  formula on $\Lin_\F \binom{\A}{d}$ and on the spaces
+  $\F^{I_d(Q')} \otimes \Lin_\F Q'$. Let $w'' = P(w)$. Then
+  $w'' \in W$, since $W$ is an equivariant subspace. By
   \cref{lem:local-closure}~(1),
   $w''{\restriction_{Q'}} = P(w{\restriction_{Q'}})$ for every orbit
-  $Q'$. By \cref{conv:local-coefficients}~(1), the atoms of
+  $Q'$ of a tuple in $\binom{\A}{m'}$ with $m' \le d$. By
+  \cref{conv:local-coefficients}~(1), the atoms of
   $w{\restriction_{Q'}}$ are in $D$. So \cref{lem:extraction} gives
   $w''{\restriction_Q} = \lambda \cdot \cog(\tuple{a}, \tuple{b}'')$,
   and $w''{\restriction_{Q'}} = 0$ for every orbit $Q' \neq Q$ of a
@@ -1081,10 +1189,13 @@
 \begin{eg}\label{eg:reconstruction}
   We follow the proof of \cref{prop:reconstruction} for one vector.
   Let $\A = \Ord$ and $d = 2$, and let $O$, $Q_1$, $Q_0$, $w_0$ and
-  $W$ be as in \cref{eg:local-closure-ord}. The list of the proof is
-  $O$, $Q_1$, $Q_0$. So $N_3$ is the set of all vectors $x$ with
-  $x{\restriction_{Q_0}} = 0$, and $N_2$ is the set of all
-  $x \in N_3$ with $x{\restriction_{Q_1}} = 0$. Let
+  $W$ be as in \cref{eg:local-closure-ord}. There are $t = 3$ orbits.
+  The list of the proof is $O$, $Q_1$, $Q_0$, with the lengths $2$,
+  $1$, $0$. So the orbits $Q_1$ and $Q_0$ of this example have the
+  numbers $2$ and $3$ in the list. Hence $N_4$ is the whole space,
+  $N_3$ is the set of all vectors $x$ with
+  $x{\restriction_{Q_0}} = 0$, $N_2$ is the set of all $x \in N_3$
+  with $x{\restriction_{Q_1}} = 0$, and $N_1 = \{0\}$. Let
   \[
     u = (1, 3) - (1, 4) - (2, 3) + (2, 5).
   \]
