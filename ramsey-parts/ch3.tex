@@ -371,48 +371,109 @@
   \cref{eg:test-structures}~(4). We define an equivariant subspace $W$
   of $\Lin_\F \binom{\A_1}{2}$, for \cref{eg:fixed-classes-fails}. The
   file \texttt{proof/\allowbreak 04-refutation-\allowbreak nonfree.md}
-  of the repository of this document proves the claims on $\varphi$
-  in (3) and~(4) below (Lemmas~2.3, 2.4 and~4.2 and Corollary~4.4
-  there). The files
+  of the repository of this document contains the same construction
+  (Notation~2.1, Lemmas~2.3, 2.4 and~4.2 and Theorem~5.3 there). The
+  files
   \texttt{proof/\allowbreak 04-refutation-\allowbreak
   nonfree-\allowbreak check-$i$.md}, for $i \in \{1, 2, 3\}$, contain
-  three independent checks.
+  three independent checks of that file. For a statement $P$, we
+  write $[P]$ for $1$ if $P$ holds, and for $0$ otherwise.
   \begin{enumerate}[label=(\arabic*)]
-  \item Let $D$ be the set of all $v \in \Lin_\F \binom{\A_1}{2}$
-    such that
+  \item \emph{The space $D$.} Let $D$ be the set of all
+    $v \in \Lin_\F \binom{\A_1}{2}$ such that
     \[
       \sum_{b > a} v(a, b) = \sum_{b < a} v(b, a)
       \quad \text{for every $a \in A$.}
     \]
-    The set $D$ is an equivariant subspace, since every automorphism
-    preserves $<$.
-  \item For $a < b < c$ in $A$, let
+    The set $D$ is an equivariant subspace. Indeed, let
+    $\pi \in \Aut(\A_1)$, $v \in D$ and $a \in A$. Since $\pi$
+    preserves $<$, the map $b \mapsto \pi^{-1}(b)$ is a bijection
+    from the set of all $b > a$ to the set of all
+    $b > \pi^{-1}(a)$. So
+    \[
+      \sum_{b > a} \pi(v)(a, b)
+      = \sum_{b > \pi^{-1}(a)} v(\pi^{-1}(a), b),
+    \]
+    and the same holds for the sums over $b < a$. Hence
+    $\pi(v) \in D$.
+  \item \emph{The vectors $t(a, b, c)$.} For $a < b < c$ in $A$, let
     $t(a, b, c) = (b, c) - (a, c) + (a, b)$. Then $t(a, b, c) \in D$:
     both sums are $1$ at $b$, and they are $0$ at every other point.
-  \item The structure $\A_1$ has no least element. Indeed, every
-    automorphism preserves $<$, so it fixes a least element. But
-    $\A_1$ has no algebraicity (\cref{eg:no-algebraicity}). So, for
-    every element, some automorphism moves it. Hence, for every
-    $v \in D$, some $p \in A$ is smaller than every atom of $v$. Let
+  \item \emph{An identity.} Let $p, a, b, c \in A$ be distinct. Then
+    \begin{equation}\label{eq:circular-identity}
+      [(p, b, c) \in R] - [(p, a, c) \in R] + [(p, a, b) \in R]
+      = [(a, b, c) \in R].
+    \end{equation}
+    Indeed, let $X = \{p, a, b, c\}$. The substructure $\A_1|_X$
+    embeds into $\A_1$. So $R \cap X^3$ is the circular order $C_L$
+    of a linear order $L$ on $X$ (\cref{eg:test-structures}~(4)). For
+    distinct $x, y \in X$, let $s(x, y) = [x \mathrel{L} y]$. For
+    distinct $x, y, z \in X$, we have
     \[
-      \varphi(v) = \sum \bigl\{\, v(a, b) \bigm|
-      (a, b) \in \tbinom{\A_1}{2},\ (p, a, b) \in R \,\bigr\}.
+      [(x, y, z) \in R] = s(x, y) + s(y, z) - s(x, z):
     \]
-    The value $\varphi(v)$ does not depend on the choice of $p$. So
-    $\varphi$ is a linear function from $D$ to $\F$: for two vectors,
+    the right side is $1$ for the three orders
+    $x \mathrel{L} y \mathrel{L} z$, $y \mathrel{L} z \mathrel{L} x$
+    and $z \mathrel{L} x \mathrel{L} y$ of $x$, $y$, $z$ under $L$,
+    and it is $0$ for the three other orders. We write the left side
+    of \eqref{eq:circular-identity} with this formula. Each of
+    $s(p, a)$, $s(p, b)$ and $s(p, c)$ occurs twice, with opposite
+    signs. The other terms are
+    $s(b, c) - s(a, c) + s(a, b) = [(a, b, c) \in R]$.
+  \item \emph{The function $\varphi$.} The structure $\A_1$ has no
+    least element. Indeed, every automorphism preserves $<$, so it
+    fixes a least element. But $\A_1$ has no algebraicity
+    (\cref{eg:no-algebraicity}). So, for every element, some
+    automorphism moves it. Hence, for every
+    $v \in \Lin_\F \binom{\A_1}{2}$, some $p \in A$ is smaller than
+    every atom of $v$. For such a point $p$, let
+    \[
+      \varphi_p(v) = \sum_{(a, b)} [(p, a, b) \in R] \cdot v(a, b),
+    \]
+    where $(a, b)$ ranges over the pairs with $v(a, b) \neq 0$. The
+    function $\varphi_p$ is linear. We show that
+    $\varphi_p(v) = \varphi_q(v)$ for every $v \in D$ and all points
+    $p < q$ that are smaller than every atom of $v$. Let $(a, b)$ be
+    a pair with $v(a, b) \neq 0$. By \eqref{eq:circular-identity} for
+    the points $p$, $q$, $a$, $b$ in place of $p$, $a$, $b$, $c$,
+    \[
+      [(p, a, b) \in R] - [(q, a, b) \in R]
+      = [(p, q, b) \in R] - [(p, q, a) \in R].
+    \]
+    We multiply by $v(a, b)$, and we sum over all pairs $(a, b)$ with
+    $v(a, b) \neq 0$. On the right side, we group the terms by the
+    point $x = b$ and by the point $x = a$. So
+    \[
+      \varphi_p(v) - \varphi_q(v)
+      = \sum_{x} [(p, q, x) \in R] \cdot
+        \Bigl(\sum_{a < x} v(a, x) - \sum_{b > x} v(x, b)\Bigr) = 0,
+    \]
+    where $x$ ranges over the atoms of $v$, and the inner difference
+    is $0$ since $v \in D$. So, for $v \in D$, the value
+    $\varphi(v) = \varphi_p(v)$ does not depend on the choice of $p$.
+    The function $\varphi \colon D \to \F$ is linear: for two vectors,
     we choose one point $p$ below the atoms of both.
-  \item For all $a < b < c$ in $A$, we have $\varphi(t(a, b, c)) = 1$
-    if $(a, b, c) \in R$, and $\varphi(t(a, b, c)) = 0$ otherwise.
-  \item Let $\pi \in \Aut(\A_1)$ and $v \in D$. Then
-    $\varphi(\pi(v)) = \varphi(v)$. Indeed, let $p$ be smaller than
-    every atom of $v$. Then $\pi(p)$ is smaller than every atom of
-    $\pi(v)$, and $(\pi(p), \pi(a), \pi(b)) \in R$ if and only if
-    $(p, a, b) \in R$.
-  \item Let $W = \{v \in D \mid \varphi(v) = 0\}$. By (1), (3)
-    and~(5), $W$ is an equivariant subspace.
+  \item \emph{The values at $t(a, b, c)$.} For all $a < b < c$ in
+    $A$, we have $\varphi(t(a, b, c)) = [(a, b, c) \in R]$. Indeed,
+    let $p < a$. By (2) and~(4), $\varphi(t(a, b, c))$ is equal to
+    $\varphi_p(t(a, b, c))$, which is the left side of
+    \eqref{eq:circular-identity}.
+  \item \emph{Invariance.} Let $\pi \in \Aut(\A_1)$ and $v \in D$.
+    Then $\varphi(\pi(v)) = \varphi(v)$. Indeed, let $p$ be smaller
+    than every atom of $v$. Then $\pi(p)$ is smaller than every atom
+    of $\pi(v)$, since $\pi$ preserves $<$. We compute
+    $\varphi(\pi(v))$ with the point $\pi(p)$. The pairs $(a', b')$
+    with $\pi(v)(a', b') \neq 0$ are the pairs $(\pi(a), \pi(b))$
+    with $v(a, b) \neq 0$, and $\pi(v)(\pi(a), \pi(b)) = v(a, b)$
+    (\cref{defn:equivariant}). Also $(\pi(p), \pi(a), \pi(b)) \in R$
+    if and only if $(p, a, b) \in R$. So
+    $\varphi_{\pi(p)}(\pi(v)) = \varphi_p(v)$.
+  \item \emph{The subspace $W$.} Let
+    $W = \{v \in D \mid \varphi(v) = 0\}$. By (1), (4) and~(6), $W$
+    is an equivariant subspace.
   \end{enumerate}
-  By Theorem~5.3 of the same file, $W \neq D$, and $D$ is the local
-  closure of $W$ (cf.\ \cref{sec:hypotheses}).
+  The set $W$ is not $D$, and $D$ is the local closure of $W$
+  (\cref{eg:ramsey-needed}; Theorem~5.3 of the file above).
 \end{eg}
 
 \begin{eg}\label{eg:fixed-classes-fails}
@@ -430,22 +491,21 @@
   We first find a vector $v \in D$ whose coefficients sum to $0$,
   with $\varphi(v) = 1$. Every finite set with a linear order and a
   circular order embeds into $\A_1$ (\cref{eg:test-structures}~(4)).
-  So there are $a < b < c$ in $A$ with $(a, b, c) \in R$. By
-  \cref{eg:circular-subspace}~(4), $\varphi(t(a, b, c)) = 1$. There
-  are also $p < a' < b' < c'$ in $A$ such that the relation $R$ on
-  $\{p, a', b', c'\}$ is $C_L$ for the linear order
-  \mbox{$p \mathrel{L} c' \mathrel{L} b' \mathrel{L} a'$}. The triples
-  $(p, b', c')$, $(p, a', c')$ and $(p, a', b')$ are not in $C_L$. So
-  \[
-    \varphi(t(a', b', c')) = 0 - 0 + 0 = 0.
-  \]
-  Let $v = t(a, b, c) - t(a', b', c')$. The coefficients of
-  $t(a, b, c)$ sum to $1$. So the coefficients of $v$ sum to $0$.
-  Also $v \in D$, and $\varphi(v) = 1 - 0 = 1$, since $\varphi$ is
-  linear. Hence $v \notin W$.
+  So there are $a < b < c$ in $A$ with $(a, b, c) \in R$. There are
+  also $a' < b' < c'$ in $A$ with $(a', b', c') \notin R$. Indeed,
+  let $L$ be the linear order
+  \mbox{$c' \mathrel{L} b' \mathrel{L} a'$} on $\{a', b', c'\}$. Each
+  of the three conditions in the definition of $C_L$ contains
+  $a' \mathrel{L} b'$ or $b' \mathrel{L} c'$, and both fail. So
+  $(a', b', c') \notin C_L$. By \cref{eg:circular-subspace}~(5),
+  $\varphi(t(a, b, c)) = 1$ and $\varphi(t(a', b', c')) = 0$. Let
+  $v = t(a, b, c) - t(a', b', c')$. The coefficients of $t(a, b, c)$
+  sum to $1$. So the coefficients of $v$ sum to $0$. Also $v \in D$,
+  and $\varphi(v) = 1 - 0 = 1$, since $\varphi$ is linear. Hence
+  $v \notin W$.
 
   We now show that $\pi(v) - v \in W$ for every
-  $\pi \in \Aut(\A_1)$. By \cref{eg:circular-subspace}~(1) and~(5),
+  $\pi \in \Aut(\A_1)$. By \cref{eg:circular-subspace}~(1) and~(6),
   $\pi(v) \in D$ and $\varphi(\pi(v)) = \varphi(v)$. So
   $\pi(v) - v \in D$ and $\varphi(\pi(v) - v) = 0$.
 
@@ -611,6 +671,16 @@
   (\cref{conv:function-on-tuples}).
 \end{defn}
 
+\begin{eg}\label{eg:twin-pair}
+  Let $\A = \Ord$. For $S = \emptyset$, every pair $(z, z')$ of
+  distinct rational numbers is a twin pair over $S$, by
+  \cref{eg:duo-orbit}. For $S = \{0\}$, the pair $(1, -1)$ is not a
+  twin pair over $S$. Indeed, an automorphism that fixes $0$ maps $1$
+  to a number greater than $0$. So $-1$ does not lie in the $S$-orbit
+  $Q$ of $1$. A duo orbit of $Q$ consists of pairs of tuples of $Q$
+  (\cref{defn:duo-orbit}). So $(1, -1)$ lies in no duo orbit of $Q$.
+\end{eg}
+
 \begin{rmk}\label{rmk:twin-pair}
   Let $z \in \A \setminus S$ and $z' \in \A$. The pair $(z, z')$ is a
   twin pair over $S$ if and only if the following two conditions
@@ -629,17 +699,9 @@
   So (tp1) and (tp2) follow from \cref{defn:duo-orbit}, and they
   imply that this orbit is a duo orbit, by
   \cref{lem:duo-orbit-one-pair}. If $(z, z')$ is a twin pair over $S$,
-  then $z' \neq z$ by (tp2), and $z' \notin S$ by (tp1).
+  then $z' \neq z$ by (tp2), and $z' \notin S$ by (tp1). In
+  \cref{eg:twin-pair}, condition (tp1) fails for the pair $(1, -1)$.
 \end{rmk}
-
-\begin{eg}\label{eg:twin-pair}
-  Let $\A = \Ord$. For $S = \emptyset$, every pair $(z, z')$ of
-  distinct rational numbers is a twin pair over $S$, by
-  \cref{eg:duo-orbit}. For $S = \{0\}$, the pair $(1, -1)$ is not a
-  twin pair over $S$. Indeed, an automorphism that fixes $0$ maps $1$
-  to a number greater than $0$. So $-1$ does not lie in the $S$-orbit
-  of $1$, and (tp1) fails.
-\end{eg}
 
 \begin{defn}\label{defn:slice}
   Let $Q$ be an $S$-orbit of length $m \geq 1$, let
@@ -997,9 +1059,10 @@
   $z$ over $S$. Let $\tuple{a} \in \Theta$, and let $D \subseteq \A$
   be a finite set with $S \cup \{z\} \cup \tuple{a} \subseteq D$. Let
   $\tuple{b}$ with $\pi_1, \dots, \pi_{m-1}$ be a switch of
-  $\tuple{a}$ over $D$, and let $y \in \tau(D \cup \tuple{b})$. Then
+  $\tuple{a}$ over $D$, with respect to $S \cup \{z\}$ (cf.\
+  \cref{defn:switch}), and let $y \in \tau(D \cup \tuple{b})$. Then
   there are automorphisms with which $I_y(\tuple{b})$ is a switch of
-  $I_z(\tuple{a})$ over $D$.
+  $I_z(\tuple{a})$ over $D$, with respect to $S$.
 \end{lem}
 
 \begin{proof}
