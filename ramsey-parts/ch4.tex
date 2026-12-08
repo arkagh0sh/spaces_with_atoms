@@ -53,6 +53,18 @@
 % texts in the scratchpad folder dl/, including a new download of
 % [Bod14] in dl/16c4-bod14), the program was rerun, and the chapter
 % was compiled alone and inside the whole document (20 pages there).
+%
+% Referee check: see ch4-check.md. Changes of the referee:
+% rmk:question-reading (the reading of the question is stated as a
+% reading, with the easy direction; the survey's attribution);
+% rmk:expansion-status (1) (heading "The question is open"; the term
+% "amalgamation class" is explained) and (2) (the definition of
+% omega-categorical is attributed; the negative answer to Problem 28
+% is cited from the book with its exact statement); rmk:imaginaries
+% (first sentence); the proof of thm:evans (pointer for
+% omega-categorical); rmk:covered-basis (2) (row 11 rests on a
+% computation); eg:fixed-points (2) (the consequence for A');
+% rmk:solvability (the sentence on [GHL22]).
 
 % New macros and one new environment. The merger can move these lines
 % to the preamble.
@@ -336,12 +348,15 @@
     $(r, i) \mapsto (r + 1, i)$ fixes no point. But every
     automorphism $\pi$ that fixes $(0, 0)$ fixes $(0, 1)$, since the
     pair $((0, 0), \pi(0, 1))$ is in $N$. So $\A'$ has algebraicity,
-    and \cref{lem:fixed-points} needs its hypothesis.
+    and no point of $\A'$ is fixed by every automorphism. Hence the
+    equivalence of \cref{lem:fixed-points} fails for $\A'$, and, by
+    that lemma, $\A'$ does not have least supports up to length $1$.
   \end{enumerate}
 \end{eg}
 
 \begin{rmk}\label{rmk:imaginaries}
-  Model theory has another name for the hypothesis on least supports.
+  The file \fileAcl{} uses a name from model theory for the
+  hypothesis on least supports.
   Let $C$ be a class of an invariant equivalence relation on the
   orbit of a tuple (cf.\ \cref{defn:least-supports}). A finite set
   $Y \subseteq \A$ \emph{codes} $C$ if the automorphisms $\pi$ of
@@ -496,10 +511,11 @@
     $n = 3$, and $(4, 1, 4, 14, 13)$ with one Henson constraint for
     $n \geq 4$; for row~10, they are $(3, 1, 3, 8, 9)$ (judgement,
     Section~2.4).
-  \item \emph{No algebraicity and least supports.} The report proves
-    that, for every finite set $X$, every two points of one orbit of
-    $\Aut(\A/X)$ are joined by a chain of twin pairs over $X$ (cf.\
-    \cref{defn:twin-pair}). With no algebraicity, this gives least
+  \item \emph{No algebraicity and least supports.} For each row, the
+    report shows that, for every finite set $X$, every two points of
+    one orbit of $\Aut(\A/X)$ are joined by a chain of twin pairs over
+    $X$ (cf.\ \cref{defn:twin-pair}); for row~11, this rests on a
+    computation (see below). With no algebraicity, this gives least
     supports (Lemmas~1.3 and~1.7 of the report). Two referees checked
     the report, and the judgement decides their findings. Theorem~2.4
     of the report has an error for relations of arity at least $3$;
@@ -573,51 +589,61 @@
 \begin{rmk}\label{rmk:question-reading}
   \Cref{question:bpt} and \cref{conj:bodirsky} repeat the texts of
   their sources; we read the versions arXiv:1012.2381v4 and
-  arXiv:1502.05146v3. The conjecture turns the question into a claim:
-  by \cite[Section~1]{Bod15}, the question comes from discussions of
-  the three authors of \cite{BPT13} in 2010. We translate the question
-  into the terms of this document. In \cite{BPT13}, a structure is
-  \emph{Ramsey} if its age has the Ramsey property for colourings of
-  copies, as in \cref{defn:ramsey-class}, and it is \emph{ordered} if
-  one of its relations is a linear order. In \cite{Bod15}, the Ramsey
-  property is for colourings of embeddings
+  arXiv:1502.05146v3. The survey \cite{HK25} states the question in
+  its own words and attributes it to the conference version (2011) of
+  \cite{BPT13} (cf.\ \cref{rmk:expansion-status}~(1)). The conjecture
+  states the question as a claim. By \cite[Section~1]{Bod15}, the
+  question comes from discussions of the three authors of
+  \cite{BPT13} in 2010. We explain the terms. In \cite{BPT13}, a
+  structure is \emph{Ramsey} if its age has the Ramsey property for
+  colourings of copies, as in \cref{defn:ramsey-class}, and it is
+  \emph{ordered} if one of its relations is a linear order. In
+  \cite{Bod15}, the Ramsey property is for colourings of embeddings
   \cite[Definition~2.3]{Bod15}. For an ordered structure, this is the
   same property, since every copy is the image of exactly one
   embedding. The sentence before the problem says that the authors
   ``do not know of a single homogeneous structure $\Gamma$ with finite
   relational signature which is not the reduct of an ordered
-  homogeneous Ramsey structure with finite relational signature''. So
-  the form of the question for this
-  document is: does every countable homogeneous relational structure
-  $\B$ have an expansion $\A$ that is homogeneous, has a linear order
-  among its relations, and has an age that is a Ramsey class? Such an
-  expansion satisfies the first hypothesis of \cref{thm:main}.
+  homogeneous Ramsey structure with finite relational signature''. We
+  read the question in the form that this sentence suggests: does
+  every countable homogeneous relational structure $\B$ have an
+  expansion $\A$ that is homogeneous, has a linear order among its
+  relations, and has an age that is a Ramsey class? Such an expansion
+  satisfies the first hypothesis of \cref{thm:main}. It is a
+  homogeneous expansion by finitely many relations, and it is Ramsey
+  in the sense of \cite{BPT13}. So a positive answer to the question
+  in this form is a positive answer to \cref{question:bpt}.
 \end{rmk}
 
 \begin{rmk}\label{rmk:expansion-status}
   We report what the literature says about \cref{question:bpt} and
   \cref{conj:bodirsky}.
   \begin{enumerate}[label=(\arabic*)]
-  \item \emph{The conjecture is open.} The survey \cite{HK25} states
+  \item \emph{The question is open.} The survey \cite{HK25} states
     the question as follows: ``Does every amalgamation class in a
     finite relational language have a Ramsey expansion in a finite
-    relational language?'' \cite[Question~6.2]{HK25}. It lists it
-    among the open problems, and it names the class of all finite
-    $H_4$-free $3$-hypertournaments as a possible counterexample
-    \cite[Section~8.1.1]{HK25}.
-  \item \emph{Variants with $\omega$-categorical structures.} A
-    countable structure is \emph{$\omega$-categorical} if it is
-    oligomorphic (\cite[Section~6]{HK25}; cf.\
+    relational language?'' \cite[Question~6.2]{HK25}. In a finite
+    relational language, the amalgamation classes are the ages of
+    the countable homogeneous structures, by the theorem of
+    Fra\"iss\'e (cf.\ \cite[Section~1.3]{Eva26}). The survey names no
+    answer. In its Section~8, ``Open problems'', it names the class
+    of all finite $H_4$-free $3$-hypertournaments as a possible
+    counterexample \cite[Section~8.1.1]{HK25}.
+  \item \emph{Variants with $\omega$-categorical structures.} As in
+    \cite[Section~6]{HK25}, we call a countable structure
+    \emph{$\omega$-categorical} if it is oligomorphic (cf.\
     \cref{defn:oligomorphic}). \cite[Problem~28]{BPT13} asks: ``Does
     every $\omega$-categorical structure have an $\omega$-categorical
     expansion which is Ramsey?'' The answer is no, by a theorem of
-    Evans, Hubi\v{c}ka and Ne\v{s}et\v{r}il \cite{EHN19}, which we
-    cite from \cite[Theorem~6.31]{HK25} and
-    \cite[Theorem~11.1.14]{Bod21}. \cite[Section~7.3]{Bod15} also names
-    the question ``whether every structure which is homogeneous in a
-    finite relational language has an $\omega$-categorical Ramsey
-    expansion''. By \cref{thm:homogeneous-oligomorphic},
-    \cref{conj:bodirsky} implies a positive answer to this question.
+    Evans, Hubi\v{c}ka and Ne\v{s}et\v{r}il \cite{EHN19}: there is an
+    $\omega$-categorical structure that has no $\omega$-categorical
+    Ramsey expansion. We cite this statement from
+    \cite[Theorem~11.1.14]{Bod21}; cf.\ \cite[Theorem~6.31]{HK25}.
+    \cite[Section~7.3]{Bod15} also names the question ``whether every
+    structure which is homogeneous in a finite relational language
+    has an $\omega$-categorical Ramsey expansion''. By
+    \cref{thm:homogeneous-oligomorphic}, \cref{conj:bodirsky} implies
+    a positive answer to this question.
   \item \emph{A variant for fewer structures.} A relational structure
     $\B$ is \emph{finitely bounded} if there is a finite set
     $\mathcal F$ of finite structures such that a finite structure
@@ -778,11 +804,11 @@
   \]
   has a solution in which only finitely many of the unknowns
   $x_{\pi, t} \in \F$ are not $0$. For the structure $\Eq$, which has no
-  linear order, this is the subject of \cite{GHL22}:
-  \cite[Theorem~6.1]{GHL22} decides whether an orbit-finite system of
-  linear equations has a solution with finitely many unknowns that
-  are not $0$ (cf.\ \cite[Remarks~2.11]{Eva26}, which also names a
-  result for $\Ord$).
+  linear order, this is the subject of \cite{GHL22}. By
+  \cite[Theorem~6.1]{GHL22}, it is decidable whether an orbit-finite
+  system of linear equations has a solution with finitely many
+  unknowns that are not $0$ (cf.\ \cite[Remarks~2.11]{Eva26}, which
+  also names a result for $\Ord$).
 
   The criterion of Evans (\cref{thm:evans}) needs that the age of $\A$
   is a Ramsey class. It reduces the problem to one finite system of
@@ -1044,7 +1070,8 @@
   other than the identity, since one of its relations is a linear
   order. So $\A$ is a Ramsey structure in the sense of
   \cite[Section~1.3]{Eva26} (cf.\ the proof of \cref{thm:kpt}). By
-  \cref{thm:homogeneous-oligomorphic}, $\A$ is $\omega$-categorical,
+  \cref{thm:homogeneous-oligomorphic}, $\A$ is $\omega$-categorical
+  (cf.\ \cref{rmk:expansion-status}~(2)),
   and $\binom{\A}{d}$ is the union of finitely many orbits of
   $\Aut(\A)$ on $\A^d$. So $\binom{\A}{d}$ is a sort in the sense of
   \cite[Section~1.3]{Eva26}, and the map $\Omega_S$ of
