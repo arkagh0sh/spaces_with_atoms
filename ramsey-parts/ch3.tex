@@ -397,8 +397,11 @@
     and the same holds for the sums over $b < a$. Hence
     $\pi(v) \in D$.
   \item \emph{The vectors $t(a, b, c)$.} For $a < b < c$ in $A$, let
-    $t(a, b, c) = (b, c) - (a, c) + (a, b)$. Then $t(a, b, c) \in D$:
-    both sums are $1$ at $b$, and they are $0$ at every other point.
+    \[
+      t(a, b, c) = (b, c) - (a, c) + (a, b).
+    \]
+    Then $t(a, b, c) \in D$: both sums are $1$ at $b$, and they are
+    $0$ at every other point.
   \item \emph{An identity.} Let $p, a, b, c \in A$ be distinct. Then
     \begin{equation}\label{eq:circular-identity}
       [(p, b, c) \in R] - [(p, a, c) \in R] + [(p, a, b) \in R]
@@ -462,12 +465,15 @@
     Then $\varphi(\pi(v)) = \varphi(v)$. Indeed, let $p$ be smaller
     than every atom of $v$. Then $\pi(p)$ is smaller than every atom
     of $\pi(v)$, since $\pi$ preserves $<$. We compute
-    $\varphi(\pi(v))$ with the point $\pi(p)$. The pairs $(a', b')$
-    with $\pi(v)(a', b') \neq 0$ are the pairs $(\pi(a), \pi(b))$
-    with $v(a, b) \neq 0$, and $\pi(v)(\pi(a), \pi(b)) = v(a, b)$
-    (\cref{defn:equivariant}). Also $(\pi(p), \pi(a), \pi(b)) \in R$
-    if and only if $(p, a, b) \in R$. So
-    $\varphi_{\pi(p)}(\pi(v)) = \varphi_p(v)$.
+    $\varphi(\pi(v))$ with the point $\pi(p)$. By
+    \cref{defn:equivariant}, the pairs with a coefficient other than
+    $0$ in $\pi(v)$ are the pairs $(\pi(a), \pi(b))$ with
+    $v(a, b) \neq 0$, and
+    \[
+      \pi(v)(\pi(a), \pi(b)) = v(a, b).
+    \]
+    Also $(\pi(p), \pi(a), \pi(b)) \in R$ if and only if
+    $(p, a, b) \in R$. So $\varphi_{\pi(p)}(\pi(v)) = \varphi_p(v)$.
   \item \emph{The subspace $W$.} Let
     $W = \{v \in D \mid \varphi(v) = 0\}$. By (1), (4) and~(6), $W$
     is an equivariant subspace.
@@ -885,11 +891,11 @@
     second one is a linear order (\cref{defn:binary-relations}). So
     $\mathbb Y$ embeds into $\A$ (\cref{eg:test-structures}~(1)). By
     \cref{lem:extension}~(1), some embedding of $\mathbb Y$ into $\A$
-    fixes every point of $D$. It maps $\ast$ to a point of $\tau(D)$. All points of $\tau(D)$ have the same
-    relations to all points of $D$. So, for $y, y' \in \tau(D)$, the
-    map that fixes $D$ and sends $y$ to $y'$ extends to some
-    $\rho \in \Aut(\A/D)$. Every $\rho \in \Aut(\A/D)$ maps $\tau(D)$
-    into $\tau(D)$.
+    fixes every point of $D$. It maps $\ast$ to a point of $\tau(D)$.
+    All points of $\tau(D)$ have the same relations to all points of
+    $D$. So, for $y, y' \in \tau(D)$, the map that fixes $D$ and sends
+    $y$ to $y'$ extends to some $\rho \in \Aut(\A/D)$. Every
+    $\rho \in \Aut(\A/D)$ maps $\tau(D)$ into $\tau(D)$.
   \item (t2): Let $z' \in \tau(D)$. By~(i), no point of $D$ lies
     between $z$ and $z'$. So, for $c \in D \setminus \{z\}$, we have
     $c < z$ if and only if $c < z'$. With~(ii), the map that fixes
