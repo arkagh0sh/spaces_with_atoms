@@ -49,6 +49,26 @@
 %
 % The program experiments/local-coefficients/examples/doc16_ch3_examples.rs
 % checks the computations of the examples.
+%
+% Changes of the referee (see ch3-check.md):
+% - conv:topology (4) defines "moves" only ("fixes" is in
+%   conv:parameters (1));
+% - eg:extremely-amenable proves that the action is continuous;
+% - lem:fixed-classes, lem:twin-rule-exists: the proofs of continuity
+%   say that the open sets cover the product;
+% - eg:circular-subspace proves the identity eq:circular-identity, the
+%   independence of phi(v) from p, and the values phi(t(a, b, c)); it
+%   writes phi as a sum over pairs (not as the sum of a set of values);
+%   its last sentence refers to eg:ramsey-needed;
+% - eg:fixed-classes-fails: the triple (a', b', c') with
+%   (a', b', c') not in R replaces the four points p < a' < b' < c';
+% - lem:support: the overview does not use the word "stabiliser";
+% - eg:support-fails refers to eg:least-supports-needed instead of
+%   Example 2.17 of the note;
+% - eg:twin-pair follows defn:twin-pair, and rmk:twin-pair follows
+%   eg:twin-pair; eg:twin-pair does not use (tp1);
+% - eg:twin-rule-graph: the structure Y has a symmetric relation;
+% - lem:twin-rule-switch says "with respect to S ∪ {z}".
 
 \chapter{The proof}\label{chap:proof}
 
@@ -93,10 +113,9 @@
     product of compact Hausdorff spaces is compact, by the theorem of
     Tychonoff, and it is Hausdorff. A finite set has the discrete
     topology, and it is a compact Hausdorff space.
-  \item An automorphism $\pi$ \emph{fixes} a point $c$ if
-    $\pi(c) = c$, and it \emph{moves} $c$ if $\pi(c) \neq c$. It
-    fixes a set or a tuple if it fixes every element of the set or
-    every entry of the tuple.
+  \item An automorphism $\pi$ \emph{moves} a point $c$ if
+    $\pi(c) \neq c$, i.e., if it does not fix $c$
+    (\cref{conv:parameters}~(1)).
   \end{enumerate}
 \end{conv}
 
@@ -130,10 +149,15 @@
   is in $Y$. So $Y$ is a non-empty compact Hausdorff space. For
   $\pi \in \Gamma$ and $L \in Y$, let $\pi \cdot L$ be the linear
   order in which $\pi(a)$ is smaller than $\pi(b)$ if and only if
-  $a \mathrel{L} b$. This is a continuous action. It has no fixed
-  point. Indeed, let $L \in Y$, let $a \mathrel{L} b$, and let $\pi$
-  exchange $a$ and $b$. Then $b$ is smaller than $a$ in
-  $\pi \cdot L$, so $\pi \cdot L \neq L$.
+  $a \mathrel{L} b$. This is an action. It is continuous. Indeed, let
+  $c, d \in \mathbb N$ and $\pi \in \Gamma$. For every
+  $\pi' \in \Gamma$ that agrees with $\pi$ on
+  $\{\pi^{-1}(c), \pi^{-1}(d)\}$, the value of $\pi' \cdot L$ at
+  $(c, d)$ is the value of $L$ at $(\pi^{-1}(c), \pi^{-1}(d))$. These
+  $\pi'$ form an open set. The action has no fixed point. Indeed, let
+  $L \in Y$, let $a \mathrel{L} b$, and let $\pi$ exchange $a$ and
+  $b$. Then $b$ is smaller than $a$ in $\pi \cdot L$, so
+  $\pi \cdot L \neq L$.
 \end{eg}
 
 \begin{thm}[{\cite[Theorem~4.8]{KPT05}} and
@@ -295,6 +319,8 @@
   open, and it contains $\pi$. On the open set
   $\mathcal N \times \mathbb T^M$, the map is
   $(\pi', \chi) \mapsto \chi(\pi^{-1}(u))$, which is continuous.
+  These open sets, for all $\pi \in \Gamma$, cover
+  $\Gamma \times \mathbb T^M$. So the map is continuous.
 
   \emph{Step 3: a fixed point.} Since $\Gamma$ is extremely amenable,
   there is a $\chi \in Y$ with $\pi \cdot \chi = \chi$ for every
@@ -443,8 +469,9 @@
 \end{lem}
 
 \begin{proof}
-  The idea is as follows. The group $K$ is the stabiliser of a class
-  $C$ of an invariant equivalence relation. The least support of $C$
+  The idea is as follows. The group $K$ is the set of all
+  automorphisms $\pi$ with $\pi(C) = C$, for a class $C$ of an
+  invariant equivalence relation. The least support of $C$
   contains no point of $T$, since $K$ moves each point of $T$ and fixes
   the others. So the least support is a subset of $S$, and every
   automorphism that fixes $S$ is in $K$.
@@ -571,9 +598,7 @@
   element $c$ outside $C$. Some automorphism $\pi$ maps $a$ to $c$,
   since $\A$ is homogeneous. Then $\pi(C)$ is the class of $c$, so
   $\pi \notin K$. The conclusion of \cref{thm:main} also fails for
-  this structure, for $d = 1$ (Example~2.17 of the note
-  \texttt{experiment.tex} in the repository of this document; cf.\
-  \cref{sec:hypotheses}).
+  this structure, for $d = 1$ (\cref{eg:least-supports-needed}).
 \end{eg}
 
 \section{Slices and twin pairs}\label{sec:slices}
