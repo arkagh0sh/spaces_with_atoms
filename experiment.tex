@@ -6943,13 +6943,15 @@
 \end{eg}
 
 \begin{rmk}\label{rmk:length}
-  We add four comments on \cref{cor:length}.
+  We add five comments on \cref{cor:length}.
   \begin{enumerate}[label=(\arabic*)]
   \item The proof uses only two facts: $\A$ has no algebraicity, and
     $\BLin_\F(Q) = \Cog_\F(Q)$ for every orbit $Q$ of a tuple in
     $\binom{\A}{m}$ with $1 \leq m \leq d$. So the same formulas hold
     for the four structures of \cref{cor:four-structures}, by
-    \cref{thm:permutation,thm:poset,thm:metric}.
+    \cref{thm:permutation,thm:poset,thm:metric}. Step~1 uses only the
+    first fact. So no algebraicity alone gives
+    $\length(\Lin_\F O) \geq 2^d$.
   \item Let $S \subseteq \A$ be a finite set, and let $Q$ be an
     $S$-orbit of length $m$. The same proof shows that the longest
     chains of $S$-equivariant subspaces of $\Lin_\F Q$ have $2^m$
@@ -6974,6 +6976,17 @@
     \cref{lem:switches-exist} give them. For the upper bound, that proof
     counts the dimensions of the spaces $E_Q$. The file
     \texttt{proof/\allowbreak 02-gaps.md} contains a check of it.
+  \item The second fact in~(1) is also necessary. Suppose that $\A$ has
+    no algebraicity. Let $m \geq 1$, and let $Q$ be the orbit of a tuple
+    in $\binom{\A}{m}$ with $\length(\Lin_\F Q) = 2^m$. We show that
+    $\BLin_\F(Q) = \Cog_\F(Q)$. In the chain for $Q$, the last space
+    that is not $\{0\}$ is $\BLin_\F(Q)$, by
+    \cref{lem:projections}~(3). By \cref{lem:switches-exist},
+    $\Cog_\F(Q) \neq \{0\}$. By \cref{lem:cogs},
+    $\Cog_\F(Q) \subseteq \BLin_\F(Q)$. Suppose that
+    $\Cog_\F(Q) \neq \BLin_\F(Q)$. Then we can add $\Cog_\F(Q)$ to the
+    chain. The new chain has $2^m + 1$ strict steps. This is a
+    contradiction.
   \end{enumerate}
 \end{rmk}
 

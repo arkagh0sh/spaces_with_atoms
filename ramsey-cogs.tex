@@ -498,7 +498,7 @@ ${\pi_1 \colon a \mapsto a'}$ and ${\pi_2 \colon h \mapsto h'}$, we get
 \step{Duos exist.} Under \noacl{} and \exam{}, every $a \in O$ has a duo
 $a \duo b$.\sidenote{Start with $() \duo ()$ and apply Lemma~\ref{lem:lift}
 below once for each entry, as in \cite[Lemma~8.9]{YBK26}. In fact, \noacl{} is
-enough, but we do not use this.}
+enough, but Theorem~\ref{thm:main} does not need this.}
 
 \Needspace{16\baselineskip}
 \section{Step 1: move one atom}
@@ -1239,6 +1239,14 @@ since $\varphi$ is $1$ on each copy.
 So $\A$ has the finite length property, also with finitely many constants
 (see \cite[Claim~8.1]{YBK26}). For free amalgamation classes with a generic
 order, the corollary is \cite[Theorem~1.1]{Pon26}.
+
+Only the upper bound needs \lsupp{} and \exam{}. Under \noacl{} alone,
+$\length(\Lf O) \geq 2^{|I|}$. For this, the vectors $v$ in the proof only need
+$a, b \in O$ with $a_i \neq b_i$ for all $i$, such that every tuple
+$a|_{I \setminus K}\, b|_K$ is in $O$. Choose $a_i$ and $b_i$ for one $i$ at a
+time: by \noacl{}, the orbit of an entry is infinite when we fix the other
+points. Conversely, if the length is $2^{|I|}$, then $\Bf O = \Cf O$. Otherwise
+$0 \subsetneq \Cf O \subsetneq \Bf O = V_{|I|}$ gives one more step.
 
 Theorem~\ref{thm:main} also gives $\BLin_E O = \Cog_E O$ for every subspace
 $E \subseteq \F^n$: write $v$ in a basis of $E$. Then \cite[Appendix~F]{YBK26}

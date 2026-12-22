@@ -5,7 +5,8 @@
 > [C](17-length-check-C.md) (own derivation and computation).
 > The report and its line numbers refer to commit b9d1c12. The defects were repaired after the report.
 > No referee has read the repaired text again. The reports take `thm:ramsey-main` as given.
-> Not applied: the optional defect 3. The scripts and the raw output that Part 2 names are not in the repository.
+> The optional defect 3 (E1 and E2) is now in `rmk:length` (1) and (5) of `experiment.tex` and after `cor:length` in `ramsey-cogs.tex`.
+> The scripts and the raw output that Part 2 names are not in the repository.
 
 ## Part 1. Own derivation (written before I read any written length proof)
 
