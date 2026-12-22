@@ -338,3 +338,5 @@ auto/*
 target/
 **/*.rs.bk
 *.pdb
+
+proof/12-bhk-archive.tar.gz
