@@ -135,6 +135,7 @@
 \DeclareMathOperator{\Cog}{Cog}                  % span of the cogs
 \DeclareMathOperator{\cog}{cog}                  % a cog
 \newcommand{\mixed}[3]{(#1 \mid #2)_{#3}}        % a mixed tuple
+\DeclareMathOperator{\length}{length}            % length of a vector space
 
 % FILES OF THE REPOSITORY THAT THE TEXT CITES
 \newcommand{\fileRefute}{\texttt{proof/\allowbreak 04-refutation-\allowbreak nonfree.md}}
@@ -240,8 +241,9 @@
   then \cref{thm:main}. \Cref{chap:scope} treats the hypotheses
   (\cref{sec:hypotheses}), the structures that the theorem covers
   (\cref{sec:covered}), Ramsey expansions
-  (\cref{sec:ramsey-expansions}) and the solvability of systems of
-  linear equations (\cref{sec:solvability}). Most examples use $\Ord$
+  (\cref{sec:ramsey-expansions}), the solvability of systems of
+  linear equations (\cref{sec:solvability}) and the length of chains
+  of equivariant subspaces (\cref{sec:length}). Most examples use $\Ord$
   and the vector $(1, 3) - (1, 4) - (2, 3) + (2, 4)$ of
   \cref{eg:balanced}.
 \end{rmk}
@@ -4202,12 +4204,13 @@
 \chapter{Scope and applications}\label{chap:scope}
 
 \begin{rmk}\label{rmk:chap-scope}
-  This chapter treats four topics around \cref{thm:main}: the three
+  This chapter treats five topics around \cref{thm:main}: the three
   hypotheses (\cref{sec:hypotheses}), the structures that satisfy
   them (\cref{sec:covered}), a question on Ramsey expansions with a
   corollary for groups that contain $\Aut(\A)$
-  (\cref{sec:ramsey-expansions}), and two tests for membership in an
-  equivariant subspace (\cref{sec:solvability}). No statement of the
+  (\cref{sec:ramsey-expansions}), two tests for membership in an
+  equivariant subspace (\cref{sec:solvability}), and the length of
+  chains of equivariant subspaces (\cref{sec:length}). No statement of the
   other chapters depends on this chapter.
 \end{rmk}
 
@@ -5414,6 +5417,207 @@
     coefficients gives a wrong answer for $u$, and the test of Evans
     gives the right answer.
   \end{enumerate}
+\end{rmk}
+
+\section{Length}\label{sec:length}
+
+\begin{rmk}\label{rmk:sec-length}
+  This section computes the largest number of steps in a chain of
+  equivariant subspaces of $\Lin_\F \binom{\A}{d}$
+  (\cref{cor:length}). It uses the notation of \cref{chap:cogs}. The
+  proof needs two lemmas. The first lemma gives duo orbits. The second
+  lemma shows that $\Cog_\F(Q)$ is the smallest equivariant subspace of
+  $\Lin_\F Q$ that is not $\{0\}$.
+\end{rmk}
+
+\begin{lem}\label{lem:length-duo-orbits}
+  Suppose that the age of $\A$ is a Ramsey class and that $\A$ has no
+  algebraicity. Let $S \subseteq \A$ be a finite set, and let $Q$ be an
+  $S$-orbit of length $m \geq 1$. Then $Q$ has a duo orbit.
+\end{lem}
+
+\begin{proof}
+  The proof is an induction on $m$, for all finite sets $S$ at the same
+  time. Let $\tuple{c} \in Q$, and let $z = c_1$. By \cref{thm:kpt},
+  the group $\Aut(\A/S \cup \{z\})$ is extremely amenable. So there is
+  a twin rule $\tau$ for $z$ over $S$, by \cref{lem:twin-rule-exists}.
+
+  Let $m = 1$. Choose $z' \in \tau(S \cup \{z\})$. By
+  \cref{lem:twin-rule-pairs}, $(z, z')$ is a twin pair over $S$. By
+  \cref{defn:twin-pair}, it lies in a duo orbit of $Q$.
+
+  Let $m \geq 2$. Let $\Theta$ be as in \cref{defn:slice}, for the
+  position $1$ and the point $z$. By \cref{lem:slice}~(1), $\Theta$ is
+  an $(S \cup \{z\})$-orbit of length $m - 1$. By the induction
+  hypothesis, $\Theta$ has a duo orbit. So \cref{lem:twin-rule-cogs}
+  gives a duo orbit of $Q$.
+\end{proof}
+
+\begin{lem}[cf.\ {\cite[Theorem~8.10]{YBK26}}]\label{lem:length-minimality}
+  Let $Q$ be an orbit of a tuple in $\binom{\A}{m}$ with $m \geq 1$,
+  and let $U \subseteq \Lin_\F Q$ be an equivariant subspace with
+  $U \neq \{0\}$. Then $\Cog_\F(Q) \subseteq U$.
+\end{lem}
+
+\begin{proof}
+  Let $\Delta$ be a duo orbit of $Q$. We show that $U$ contains the cog
+  of every element of $\Delta$. Let $u \in U$ and $\tuple{a} \in Q$
+  with $u(\tuple{a}) \neq 0$. Let $D$ be the union of $\tuple{a}$ and
+  the set of atoms of $u$. Since $Q$ is an orbit,
+  $(\tuple{a}, \tuple{b}') \in \Delta$ for some $\tuple{b}'$. By
+  \cref{defn:duo-orbit},
+  there is a switch $\tuple{b}$ of $\tuple{a}$ over $D$ with
+  $(\tuple{a}, \tuple{b}) \in \Delta$. Let $P$ be as in
+  \cref{lem:extraction}. Then $P(u) \in U$, since $U$ is equivariant.
+  By \cref{lem:extraction}~(1),
+  $P(u) = u(\tuple{a}) \cdot \cog(\tuple{a}, \tuple{b})$. So
+  $\cog(\tuple{a}, \tuple{b}) \in U$. Every element of $\Delta$ is
+  $(\pi(\tuple{a}), \pi(\tuple{b}))$ for some $\pi \in \Aut(\A)$. By
+  \cref{lem:cogs}~(3), its cog is
+  $\pi(\cog(\tuple{a}, \tuple{b})) \in U$.
+\end{proof}
+
+\begin{defn}\label{defn:length}
+  Let $V$ be an equivariant subspace of $\Lin_\F \binom{\A}{d}$. The
+  \emph{length} of $V$ is the largest number $l$ such that there are
+  equivariant subspaces
+  \[
+    \{0\} = W_0 \subsetneq W_1 \subsetneq \dots \subsetneq W_l = V.
+  \]
+  We denote it by $\length(V)$. If there is no largest number, then
+  $\length(V) = \infty$. The length of a vector space is not the length
+  of a tuple.
+\end{defn}
+
+\begin{cor}[cf.\ {\cite[Corollary~8.16]{YBK26}} and
+  {\cite[Theorem~1.1]{Pon26}}]\label{cor:length}
+  Suppose that $\A$ satisfies the three hypotheses of \cref{thm:main}.
+  Let $d \in \{0, 1, \dots\}$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item Let $O$ be the orbit of a tuple in $\binom{\A}{d}$. Then
+    $\length(\Lin_\F O) = 2^d$.
+  \item Let $t$ be the number of orbits of tuples in $\binom{\A}{d}$.
+    Then
+    \[
+      \length\bigl(\Lin_\F \tbinom{\A}{d}\bigr) = t \cdot 2^d.
+    \]
+  \end{enumerate}
+\end{cor}
+
+\begin{proof}
+  (1) If $d = 0$, then $O = \{()\}$. So $\Lin_\F O$ has dimension $1$,
+  and its length is $1$. Let $d \geq 1$. We build a chain of
+  equivariant subspaces with $2^d$ steps, one step for each set of
+  positions. Then we show that no equivariant subspace lies strictly
+  between two neighbours in the chain.
+
+  \emph{The chain.} For a set $J \subseteq \{1, \dots, d\}$ with $k$
+  elements, let $\iota_J \in \Inj(k, d)$ be the function with image
+  $J$, and let $Q_J = O \circ \iota_J$. For $v \in \Lin_\F O$, we write
+  $v_J \in \Lin_\F Q_J$ for the vector $v_{\iota_J}$ of
+  \cref{defn:balanced}~(2). Let $n = 2^d$. List the subsets of
+  $\{1, \dots, d\}$ as $J_1, \dots, J_n$, such that
+  $|J_r| \leq |J_i|$ whenever $r < i$. For
+  $i \in \{1, \dots, n + 1\}$, let $V_i$ be the set of all
+  $v \in \Lin_\F O$ such that $v_{J_r} = 0$ for every $r < i$. By
+  \cref{lem:projections}~(2), $V_i$ is an equivariant subspace. Also
+  $V_1 = \Lin_\F O$. Since $J_n = \{1, \dots, d\}$, we have
+  $v_{J_n} = v$ for every $v$. So $V_{n+1} = \{0\}$, and
+  \[
+    \{0\} = V_{n+1} \subseteq V_n \subseteq \dots \subseteq V_1
+    = \Lin_\F O.
+  \]
+  Let $i \in \{1, \dots, n\}$, let $J = J_i$, and let $k = |J|$. Then
+  $V_{i+1}$ is the set of all $v \in V_i$ with $v_J = 0$.
+
+  \emph{Step 1: $V_{i+1} \neq V_i$.} By
+  \cref{lem:length-duo-orbits} for $S = \emptyset$, $O$ has a duo
+  orbit. Let $(\tuple{a}, \tuple{b})$ be an element of it. By
+  \cref{lem:cogs}~(1), every mixed tuple
+  $\mixed{\tuple{a}}{\tuple{b}}{K}$ is in $O$, and $b_j \neq a_j$ for
+  every $j$. Let
+  \[
+    u = \sum_{K \subseteq J} (-1)^{|K|} \cdot
+    \mixed{\tuple{a}}{\tuple{b}}{K} \in \Lin_\F O.
+  \]
+  Let $r < i$. Then $|J_r| \leq |J|$ and $J_r \neq J$. So there is a
+  $j \in J \setminus J_r$. The subsets of $J$ fall into pairs $K$,
+  $K \cup \{j\}$ with $j \notin K$. The tuples
+  $\mixed{\tuple{a}}{\tuple{b}}{K}$ and
+  $\mixed{\tuple{a}}{\tuple{b}}{K \cup \{j\}}$ differ only at position
+  $j$, and $j \notin J_r$. So they have the same image under the map
+  $\tuple{c} \mapsto \tuple{c} \circ \iota_{J_r}$, and their signs in
+  $u$ are opposite. Hence $u_{J_r} = 0$. This holds for every $r < i$,
+  so $u \in V_i$. Two different sets $K, K' \subseteq J$ give tuples
+  $\mixed{\tuple{a}}{\tuple{b}}{K}$ and
+  $\mixed{\tuple{a}}{\tuple{b}}{K'}$ that differ at a position in $J$,
+  since $b_j \neq a_j$ for every $j$. So the coefficient of
+  $\tuple{a} \circ \iota_J$ in $u_J$ is $1$. Hence $u_J \neq 0$, and
+  $u \notin V_{i+1}$.
+
+  \emph{Step 2: nothing lies strictly between $V_{i+1}$ and $V_i$.}
+  Let $U$ be an equivariant subspace with
+  $V_{i+1} \subsetneq U \subseteq V_i$. We show that $U = V_i$. Let
+  $U_J = \{u_J \mid u \in U\}$. By \cref{lem:projections}~(2), $U_J$ is
+  an equivariant subspace of $\Lin_\F Q_J$. Some $u \in U$ is not in
+  $V_{i+1}$, so $U_J \neq \{0\}$. Let $v \in V_i$. We first show that
+  $v_J \in U_J$.
+  \begin{enumerate}[label=(\roman*)]
+  \item Let $k = 0$. Then $Q_J = \{()\}$, and $\Lin_\F Q_J$ has
+    dimension $1$. So $U_J = \Lin_\F Q_J$.
+  \item Let $k \geq 1$, and let $j \in \{1, \dots, k\}$. Then
+    $\iota_J \circ \delta_j = \iota_{J'}$ for a set $J' \subseteq J$
+    with $k - 1$ elements. The set $J'$ comes before $J$ in the list.
+    So $(v_J)_{\delta_j} = v_{J'} = 0$, by \cref{lem:projections}~(1).
+    Hence $v_J$ is balanced. By \cref{thm:ramsey-main},
+    $v_J \in \Cog_\F(Q_J)$. By \cref{lem:length-minimality},
+    $\Cog_\F(Q_J) \subseteq U_J$.
+  \end{enumerate}
+  So there is a $u \in U$ with $u_J = v_J$. Then $v - u \in V_i$ and
+  $(v - u)_J = 0$. So $v - u \in V_{i+1} \subseteq U$, and $v \in U$.
+
+  \emph{Conclusion.} By Steps~1 and~2, the chain is a composition
+  series with $n$ steps. By the theorem of Jordan and H\"older, no
+  chain of equivariant subspaces of $\Lin_\F O$ has more than $n$
+  strict steps. So $\length(\Lin_\F O) = n = 2^d$.
+
+  (2) By \cref{thm:homogeneous-oligomorphic}, the number $t$ is finite.
+  The space $\Lin_\F \binom{\A}{d}$ is the direct sum of the $t$ spaces
+  $\Lin_\F O$. The length of a direct sum is the sum of the lengths. So
+  the claim follows from~(1).
+\end{proof}
+
+\begin{eg}\label{eg:length}
+  Let $\A = \Ord$. The set $\binom{\A}{d}$ is one orbit. So the length
+  of $\Lin_\F \binom{\A}{d}$ is $2^d$. For $d = 1$, the length is $2$. This agrees with \cref{eg:intro-smallest}: the chain
+  consists of the zero subspace, the subspace of all vectors whose
+  coefficients sum to $0$, and the full space.
+
+  For $d = 2$, we list the sets of positions as $\emptyset$, $\{1\}$,
+  $\{2\}$, $\{1, 2\}$. By
+  \cref{eg:twin-rule-cogs}~(2), we can take $\tuple{a} = (1, 3)$ and
+  $\tuple{b} = (2, 4)$ in Step~1. For each set $J$, the vector $u$ of Step~1 is in $V_i$
+  and not in $V_{i+1}$:
+  \begin{center}
+    \begin{tabular}{@{}lll@{}}
+      \toprule
+      $J$ & $V_i$ & $u$ \\
+      \midrule
+      $\emptyset$ & all vectors & $(1, 3)$ \\
+      $\{1\}$ & the coefficients sum to $0$ & $(1, 3) - (2, 3)$ \\
+      $\{2\}$ & $v_{\{1\}} = 0$ & $(1, 3) - (1, 4)$ \\
+      $\{1, 2\}$ & $v_{\{1\}} = v_{\{2\}} = 0$
+        & $(1, 3) - (2, 3) - (1, 4) + (2, 4)$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  The last space is $\BLin_\F(Q)$ for $Q = \binom{\A}{2}$, and the last vector is a
+  cog.
+\end{eg}
+
+\begin{rmk}\label{rmk:length}
+  \Cref{cor:length} is Corollary~4.23 of the note. The reports of
+  \cref{rmk:intro-origin} do not cover this section.
 \end{rmk}
 
 
