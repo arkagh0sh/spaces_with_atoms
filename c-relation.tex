@@ -1,0 +1,898 @@
+% -*- mode: LaTeX -*-
+% A short draft on the C-relation. The preamble is copied from experiment.tex:
+% it reproduces the document style of the ebook
+% version of the HoTT book (hott-ebook.tex in github.com/HoTT/book):
+% 10pt book class, 4.8in x 7.9in pages with 0.2in margins, black
+% links, Palatino fonts, the same headers, chapter titles and
+% theorem environments.
+
+% DOCUMENT CLASS (opt-ebook.tex: \OPTfontsize = 10pt)
+\documentclass[10pt]{book}
+
+\PassOptionsToPackage{table}{xcolor}
+
+% PAGE GEOMETRY (opt-ebook.tex)
+\usepackage[papersize={4.8in,7.9in},
+            twoside,
+            includehead,
+            top=0.2in,
+            bottom=0.2in,
+            inner=0.2in,
+            outer=0.2in,
+            bindingoffset=0.0in]{geometry}
+
+% HYPERLINKING (links are black, as in opt-black-white.tex)
+\usepackage{xcolor}
+\definecolor{linkcolor}{rgb}{0,0,0}
+\usepackage[colorlinks,
+            citecolor=linkcolor,
+            linkcolor=linkcolor,
+            urlcolor=linkcolor,
+            unicode]{hyperref}
+
+% INPUT ENCODING
+\usepackage[utf8]{inputenc}
+
+% FONTS
+\usepackage{mathpazo}
+\usepackage[scaled=0.95]{helvet}
+\usepackage{courier}
+\linespread{1.05} % Palatino looks better with this
+\setlength{\emergencystretch}{2em} % avoid overfull lines on the narrow page
+\delimiterfactor=800
+
+% MATHEMATICS AND OTHER PACKAGES
+\usepackage{amssymb,amsmath,amsthm,stmaryrd,mathrsfs}
+\usepackage{enumitem,mathtools,xspace}
+\usepackage{booktabs,array,longtable}
+% Number of an entry of the table of structures.
+\newcounter{listrow}
+\newcommand{\listrownum}{\refstepcounter{listrow}\thelistrow}
+% A horizontal line in a longtable after which the page cannot break.
+\makeatletter
+\newcommand{\nobreakhline}{%
+  \noalign{\penalty\@M}%
+  \multispan\LT@cols\unskip\leaders\hrule\@height\arrayrulewidth\hfill\cr
+  \noalign{\penalty\@M}}
+\makeatother
+\usepackage{aliascnt}
+\usepackage[capitalize]{cleveref}
+\usepackage{braket}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathmorphing,arrows,arrows.meta}
+\usepackage{mathpartir}
+\usepackage{fancyhdr}
+
+% THEOREM ENVIRONMENTS (macros.tex)
+% All theorem-like environments share one counter. The counter runs
+% within each chapter, so the numbers have the form chapter.statement.
+\def\defthm#1#2#3{%
+  \newaliascnt{#1}{thm}
+  \newtheorem{#1}[#1]{#2}
+  \aliascntresetthe{#1}
+  \crefname{#1}{#2}{#3}%
+}
+\newtheorem{thm}{Theorem}[chapter]
+\crefname{thm}{Theorem}{Theorems}
+\defthm{cor}{Corollary}{Corollaries}
+\defthm{lem}{Lemma}{Lemmas}
+\defthm{prop}{Proposition}{Propositions}
+\defthm{axiom}{Axiom}{Axioms}
+\defthm{conj}{Conjecture}{Conjectures}
+% All statements below have a bold heading and an upright body.
+\theoremstyle{definition}
+\defthm{defn}{Definition}{Definitions}
+\defthm{rmk}{Remark}{Remarks}
+\defthm{eg}{Example}{Examples}
+\defthm{egs}{Examples}{Examples}
+\defthm{notes}{Notes}{Notes}
+\defthm{ex}{Exercise}{Exercises}
+\defthm{conv}{Convention}{Conventions}
+
+\crefformat{section}{\S#2#1#3}
+\Crefformat{section}{Section~#2#1#3}
+\setcounter{secnumdepth}{5}
+
+% HEADERS AND FOOTERS (main.tex)
+\pagestyle{fancyplain}
+\setlength{\headheight}{15pt}
+\renewcommand{\chaptermark}[1]{\markboth{\textsc{Chapter \thechapter. #1}}{}}
+\renewcommand{\sectionmark}[1]{\markright{\textsc{\thesection\ #1}}}
+\lhead[\fancyplain{}{{\thepage}}]%
+      {\fancyplain{}{\nouppercase{\rightmark}}}
+\rhead[\fancyplain{}{\nouppercase{\leftmark}}]%
+      {\fancyplain{}{\thepage}}
+\cfoot[]{}
+\lfoot[]{}
+\rfoot[]{}
+
+% PART AND CHAPTER TITLES (main.tex, with the sizes of opt-ebook.tex)
+\usepackage[raggedright]{titlesec}
+\titleformat{\part}[display]
+  {\fontsize{28}{28}\fontseries{m}\fontshape{sc}\selectfont}
+  {\hfil\partname\ \Roman{part}}{14pt}
+  {\fontsize{42}{42}\fontseries{b}\fontshape{sc}\selectfont\hfil}
+\titleformat{\chapter}[display]
+  {\fontsize{20}{20}\fontseries{m}\fontshape{it}\selectfont}
+  {\chaptertitlename\ \thechapter}{14pt}
+  {\fontsize{24}{24}\fontseries{b}\fontshape{n}\selectfont}
+
+% NOTATION
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\B}{\mathbb{B}}
+\newcommand{\tuple}[1]{\bar{#1}}                  % a tuple
+\DeclareMathOperator{\arity}{arity}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Age}{Age}
+\DeclareMathOperator{\Lin}{Lin}
+\DeclareMathOperator{\Inj}{Inj}
+\newcommand{\F}{\mathbb{F}}                       % a field
+\newcommand{\Eq}{\mathsf{Eq}}                    % (N, =)
+\newcommand{\Ord}{\mathsf{Ord}}                  % (Q, <)
+\newcommand{\Nord}{\mathsf{N}_{\mathsf{ord}}}    % (N, <)
+\DeclareMathOperator{\BLin}{BLin}                % balanced vectors
+\DeclareMathOperator{\Cog}{Cog}                  % span of the cogs
+\DeclareMathOperator{\cog}{cog}                  % a cog
+\newcommand{\mixed}[3]{(#1 \mid #2)_{#3}}        % a mixed tuple
+\newcommand{\Uord}{\mathbb{U}}                   % ordered metric spaces
+
+\newcommand{\app}[2]{#1^{\frown}#2}               % a sequence followed by one entry
+\newcommand{\lside}{\mathrm{left}}
+\newcommand{\rside}{\mathrm{right}}
+
+\begin{document}
+% No inline formula may break across two lines.
+\relpenalty=10000
+\binoppenalty=10000
+
+\chapter{The C-relation}
+
+\begin{rmk}\label{rmk:c-purpose}
+  This draft describes one structure: the convexly ordered binary
+  branching C-relation. It is a test structure of the note
+  \texttt{experiment.tex} of the same repository. The draft has five
+  parts.
+  \begin{enumerate}[label=(\arabic*)]
+  \item \Cref{sec:c-definition} defines the structure and says why its
+    trees are binary.
+  \item \Cref{sec:c-nodes} explains its leaves and its nodes.
+  \item \Cref{sec:c-model} gives a model in which a leaf is a finite
+    sequence of rational numbers, and it says which branches of this
+    model have a leaf.
+  \item \Cref{sec:c-role} lists what the repository proves about the
+    structure.
+  \item \Cref{sec:c-proofs} contains the proofs for
+    \cref{sec:c-model}.
+  \end{enumerate}
+  \Cref{sec:c-definition,sec:c-nodes} follow
+  \cite[Section~4.1 and Example~8.1.8]{Bod12} and Section~4.2 of the
+  report \texttt{11b-imaginaries-\allowbreak main-step.md} in the folder
+  \texttt{proof} of the repository of this draft. The report
+  \texttt{11b-imaginaries-\allowbreak main-step-\allowbreak check.md} in the same folder
+  contains an independent check of that section. The model of
+  \cref{sec:c-model} is new. Nobody has checked the statements of
+  \cref{sec:c-model} and their proofs in \cref{sec:c-proofs}. A
+  program tests the model on random finite sets
+  (\cref{rmk:model-test}).
+\end{rmk}
+
+\section{The definition}\label{sec:c-definition}
+
+\begin{defn}\label{defn:leaf-structure}
+  A \emph{planar binary tree} is a finite rooted tree in which every
+  node has either no child or exactly two children, a \emph{left
+  child} and a \emph{right child}. A node with no child is a
+  \emph{leaf}. Let $T$ be a planar binary tree, and let $Y$ be the set
+  of its leaves.
+  \begin{enumerate}[label=(\arabic*)]
+  \item A node $n$ is \emph{below} a node $n'$ if $n \neq n'$ and $n'$
+    lies on the path from $n$ to the root.
+  \item Let $a, b \in Y$. The \emph{meet} $a \wedge b$ is the node $n$
+    such that each of $a$ and $b$ is equal to $n$ or below $n$, and no
+    node below $n$ has this property. So $a \wedge a = a$.
+  \item For $a, b, c \in Y$, the relation $C(a; b, c)$ holds if
+    $a \neq b$, $a \neq c$, and $b \wedge c$ is below $a \wedge b$.
+  \item For $a, b \in Y$, the relation $a < b$ holds if $a \neq b$ and
+    $a$ is equal to the left child of $a \wedge b$ or below it. This
+    relation is a linear order on $Y$: it lists the leaves from left
+    to right.
+  \end{enumerate}
+  The \emph{leaf structure} of $T$ is the structure $(Y, C, <)$.
+\end{defn}
+
+\begin{eg}\label{eg:three-leaves}
+  Let $T$ be the following planar binary tree with the leaves $a$, $b$
+  and $c$.
+  \begin{center}
+  \begin{tikzpicture}[dot/.style={circle, fill, inner sep=1.3pt}]
+    \node[dot, label=above:{$r$}] (r) at (1.5,1.6) {};
+    \node[dot, label=left:{$n$}] (n) at (0.75,0.8) {};
+    \node[dot, label=below:{$a$}] (a) at (0,0) {};
+    \node[dot, label=below:{$b$}] (b) at (1.5,0) {};
+    \node[dot, label=below:{$c$}] (c) at (3,0) {};
+    \draw (r) -- (n) -- (a);
+    \draw (n) -- (b);
+    \draw (r) -- (c);
+  \end{tikzpicture}
+  \end{center}
+  Then $a \wedge b = n$ and $a \wedge c = b \wedge c = r$. The node $n$
+  is below $r$. So $C(c; a, b)$ holds: we have $c \neq a$,
+  $c \neq b$, and $a \wedge b = n$ is below $c \wedge a = r$. The
+  relation $C(a; b, c)$ does not hold, since $b \wedge c = r$ is not
+  below $a \wedge b = n$. In words: $a$ and $b$ are closer to each
+  other than to $c$. The order is $a < b < c$. For example, $a < c$
+  holds, since $a$ is below the left child $n$ of $a \wedge c = r$.
+\end{eg}
+
+\begin{lem}\label{lem:binary-triples}
+  Let $a$, $b$ and $c$ be three distinct leaves of a planar binary
+  tree. Then exactly one of the relations $C(a; b, c)$, $C(b; a, c)$
+  and $C(c; a, b)$ holds.
+\end{lem}
+
+\begin{proof}
+  The idea is as follows. The three leaves lie below one lowest node.
+  This node has two children. So two of the three leaves lie below the
+  same child, and they are closer to each other than to the third
+  leaf.
+
+  We now give the details. Let $n$ be the node such that $a$, $b$ and
+  $c$ are below $n$, and no node below $n$ has this property. The node
+  $n$ is not a leaf, so it has two children. Each of $a$, $b$ and $c$
+  is equal to exactly one child of $n$ or below exactly one child of
+  $n$. Not all three belong to the same child, by the choice of $n$.
+  We rename the leaves such that $b$ and $c$ belong to one child $n_1$
+  and $a$ belongs to the other child.
+
+  We show that $C(a; b, c)$ holds. The leaves $b$ and $c$ are equal to
+  $n_1$ or below $n_1$. So $b \wedge c$ is equal to $n_1$ or below
+  $n_1$. Hence $b \wedge c$ is below $n$. No node below $n$ has both
+  $a$ and $b$ below it or equal to it. So $a \wedge b = n$. Hence
+  $b \wedge c$ is below $a \wedge b$.
+
+  We show that the two other relations do not hold. In the same way,
+  $a \wedge c = n$. The relation $C(b; a, c)$ says that $a \wedge c$ is
+  below $b \wedge a$, i.e., that $n$ is below $n$. This is false. The
+  relation $C(c; a, b)$ says that $a \wedge b$ is below $c \wedge a$,
+  i.e., that $n$ is below $n$. This is false. So exactly one of the
+  three relations holds.
+\end{proof}
+
+\begin{rmk}\label{rmk:why-binary}
+  The trees are binary by definition, not by a theorem.
+  \Cref{lem:binary-triples} is the form of this choice that speaks only
+  about leaves. In a tree in which a node has three children, three
+  leaves below three different children satisfy none of the three
+  relations of \cref{lem:binary-triples}. Such trees give other
+  C-relations; \cite[Section~4.1, after Theorem~4.1.2]{Bod12} calls
+  the property of \cref{lem:binary-triples} ``branching number $2$''.
+  The repository uses the binary structure, since
+  \cite[Example~8.1.8]{Bod12} states that its age is a Ramsey class.
+\end{rmk}
+
+\begin{defn}[{\cite[Section~4.1 and Example~8.1.8]{Bod12}}]\label{defn:c-structure}
+  Let $\mathcal K$ be the class of all structures that are isomorphic
+  to the leaf structure of a planar binary tree. The \emph{convexly
+  ordered binary branching C-relation} is the countable homogeneous
+  structure $\A = (L, C, <)$ such that the structures $\A|_S$, for
+  finite non-empty sets $S \subseteq L$, are up to isomorphism the
+  structures in $\mathcal K$. The elements of $L$ are called
+  \emph{leaves}.
+\end{defn}
+
+\begin{rmk}\label{rmk:c-exists}
+  The structure $\A$ exists and is unique up to isomorphism, by the
+  theorem of Fra\"iss\'e \cite{Fra53}. Section~4.2 of the file
+  \texttt{proof/\allowbreak 11b-imaginaries-\allowbreak main-step.md} lists this
+  as a standard fact, with \cite[Section~4.1 and Example~8.1.8]{Bod12}
+  as the source. The order of \cite[Example~8.1.8]{Bod12} is called
+  ``compatible'' there: for leaves $u < v < w$, the leaf $v$ is never
+  the one that is far from the two others. An order has this property
+  if and only if it lists the leaves from left to right for some
+  choice of left and right children.
+\end{rmk}
+
+\begin{eg}\label{eg:c-density}
+  We show that between two leaves of $\A$ there is a third leaf. Let
+  $a < b$ be in $L$. Let $T$ be the planar binary tree with three
+  leaves $x < y < z$ such that $C(x; y, z)$ holds: the root has the
+  left child $x$, and its right child has the children $y$ and $z$.
+  Its leaf structure is in $\mathcal K$. So there are $a', c', b'$ in
+  $L$ with $a' < c' < b'$ and $C(a'; c', b')$. All leaf structures
+  with two leaves are isomorphic. So the map with $a' \mapsto a$ and
+  $b' \mapsto b$ is an isomorphism from $\A|_{\{a', b'\}}$ to
+  $\A|_{\{a, b\}}$. Since $\A$ is homogeneous, it extends to an
+  automorphism $\pi$. Let $c = \pi(c')$. Then $a < c < b$, and
+  $C(a; c, b)$ holds.
+\end{eg}
+
+\section{Leaves and nodes}\label{sec:c-nodes}
+
+\begin{rmk}\label{rmk:c-countable}
+  The set $L$ is countable, although a tree in which every branch
+  splits again and again has uncountably many branches. The reason is
+  the construction. The structure $\A$ is not the set of the branches
+  of a tree that is given in advance. It is a countable structure by
+  \cref{defn:c-structure}: the theorem of Fra\"iss\'e builds it as the
+  union of an increasing sequence of finite structures. The tree comes
+  afterwards: its nodes are defined from the leaves
+  (\cref{defn:c-nodes}). \Cref{sec:c-model} shows in a model that most
+  branches of this tree have no leaf (\cref{rmk:model-count}). The
+  rational numbers show the same effect: the structure $(\mathbb Q, <)$
+  is countable, and the real numbers are not points of it.
+\end{rmk}
+
+\begin{defn}\label{defn:c-nodes}
+  Let $a, b \in L$ with $a \neq b$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The \emph{cone of $a$ away from $b$} is the set
+    \[
+      K_b(a) = \{\, x \in L \mid C(b; a, x) \,\}.
+    \]
+  \item The \emph{node} of $a$ and $b$ is the set
+    $n(a, b) = \{K_b(a), K_a(b)\}$. We denote by $N$ the set of all
+    nodes, and by $D(n)$ the union of the two cones of a node $n$.
+  \item For nodes $n$ and $n'$, we write $n \leq n'$ if
+    $D(n) \subseteq D(n')$.
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}\label{eg:c-nodes}
+  We show that two different pairs of leaves can have the same node.
+  Let $a, b, c \in L$ with $a < b < c$ and $C(c; a, b)$, as in
+  \cref{eg:three-leaves}. We show that $n(a, c) = n(b, c)$. Let
+  $x \in L$. The structure $\A|_{\{a, b, c, x\}}$ is the leaf structure
+  of a planar binary tree $T$. In $T$, the node $a \wedge b$ is below
+  the node $r = a \wedge c = b \wedge c$. The relation $C(c; a, x)$
+  says that $a \wedge x$ is below $r$. This holds if and only if $x$
+  and $a$ belong to the same child of $r$. The leaves $a$ and $b$
+  belong to the same child of $r$. So $C(c; a, x)$ holds if and only if
+  $C(c; b, x)$ holds. Hence $K_c(a) = K_c(b)$. In the same way,
+  $C(a; c, x)$ and $C(b; c, x)$ both say that $x$ and $c$ belong to the
+  same child of $r$. Hence $K_a(c) = K_b(c)$. So $n(a, c) = n(b, c)$:
+  this node is the meet $r$. The node $n(a, b)$ is a different node,
+  with $n(a, b) \leq n(a, c)$.
+\end{eg}
+
+\begin{rmk}\label{rmk:c-imaginary}
+  A node is not a point of $\A$. It is an imaginary: a class of an
+  equivalence relation that every automorphism preserves. Indeed, for
+  pairs $(a, b)$ and $(a', b')$ of leaves with $a < b$ and $a' < b'$,
+  put $(a, b) \sim (a', b')$ if $n(a, b) = n(a', b')$. The cones are
+  defined from the relation $C$, so every automorphism of $\A$
+  preserves $\sim$. The class of $(a, b)$ has no least support in the
+  sense of Definition~1.37 of the note. The set $\{a, b\}$ supports
+  it, and so does $\{a', b'\}$ for every pair $(a', b')$ in the class.
+  The class contains a pair $(a', b')$ with $a' \neq a$ and
+  $b' \neq b$. So a least support is a subset of
+  $\{a, b\} \cap \{a', b'\} = \emptyset$. But the empty set does not
+  support the class. So $\A$ does not have least supports up
+  to length~$2$. Section~4.2 of the file
+  \texttt{proof/\allowbreak 11b-imaginaries-\allowbreak main-step.md} contains the
+  proof.
+\end{rmk}
+
+\section{A model with sequences}\label{sec:c-model}
+
+\begin{defn}\label{defn:sequence-model}
+  Let $s$ be a function from $\mathbb Q$ to the set
+  $\{\lside, \rside\}$ such that, for all rational numbers $p < q$,
+  there are rational numbers $r$ and $r'$ with
+  \[
+    p < r < q, \quad p < r' < q, \quad
+    s(r) = \lside \quad\text{and}\quad s(r') = \rside.
+  \]
+  \begin{enumerate}[label=(\arabic*)]
+  \item A \emph{leaf} is a finite sequence
+    $\sigma = (q_1, \dots, q_k)$ of rational numbers with
+    $q_1 > q_2 > \dots > q_k$ and $k \geq 0$. We write $|\sigma| = k$
+    and $\sigma_i = q_i$. A \emph{node} is a leaf with $k \geq 1$. We
+    denote by $L_s$ the set of all leaves and by $N_s$ the set of all
+    nodes.
+  \item A sequence $\sigma$ \emph{extends} a sequence $\rho$ if
+    $|\sigma| \geq |\rho|$ and $\sigma_i = \rho_i$ for every
+    $i \leq |\rho|$. For a sequence $\rho$ and a rational number $m$,
+    we denote by $\app{\rho}{m}$ the sequence $\rho$ followed by the
+    entry $m$.
+  \item Let $\sigma \neq \tau$ be leaves. Let $\rho$ be the longest
+    sequence that both $\sigma$ and $\tau$ extend, and let
+    $i = |\rho| + 1$. At least one of $\sigma$ and $\tau$ has an entry
+    at position $i$. Let $m$ be the largest of the entries of $\sigma$
+    and $\tau$ at position $i$. The \emph{meet} of $\sigma$ and $\tau$
+    is the node $\sigma \wedge \tau = \app{\rho}{m}$. Exactly one of
+    $\sigma$ and $\tau$ has the entry $m$ at position $i$. This leaf
+    \emph{turns} at $\sigma \wedge \tau$, and the other leaf
+    \emph{passes} $\sigma \wedge \tau$.
+  \item For nodes $n = (p_1, \dots, p_l)$ and
+    $n' = (q_1, \dots, q_k)$, we write $n \leq n'$ if $l \geq k$,
+    $p_j = q_j$ for every $j < k$, and $p_k \leq q_k$. The node $n$ is
+    \emph{below} $n'$ if $n \leq n'$ and $n \neq n'$.
+  \item For leaves $\sigma, \tau, \upsilon$, the relation
+    $C_s(\sigma; \tau, \upsilon)$ holds if $\sigma \neq \tau$,
+    $\sigma \neq \upsilon$, and either $\tau = \upsilon$ or
+    $\tau \wedge \upsilon$ is below $\sigma \wedge \tau$.
+  \item For leaves $\sigma \neq \tau$, let $m$ be the last entry of
+    $\sigma \wedge \tau$. The relation $\sigma <_s \tau$ holds if
+    $\sigma$ turns at $\sigma \wedge \tau$ and $s(m) = \lside$, or if
+    $\sigma$ passes $\sigma \wedge \tau$ and $s(m) = \rside$.
+  \item For a node $n = \app{\rho}{m}$, we denote by $D(n)$ the set of
+    all leaves $\sigma$ that extend $\rho$ and satisfy
+    $|\sigma| = |\rho|$ or $\sigma_{|\rho|+1} \leq m$. These are the
+    leaves \emph{below} $n$.
+  \end{enumerate}
+  The \emph{sequence model} is the structure
+  $\A_s = (L_s, C_s, <_s)$.
+\end{defn}
+
+\begin{rmk}\label{rmk:model-reading}
+  We read the model as a tree. The \emph{main trunk} is a copy of
+  $\mathbb Q$: its points are the nodes $(q)$, and $q$ is the
+  \emph{height} of the node. It has no top, so the tree has no root. A
+  node $(q_1, \dots, q_k)$ is a path: leave the main trunk at height
+  $q_1$, follow the side branch down to height $q_2$, leave it there,
+  and so on; stop at height $q_k$. Each side branch is a new trunk. The
+  leaf $\sigma$ is the lower end of the trunk that starts at the node
+  $\sigma$; the leaf $()$ is the lower end of the main trunk. At a node
+  with last entry $m$, the side branch leaves to the side $s(m)$. Only
+  one side branch leaves at a node, since the tree must be binary
+  (\cref{lem:binary-triples}). This is why the side is a function of
+  the height, and not a free choice.
+\end{rmk}
+
+\begin{eg}\label{eg:sequence-model}
+  Let $s(r) = \lside$ if the denominator of $r$ in lowest terms is
+  odd, and $s(r) = \rside$ if it is even. Both values occur in every
+  interval: the numbers $k / 3^j$ have odd denominators, and the
+  numbers $k / 2^j$ with $k$ odd and $j \geq 1$ have even
+  denominators. Consider the five leaves
+  \[
+    (), \quad (2), \quad (3), \quad (3, 1), \quad (1/2).
+  \]
+  \begin{center}
+  \begin{tikzpicture}[dot/.style={circle, fill, inner sep=1.3pt},
+      leaf/.style={circle, draw, fill=white, inner sep=1.3pt}]
+    \draw[densely dashed] (0,3.7) -- (0,3.3);
+    \draw (0,3.3) -- (0,0);
+    \draw (0,3) -- (-1.5,0);
+    \draw (-1,1) -- (-2.2,0);
+    \draw (0,2) -- (-0.5,0);
+    \draw (0,0.5) -- (0.7,0);
+    \node[dot, label=right:{$3$}] at (0,3) {};
+    \node[dot, label=right:{$2$}] at (0,2) {};
+    \node[dot, label=right:{$1/2$}] at (0,0.5) {};
+    \node[dot, label=left:{$1$}] at (-1,1) {};
+    \node[leaf, label=below:{$(3,1)$}] at (-2.2,0) {};
+    \node[leaf, label=below:{$(3)$}] at (-1.5,0) {};
+    \node[leaf, label=below:{$(2)$}] at (-0.5,0) {};
+    \node[leaf, label=below:{$()$}] at (0,0) {};
+    \node[leaf, label=below:{$(1/2)$}] at (0.7,0) {};
+  \end{tikzpicture}
+  \end{center}
+  In the picture, the vertical line is the main trunk, the black
+  points are nodes with their heights, and the white points are the
+  lower ends of the trunks. The nodes are $(3)$, $(2)$, $(1/2)$ on the
+  main trunk and $(3, 1)$ on a side branch. We compute some meets.
+  \begin{enumerate}[label=(\arabic*)]
+  \item $() \wedge (3) = (3)$, and $(3)$ turns. Since
+    $s(3) = \lside$, we have $(3) <_s ()$.
+  \item $(3) \wedge (3, 1) = (3, 1)$, and $(3, 1)$ turns. Since
+    $s(1) = \lside$, we have $(3, 1) <_s (3)$.
+  \item $(3) \wedge (2) = (3)$: both leaves extend only the empty
+    sequence, their first entries are $3$ and $2$, and $(3)$ turns. So
+    $(3) <_s (2)$.
+  \item $() \wedge (1/2) = (1/2)$, and $()$ passes. Since
+    $s(1/2) = \rside$, we have $() <_s (1/2)$.
+  \end{enumerate}
+  The order of the five leaves is
+  \[
+    (3, 1) <_s (3) <_s (2) <_s () <_s (1/2).
+  \]
+  The relation $C_s\bigl((3); (2), ()\bigr)$ holds, since
+  $(2) \wedge () = (2)$ is below $(3) \wedge (2) = (3)$. The set
+  $D((3))$ contains all five leaves. The set $D((2))$ contains the
+  leaves $(2)$, $()$ and $(1/2)$, and it does not contain $(3)$ and
+  $(3, 1)$, since their first entry is larger than $2$.
+\end{eg}
+
+\begin{prop}\label{prop:model}
+  The sequence model $\A_s$ is isomorphic to the structure $\A$ of
+  \cref{defn:c-structure}.
+\end{prop}
+
+\begin{rmk}\label{rmk:model-proof}
+  \Cref{sec:c-proofs} contains the proof of \cref{prop:model}. Its
+  idea is as follows. The leaves below a node split into two cones:
+  the leaves that turn at the node, and the other ones
+  (\cref{lem:model-cones}). So every finite set of leaves forms a
+  planar binary tree. A new leaf must be attached at a place of this
+  tree, on a given side. A place contains an interval of heights on
+  one trunk, and both sides occur in every interval. So a suitable
+  node exists, and the leaf of this node is the new leaf. By the
+  theorem of Fra\"iss\'e, these two properties characterise $\A$.
+\end{rmk}
+
+\begin{rmk}\label{rmk:model-test}
+  The program
+  \texttt{experiments/\allowbreak local-coefficients/\allowbreak
+  examples/\allowbreak crel\_sequence\_model.rs} of the repository
+  tests the model, with integers as heights and with the side
+  $\lside$ at the odd heights. It tests four properties on random
+  finite sets of leaves: $<_s$ is a linear order; the property of
+  \cref{lem:binary-triples}; if $C_s(\sigma; \tau, \upsilon)$ holds,
+  then $\sigma$ does not lie between $\tau$ and $\upsilon$; and one
+  more axiom of C-relations. It also counts the types of one new leaf
+  over a set of $n$ leaves. A planar binary tree with $n$ leaves has
+  $2n - 1$ nodes, so a new leaf can be attached at $2n - 1$ places, on
+  two sides. Property~(ii) of the proof of \cref{prop:model} predicts
+  exactly $2 (2n - 1)$ types. The runs with the arguments
+  \texttt{4000 7}, \texttt{6000 1}, \texttt{6000 2} and
+  \texttt{6000 3} (the number of trials and the seed) report no
+  failure: $22000$ random sets for the four properties, and $1100$
+  random sets with $n \leq 5$ for the count.
+\end{rmk}
+
+\begin{defn}\label{defn:model-branches}
+  A \emph{branch} of $\A_s$ is a set $B \subseteq N_s$ such that any
+  two elements of $B$ are comparable with respect to $\leq$, and no
+  larger subset of $N_s$ has this property.
+  \begin{enumerate}[label=(\arabic*)]
+  \item For a leaf $\sigma$, let $B(\sigma)$ be the set of all nodes
+    $n$ with $\sigma \in D(n)$.
+  \item Let $\beta = (q_1, q_2, \dots)$ be an infinite sequence of
+    rational numbers with $q_1 > q_2 > \dots$, and let
+    $\beta_k = (q_1, \dots, q_k)$. Let $B(\beta)$ be the set of all
+    nodes $n$ with $\beta_k \leq n$ for some $k \geq 1$.
+  \end{enumerate}
+\end{defn}
+
+\begin{eg}\label{eg:model-branches}
+  The set $B(())$ is the main trunk: the leaf $()$ lies in $D(n)$ if
+  and only if $n = (q)$ for some $q \in \mathbb Q$. For
+  $\beta = (1, 1/2, 1/3, \dots)$, the set $B(\beta)$ consists of the
+  nodes $(q)$ with $q \geq 1$, the nodes $(1, q)$ with
+  $1/2 \leq q < 1$, the nodes $(1, 1/2, q)$ with $1/3 \leq q < 1/2$,
+  and so on. This path turns at each of the heights
+  $1, 1/2, 1/3, \dots$.
+\end{eg}
+
+\begin{lem}\label{lem:model-branches}
+  \begin{enumerate}[label=(\arabic*)]
+  \item For every leaf $\sigma$, the set $B(\sigma)$ is a branch. If
+    $\sigma \neq \tau$ are leaves, then $B(\sigma) \neq B(\tau)$.
+  \item For every infinite sequence $\beta$ as in
+    \cref{defn:model-branches}~(2), the set $B(\beta)$ is a branch,
+    and $B(\beta) \neq B(\sigma)$ for every leaf $\sigma$.
+  \item Every branch of $\A_s$ is one of the sets of~(1) and~(2).
+  \end{enumerate}
+\end{lem}
+
+
+\begin{rmk}\label{rmk:model-count}
+  The proof of \cref{lem:model-branches} is in \cref{sec:c-proofs}. By
+  this lemma, a branch of $\A_s$ has a leaf if and only if its path
+  turns only finitely many times. There are
+  countably many leaves. There are uncountably many branches without
+  a leaf: every infinite subset of
+  $\{1, 1/2, 1/3, \dots\}$, listed in decreasing order, is a sequence
+  $\beta$, and different subsets give different branches. So the
+  leaves lie among the branches as $\mathbb Q$ lies in the real line.
+\end{rmk}
+
+\begin{rmk}\label{rmk:nodes-not-leaves}
+  The description of \cref{rmk:model-count} depends on the model. The
+  tree of the nodes alone does not say which branches have a leaf. To
+  see this, let $\beta$ be an infinite sequence as in
+  \cref{defn:model-branches}~(2). The rules of
+  \cref{defn:sequence-model}~(3), (5) and~(6) also define the meet of
+  $\beta$ with a leaf, and the relations $C_s$ and $<_s$ on the set
+  $L_s \cup \{\beta\}$. Every such meet is a node of $N_s$. The proof
+  of \cref{prop:model} applies to this larger structure in the same
+  way. So $L_s$ and $L_s \cup \{\beta\}$ give isomorphic structures
+  with the same nodes, but the branch $B(\beta)$ has a leaf only in
+  the second one. This is the information that the C-relation has and
+  that the tree of its nodes does not have. Nobody has checked this
+  remark.
+\end{rmk}
+
+\section{The structure in the repository}\label{sec:c-role}
+
+\begin{rmk}\label{rmk:c-role}
+  We list what the repository of this draft proves about $\A$. The
+  local closure $\widehat W$ of an equivariant subspace $W$ is the
+  closure of the note. The closure $W^{\mathrm{eq}}$ also takes local
+  coefficients at imaginaries, for example at nodes; it is defined in
+  the file \texttt{proof/\allowbreak 11a-imaginaries-d1.md}
+  (Definition~1.4).
+  \begin{enumerate}[label=(\arabic*)]
+  \item The age of $\A$ is a Ramsey class
+    \cite[Example~8.1.8]{Bod12}.
+  \item The structure $\A$ has no algebraicity. It has least supports
+    up to length~$1$, but not up to length~$2$
+    (\cref{rmk:c-imaginary}). So the main theorem of the document
+    \texttt{ramsey-least-supports.tex} does not apply to $\A$. For
+    $d = 2$, some equivariant subspace $W$ satisfies
+    $W \neq \widehat W$. The sources are Section~4.2 of the report
+    \texttt{11b-imaginaries-\allowbreak main-step.md} and row~58 of
+    the table of the report \texttt{11-imaginaries.md}, both in the
+    folder \texttt{proof}.
+  \item For $d = 2$, every equivariant subspace $W$ satisfies
+    $W = W^{\mathrm{eq}}$, over every field. There are two proofs:
+    Theorem~3.9 of
+    \texttt{proof/\allowbreak 12a-sorts-coordinates.md} and
+    Theorem~5.7 of \texttt{proof/\allowbreak 12b-sorts-group.md}; both
+    have one independent check (row~39 of the table of
+    \texttt{proof/\allowbreak 12-sorts.md}).
+  \item For $d = 3$, it is open whether $W = W^{\mathrm{eq}}$ for
+    every $W$ (row~60 of the same table). This is the first undecided
+    case of the conjecture that $W = W^{\mathrm{eq}}$ holds for every
+    structure whose age is a Ramsey class.
+  \item The structure $\A$ has no unary coding set
+    (Proposition~7.1 of
+    \texttt{proof/\allowbreak 12c-sorts-closures.md}). The reason is
+    the meet: two leaves $a \neq b$ together define the node
+    $n(a, b)$, and neither $a$ nor $b$ defines it alone.
+  \end{enumerate}
+\end{rmk}
+
+\section{Proofs for the model}\label{sec:c-proofs}
+
+\begin{lem}\label{lem:model-cones}
+  Let $n = \app{\rho}{m}$ be a node of $\A_s$, and let $i = |\rho| + 1$.
+  By \cref{defn:sequence-model}~(7), $D(n)$ is the set of all leaves
+  $\sigma$ that extend $\rho$ and satisfy $|\sigma| = |\rho|$ or
+  $\sigma_i \leq m$. The \emph{side
+  cone} $D_1(n)$ is the set of all $\sigma \in D(n)$ with
+  $|\sigma| \geq i$ and $\sigma_i = m$. The \emph{main cone} is
+  $D_0(n) = D(n) \setminus D_1(n)$.
+  \begin{enumerate}[label=(\arabic*)]
+  \item The relation $\leq$ is a partial order on $N_s$.
+  \item We have $n \in D_1(n)$ and $\rho \in D_0(n)$.
+  \item If $\sigma \in D_1(n)$ and $\tau \in D_0(n)$, then
+    $\sigma \wedge \tau = n$, and $\sigma$ turns at $n$.
+  \item If $\sigma \neq \tau$ lie in the same cone of $n$, then
+    $\sigma \wedge \tau$ is below $n$.
+  \item If $\sigma \neq \tau$ are leaves and $n = \sigma \wedge \tau$,
+    then one of $\sigma$ and $\tau$ lies in $D_1(n)$ and the other
+    lies in $D_0(n)$.
+  \item If $n'$ is a node with $n \leq n'$, then
+    $D(n) \subseteq D(n')$.
+  \item If $n'$ is a node and some leaf lies in $D(n)$ and in $D(n')$,
+    then $n \leq n'$ or $n' \leq n$.
+  \end{enumerate}
+\end{lem}
+
+\begin{proof}
+  Every part follows from \cref{defn:sequence-model} by a comparison
+  of entries.
+
+  (1) The relation is reflexive. Let $n_1 \leq n_2$ and
+  $n_2 \leq n_1$. Then the two nodes have the same length, the same
+  entries before the last one, and each last entry is at most the
+  other. So $n_1 = n_2$. Let $n_1 \leq n_2 \leq n_3$, with the lengths
+  $l \geq k \geq j$. The entries of $n_1$ and $n_3$ at the positions
+  before $j$ agree with those of $n_2$. If $j < k$, the entry of $n_1$
+  at position $j$ is the entry of $n_2$, which is at most the entry of
+  $n_3$. If $j = k$, the entries at position $k$ decrease from $n_3$
+  to $n_2$ to $n_1$. So $n_1 \leq n_3$.
+
+  (2) The leaf $n$ extends $\rho$ and has the entry $m$ at position
+  $i$. The leaf $\rho$ has length $|\rho|$.
+
+  (3) Both leaves extend $\rho$. The leaf $\sigma$ has the entry $m$ at
+  position $i$. The leaf $\tau$ has no entry at position $i$, or an
+  entry smaller than $m$. So $\rho$ is the longest sequence that both
+  extend, the largest entry at position $i$ is $m$, and $\sigma$ has
+  it.
+
+  (4) Let $\rho'$ be the longest sequence that $\sigma$ and $\tau$
+  both extend. First let $\sigma, \tau \in D_1(n)$. Then $\rho'$
+  extends $n$. So $\sigma \wedge \tau$ is longer than $n$, and it
+  extends $n$. Hence $\sigma \wedge \tau \leq n$ and
+  $\sigma \wedge \tau \neq n$. Now let $\sigma, \tau \in D_0(n)$. Then
+  $\rho'$ extends $\rho$, and every entry of $\sigma$ or $\tau$ at
+  position $i$ is smaller than $m$. The node $\sigma \wedge \tau$
+  extends $\rho$, and its entry at position $i$ is such an entry. So
+  $\sigma \wedge \tau \leq n$ and $\sigma \wedge \tau \neq n$.
+
+  (5) By \cref{defn:sequence-model}~(3), $\rho$ is the longest
+  sequence that both leaves extend, and $m$ is the largest of their
+  entries at position $i$. So both leaves lie in $D(n)$. The leaf that
+  turns lies in $D_1(n)$. The other leaf has no entry at position $i$,
+  or a smaller one. So it lies in $D_0(n)$.
+
+  (6) Let $n' = (q_1, \dots, q_k)$, and let $\sigma \in D(n)$. Then
+  $k \leq i$. The leaf $\sigma$ extends $\rho$, and $n \leq n'$. So
+  $\sigma$ extends $(q_1, \dots, q_{k-1})$. If $k < i$, then
+  $\sigma_k = \rho_k \leq q_k$. If $k = i$, then $|\sigma| = k - 1$, or
+  $\sigma_k \leq m \leq q_k$. So $\sigma \in D(n')$.
+
+  (7) Let $n' = \app{\rho'}{m'}$, and let $\sigma$ lie in both sets.
+  Then $\sigma$ extends $\rho$ and $\rho'$. We may assume that
+  $|\rho| \leq |\rho'|$. Then $\rho'$ extends $\rho$. If
+  $|\rho| = |\rho'|$, then $\rho = \rho'$, and the two nodes differ
+  only in the last entry. So they are comparable. If
+  $|\rho| < |\rho'|$, then $\rho'$ has an entry at position $i$, and
+  this entry is $\sigma_i \leq m$. So $n'$ extends $\rho$, and its
+  entry at position $i$ is at most $m$. Hence $n' \leq n$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:model}]
+  We give the main steps; nobody has checked them
+  (\cref{rmk:c-purpose}). The proof uses the theorem of Fra\"iss\'e in
+  the following form. Let $\mathbb M$ be a countable structure with two
+  properties:
+  \begin{enumerate}[label=(\roman*)]
+  \item for every finite non-empty set $S$ of points of $\mathbb M$,
+    the structure $\mathbb M|_S$ is in $\mathcal K$;
+  \item for every finite non-empty set $S$ of points of $\mathbb M$
+    and every planar binary tree $T$ whose leaves are the elements of
+    $S$ and one more leaf $\ast$, such that the leaf structure of $T$
+    on $S$ is $\mathbb M|_S$, there is a point $z$ of $\mathbb M$
+    outside $S$ such that the map that fixes $S$ and sends $\ast$ to
+    $z$ is an isomorphism from the leaf structure of $T$ to
+    $\mathbb M|_{S \cup \{z\}}$.
+  \end{enumerate}
+  By a back-and-forth argument, $\mathbb M$ is homogeneous, and every
+  structure in $\mathcal K$ is isomorphic to some $\mathbb M|_S$. So
+  $\mathbb M$ is isomorphic to $\A$ (\cref{rmk:c-exists}). The set
+  $L_s$ is countable. We show (i) and (ii) for $\mathbb M = \A_s$.
+
+  \emph{Step 1: property (i).} We use induction on the number of
+  elements of $S$. A set with one leaf gives the tree with one node.
+  Let $S$ have at least two elements. Choose $\sigma \neq \tau$ in $S$
+  such that $n = \sigma \wedge \tau$ is maximal with respect to $\leq$
+  among the meets of pairs in $S$. We show that $S \subseteq D(n)$. Let
+  $\upsilon \in S$ with $\upsilon \neq \sigma$. By
+  \cref{lem:model-cones}~(5), $\sigma$ lies in $D(n)$ and in
+  $D(\sigma \wedge \upsilon)$. By \cref{lem:model-cones}~(7), the two
+  nodes are comparable. Since $n$ is maximal,
+  $\sigma \wedge \upsilon \leq n$. By \cref{lem:model-cones}~(5)
+  and~(6), $\upsilon \in D(\sigma \wedge \upsilon) \subseteq D(n)$.
+  Let $S_1 = S \cap D_1(n)$ and $S_0 = S \cap D_0(n)$. Both sets are
+  not empty, since $\sigma$ and $\tau$ lie in different cones of $n$.
+  By induction, $\A_s|_{S_1}$ and $\A_s|_{S_0}$ are leaf structures of
+  planar binary trees $T_1$ and $T_0$. Let $T$ be the tree whose root
+  has the children $T_1$ and $T_0$, where $T_1$ is the left child if
+  and only if the last entry $m$ of $n$ has $s(m) = \lside$. By
+  \cref{lem:model-cones}~(3) and~(4), two leaves in different cones
+  have the meet $n$, the leaf in $S_1$ turns there, and two leaves in
+  the same cone have a meet below $n$. So the relations $C_s$ and
+  $<_s$ on $S$ are those of the leaf structure of $T$.
+
+  \emph{Step 2: property (ii).} Let $S$ and $T$ be as in (ii). Let
+  $S_0$ be the set of the leaves in $S$ that are equal to the sibling
+  of $\ast$ in $T$ or below it, and let $S_1 = S \setminus S_0$. It is
+  enough to find a node $n = \app{\rho}{m}$ such that
+  \begin{enumerate}[label=(\alph*)]
+  \item $S \cap D(n) = S_0$ and $S_0 \subseteq D_0(n)$;
+  \item $s(m) = \lside$ if and only if $\ast$ is the left child of its
+    parent.
+  \end{enumerate}
+  Indeed, let $z$ be the leaf $n$. By \cref{lem:model-cones}~(2),
+  $z \in D_1(n)$. So $z \notin S$. For $\sigma \in S_0$, we have
+  $z \wedge \sigma = n$, and $z$ turns at $n$. So $z$ and $\sigma$ are
+  ordered as $\ast$ and $\sigma$ are, by~(b). Two distinct leaves of
+  $S_0$ have a meet below $n$. Let $\tau \in S_1$ and
+  $\sigma \in S_0$, and let $n' = \sigma \wedge \tau$. Then
+  $\tau \notin D(n)$. So $n'$ is not below $n$ and not equal to $n$,
+  by \cref{lem:model-cones}~(6). By \cref{lem:model-cones}~(7), $n$ is
+  below $n'$. The leaves $z$ and $\sigma$ lie in the same cone of
+  $n'$, since their meet is $n$ and not $n'$. So
+  $z \wedge \tau = n'$, and $z$ and $\sigma$ have the same relations
+  to $\tau$. These are the relations of $\ast$ in $T$: the parent of
+  $\ast$ is above the meets inside $S_0$ and below the meets of $S_0$
+  with $S_1$.
+
+  We now find $n$. If $S_1 = \emptyset$, choose $m$ larger than every
+  entry of every leaf in $S$, with the value $s(m)$ of~(b), and let
+  $n = (m)$. Then $S \subseteq D_0(n)$. Let $S_1 \neq \emptyset$. The
+  meets $\sigma \wedge \tau$ with $\sigma \in S_0$ and $\tau \in S_1$
+  have a least element $n_1 = \app{\rho_1}{m_1}$, and $S_0$ lies in
+  one cone of $n_1$ that contains no leaf of $S_1$. This holds since
+  the leaf structure of $T$ on $S$ is $\A_s|_S$, and the relation $C$
+  says which meets are equal and which meet is below which. If
+  $S_0 \subseteq D_0(n_1)$, let $\rho = \rho_1$. Otherwise, let
+  $\rho = \app{\rho_1}{m_1}$. In both cases, every leaf in $S_0$
+  extends $\rho$, and its entry at position $|\rho| + 1$, if it
+  exists, is smaller than $m_1$. Choose $m < m_1$ larger than all these
+  entries, with the value $s(m)$ of~(b). Such an $m$ exists by the
+  hypothesis on $s$. Let $n = \app{\rho}{m}$. Then
+  $S_0 \subseteq D_0(n)$, and $D(n)$ is a subset of the cone of $n_1$
+  that contains $S_0$. So $S \cap D(n) = S_0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:model-branches}]
+  The proof uses two facts on a set $B$ of pairwise comparable nodes.
+  Fact~A: if $n_0 \leq n$ and $n_0 \leq n'$ for nodes $n_0$, $n$ and
+  $n'$, then $n$ and $n'$ are comparable. Indeed, the leaf $n_0$ lies
+  in $D(n)$ and in $D(n')$, by \cref{lem:model-cones}~(2) and~(6); so
+  \cref{lem:model-cones}~(7) applies. Fact~B: for every leaf $\sigma$
+  and every rational number $m$ such that $\app{\sigma}{m}$ is a node,
+  we have $\app{\sigma}{m} \in B(\sigma)$, since $\sigma$ lies in
+  $D(\app{\sigma}{m})$. Also, no node $n'$ satisfies
+  $n' \leq \app{\sigma}{m}$ for all these $m$: the entry of such a node
+  at position $|\sigma| + 1$ is at most every such $m$, and no
+  rational number has this property.
+
+  (1) Any two elements of $B(\sigma)$ are comparable, by
+  \cref{lem:model-cones}~(7). Let $n'$ be a node that is comparable
+  with every element of $B(\sigma)$. If $n \leq n'$ for some
+  $n \in B(\sigma)$, then $\sigma \in D(n')$ by
+  \cref{lem:model-cones}~(6), so $n' \in B(\sigma)$. Otherwise $n'$ is
+  below every element of $B(\sigma)$. This contradicts Fact~B. So
+  $B(\sigma)$ is a branch. Let $\tau \neq \sigma$ be a leaf. Choose a
+  rational number $m$ that is smaller than the last entry of $\sigma$,
+  if $\sigma$ is not empty, and smaller than the entry of $\tau$ at
+  position $|\sigma| + 1$, if this entry exists. Then
+  $\app{\sigma}{m} \in B(\sigma)$. If $\tau$ lies in
+  $D(\app{\sigma}{m})$, then $\tau$ extends $\sigma$ and
+  $\tau \neq \sigma$, so $\tau$ has an entry at position
+  $|\sigma| + 1$, and this entry is at most $m$. This contradicts the
+  choice of $m$. So $\app{\sigma}{m} \notin B(\tau)$.
+
+  (2) We have $\beta_{k+1} \leq \beta_k$ for every $k$. So any two
+  elements of $B(\beta)$ are above a common node $\beta_k$, and they
+  are comparable by Fact~A. Let $n'$ be comparable with every element
+  of $B(\beta)$. If $n \leq n'$ for some $n \in B(\beta)$, then
+  $n' \in B(\beta)$ by \cref{lem:model-cones}~(1). Otherwise
+  $n' \leq \beta_k$ for every $k$. Then $n'$ has at least $k$ entries
+  for every $k$. This is false. So $B(\beta)$ is a branch. Every
+  element $\app{\rho}{m}$ of $B(\sigma)$ has at most $|\sigma| + 1$
+  entries, since $\sigma$ extends $\rho$. The branch $B(\beta)$
+  contains the nodes $\beta_k$ of every length. So
+  $B(\beta) \neq B(\sigma)$.
+
+  (3) Let $B$ be a branch. We first show that $B$ contains every node
+  $n'$ that is above some $n \in B$. An element of $B$ that is above
+  $n$ is comparable with $n'$ by Fact~A. An element of $B$ that is
+  below $n$ is below $n'$. So $n'$ is comparable with every element of
+  $B$, and $n' \in B$.
+
+  First suppose that the lengths of the elements of $B$ are bounded.
+  Let $k$ be the largest length, and let $\app{\rho}{m} \in B$ have
+  length $k$. Comparable nodes of the same length differ only in the
+  last entry. So every element of $B$ of length $k$ has the form
+  $\app{\rho}{m'}$. Let $m_0$ be a rational number such that
+  $\app{\rho}{m_0}$ is a node. We show that $\app{\rho}{m_0} \in B$.
+  It is comparable with every element of $B$ of length $k$. An element
+  $n'$ of $B$ of a smaller length satisfies
+  $\app{\rho}{m} \leq n'$, since the two nodes are comparable and $n'$
+  is shorter. Since $n'$ is shorter than $\app{\rho}{m}$, this
+  condition concerns only the entries of $\rho$. So
+  $\app{\rho}{m_0} \leq n'$ as well. Hence $\app{\rho}{m_0}$ is
+  comparable with every element of $B$, and it lies in $B$. Now let $n' \in B$. It is
+  comparable with every node $\app{\rho}{m_0}$. By Fact~B, it is not
+  below all of them. So $\app{\rho}{m_0} \leq n'$ for some $m_0$, and
+  $n' \in B(\rho)$ by Fact~B and \cref{lem:model-cones}~(6). Hence
+  $B \subseteq B(\rho)$. Since $B(\rho)$ is a set of pairwise
+  comparable nodes, $B = B(\rho)$.
+
+  Now suppose that the lengths are not bounded. Two comparable nodes
+  of lengths larger than $k$ have the same first $k$ entries. So there
+  is an infinite sequence $\beta = (q_1, q_2, \dots)$ such that every
+  element of $B$ of length $l$ extends $\beta_{l-1}$. The sequence
+  $\beta$ is strictly decreasing, since nodes are. Let $k \geq 1$.
+  Some element of $B$ has a length larger than $k$. It extends
+  $\beta_k$, so it is below $\beta_k$ or equal to it. Hence
+  $\beta_k \in B$. So $B(\beta) \subseteq B$. Since $B(\beta)$ is a
+  branch, $B = B(\beta)$.
+\end{proof}
+
+\begin{thebibliography}{99}
+
+\bibitem{Bod12}
+  M.~Bodirsky.
+  \newblock Complexity classification in infinite-domain constraint
+  satisfaction.
+  \newblock arXiv:1201.0856, 2012.
+
+\bibitem{Fra53}
+  R.~Fra\"iss\'e.
+  \newblock Sur certaines relations qui g\'en\'eralisent l'ordre des
+  nombres rationnels.
+  \newblock \emph{Comptes Rendus de l'Acad\'emie des Sciences},
+  237:540--542, 1953.
+
+\end{thebibliography}
+
+\end{document}

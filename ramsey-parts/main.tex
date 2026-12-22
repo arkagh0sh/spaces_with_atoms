@@ -1,0 +1,14 @@
+% Driver for the whole document. Compile from the directory ramsey-parts.
+\input{preamble}
+\begin{document}
+% No inline formula may break across two lines.
+\relpenalty=10000
+\binoppenalty=10000
+\maketitle
+\tableofcontents
+\IfFileExists{ch1.tex}{\input{ch1}}{}
+\IfFileExists{ch2.tex}{\input{ch2}}{}
+\IfFileExists{ch3.tex}{\input{ch3}}{}
+\IfFileExists{ch4.tex}{\input{ch4}}{}
+\input{bib}
+\end{document}
