@@ -339,4 +339,7 @@ target/
 **/*.rs.bk
 *.pdb
 
+**/aux/*
+
+.DS_Store
 proof/12-bhk-archive.tar.gz
