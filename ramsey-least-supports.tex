@@ -6,7 +6,9 @@
 % definitions from its Chapters 1 and 2. The four chapters were
 % written and checked in the folder ramsey-parts (files ch1.tex to
 % ch4.tex and the referee logs ch1-check.md to ch4-check.md) and then
-% merged into this file. Two referees checked the merged file
+% merged into this file. Two referees checked the merged file without
+% Section 4.5 (Length), which is newer and has its own checks
+% (proof/17-length-check-A.md to proof/17-length-check-C.md)
 % (proof/16-document-check-1.md, proof/16-document-check-2.md); the
 % file proof/16-document-judgement.md decides their findings and
 % lists the repairs. The programs
@@ -242,8 +244,8 @@
   (\cref{sec:hypotheses}), the structures that the theorem covers
   (\cref{sec:covered}), Ramsey expansions
   (\cref{sec:ramsey-expansions}), the solvability of systems of
-  linear equations (\cref{sec:solvability}) and the length of chains
-  of equivariant subspaces (\cref{sec:length}). Most examples use $\Ord$
+  linear equations (\cref{sec:solvability}) and the length of the
+  spaces $\Lin_\F \binom{\A}{d}$ (\cref{sec:length}). Most examples use $\Ord$
   and the vector $(1, 3) - (1, 4) - (2, 3) + (2, 4)$ of
   \cref{eg:balanced}.
 \end{rmk}
@@ -261,23 +263,29 @@
   \texttt{proof/\allowbreak 08-check-$x$.md} with
   $x \in \{\texttt{A}, \texttt{B}, \texttt{C}, \texttt{D}\}$ and their
   judgement \texttt{proof/\allowbreak 08-check-chapter4.md} for
-  Chapter~4 of the note without its Section~4.5. Sections~4.1 to~4.4
-  of the note are \cref{chap:proof} here, except \cref{sec:slices},
-  which comes from Section~3.3 of the note. Section~4.5 of the note is
-  \cref{sec:solvability} here.
+  Chapter~4 of the note without its Section~4.5 and without its
+  items~4.22 to~4.25. Sections~4.1 to~4.4 of the note without these
+  items are \cref{chap:proof} here. But \cref{sec:slices} comes from
+  Section~3.3 of the note. Section~4.5 of the note is
+  \cref{sec:solvability} here, and its items~4.22 to~4.25 are in
+  \cref{sec:length} here.
 
   These reports do not cover every part of this document. They treat
   \cref{defn:slice,lem:slice} as items of an earlier chapter of the
-  note, and they do not cover \cref{sec:solvability}. Five statements
-  with a proof are not statements of the note.
+  note, and they do not cover \cref{sec:solvability,sec:length}. Six
+  statements with a proof are not statements of the note.
   \Cref{lem:character,lem:invariant-additive,lem:twin-rule-switch} are
   parts of proofs of the note, stated as lemmas.
+  \Cref{lem:length-duo-orbits} is a special case of Lemma~3.16 of the
+  note, with another proof.
   \Cref{lem:fixed-points,cor:reducts} are new. Most examples and
   \cref{sec:hypotheses,sec:covered,sec:ramsey-expansions} are new
   too. For this reason, referees checked this document again. The
   files \texttt{ramsey-parts/\allowbreak ch$i$-check.md} with
   $i \in \{1, 2, 3, 4\}$ are the reports on the four chapters. Two
-  referees then checked the whole document. Their reports are the
+  referees then checked the whole document without \cref{sec:length},
+  which is newer (\cref{rmk:length} names its checks). Their reports are
+  the
   files \texttt{proof/\allowbreak 16-document-\allowbreak check-$i$.md}
   with $i \in \{1, 2\}$. The file
   \texttt{proof/\allowbreak 16-document-\allowbreak judgement.md}
@@ -2098,7 +2106,9 @@
   example, the random ordered graph has no algebraicity
   (\cref{eg:no-algebraicity}). So each of its $S$-orbits of length
   $m \geq 1$ has a duo orbit. \Cref{eg:cogs-graph} finds one directly
-  for one orbit. We do not use this fact.
+  for one orbit. We do not use this fact in this generality. If the age
+  of $\A$ is also a Ramsey class, then \cref{lem:length-duo-orbits}
+  proves it. Only \cref{sec:length} uses that lemma.
   \Cref{chap:proof} constructs the elements of duo orbits that it
   needs (\cref{lem:twin-rule-pairs,lem:twin-rule-cogs}).
 \end{rmk}
@@ -4209,9 +4219,9 @@
   them (\cref{sec:covered}), a question on Ramsey expansions with a
   corollary for groups that contain $\Aut(\A)$
   (\cref{sec:ramsey-expansions}), two tests for membership in an
-  equivariant subspace (\cref{sec:solvability}), and the length of
-  chains of equivariant subspaces (\cref{sec:length}). No statement of the
-  other chapters depends on this chapter.
+  equivariant subspace (\cref{sec:solvability}), and the length of the
+  spaces $\Lin_\F \binom{\A}{d}$ (\cref{sec:length}). No statement of
+  the other chapters depends on this chapter.
 \end{rmk}
 
 \begin{conv}\label{conv:scope}
@@ -4223,7 +4233,8 @@
   is the file
   \texttt{experiment.tex} in the repository of this document. The
   files with names of the form \texttt{proof/\dots} are files of this
-  repository.
+  repository. \Cref{sec:length} uses more notation
+  (\cref{rmk:sec-length}).
 \end{conv}
 
 \section{The hypotheses}\label{sec:hypotheses}
@@ -5424,10 +5435,18 @@
 \begin{rmk}\label{rmk:sec-length}
   This section computes the largest number of steps in a chain of
   equivariant subspaces of $\Lin_\F \binom{\A}{d}$
-  (\cref{cor:length}). It uses the notation of \cref{chap:cogs}. The
-  proof needs two lemmas. The first lemma gives duo orbits. The second
-  lemma shows that $\Cog_\F(Q)$ is the smallest equivariant subspace of
-  $\Lin_\F Q$ that is not $\{0\}$.
+  (\cref{cor:length}). It uses the notation of
+  \cref{chap:cogs,chap:proof}. Except in \cref{lem:length-duo-orbits},
+  we have $S = \emptyset$. As in \cref{conv:local-coefficients}~(2), we
+  view $\Lin_\F O$ as an equivariant subspace of
+  $\Lin_\F \binom{\A}{d}$, for the orbit $O$ of a tuple in
+  $\binom{\A}{d}$.
+
+  The proof uses \cref{thm:ramsey-main} and two lemmas. The first lemma
+  shows that every orbit $Q$ of tuples of length $m \geq 1$ has a duo
+  orbit. So $\Cog_\F(Q) \neq \{0\}$, by \cref{lem:cogs}~(1). The second
+  lemma shows that every equivariant subspace of $\Lin_\F Q$ other than
+  $\{0\}$ contains $\Cog_\F(Q)$.
 \end{rmk}
 
 \begin{lem}\label{lem:length-duo-orbits}
@@ -5449,8 +5468,8 @@
   Let $m \geq 2$. Let $\Theta$ be as in \cref{defn:slice}, for the
   position $1$ and the point $z$. By \cref{lem:slice}~(1), $\Theta$ is
   an $(S \cup \{z\})$-orbit of length $m - 1$. By the induction
-  hypothesis, $\Theta$ has a duo orbit. So \cref{lem:twin-rule-cogs}
-  gives a duo orbit of $Q$.
+  hypothesis for the set $S \cup \{z\}$, $\Theta$ has a duo orbit. So
+  \cref{lem:twin-rule-cogs} gives a duo orbit of $Q$.
 \end{proof}
 
 \begin{lem}[cf.\ {\cite[Theorem~8.10]{YBK26}}]\label{lem:length-minimality}
@@ -5474,13 +5493,14 @@
   $\cog(\tuple{a}, \tuple{b}) \in U$. Every element of $\Delta$ is
   $(\pi(\tuple{a}), \pi(\tuple{b}))$ for some $\pi \in \Aut(\A)$. By
   \cref{lem:cogs}~(3), its cog is
-  $\pi(\cog(\tuple{a}, \tuple{b})) \in U$.
+  $\pi(\cog(\tuple{a}, \tuple{b})) \in U$. So $U$ contains the cogs of
+  all duo orbits of $Q$, and $\Cog_\F(Q) \subseteq U$.
 \end{proof}
 
 \begin{defn}\label{defn:length}
-  Let $V$ be an equivariant subspace of $\Lin_\F \binom{\A}{d}$. The
-  \emph{length} of $V$ is the largest number $l$ such that there are
-  equivariant subspaces
+  Let $d \in \{0, 1, \dots\}$, and let $V$ be an equivariant subspace
+  of $\Lin_\F \binom{\A}{d}$. The \emph{length} of $V$ is the largest
+  number $l$ such that there are equivariant subspaces
   \[
     \{0\} = W_0 \subsetneq W_1 \subsetneq \dots \subsetneq W_l = V.
   \]
@@ -5521,8 +5541,9 @@
   $i \in \{1, \dots, n + 1\}$, let $V_i$ be the set of all
   $v \in \Lin_\F O$ such that $v_{J_r} = 0$ for every $r < i$. By
   \cref{lem:projections}~(2), $V_i$ is an equivariant subspace. Also
-  $V_1 = \Lin_\F O$. Since $J_n = \{1, \dots, d\}$, we have
-  $v_{J_n} = v$ for every $v$. So $V_{n+1} = \{0\}$, and
+  $V_1 = \Lin_\F O$. The set $\{1, \dots, d\}$ is the only
+  subset with $d$ elements. So $J_n = \{1, \dots, d\}$, and
+  $v_{J_n} = v$ for every $v$. Hence $V_{n+1} = \{0\}$, and
   \[
     \{0\} = V_{n+1} \subseteq V_n \subseteq \dots \subseteq V_1
     = \Lin_\F O.
@@ -5569,27 +5590,33 @@
     $\iota_J \circ \delta_j = \iota_{J'}$ for a set $J' \subseteq J$
     with $k - 1$ elements. The set $J'$ comes before $J$ in the list.
     So $(v_J)_{\delta_j} = v_{J'} = 0$, by \cref{lem:projections}~(1).
-    Hence $v_J$ is balanced. By \cref{thm:ramsey-main},
+    Hence $v_J$ is balanced (\cref{rmk:balanced}~(1)). By \cref{thm:ramsey-main},
     $v_J \in \Cog_\F(Q_J)$. By \cref{lem:length-minimality},
     $\Cog_\F(Q_J) \subseteq U_J$.
   \end{enumerate}
   So there is a $u \in U$ with $u_J = v_J$. Then $v - u \in V_i$ and
   $(v - u)_J = 0$. So $v - u \in V_{i+1} \subseteq U$, and $v \in U$.
 
-  \emph{Conclusion.} By Steps~1 and~2, the chain is a composition
-  series with $n$ steps. By the theorem of Jordan and H\"older, no
-  chain of equivariant subspaces of $\Lin_\F O$ has more than $n$
-  strict steps. So $\length(\Lin_\F O) = n = 2^d$.
+  \emph{Conclusion.} The equivariant subspaces of $\Lin_\F O$ are its
+  submodules over the group ring of $\Aut(\A)$ over $\F$. By Step~1,
+  our chain has $n$ strict steps. By the refinement theorem of Schreier,
+  our chain and any other chain from $\{0\}$ to $\Lin_\F O$ have
+  refinements with the same number of strict steps. By Step~2, every
+  refinement of our chain has $n$ strict steps. So no chain has more
+  than $n$ strict steps, and $\length(\Lin_\F O) = n = 2^d$.
 
   (2) By \cref{thm:homogeneous-oligomorphic}, the number $t$ is finite.
-  The space $\Lin_\F \binom{\A}{d}$ is the direct sum of the $t$ spaces
-  $\Lin_\F O$. The length of a direct sum is the sum of the lengths. So
-  the claim follows from~(1).
+  The space $\Lin_\F \binom{\A}{d}$ is the direct sum of the $t$
+  equivariant subspaces $\Lin_\F O$. Each of them has length $2^d$
+  by~(1). The length of a finite direct sum is the sum of the lengths.
+  So the claim follows.
 \end{proof}
 
 \begin{eg}\label{eg:length}
-  Let $\A = \Ord$. The set $\binom{\A}{d}$ is one orbit. So the length
-  of $\Lin_\F \binom{\A}{d}$ is $2^d$. For $d = 1$, the length is $2$. This agrees with \cref{eg:intro-smallest}: the chain
+  Let $\A = \Ord$. It satisfies the three hypotheses, by
+  \cref{tab:test-structures}. The set $\binom{\A}{d}$ is one orbit. So
+  the length of $\Lin_\F \binom{\A}{d}$ is $2^d$. For $d = 1$, the
+  length is $2$. This agrees with \cref{eg:intro-smallest}: the chain
   consists of the zero subspace, the subspace of all vectors whose
   coefficients sum to $0$, and the full space.
 
@@ -5611,13 +5638,20 @@
       \bottomrule
     \end{tabular}
   \end{center}
-  The last space is $\BLin_\F(Q)$ for $Q = \binom{\A}{2}$, and the last vector is a
-  cog.
+  If $v_{\{1\}} = 0$, then the coefficients of $v$ sum to $0$, by
+  \cref{lem:projections}~(1). The space in the last row is
+  $\BLin_\F(Q)$ for $Q = \binom{\A}{2}$. The vector in the last row is
+  a cog, by \cref{eg:twin-rule-cogs}~(2).
 \end{eg}
 
 \begin{rmk}\label{rmk:length}
-  \Cref{cor:length} is Corollary~4.23 of the note. The reports of
-  \cref{rmk:intro-origin} do not cover this section.
+  \Cref{cor:length} is Corollary~4.23 of the note.
+  \Cref{lem:length-minimality} is Lemma~3.21 of the note. The files
+  \texttt{proof/\allowbreak 17-length-\allowbreak check-$x$.md} with
+  $x \in \{\texttt{A}, \texttt{B}, \texttt{C}\}$ contain three
+  independent checks of the length formula. Report~\texttt{A} treats the
+  proof in the note, and report~\texttt{B} treats this section.
+  Report~\texttt{C} proves the formula again and tests it with programs.
 \end{rmk}
 
 

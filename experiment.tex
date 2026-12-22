@@ -6794,9 +6794,9 @@
 \end{rmk}
 
 \begin{defn}\label{defn:length}
-  Let $V$ be an equivariant subspace of $\Lin_\F \binom{\A}{d}$. The
-  \emph{length} of $V$ is the largest number $l$ such that there are
-  equivariant subspaces
+  Let $d \in \{0, 1, \dots\}$, and let $V$ be an equivariant subspace
+  of $\Lin_\F \binom{\A}{d}$. The \emph{length} of $V$ is the largest
+  number $l$ such that there are equivariant subspaces
   \[
     \{0\} = W_0 \subsetneq W_1 \subsetneq \dots \subsetneq W_l = V.
   \]
@@ -6823,7 +6823,12 @@
 
 \begin{proof}
   (1) If $d = 0$, then $O = \{()\}$. So $\Lin_\F O$ has dimension $1$,
-  and its length is $1$. Let $d \geq 1$. We build a chain of
+  and its length is $1$. Let $d \geq 1$. In this proof, we use the
+  definitions and the lemmas of this chapter and of \cref{chap:proofs}
+  for $S = \emptyset$. As in \cref{conv:local-coefficients}~(2), we view
+  $\Lin_\F O$ as an equivariant subspace of $\Lin_\F \binom{\A}{d}$.
+
+  We build a chain of
   equivariant subspaces with $2^d$ steps, one step for each set of
   positions. Then we show that no equivariant subspace lies strictly
   between two neighbours in the chain.
@@ -6838,8 +6843,9 @@
   $i \in \{1, \dots, n + 1\}$, let $V_i$ be the set of all
   $v \in \Lin_\F O$ such that $v_{J_r} = 0$ for every $r < i$. By
   \cref{lem:projections}~(2), $V_i$ is an equivariant subspace. Also
-  $V_1 = \Lin_\F O$. Since $J_n = \{1, \dots, d\}$, we have
-  $v_{J_n} = v$ for every $v$. So $V_{n+1} = \{0\}$, and
+  $V_1 = \Lin_\F O$. The set $\{1, \dots, d\}$ is the only
+  subset with $d$ elements. So $J_n = \{1, \dots, d\}$, and
+  $v_{J_n} = v$ for every $v$. Hence $V_{n+1} = \{0\}$, and
   \[
     \{0\} = V_{n+1} \subseteq V_n \subseteq \dots \subseteq V_1
     = \Lin_\F O.
@@ -6891,21 +6897,26 @@
   So there is a $u \in U$ with $u_J = v_J$. Then $v - u \in V_i$ and
   $(v - u)_J = 0$. So $v - u \in V_{i+1} \subseteq U$, and $v \in U$.
 
-  \emph{Conclusion.} By Steps~1 and~2, the chain is a composition
-  series with $n$ steps. By the theorem of Jordan and H\"older, no
-  chain of equivariant subspaces of $\Lin_\F O$ has more than $n$
-  strict steps. So $\length(\Lin_\F O) = n = 2^d$.
+  \emph{Conclusion.} The equivariant subspaces of $\Lin_\F O$ are its
+  submodules over the group ring of $\Aut(\A)$ over $\F$. By Step~1,
+  our chain has $n$ strict steps. By the refinement theorem of Schreier,
+  our chain and any other chain from $\{0\}$ to $\Lin_\F O$ have
+  refinements with the same number of strict steps. By Step~2, every
+  refinement of our chain has $n$ strict steps. So no chain has more
+  than $n$ strict steps, and $\length(\Lin_\F O) = n = 2^d$.
 
   (2) By \cref{thm:homogeneous-oligomorphic}, the number $t$ is finite.
-  The space $\Lin_\F \binom{\A}{d}$ is the direct sum of the $t$ spaces
-  $\Lin_\F O$. The length of a direct sum is the sum of the lengths. So
-  the claim follows from~(1).
+  The space $\Lin_\F \binom{\A}{d}$ is the direct sum of the $t$
+  equivariant subspaces $\Lin_\F O$. Each of them has length $2^d$
+  by~(1). The length of a finite direct sum is the sum of the lengths.
+  So the claim follows.
 \end{proof}
 
 \begin{eg}\label{eg:length}
-  Let $\A = \Ord$. The set $\binom{\A}{d}$ is one orbit. So the length
-  of $\Lin_\F \binom{\A}{d}$ is $2^d$. For $d = 1$, the length is $2$. This agrees with \cref{eg:conj-ord}: the chain
-  consists of the zero subspace, the subspace of all vectors whose
+  Let $\A = \Ord$. It satisfies the hypotheses of \cref{cor:length}, by
+  \cref{eg:ramsey-main}. The set $\binom{\A}{d}$ is one orbit. So the
+  length of $\Lin_\F \binom{\A}{d}$ is $2^d$. For $d = 1$, the length
+  is $2$. This agrees with \cref{eg:conj-ord}: the chain consists of the zero subspace, the subspace of all vectors whose
   coefficients sum to $0$, and the full space.
 
   For $d = 2$, we list the sets of positions as $\emptyset$, $\{1\}$,
@@ -6925,30 +6936,44 @@
       \bottomrule
     \end{tabular}
   \end{center}
-  The last space is $\BLin_\F(Q)$ for $Q = \binom{\A}{2}$, and the last vector is a
-  cog.
+  If $v_{\{1\}} = 0$, then the coefficients of $v$ sum to $0$, by
+  \cref{lem:projections}~(1). The space in the last row is
+  $\BLin_\F(Q)$ for $Q = \binom{\A}{2}$. The vector in the last row is
+  a cog, by \cref{eg:ramsey-main}.
 \end{eg}
 
 \begin{rmk}\label{rmk:length}
-  We add three comments on \cref{cor:length}.
+  We add four comments on \cref{cor:length}.
   \begin{enumerate}[label=(\arabic*)]
   \item The proof uses only two facts: $\A$ has no algebraicity, and
     $\BLin_\F(Q) = \Cog_\F(Q)$ for every orbit $Q$ of a tuple in
     $\binom{\A}{m}$ with $1 \leq m \leq d$. So the same formulas hold
-    for the four structures of \cref{cor:four-structures}.
+    for the four structures of \cref{cor:four-structures}, by
+    \cref{thm:permutation,thm:poset,thm:metric}.
   \item Let $S \subseteq \A$ be a finite set, and let $Q$ be an
     $S$-orbit of length $m$. The same proof shows that the longest
     chains of $S$-equivariant subspaces of $\Lin_\F Q$ have $2^m$
-    steps. \Cref{thm:ramsey-main} is a statement on $S$-orbits. The
-    proofs of \cref{lem:extraction,lem:minimality} work for $S$-orbits
-    if $S \subseteq D$.
+    steps, with two changes. In Step~1, we take a switch of
+    $\tuple{a}$ over $S \cup \tuple{a}$. In Step~2, we use
+    \cref{lem:minimality} for $S$-orbits. The proofs of
+    \cref{lem:extraction,lem:minimality} work for $S$-orbits if
+    $S \subseteq D$ and $\Aut(\A/S)$ replaces $\Aut(\A)$.
+    \Cref{thm:ramsey-main} is already a statement on $S$-orbits.
   \item The four checks of \cref{rmk:chap-ramsey} do not cover
-    \cref{cor:length}. Corollary~6.14 of the file
+    \cref{cor:length}. The files
+    \texttt{proof/\allowbreak 17-length-\allowbreak check-$x$.md} of the
+    repository of this note, with
+    $x \in \{\texttt{A}, \texttt{B}, \texttt{C}\}$, contain three
+    independent checks of it. Report~\texttt{C} also tests the formula
+    with programs.
+  \item Corollary~6.14 of the file
     \texttt{proof/\allowbreak 01-technique.md} of the repository of this
-    note proves part~(1) in another way: it counts the dimensions of the
-    spaces $E_Q$ for the upper bound. The file
-    \texttt{proof/\allowbreak 02-gaps.md} contains a check of that
-    proof.
+    note proves the length $2^d$ in another way. It has two hypotheses:
+    $\BLin_\F(Q) = \Cog_\F(Q)$ for every orbit $Q$ as in~(1), and some
+    tuple of $O$ has a switch. Here, \cref{thm:ramsey-main} and
+    \cref{lem:switches-exist} give them. For the upper bound, that proof
+    counts the dimensions of the spaces $E_Q$. The file
+    \texttt{proof/\allowbreak 02-gaps.md} contains a check of it.
   \end{enumerate}
 \end{rmk}
 

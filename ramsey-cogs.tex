@@ -1216,7 +1216,7 @@ since $\varphi$ is $1$ on each copy.
 
 \begin{proof}
   Let $V_k$ be the set of all $v \in \Lf O$ with $v|_J = 0$ for all $J$ of
-  size less than $k$. If $v \in V_k$ and $|J| = k$, then $v|_J$ is
+  size less than $k$. So $V_0 = \Lf O$ and $V_{|I|+1} = 0$. If $v \in V_k$ and $|J| = k$, then $v|_J$ is
   balanced. So the projections embed $V_k / V_{k+1}$ into
   $\bigoplus_{|J| = k} \Bf (O|_J)$. By Theorem~\ref{thm:main},
   $\Bf (O|_J) = \Cf (O|_J)$, and this space has length~$1$.
@@ -1226,7 +1226,8 @@ since $\varphi$ is $1$ on each copy.
   \[
     v = \sum_{K \subseteq J} (-1)^{|K|}\, a|_{I \setminus K}\, b|_K .
   \]
-  Then $v|_J = a|_J \cog b|_J$ is not zero. If $J' \not\supseteq J$,
+  Then $v|_J = a|_J \cog b|_J$ is not zero, since $a|_J$ has
+  coefficient~$1$. If $J' \not\supseteq J$,
   then $v|_{J'} = 0$: for $i \in J \setminus J'$, the terms of $K$ and
   $K \cup \{i\}$ cancel. So $v \in V_k$, and the image of $v$ is zero outside
   the summand of $J$. This summand has length~$1$, so the image contains it.
@@ -1242,7 +1243,7 @@ order, the corollary is \cite[Theorem~1.1]{Pon26}.
 Theorem~\ref{thm:main} also gives $\BLin_E O = \Cog_E O$ for every subspace
 $E \subseteq \F^n$: write $v$ in a basis of $E$. Then \cite[Appendix~F]{YBK26}
 applies.\sidenote{Only Claim~F.5 changes, since it uses that all duos are in
-one orbit. Take a set $D$ that contains the atoms of $w$, form
+one orbit. Take a finite $D \supseteq S \cup a$ that contains the atoms of $w$, form
 $\prod_i (\id - \pi_i)\, w$, and use $\gamma^{-1}$ to move $b'$ back
 to~$b$.} So every equivariant subspace is determined by its local
 coefficients, as in \cite[Theorem~8.14]{YBK26}.
