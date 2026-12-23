@@ -1,4 +1,4 @@
-% A short account of Chapter 4 of experiment.tex, in the notation of \cite{YBK26}.
+% A short account of Chapter 3 of ramsey-least-supports.tex, in the notation of \cite{YBK26}.
 \PassOptionsToPackage{fleqn}{amsmath}
 \documentclass[a4paper,justified,nobib,nofonts,nols]{tufte-handout}
 \usepackage[T1]{fontenc}
@@ -15,6 +15,28 @@
 \let\@footnotetext\ltx@footnotetext % changebar breaks the sidenotes of Tufte
 \makeatother
 \usetikzlibrary{arrows.meta,calc}
+% Tufte ends the paragraph before each margin figure, and it centres the figure
+% on the line. Here a margin figure can be inside a paragraph, and it starts at
+% the line that contains it. (We omit the \FloatBarrier of Tufte. It is only
+% necessary for floats in the text, and there are none.)
+\makeatletter
+\renewenvironment{@tufte@margin@float}[2][-1.2ex]%
+  {\begin{lrbox}{\@tufte@margin@floatbox}%
+   \begin{minipage}[t]{\marginparwidth}%
+     \@tufte@caption@font
+     \def\@captype{#2}%
+     \hbox{}\vspace*{#1}%
+     \@tufte@caption@justification
+     \@tufte@margin@par
+     \noindent}%
+  {\end{minipage}%
+   \end{lrbox}%
+   \marginpar{\usebox{\@tufte@margin@floatbox}}}
+\makeatother
+\AddToHook{env/marginfigure/after}{\ignorespaces}
+% With the 10pt of Tufte, a margin note that is pushed down overlaps the last line
+% of the note above it. With 21pt, there is a small gap.
+\setlength{\marginparpush}{21pt}
 \setlength{\mathindent}{1.6em}
 \setcounter{secnumdepth}{-1}
 \hypersetup{colorlinks,allcolors=black}
@@ -76,10 +98,15 @@
 \newcommand{\id}{\mathrm{id}}
 \newcommand{\cls}[1]{[#1]}
 \newcommand{\hyp}[1]{\textup{(#1)}}
-% the three hypotheses: no algebraicity, least supports, extreme amenability
-\newcommand{\noacl}{\hyp{\texorpdfstring{$\cancel{\acl}$}{no acl}}}
-\newcommand{\lsupp}{\hyp{\texorpdfstring{$\supp$}{supp}}}
-\newcommand{\exam}{\hyp{e.a.}}
+% The three hypotheses: no algebraicity, least supports, extreme amenability.
+% Each name is a link to the item that defines it. \hypitem{name} is that item.
+\newcommand{\hyplink}[3]{\texorpdfstring{\hyplinktext{#1}{#2}}{(#3)}}
+\DeclareRobustCommand{\hyplinktext}[2]{\textup{\hyperlink{hyp:#1}{(#2)}}}
+\newcommand{\noacl}{\hyplink{noacl}{$\cancel{\acl}$}{no acl}}
+\newcommand{\lsupp}{\hyplink{lsupp}{$\supp$}{supp}}
+\newcommand{\exam}{\hyplink{exam}{e.a.}{e.a.}}
+\newcommand{\hypitem}[1]{\item[{\raisebox{1.5\baselineskip}[0pt][0pt]{%
+  \hypertarget{hyp:#1}{}}\csname #1\endcsname}]}
 \newcommand{\file}[1]{\texttt{#1}}
 \newcommand{\step}[1]{\medskip\noindent\emph{#1}\quad}
 
@@ -113,7 +140,7 @@
   pt/.style={circle,fill,inner sep=1.15pt},
   test/.style={circle,draw,fill=white,inner sep=1.05pt},
 }
-% The nine atoms of \cite[Section 8.4]{YBK26}. The coordinates are those of the
+% The nine atoms of \cite[\S8.4]{YBK26}. The coordinates are those of the
 % picture in \cite{YBK26}, where height = order. Use them with the style "turned", so
 % that the order goes from left to right.
 \newcommand{\nineatoms}{%
@@ -129,7 +156,7 @@
 
 \title{Cogs for Ramsey structures}
 \author{}
-\date{A short account of Chapter 4 of \file{experiment.tex}}
+\date{A short account of Chapter 3 of \file{ramsey-least-supports.tex}}
 
 \begin{document}
 \maketitle
@@ -140,11 +167,14 @@ So $\A$ is a homogeneous oligomorphic structure with a linear order $<$,
 the set $S \subset \A$ is finite, and $O \subseteq \A^I$ is an
 $S$-ordered orbit. The \emph{atoms} of a vector $v$ are the entries of the
 tuples in $v$. An automorphism \emph{fixes} a set if it fixes each element
-of the set.
+of the set. The space $\Bf O$ of balanced vectors is the same as in
+\cite{YBK26}. But $\Cf O$ has a different definition: its cogs come from a more
+general kind of duo (Definition~\ref{def:duo}).
+Page~\pageref{sec:notation} compares the notation.
 
 \section{The result}
 
-\begin{margintable}
+\begin{margintable}[-7.5\baselineskip]
   \footnotesize
   \renewcommand{\arraystretch}{1.45}
   \begin{tabular}{@{}l@{\ \ }c@{\ \ }c@{\ \ }c@{}}
@@ -169,18 +199,20 @@ There are three hypotheses. Here $X, Y \subset \A$ are finite and
 $K$ is a subgroup of $\Aut(\A)$.
 
 \begin{itemize}[leftmargin=3.6em,labelwidth=3em,labelsep=0.6em,align=left,itemsep=0.6\baselineskip]
-\item[\noacl{}] $\A$ has no algebraicity:
+\hypitem{noacl} $\A$ has no algebraicity:
   \[
     z \notin X \implies \Aut(\A/X) \cdot z \text{ is infinite.}
   \]
-\item[\lsupp{}] $\A$ has least supports:\sidenote{Equivalently: if some
-  finite $X$ satisfies $\Aut(\A/X) \le K$, then there is a least such $X$.}
+\hypitem{lsupp} $\A$ has least supports:\sidenote{Equivalently: if
+  $\Aut(\A)$ acts on a set and an element $x$ has a finite support, then $x$ has
+  a least one, $\supp(x)$ \cite[Def.~4.11 and Fact~9.2]{BKL14}. Here $X$
+  \emph{supports} $x$ if $\pi x = x$ for all $\pi \in \Aut(\A/X)$.}
   \[
-    \Aut(\A/X),\ \Aut(\A/Y) \le K \implies \Aut(\A/X \cap Y) \le K.
+    \Aut(\A/X),\ \Aut(\A/Y) \leqslant K \implies \Aut(\A/X \cap Y) \leqslant K.
   \]
-\item[\exam{}] $\Aut(\A/X)$ is extremely amenable:\sidenote{Equivalently,
-  the age of $\A$ is a Ramsey class. See \cite[Theorem~4.8]{KPT05} and
-  \cite[Lemma~13]{BPT13}.}
+\hypitem{exam} $\Aut(\A/X)$ is extremely amenable:\sidenote{Equivalently,
+  the age of $\A$ is a Ramsey class. See \cite[Thm.~4.8]{KPT05} and
+  \cite[Lem.~13]{BPT13}.}
   \[
     \Aut(\A/X) \curvearrowright Y \implies
     \text{some } y \in Y \text{ is a fixed point}
@@ -190,7 +222,18 @@ $K$ is a subgroup of $\Aut(\A)$.
 \end{itemize}
 
 \begin{thm}\label{thm:main}
-  Assume \noacl{}, \lsupp{} and \exam{}. Then, for all $S$, $O$ and $\F$,
+  Assume \noacl{},\sidenote{This hypothesis is not necessary: \lsupp{} and
+  \exam{}\ are enough. For example, both hold for $\Q \cup \{-\infty\}$ with a
+  predicate that names $-\infty$, but \noacl{} fails.\par
+  In fact, under \lsupp{}, this is the only way that \noacl{} can fail: if
+  $z \notin X$ has a finite orbit over $X$, then $\Aut(\A)$ fixes $z$. To see
+  this, note that $\Aut(\A/X)$ preserves $<$, so it fixes each point of a
+  finite orbit. Hence $X$ supports $z$. But $\{z\}$ also supports $z$, so
+  $\supp(z) \subseteq X \cap \{z\} = \emptyset$.\par
+  There are only finitely many such points $z$. If one of them is an entry of
+  the tuples in $O$, then $\Bf O = 0 = \Cf O$. Otherwise, delete them all from
+  $\A$. The group does not change, and \noacl{} holds.}
+  \lsupp{} and \exam{}. Then, for all $S$, $O$ and $\F$,
   \[
     \Bf O = \Cf O .
   \]
@@ -199,7 +242,7 @@ $K$ is a subgroup of $\Aut(\A)$.
 There is no bound on the arity of the relations. In particular, the
 theorem holds for every free amalgamation class with a generic
 order (Proposition~\ref{prop:free}). Pongr\'acz proves this case in
-\cite[Theorem~2.6]{Pon26}.
+\cite[Thm.~2.6]{Pon26}.
 
 \section{The proof in three steps}
 
@@ -219,14 +262,16 @@ We must show that $\cls{v} = 0$. There are three steps:
     && \exam{}
 \end{alignat*}
 
-The proof in \cite[Appendix~E]{YBK26} is different. It removes the conflicts from
+The proof in \cite[App.~E]{YBK26} is different. It removes the conflicts from
 $v$, and then it adds one fresh atom that forms cogs with everything. A
 general $\A$ has no such atom. In the new proof, $v$ does not become
 simpler. We only study how $\Aut(\A/S)$ acts on $\cls{v}$.
 
+\clearpage
 \section{A running example}
 
-\begin{marginfigure}[6.5\baselineskip]
+We use the vector of \cite[\S8.4]{YBK26}.
+\begin{marginfigure}
   \begin{tikzpicture}[turned]
     \nineatoms
     \draw[rel] (a) -- (b);
@@ -240,8 +285,7 @@ simpler. We only study how $\Aut(\A/S)$ acts on $\cls{v}$.
     an edge of the graph. Red is $+1$ and blue is $-1$.}
   \label{fig:v}
 \end{marginfigure}
-
-We use the vector of \cite[Section~8.4]{YBK26}. Let $\A$ be the ordered
+Let $\A$ be the ordered
 triangle-free graph, let $S = \emptyset$, and let $O$ be the orbit of
 adjacent pairs $x < y$. Let
 \begin{align*}
@@ -257,9 +301,9 @@ The atom $g$ is the source of some arrows and the target of others. In
 
 The formula for a cog does not change:
 \[
-  a \cog b = \sum_{J \subseteq I} (-1)^{|J|}\, a|_{I \setminus J}\, b|_J .
+  a \cog b = \sum_{J \subseteq I} (-1)^{|J|}\, a|^{I \smallsetminus J}\, b|^J .
 \]
-\begin{marginfigure}[-4\baselineskip]
+\begin{marginfigure}
   \begin{tikzpicture}[turned]
     \node[atom] (a1) at (0,0) {$a_1$};
     \node[atom] (b1) at (1.7,0.3) {$b_1$};
@@ -272,14 +316,13 @@ The formula for a cog does not change:
   \end{tikzpicture}
   \caption{The cog $a \cog b$ for $|I| = 2$.}
 \end{marginfigure}
-\noindent
 For $|I| = 2$, this is $a_1a_2 - b_1a_2 - a_1b_2 + b_1b_2$.
 
-What changes is the condition $a \duo b$. In \cite[Definition~8.3]{YBK26}, this
-condition is a list of relations. Then \cite[Remark~8.4]{YBK26} derives
+What changes is the condition $a \duo b$. In \cite[Def.~8.3]{YBK26}, this
+condition is a list of relations. Then \cite[Rem.~8.4]{YBK26} derives
 automorphisms $\pi_i$ that send $a_i$ to $b_i$ and fix all other entries.
 Pongr\'acz extends both to relations of any arity
-\cite[Definition~2.3 and Section~6.1]{Pon26}.
+\cite[Def.~2.3 and \S6.1]{Pon26}.
 A general $\A$ has no such list. So the automorphisms become the
 definition.
 
@@ -289,10 +332,10 @@ definition.
   there exists $\pi_i \in \Aut(\A)$ with
   \begin{alignat*}{2}
     a_i &\mapsto b'_i \neq a_i , \\
-    d &\mapsto d &\qquad& \text{for all } d \in D \setminus \{a_i\} , \\
+    d &\mapsto d &\qquad& \text{for all } d \in D \smallsetminus \{a_i\} , \\
     b'_k &\mapsto b'_k && \text{for all } k \neq i .
   \end{alignat*}
-  (So $b' \in O$: compose the $\pi_i$.)
+  (So $b' \in O$: compose the $\pi_i$'s; also $b' \neq a$, unless $I = \emptyset$.)
 
   Let $a, b \in O$. Then $a \duo b$ is a \emph{duo over $S$} if, for every
   finite $D \supseteq S \cup a$, some $\gamma \in \Aut(\A/S \cup a)$ sends $b$
@@ -300,49 +343,50 @@ definition.
 \end{defn}
 
 For a duo $a \duo b$, the automorphisms $\pi_i$ and $\gamma$ show that all
-tuples $a|_{I \setminus J}\, b|_J$ are in $O$. So $a \cog b \in \Bf O$, as in
-\cite[Claim~8.6]{YBK26}.
+tuples $a|^{I \smallsetminus J}\, b|^J$ are in $O$. So $a \cog b \in \Bf O$, as in
+\cite[Cl.~8.6]{YBK26}.
 
-\begin{marginfigure}
-  \begin{tikzpicture}[x=1cm]
-    \draw[axis] (0,0) -- (4.7,0);
-    \foreach \x in {0.2,1.5,2.35,3.75} \node[test] at (\x,0) {};
-    \node[pt,label=below:$a_1$] (A1t) at (0.6,0) {};
-    \node[pt,label=below:$b_1$] (B1) at (1.95,0) {};
-    \node[pt,label=below:$a_2$] (A2t) at (2.75,0) {};
-    \node[pt,label=below:$b_2$] (B2) at (4.3,0) {};
-    \begin{scope}[yshift=-2cm]
-      \draw[axis] (0,0) -- (4.7,0);
-      \foreach \x in {0.2,1.5,2.35,3.75} \node[test] at (\x,0) {};
-      \node[pt,label=below:$a_1$] (A1) at (0.6,0) {};
-      \node[pt,label=below:$b'_1$] (C1) at (1.2,0) {};
-      \node[pt,label=below:$a_2$] (A2) at (2.75,0) {};
-      \node[pt,label=below:$b'_2$] (C2) at (3.4,0) {};
-    \end{scope}
-    \draw[gammamap] ($(A1t)+(0,-0.52)$) -- node[left=1pt] {$\gamma$} ($(A1)+(0,0.1)$);
-    \draw[gammamap] ($(A2t)+(0,-0.52)$) -- node[left=1pt] {$\gamma$} ($(A2)+(0,0.1)$);
-    \draw[gammamap] ($(B1)+(-0.03,-0.52)$) -- node[right=1pt] {$\gamma$} ($(C1)+(0.08,0.14)$);
-    \draw[gammamap] ($(B2)+(-0.03,-0.52)$) -- node[right=2pt] {$\gamma$} ($(C2)+(0.1,0.13)$);
-    \draw[pimap] (A1) to[bend left=65] node[above=-1pt] {$\pi_1$} (C1);
-    \draw[pimap] (A2) to[bend left=65] node[above=-1pt] {$\pi_2$} (C2);
-  \end{tikzpicture}
-  \caption{A duo. The circles are the other points of $D$. They are not
-    between $a_i$ and $b'_i$.}
-  \label{fig:duo}
-\end{marginfigure}
 
 \begin{eg}[ordered atoms]
-  Let $S = \emptyset$, $|I| = 2$ and $a_1 < a_2$. Let $D$ be given. Choose
-  each $b'_i$ above $a_i$ and below the next element of $D$. No element of
-  $D$ and no $b'_k$ is between $a_i$ and $b'_i$. So some $\pi_i$ sends $a_i$
-  to $b'_i$ and fixes all these points. Hence $b'$ is a switch of $a$ over
-  $D$. If
-  \[
-    a_1 < b_1 < a_2 < b_2 ,
-  \]
-  then some $\gamma$ fixes $a$ and sends $b$ to $b'$. It can move the other
-  points of $D$. So $a \duo b$ is a duo (Figure~\ref{fig:duo}).
+  Let $S = \emptyset$, $|I| = 2$ and $a_1 < a_2$. Let $D \supseteq a$ be
+  an arbitrary finite set. Choose each $b'_i$ above $a_i$ and below the next
+  element of $D$. No element of $D$ and no $b'_k$ is between $a_i$ and $b'_i$.
+  So some $\pi_i$ sends $a_i$ to $b'_i$ and fixes all these points. Hence $b'$
+  is a switch of $a$ over $D$. 
+  
+  If $a_1 < b_1 < a_2 < b_2$,
+  \begin{marginfigure}
+    \begin{tikzpicture}[x=1cm]
+      \draw[axis] (0,0) -- (4.7,0);
+      \foreach \x in {0.2,1.5,2.35,3.75} \node[test] at (\x,0) {};
+      \node[pt,label=below:$a_1$] (A1t) at (0.6,0) {};
+      \node[pt,label=below:$b_1$] (B1) at (1.95,0) {};
+      \node[pt,label=below:$a_2$] (A2t) at (2.75,0) {};
+      \node[pt,label=below:$b_2$] (B2) at (4.3,0) {};
+      \begin{scope}[yshift=-1.6cm]
+        \draw[axis] (0,0) -- (4.7,0);
+        \foreach \x in {0.2,1.5,2.35,3.75} \node[test] at (\x,0) {};
+        \node[pt,label=below:$a_1$] (A1) at (0.6,0) {};
+        \node[pt,label=below:$b'_1$] (C1) at (1.2,0) {};
+        \node[pt,label=below:$a_2$] (A2) at (2.75,0) {};
+        \node[pt,label=below:$b'_2$] (C2) at (3.4,0) {};
+      \end{scope}
+      \draw[gammamap] ($(A1t)+(0,-0.52)$) -- node[left=1pt] {$\gamma$} ($(A1)+(0,0.1)$);
+      \draw[gammamap] ($(A2t)+(0,-0.52)$) -- node[left=1pt] {$\gamma$} ($(A2)+(0,0.1)$);
+      \draw[gammamap] ($(B1)+(-0.03,-0.52)$) -- node[right=1pt] {$\gamma$} ($(C1)+(0.08,0.14)$);
+      \draw[gammamap] ($(B2)+(-0.03,-0.52)$) -- node[right=2pt] {$\gamma$} ($(C2)+(0.1,0.13)$);
+      \draw[pimap] (A1) to[bend left=65] node[above=-1pt] {$\pi_1$} (C1);
+      \draw[pimap] (A2) to[bend left=65] node[above=-1pt] {$\pi_2$} (C2);
+    \end{tikzpicture}
+    \caption{A duo. The circles are the other points of $D$. They are not
+      between $a_i$ and $b'_i$.}
+    \label{fig:duo}
+  \end{marginfigure}  
+  then given any such $D$, some $\gamma$ fixes $a$ and sends $b$ to $b'$ as defined above -- whilst possibly moving
+  $D \smallsetminus a$. So $a \duo b$ is a duo (Figure~\ref{fig:duo}).
 
+  \Needspace{4\baselineskip}
+  But if $a_1 < a_2 < b_1 < b_2$,
   \begin{marginfigure}
     \begin{tikzpicture}[x=1cm]
       \draw[one!45,line width=5pt] (1.82,0) -- (4.7,0);
@@ -357,11 +401,11 @@ tuples $a|_{I \setminus J}\, b|_J$ are in $O$. So $a \cog b \in \Bf O$, as in
     \caption{Not a duo. For every $\gamma$, the point $b'_1$ is in the shaded
       part.}
     \label{fig:notduo}
-  \end{marginfigure}
-
-  But if $a_1 < a_2 < b_1 < b_2$, then $a$ and $b$ are not a duo
-  (Figure~\ref{fig:notduo}). Every $\gamma$ fixes $a_2$, so
-  $b' = \gamma(b)$ satisfies $a_2 < b'_1$. Then no $\pi_1$ fixes $a_2 \in D$
+  \end{marginfigure}    
+  then $a$ and $b$ are not a duo
+  (Figure~\ref{fig:notduo}). Consider $D = a$. Every $\gamma$ fixes $a_2$, so
+  $b' = \gamma(b)$ satisfies $a_2 = \gamma(a_2) < \gamma(b_1) = b'_1$. 
+  Then no $\pi_1$ fixes $D \smallsetminus \{a_1\} = \{a_2\}$ 
   and sends $a_1$ to $b'_1$, since $a_1 < a_2 < b'_1$.
 
   For $|I| = 1$, we choose $b'$ just above $a$ if $a < b$ and just below $a$
@@ -373,60 +417,62 @@ tuples $a|_{I \setminus J}\, b|_J$ are in $O$. So $a \cog b \in \Bf O$, as in
   \]
 \end{eg}
 
-\Needspace{12\baselineskip}
-\begin{marginfigure}
-  \begin{tikzpicture}
-    % one line for each class: height = second coordinate
-    \fill[one!22] (0,0.2) rectangle (4.05,2.2);
-    \draw[black!18,line width=2.4pt,-{Triangle[length=2.6mm,width=2.6mm]}]
-      (4.4,-0.85) -- (4.4,2.45);
-    \foreach \y in {-0.8,-0.4,0.4,0.8,1.2,1.6,2.0}
-      \draw[tip,black!40,thin] (0,\y) -- (4.05,\y);
-    \draw[tip,black!80,semithick] (0,0) -- (4.05,0);
-    \node[pt,label=below:$a$] (a) at (0.9,0) {};
-    \node[test,label=below:$e$] (e) at (2.7,0) {};
-    \node[pt,label=above:$b'$] (bb) at (1.5,1.6) {};
-    \node[pt,label=right:$b$] (b) at (3.2,1.2) {};
-    % gamma fixes a and sends b to b'
-    \draw[gammamap] (b) to[bend right=25] node[above=-1pt] {$\gamma$} (bb);
-    \draw[gammamap] (a) to[out=215,in=145,loop,min distance=7mm] (a);
-    \node[gammacolour,fill=white,inner sep=1pt] at (0.2,0) {$\gamma$};
-    % pi would fix e and send a to b'
-    \draw[pimap] (a) to[bend left=20] (bb);
-    \draw[pimap] (e) to[out=35,in=-35,loop,min distance=7mm] (e);
-    \node[picolour,fill=white,inner sep=1pt] at (3.4,0) {$\pi$};
-    \node[picolour,fill=one!22,inner sep=1pt] at (2.1,0.6) {$\pi$ impossible};
-  \end{tikzpicture}
-  \caption{Not a duo. For every $\gamma$, the point $b'$ is in the shaded
-    part.}
-  \label{fig:qq}
-\end{marginfigure}
 
 \begin{eg}[$\Q \times \Q$]
-  Let $\A = (\Q \times \Q, <_{\mathrm{revlex}}, =_2)$. The relation $=_2$ is
+  Let $\A = (\Q \times \Q, <_{\mathrm{revlex}}, =_2)$. 
+  \begin{marginfigure}
+    \begin{tikzpicture}
+      % one line for each class: height = second coordinate
+      \fill[one!22] (0,0.2) rectangle (4.05,2.2);
+      \draw[black!18,line width=2.4pt,-{Triangle[length=2.6mm,width=2.6mm]}]
+        (4.4,-0.85) -- (4.4,2.45);
+      \foreach \y in {-0.8,-0.4,0.4,0.8,1.2,1.6,2.0}
+        \draw[tip,black!40,thin] (0,\y) -- (4.05,\y);
+      \draw[tip,black!80,semithick] (0,0) -- (4.05,0);
+      \node[pt,label=below:$a$] (a) at (0.9,0) {};
+      \node[test,label=below:$e$] (e) at (2.7,0) {};
+      \node[pt,label=above:$b'$] (bb) at (1.5,1.6) {};
+      \node[pt,label=right:$b$] (b) at (3.2,1.2) {};
+      % gamma fixes a and sends b to b'
+      \draw[gammamap] (b) to[bend right=25] node[above=-1pt] {$\gamma$} (bb);
+      \draw[gammamap] (a) to[out=215,in=145,loop,min distance=7mm] (a);
+      \node[gammacolour,inner sep=1pt,below] at (0.2,0) {$\gamma$};
+      % pi would fix e and send a to b'
+      \draw[pimap] (a) to[bend left=20] (bb);
+      \draw[pimap] (e) to[out=35,in=-35,loop,min distance=7mm] (e);
+      \node[picolour,inner sep=1pt,below] at (3.4,0) {$\pi$};
+      \node[picolour,fill=one!22,inner sep=1pt] at (2.1,0.6) {$\pi$ impossible};
+    \end{tikzpicture}
+    \caption{Not a duo. For every $\gamma$, the point $b'$ is in the shaded
+      part.}
+    \label{fig:qq}
+  \end{marginfigure}  
+  The relation $=_2$ is
   ``same second coordinate''. We draw each class of $=_2$ as a line. The
   order $<_{\mathrm{revlex}}$ compares the lines first, and then the points on
   one line. Let $S = \emptyset$ and $|I| = 1$. Then
   \[
     a \duo b \iff a \neq b \text{ and } a =_2 b .
   \]
-
-  Suppose that $a \neq_2 b$, and let $a < b$ (Figure~\ref{fig:qq}). Then $b$
+  Indeed, suppose that $a \neq_2 b$, and let $a < b$ (Figure~\ref{fig:qq}). Then $b$
   is on a line above $a$. Every $\gamma$ fixes $a$, so $b' = \gamma(b)$ is
   also on a line above $a$. Let $D$ contain another point $e$ on the line of
   $a$. Then no $\pi$ fixes $e$ and sends $a$ to $b'$, since $e$ and $b'$ are
   on different lines. The case $b < a$ is symmetric.
+  (Conversely, suppose that $a =_2 b$ and $a \neq b$. Then given any $D$ we choose $b'$ on
+  the line of $a$, just above or just below $a$, as for the ordered atoms.)
 
-  Conversely, suppose that $a =_2 b$ and $a \neq b$. Then we choose $b'$ on
-  the line of $a$, just above or just below $a$, as for the ordered atoms.
-
-  So every cog $a \cog b = a - b$ has both points on one line. For this
-  reason, Theorem~\ref{thm:main} fails for this $\A$: we show below that
-  $a - b \notin \Cf \A$ if $a \neq_2 b$.
+  So the coefficients of every cog $a \cog b = a - b$, and of every linear
+  combination of cogs, sum to $0$ on each line. This fails for $a - c$ given
+  $a \neq_2 c$; hence $a - c \in \Bf \A \smallsetminus \Cf \A$, and
+  Theorem~\ref{thm:main} fails for this $\A$.
 \end{eg}
 
 \subsection{Comparison with the definition in
   \texorpdfstring{\cite{YBK26}}{Yang, Bojanczyk and Klin}}
+
+We call the duos and cogs of \cite{YBK26} \emph{old}. They are defined only
+for the structures of that paper.
 
 For two different indices $i \neq j$, both definitions give
 \[
@@ -440,18 +486,13 @@ and the same for $<$. The difference is between $a_i$ and its own copy:
 \end{align*}
 This has four consequences.
 
-\step{Old duos are duos.} Apply \cite[Lemma~8.9]{YBK26} with $D \setminus a$ in
-place of $S$, as in \cite[Section~6.1]{Pon26}. This gives an old duo $a \duo b'$ such that $b'$ is a switch of
-$a$ over $D$. All old duos are in one orbit, so $\gamma$ exists.
+\step{An old duo $a \duo b$ is still a duo.} Given $D$, apply \cite[Lem.~8.9]{YBK26} with $D \smallsetminus a$ in
+place of $S$, as in the proof of \cite[Thm.~8.10]{YBK26} (and in
+\cite[\S6.1]{Pon26}). This gives an old duo $a \duo b'$ such that $b'$ is
+a switch of $a$ over $D$. All old duos are in one orbit, so $\gamma$ exists.
 
-\step{There are new duos.} They can form several orbits. The number of
-orbits is
-\begin{align*}
-  2^{|I|} \quad & \text{for the ordered atoms,} \\
-  2^{|I|} \quad & \text{for the ordered triangle-free graph,} \\
-  4^{|I|} \quad & \text{for the ordered Rado graph.}
-\end{align*}
-\begin{marginfigure}[-9\baselineskip]
+\step{There are new duos.} They can form several orbits.
+\begin{marginfigure}
   \begin{tikzpicture}
     \foreach \y/\p/\q/\r/\s in {
         0/a_1/b_1/a_2/b_2,
@@ -469,25 +510,32 @@ orbits is
     first is a duo in \cite{YBK26}.}
   \label{fig:four}
 \end{marginfigure}
-\noindent
+The number of
+orbits is
+\begin{align*}
+  2^{|I|} \quad & \text{for the ordered atoms,} \\
+  4^{|I|} \quad & \text{for the ordered Rado graph,} \\
+  2^{|I|} \quad & \text{for the ordered triangle-free graph.}
+\end{align*}
 In the Rado graph, $b_i$ can be above or below $a_i$, and it can be
 adjacent to $a_i$ or not. In the triangle-free graph, $a_i$ and $b_i$ are
 never adjacent: put a neighbour $c$ of $a_i$ into $D$. Then $c$ is also a
 neighbour of $b'_i$, and $a_i, b'_i, c$ must not be a triangle.
 
-\step{The span is the same.} The proof of \cite[Theorem~8.10]{YBK26} still works.
-Let $v(a) \neq 0$. An automorphism moves any given duo to the form
-$a \duo b$. Let $D$ contain $S$ and all atoms of $v$. Since $v$ is arbitrary,
-Definition~\ref{def:duo} must allow every $D$. Let $b' = \gamma(b)$ be a
-switch of $a$ over $D$. Each
-factor $\id - \pi_i$ below removes the tuples without $a_i$. So
+\step{The span is the same.} The proof of \cite[Thm.~8.10]{YBK26} still works.
+Let $v(a) \neq 0$. An automorphism moves any given duo $a^\bullet \duo a^\circ$ to the form
+$a \duo b$. Let $D$ contain $S$ and all atoms of $v$ 
+-- recall that Definition~\ref{def:duo} allows every $D \supseteq S \cup a$. Let $b' = \gamma(b)$ be a
+switch of $a$ over $D$. 
+Each factor $\id - \pi_i$ below removes the tuples without $a_i$ (and may be applied in any order). So
 \[
   \prod_{i \in I} (\id - \pi_i)\, v = v(a) \cdot (a \cog b')
   = v(a) \cdot \gamma(a \cog b) .
 \]
 Hence every non-zero equivariant subspace of $\Lf O$ contains all cogs, old
-and new. So $\Cf O$ has length~$1$. For the structures of \cite{YBK26}, it is the
-same space as before.
+and new.
+(The old cogs already span such a subspace, so $\Cf O$ is the same space as before.)
+In particular, $\Cf O$ has length~$1$.
 
 In the running example, the pair $ah$ has coefficient $1$. With
 ${\pi_1 \colon a \mapsto a'}$ and ${\pi_2 \colon h \mapsto h'}$, we get
@@ -497,10 +545,9 @@ ${\pi_1 \colon a \mapsto a'}$ and ${\pi_2 \colon h \mapsto h'}$, we get
 
 \step{Duos exist.} Under \noacl{} and \exam{}, every $a \in O$ has a duo
 $a \duo b$.\sidenote{Start with $() \duo ()$ and apply Lemma~\ref{lem:lift}
-below once for each entry, as in \cite[Lemma~8.9]{YBK26}. In fact, \noacl{} is
-enough, but Theorem~\ref{thm:main} does not need this.}
+below once for each entry, as in \cite[Lem.~8.9]{YBK26}. In fact, \noacl{} is
+enough.}
 
-\Needspace{16\baselineskip}
 \section{Step 1: move one atom}
 
 \begin{marginfigure}
@@ -524,8 +571,8 @@ enough, but Theorem~\ref{thm:main} does not need this.}
 We first move the atom $g$ of the running example. We collect the tuples
 that contain $g$, and we delete $g$:
 \begin{align*}
-  w_1 &= v^{1:g}|_{-1} = i - h = - (h \cog i) , \\
-  w_2 &= v^{2:g}|_{-2} = d - c = - (c \cog d) .
+  w_1 &= v^{1:g}|^{-1} = i - h = - (h \cog i) , \\
+  w_2 &= v^{2:g}|^{-2} = d - c = - (c \cog d) .
 \end{align*}
 These vectors are balanced, and their tuples have one entry less. Up to
 sign, both are cogs over $\{g\}$.
@@ -539,12 +586,12 @@ and fix the other eight atoms. Then
   &= (gh \cog g'i) + (cg \cog dg') .
 \end{align*}
 So $\cls{\rho v} = \cls{v}$. The vector $\rho v$ has the same shape as $v$,
-and $g'$ has the same conflict as $g$.\sidenote{\cite[Section~8.4]{YBK26} adds
+and $g'$ has the same conflict as $g$.\sidenote{\cite[\S8.4]{YBK26} adds
 only the first of these two cogs. That removes the conflict at $g$.}
 
-The general statement is as follows (see also \cite[Lemma~4.1]{Pon26}).
+The general statement is as follows (see also \cite[Lem.~4.1]{Pon26}).
 
-\begin{prop}[cf.\ {\cite[Claim~E.5, Theorem~E.6]{YBK26}}]\label{prop:move}
+\begin{prop}[cf.\ {\cite[Cl.~E.5, Thm.~E.6]{YBK26}}]\label{prop:move}
   Assume \noacl{} and \exam{}. Let $z$ be an atom of $v \in \Bf O$.
   Suppose that $\Bf O' = \Cf O'$ for every $(S \cup \{z\})$-ordered orbit
   $O'$ of dimension $|I| - 1$. Then some $\rho \in \Aut(\A/S)$ moves $z$,
@@ -555,7 +602,7 @@ The general statement is as follows (see also \cite[Lemma~4.1]{Pon26}).
 \end{prop}
 
 The computation is the same as for $g$. For $i \in I$, let
-$w_i = v^{i:z}|_{-i}$. It is balanced by \cite[Lemma~E.1]{YBK26}. By the
+$w_i = v^{i:z}|^{-i}$. It is balanced by \cite[Lem.~E.1]{YBK26}. By the
 assumption,
 \[
   w_i = \sum_r \lambda_{i,r} \cdot (a^{i,r} \cog b^{i,r}) ,
@@ -574,46 +621,44 @@ into the sets without and with the index of $z$:
 \begin{equation}\label{eq:split}
   az \cog bz' = (a \cog b)z - (a \cog b)z' .
 \end{equation}
-So only one thing is missing. We need a copy $z'$ such that
+Only one thing is missing. We need a copy $z'$ such that
 \begin{equation}\label{eq:lift}
   a \duo b \text{ over } S \cup \{z\}
   \implies az \duo bz' \text{ over } S .
 \end{equation}
-For the structures of \cite{YBK26}, this is \cite[Lemma~8.8]{YBK26}. In general, it
+For old duos, this is \cite[Lem.~8.8]{YBK26}. In general, it
 depends on a good choice of $z'$.
 
-\Needspace{16\baselineskip}
 \section{Twin rules: how to choose the copy}
 
 It is not enough that $z'$ and $z$ have the same relations to all other
 atoms.
 
-\begin{marginfigure}
-  \begin{tikzpicture}
-    \coordinate (Z) at (0.4,0);
-    \coordinate (ZZ) at (1.4,0);
-    \coordinate (A) at (2.3,1.35);
-    \coordinate (B) at (3.8,1.35);
-    \fill[one!30,rounded corners=2pt] (Z) -- (ZZ) -- (A) -- cycle;
-    \draw[one,thin] (Z) -- (ZZ) -- (A) -- cycle;
-    \draw[rel,dash pattern=on 1.5pt off 1.5pt] (ZZ) -- (B) -- (Z);
-    \node[pt,label=below:$z$] at (Z) {};
-    \node[pt,label=below:$z'$] at (ZZ) {};
-    \node[pt,label=left:$a$] (Ap) at (A) {};
-    \node[pt,label=right:$b$] (Bp) at (B) {};
-    \draw[map] (Ap) to[bend left=35] node[above] {impossible} (Bp);
-  \end{tikzpicture}
-  \caption{A bad copy $z'$. The triple $zz'a$ is a hyperedge, and $zz'b$ is
-    not.}
-  \label{fig:hyper}
-\end{marginfigure}
-
 \begin{eg}[a bad copy]
+  \begin{marginfigure}
+    \begin{tikzpicture}
+      \coordinate (Z) at (0.4,0);
+      \coordinate (ZZ) at (1.4,0);
+      \coordinate (A) at (2.3,1.35);
+      \coordinate (B) at (3.8,1.35);
+      \fill[one!30,rounded corners=2pt] (Z) -- (ZZ) -- (A) -- cycle;
+      \draw[one,thin] (Z) -- (ZZ) -- (A) -- cycle;
+      \draw[rel,dash pattern=on 1.5pt off 1.5pt] (ZZ) -- (B) -- (Z);
+      \node[pt,label=below:$z$] at (Z) {};
+      \node[pt,label=below:$z'$] at (ZZ) {};
+      \node[pt,label=left:$a$] (Ap) at (A) {};
+      \node[pt,label=right:$b$] (Bp) at (B) {};
+      \draw[map] (Ap) to[bend left=35] node[above] {impossible} (Bp);
+    \end{tikzpicture}
+    \caption{A bad copy $z'$. The triple $zz'a$ is a hyperedge, and $zz'b$ is
+      not.}
+    \label{fig:hyper}
+  \end{marginfigure}
   Let $\A$ be the ordered random $3$-hypergraph, and let $a \duo b$ be
   single atoms over $\{z\}$. Suppose that $z'$ is just above $z$ and has the
   same hyperedges as $z$ with all pairs from $\{a, b, \dots\}$. This says
-  nothing about the triples that contain both $z$ and $z'$. So it can
-  happen that
+  nothing about the triples that contain both $z$ and $z'$. For example,
+  it can happen that
   \[
     \{z, z', a\} \in R \quad\text{and}\quad \{z, z', b\} \notin R .
   \]
@@ -626,49 +671,48 @@ The copy $z'$ must treat $a$ and $b$ in the same way. More precisely, the
 choice of $z'$ must be invariant under $\Aut(\A/S \cup \{z\})$.
 
 \begin{defn}\label{def:twin}
-  Let $z \in \A \setminus S$. A \emph{twin rule} $\tau$ for $z$ over $S$
+  Let $z \in \A \smallsetminus S$. A \emph{twin rule} $\tau$ for $z$ over $S$
   assigns to every finite $D \supseteq S \cup \{z\}$ a set
-  $\tau(D) \subseteq \A \setminus D$ such that:
+  $\tau(D) \subseteq \A \smallsetminus D$ such that:
   \begin{align*}
     \hyp{t1} \quad & \tau(D) \text{ is one orbit of } \Aut(\A/D) ; \\
     \hyp{t2} \quad & \text{if } z' \in \tau(D) \text{, some } \pi \text{ sends } z
-      \text{ to } z' \text{ and fixes } D \setminus \{z\} ; \\
+      \text{ to } z' \text{ and fixes } D \smallsetminus \{z\} ; \\
     \hyp{t3} \quad & D \subseteq D' \implies \tau(D') \subseteq \tau(D) ; \\
     \hyp{t4} \quad & \sigma(\tau(D)) = \tau(\sigma(D))
       \text{ for all } \sigma \in \Aut(\A/S \cup \{z\}) .
   \end{align*}
 \end{defn}
 
-Compared with \cite[Lemma~8.7]{YBK26}, the new condition is \hyp{t4}.\sidenote{In
+Compared with \cite[Lem.~8.7]{YBK26}, the new condition is \hyp{t4}.\sidenote{In
 model theory, $\tau$ is a type over $\A$. It extends the type of $z$ over
-$\A \setminus \{z\}$, and it is invariant under $\Aut(\A/S \cup \{z\})$.}
+$\A \smallsetminus \{z\}$, and it is invariant under $\Aut(\A/S \cup \{z\})$.}
 
-\begin{marginfigure}
-  \begin{tikzpicture}
-    \draw[one!45,line width=5pt] (1.32,0) -- (3.68,0);
-    \draw[axis] (0,0) -- (4.7,0);
-    \node[test] at (0.5,0) {};
-    \node[pt,label=below:$z$] at (1.2,0) {};
-    \node[test] at (3.8,0) {};
-    \node[test] at (4.4,0) {};
-    \node at (2.5,0.32) {$\tau(D)$};
-    \begin{scope}[yshift=-1.15cm]
-      \draw[one!45,line width=5pt] (1.32,0) -- (2.38,0);
+\begin{eg}[ordered atoms]
+  \begin{marginfigure}
+    \begin{tikzpicture}
+      \draw[one!45,line width=5pt] (1.32,0) -- (3.68,0);
       \draw[axis] (0,0) -- (4.7,0);
       \node[test] at (0.5,0) {};
       \node[pt,label=below:$z$] at (1.2,0) {};
-      \node[test] at (2.5,0) {};
       \node[test] at (3.8,0) {};
       \node[test] at (4.4,0) {};
-      \node at (1.85,0.32) {$\tau(D')$};
-    \end{scope}
-  \end{tikzpicture}
-  \caption{The twin rule for the ordered atoms, with $D \subset D'$. The
-    circles are the other points of $D$ and of $D'$.}
-  \label{fig:twin}
-\end{marginfigure}
-
-\begin{eg}[ordered atoms]
+      \node at (2.5,0.32) {$\tau(D)$};
+      \begin{scope}[yshift=-1.15cm]
+        \draw[one!45,line width=5pt] (1.32,0) -- (2.38,0);
+        \draw[axis] (0,0) -- (4.7,0);
+        \node[test] at (0.5,0) {};
+        \node[pt,label=below:$z$] at (1.2,0) {};
+        \node[test] at (2.5,0) {};
+        \node[test] at (3.8,0) {};
+        \node[test] at (4.4,0) {};
+        \node at (1.85,0.32) {$\tau(D')$};
+      \end{scope}
+    \end{tikzpicture}
+    \caption{The twin rule for the ordered atoms, with $D \subset D'$. The
+      circles are the other points of $D$ and of $D'$.}
+    \label{fig:twin}
+  \end{marginfigure}
   Take the interval between $z$ and the next element of $D$:
   \[
     \tau(D) = \{ y > z \mid y < c \text{ for all } c \in D
@@ -677,10 +721,10 @@ $\A \setminus \{z\}$, and it is invariant under $\Aut(\A/S \cup \{z\})$.}
 \end{eg}
 
 \begin{eg}[free amalgamation, any arity]
-  Take the free amalgam of $D$ and a copy of $D$ over $D \setminus \{z\}$.
+  Take the free amalgam of $D$ and a copy of $D$ over $D \smallsetminus \{z\}$.
   Put the new point $z'$ just above $z$. So $z'$ has the same relations as $z$ to
-  $D \setminus \{z\}$, and no relation contains both $z$ and $z'$. This
-  defines $\tau(D)$. It is the choice of \cite[Lemma~8.7]{YBK26}. For the
+  $D \smallsetminus \{z\}$, and no relation contains both $z$ and $z'$. This
+  defines $\tau(D)$. It is the choice of \cite[Lem.~8.7]{YBK26}. For the
   $3$-hypergraph, the rule says that
   \[
     \{z, z', c\} \notin R \quad\text{for all } c \in D .
@@ -690,25 +734,24 @@ $\A \setminus \{z\}$, and it is invariant under $\Aut(\A/S \cup \{z\})$.}
 If $\A$ does not come from free amalgamation, there may be no obvious
 formula. Then we find a twin rule as a fixed point.
 
-\Needspace{8\baselineskip}
 \begin{lem}\label{lem:exists}
-  Assume \noacl{} and \exam{}. Then every $z \in \A \setminus S$ has a
+  Assume \noacl{} and \exam{}. Then every $z \in \A \smallsetminus S$ has a
   twin rule over $S$.
 \end{lem}
 
 \begin{proof}
   Let $Y$ be the set of all $\tau$ with \hyp{t1}, \hyp{t2} and \hyp{t3}.
-  Since $\Aut(\A/D)$ has finitely many orbits on $\A \setminus D$, the set
+  Since $\Aut(\A/D)$ has finitely many orbits on $\A \smallsetminus D$, the set
   $Y$ is a closed subset of a product of finite sets:
   \[
     Y \subseteq \prod_D \bigl\{ \text{orbits of } \Aut(\A/D)
-      \text{ on } \A \setminus D \bigr\} .
+      \text{ on } \A \smallsetminus D \bigr\} .
   \]
   So $Y$ is compact and Hausdorff.
 
   \emph{$Y$ is not empty.} By compactness, it is enough to satisfy the
   conditions for finitely many sets $D_1, \dots, D_r$. Let $D^*$ be their union. By \noacl{}, some
-  automorphism fixes $D^* \setminus \{z\}$ and sends $z$ to a point
+  automorphism fixes $D^* \smallsetminus \{z\}$ and sends $z$ to a point
   $z^* \notin D^*$. Let
   \[
     \tau(D_k) = \Aut(\A/D_k) \cdot z^* .
@@ -724,7 +767,7 @@ formula. Then we find a twin rule as a fixed point.
   equation is \hyp{t4}.
 \end{proof}
 
-\begin{lem}[cf.\ {\cite[Lemma~8.8]{YBK26}}]\label{lem:lift}
+\begin{lem}[cf.\ {\cite[Lem.~8.8]{YBK26}}]\label{lem:lift}
   Let $\tau$ be a twin rule for $z$ over $S$. Let $a \duo b$ be a duo over
   $S \cup \{z\}$ such that $az$ is $S$-ordered. Let $z' \in \tau(D_0)$ for
   some $D_0 \supseteq S \cup \{z\} \cup a \cup b$. Then
@@ -756,9 +799,9 @@ formula. Then we find a twin rule as a fixed point.
       & sends & fixes \\
       \midrule
       $\hat\gamma$ & $bz' \mapsto b'z''$ & $S$, $a$, $z$ \\
-      $\hat\pi_z$ & $z \mapsto z''$ & $D \setminus \{z\}$, $b'$ \\
+      $\hat\pi_z$ & $z \mapsto z''$ & $D \smallsetminus \{z\}$, $b'$ \\
       $\hat\pi_i$ & $a_i \mapsto b'_i$
-        & $D \setminus \{a_i\}$, $z''$, $b'_k$ with $k \neq i$ \\
+        & $D \smallsetminus \{a_i\}$, $z''$, $b'_k$ with $k \neq i$ \\
       \bottomrule
     \end{tabular}\par}
   \medskip
@@ -768,12 +811,12 @@ formula. Then we find a twin rule as a fixed point.
   \emph{Construction of $\hat\pi_i$.} The automorphism $\pi_i$ has all these
   properties except one: it can move $z''$. We correct it. It fixes $S \cup \{z\}$, and
   \[
-    \pi_i(D_1 \setminus \{b'_i\}) = D_1 \setminus \{a_i\} .
+    \pi_i(D_1 \smallsetminus \{b'_i\}) = D_1 \smallsetminus \{a_i\} .
   \]
   \begin{marginfigure}
     \begin{tikzpicture}
-      \node (L) at (0,0) {$\tau(D_1 \setminus \{b'_i\})$};
-      \node (R) at (3.0,0) {$\tau(D_1 \setminus \{a_i\})$};
+      \node (L) at (0,0) {$\tau(D_1 \smallsetminus \{b'_i\})$};
+      \node (R) at (3.0,0) {$\tau(D_1 \smallsetminus \{a_i\})$};
       \draw[map] (L) -- node[above] {$\pi_i$} (R);
       \node (x) at (0,-1.0) {$z''$};
       \node (y) at (3.0,-1.0) {$\pi_i(z'')$};
@@ -787,16 +830,15 @@ formula. Then we find a twin rule as a fixed point.
       By \hyp{t1}, $\kappa$ exists.}
     \label{fig:kappa}
   \end{marginfigure}
-  \noindent
   By \hyp{t3} and \hyp{t4}, both $z''$ and $\pi_i(z'')$ are in
-  $\tau(D_1 \setminus \{a_i\})$. By \hyp{t1}, there is an automorphism
+  $\tau(D_1 \smallsetminus \{a_i\})$. By \hyp{t1}, there is an automorphism
   $\kappa$ with
   \[
     \kappa(\pi_i(z'')) = z'' , \qquad
-    \kappa \text{ fixes } D_1 \setminus \{a_i\} .
+    \kappa \text{ fixes } D_1 \smallsetminus \{a_i\} .
   \]
   Let $\hat\pi_i = \kappa \pi_i$. It fixes $z''$, and it agrees with $\pi_i$
-  on $D_1 \setminus \{b'_i\}$.
+  on $D_1 \smallsetminus \{b'_i\}$.
 
   \emph{Construction of $\hat\gamma$.} The automorphism $\gamma$ fixes $S$, $z$ and $a$,
   and it sends $b$ to $b'$. We correct it in the same way. Let
@@ -809,23 +851,22 @@ formula. Then we find a twin rule as a fixed point.
   $z''$. Let $\hat\gamma = \kappa \gamma$.
 \end{proof}
 
-\begin{marginfigure}
-  \begin{tikzpicture}
-    \foreach \y in {0,-0.95,-1.9} {
-      \draw[axis] (0,\y) -- (4.4,\y);
-      \node[pt,label=below:$a_1$] at (0.9,\y) {};
-      \node[pt,label=below:$a_2$] at (2.9,\y) {};
-    }
-    \node[pt,one,label=below:$b_2$] at (3.5,-0.95) {};
-    \node[pt,label=below:$b_2$] at (3.5,-1.9) {};
-    \node[pt,one,label=below:$b_1$] at (1.5,-1.9) {};
-  \end{tikzpicture}
-  \caption{A duo, one atom at a time. Each new point is just above its
-    original.}
-  \label{fig:build}
-\end{marginfigure}
-
 \begin{eg}[build a duo]
+  \begin{marginfigure}
+    \begin{tikzpicture}
+      \foreach \y in {0,-0.95,-1.9} {
+        \draw[axis] (0,\y) -- (4.4,\y);
+        \node[pt,label=below:$a_1$] at (0.9,\y) {};
+        \node[pt,label=below:$a_2$] at (2.9,\y) {};
+      }
+      \node[pt,one,label=below:$b_2$] at (3.5,-0.95) {};
+      \node[pt,label=below:$b_2$] at (3.5,-1.9) {};
+      \node[pt,one,label=below:$b_1$] at (1.5,-1.9) {};
+    \end{tikzpicture}
+    \caption{A duo, one atom at a time. Each new point is just above its
+      original.}
+    \label{fig:build}
+  \end{marginfigure}
   Let $a_1 < a_2$ be ordered atoms. We start with the empty duo and apply
   the lemma twice, with $z = a_2$ and then with $z = a_1$:
   \begin{alignat*}{2}
@@ -841,7 +882,7 @@ formula. Then we find a twin rule as a fixed point.
   Let $D_0$ be the union of $S$, the atoms of $v$ and the entries of all
   $a^{i,r}$ and $b^{i,r}$. Let $\tau$ be a twin rule for $z$ over $S$, and
   let $z' \in \tau(D_0)$. By \hyp{t2}, some $\rho$ sends $z$ to $z'$ and
-  fixes $D_0 \setminus \{z\}$. By Lemma~\ref{lem:lift}, the
+  fixes $D_0 \smallsetminus \{z\}$. By Lemma~\ref{lem:lift}, the
   implication \eqref{eq:lift} holds for all duos $a^{i,r} \duo b^{i,r}$. So
   \[
     \rho v - v = - \sum_{i,r} \lambda_{i,r} \cdot
@@ -853,15 +894,14 @@ formula. Then we find a twin rule as a fixed point.
 
 We prove Theorem~\ref{thm:main} by induction on $|I|$, for all $S$ at once.
 If $I = \emptyset$, then $() = () \cog ()$ spans $\Lf O$. Let
-$|I| \geq 1$, let $v \in \Bf O$, and let $T$ be the set of atoms of $v$.
-We study the stabiliser
+$|I| \geqslant 1$, let $v \in \Bf O$, and let $T$ be the set of atoms of $v$.
+
+The class $\cls{v} = v + \Cf O$ is a subset of $\Lin_\F \A^I$, and $\Aut(\A)$
+acts on such subsets. If $\pi \in \Aut(\A/S)$, then
+$\pi \cls{v} = \cls{\pi v}$. So $S \cup T$ supports $\cls{v}$. By \lsupp{},
+$\cls{v}$ has a least support, and
 \[
-  K = \{ \pi \in \Aut(\A/S) \mid \cls{\pi v} = \cls{v} \} .
-\]
-This is a group. We say that a finite set $X$ \emph{supports} $\cls{v}$ if
-${\Aut(\A/X) \le K}$. For example, $S \cup T$ supports $\cls{v}$:
-\[
-  \Aut(\A/S \cup T) \le K .
+  \supp(\cls{v}) \subseteq S \cup T .
 \]
 
 \begin{marginfigure}
@@ -875,65 +915,54 @@ ${\Aut(\A/X) \le K}$. For example, $S \cup T$ supports $\cls{v}$:
     \node at (1.0,-0.95) {$S \cup T$};
     \node at (3.2,-0.95) {$\rho(S \cup T)$};
   \end{tikzpicture}
-  \caption{Both sets support $\cls{v}$. By \lsupp{}, the intersection also
-    supports $\cls{v}$. It does not contain $z$.}
+  \caption{The set $\supp(\cls{v})$ is contained in both sets. So it does not
+    contain $z$.}
   \label{fig:ls}
 \end{marginfigure}
 
 Let $z \in T$. By Proposition~\ref{prop:move} and the induction
-hypothesis, some $\rho \in K$ moves $z$ and fixes the rest of $S \cup T$.
-Then
-$\rho(S \cup T)$ is also a support:
+hypothesis, some $\rho \in \Aut(\A/S)$ with $\cls{\rho v} = \cls{v}$ moves $z$
+and fixes the rest of $S \cup T$. Since $\rho \cls{v} = \cls{v}$, the least
+support of $\cls{v}$ does not change under $\rho$:
 \[
-  \Aut(\A/\rho(S \cup T)) = \rho \Aut(\A/S \cup T) \rho^{-1} \le K .
+  \supp(\cls{v}) = \rho \bigl( \supp(\cls{v}) \bigr)
+  \subseteq \rho(S \cup T) .
 \]
-The two supports have the intersection
-\[
-  (S \cup T) \cap \rho(S \cup T) = (S \cup T) \setminus \{z\} .
-\]
-By \lsupp{}, this intersection also supports $\cls{v}$.
-This holds for every $z \in T$. By \lsupp{} again, we can intersect all
-these sets:
-\[
-  \Aut(\A/S) \le K .
-\]
-So $\cls{\pi v} = \cls{v}$ for every $\pi \in \Aut(\A/S)$.
+But $z \notin \rho(S \cup T)$. So $z \notin \supp(\cls{v})$.
+
+This holds for every $z \in T$. Hence $\supp(\cls{v}) \subseteq S$, and
+$\cls{\pi v} = \cls{v}$ for every $\pi \in \Aut(\A/S)$.
 
 \begin{eg}[running example]
-  Step~1 applies to each of the nine atoms. So $\cls{v}$ has nine supports
-  with eight atoms each:
-  \[
-    \{b, c, d, e, f, g, h, i\}, \quad \dots, \quad
-    \{a, b, c, d, e, f, g, h\} .
-  \]
-  Their intersection is empty. So $v - \pi v$ is a linear combination of
-  cogs for \emph{every} automorphism $\pi$.
+  Step~1 applies to each of the nine atoms. So none of them is in
+  $\supp(\cls{v})$, and $\supp(\cls{v}) = \emptyset$. Hence $v - \pi v$ is a
+  linear combination of cogs for \emph{every} automorphism $\pi$.
 \end{eg}
 
 The set $T$ can be large even when $|I| = 2$. This is why \lsupp{} speaks
-about finite sets of every size.\sidenote{Chapter~4 leaves open whether
-least supports for tuples of length at most $d$ are enough for $\Lf \A^d$.}
+about finite sets of every size.\sidenote{We do not
+know whether least supports for tuples of length at most $d$ are enough for
+$\Lf \A^d$ (see Remark~4.11 of \file{ramsey-least-supports.tex}).}
 
-\Needspace{20\baselineskip}
 \section{Step 3: use a fixed point}
 
-This step is due to Evans \cite[Proposition~2.5 and
-Theorem~2.8]{Eva26}. We begin with a finite field, where a colouring does
+This step is due to Evans \cite[Prop.~2.5 and Thm.~2.8]{Eva26}, with
+one change. There, only the automorphisms that fix the atoms of $v$ act. Here,
+all of $\Aut(\A/S)$ acts, by Step~2. We begin with a finite field, where a colouring does
 the work.
 
-\begin{marginfigure}
-  \begin{tikzpicture}[turned]
-    \nineatoms
-    \draw[rel] (a) -- (b);
-    \foreach \x/\y in {a/h,a/e,c/e,c/g,d/g,d/f,b/f,b/i,g/i,g/h}
-      \draw[mono] (\x) -- (\y);
-  \end{tikzpicture}
-  \caption{A copy $\pi v$ on which $f$ is constant. The coefficients of $v$
-    are still $+1$ and $-1$, so $f(\pi v) = 0$.}
-  \label{fig:mono}
-\end{marginfigure}
-
 \begin{eg}[running example, $\F$ finite]
+  \begin{marginfigure}
+    \begin{tikzpicture}[turned]
+      \nineatoms
+      \draw[rel] (a) -- (b);
+      \foreach \x/\y in {a/h,a/e,c/e,c/g,d/g,d/f,b/f,b/i,g/i,g/h}
+        \draw[mono] (\x) -- (\y);
+    \end{tikzpicture}
+    \caption{A copy $\pi v$ on which $f$ is constant. The coefficients of $v$
+      are still $+1$ and $-1$, so $f(\pi v) = 0$.}
+    \label{fig:mono}
+  \end{marginfigure}
   Let $f \colon \Lf O \to \F$ be linear with $f(\Cf O) = 0$. We colour each
   edge $xy$ of the graph with the colour $f(xy)$. There are finitely many
   colours. By the Ramsey property, some copy $\pi\{a, \dots, i\}$ has all
@@ -971,7 +1000,7 @@ By \exam{}, there is a fixed point $\chi$. It has one value on each
   \chi(\lambda \cdot c) = \chi(\lambda \cdot c_0)
   \qquad \text{for all } \lambda \in \F \text{ and } c, c_0 \in O .
 \]
-Since $v$ is balanced and $|I| \geq 1$, its coefficients sum to $0$. So
+Since $v$ is balanced and $|I| \geqslant 1$, its coefficients sum to $0$. So
 \[
   \begin{aligned}
     \theta = \chi(v)
@@ -980,85 +1009,14 @@ Since $v$ is balanced and $|I| \geq 1$, its coefficients sum to $0$. So
     &= \chi \Bigl( \sum_{c \in O} v(c) \cdot c_0 \Bigr) = \chi(0) = 0 .
   \end{aligned}
 \]
-This is a contradiction. So $\cls{v} = 0$, and Theorem~\ref{thm:main} is
+This is a contradiction. Hence $\cls{v} = 0$, and Theorem~\ref{thm:main} is
 proved. \hfill\qedsymbol
 
 \medskip
 The proof gives no formula for $v$ as a combination of cogs. The proof in
 \cite{YBK26} does.
 
-\Needspace{16\baselineskip}
-\section{How to check least supports}
-
-\begin{marginfigure}
-  \begin{tikzpicture}[x=1cm]
-    \draw[axis] (0,0) -- (4.7,0);
-    \node[test] at (0.35,0) {};
-    \node[test] at (4.4,0) {};
-    \node[pt,label=below:$c^*$] (cs) at (1.0,0) {};
-    \node[pt,label=below:$c$] (c) at (1.7,0) {};
-    \node[pt,label=below:$d$] (d) at (2.7,0) {};
-    \node[pt,label=below:$c'$] (cc) at (3.7,0) {};
-    \draw[map] (c) to[bend right=65] node[above=-1pt] {$k$} (cs);
-    \draw[map,one] (c) to[bend left=50] node[above=-1pt] {$h$} (cc);
-  \end{tikzpicture}
-  \caption{Two moves of $c$. The circles are the points of $E$. First, $k$
-    fixes $E$ and $d$. Then $h$ fixes $E$ and $c^*$, but it can move $d$.}
-  \label{fig:criterion}
-\end{marginfigure}
-
-\begin{lem}[cf.\ {\cite[Theorem~9.3]{BKL14}}]\label{lem:criterion}
-  Assume \noacl{}. Suppose that, for every finite $E \subset \A$, all
-  distinct $c, d \in \A \setminus E$ and every $c' \in \Aut(\A/E) \cdot c$
-  with $c' \notin \{c, d\}$, there is $c^* \in \A$ such that
-  \begin{align*}
-    c^* &\in \Aut(\A/E \cup \{d\}) \cdot c , \\
-    c' &\in \Aut(\A/E \cup \{c^*\}) \cdot c .
-  \end{align*}
-  Then \lsupp{} holds.
-\end{lem}
-
-\begin{proof}
-  Let $K$ be a subgroup of $\Aut(\A)$.
-
-  \emph{Two sets that differ in one element.} Let $E$ be finite, let
-  $c \neq d$ be outside $E$, and suppose that
-  \[
-    \Aut(\A/E \cup \{c\}),\ \Aut(\A/E \cup \{d\}) \le K .
-  \]
-  We show that $\Aut(\A/E) \le K$. Let $\pi \in \Aut(\A/E)$ and let
-  $c' = \pi(c)$. It is enough to find $h \in K$ that fixes $E$ and sends $c$
-  to $c'$. Then $h^{-1} \pi$ fixes $E \cup \{c\}$. So $h^{-1} \pi \in K$, and
-  $\pi \in K$.
-
-  If $c' = c$, let $h = \id$. If $c' = d$, we first replace $d$. By \noacl{},
-  some $\sigma \in \Aut(\A/E \cup \{c\})$ moves $d$. Since $\sigma \in K$,
-  \[
-    \Aut(\A/E \cup \{\sigma(d)\})
-    = \sigma \Aut(\A/E \cup \{d\}) \sigma^{-1} \le K .
-  \]
-  So we can use $\sigma(d)$ in place of $d$.
-
-  Now let $c' \notin \{c, d\}$, and let $c^*$ be as in the assumption. Some
-  $k \in \Aut(\A/E \cup \{d\})$ sends $c$ to $c^*$. Since $k \in K$,
-  \[
-    \Aut(\A/E \cup \{c^*\}) = k \Aut(\A/E \cup \{c\}) k^{-1} \le K .
-  \]
-  By the assumption, the group on the left contains some $h$ that sends $c$
-  to $c'$.
-
-  \emph{All finite sets.} We show \lsupp{} by induction on $|X \cup Y|$. Let
-  $\Aut(\A/X) \le K$ and $\Aut(\A/Y) \le K$. If $X \subseteq Y$ or
-  $Y \subseteq X$, then $X \cap Y$ is $X$ or $Y$. Otherwise, let
-  \[
-    c \in X \setminus Y , \qquad d \in Y \setminus X , \qquad
-    E = (X \cup Y) \setminus \{c, d\} .
-  \]
-  Then $X \subseteq E \cup \{c\}$ and $Y \subseteq E \cup \{d\}$. By the
-  first part, $\Aut(\A/E) \le K$. The induction hypothesis for $X$ and $E$
-  gives $\Aut(\A/X \setminus \{c\}) \le K$. The induction hypothesis for
-  $X \setminus \{c\}$ and $Y$ gives $\Aut(\A/X \cap Y) \le K$.
-\end{proof}
+\section{Free amalgamation classes}
 
 \begin{prop}\label{prop:free}
   Let $\A$ be the homogeneous structure of a free amalgamation class in a
@@ -1067,37 +1025,62 @@ The proof gives no formula for $v$ as a combination of cogs. The proof in
 \end{prop}
 
 \begin{proof}
-  \emph{\noacl{}.} Let $z \notin X$. For every $n$, take the free amalgam of
-  $n$ copies of $X \cup \{z\}$ over $X$. Put the copies of $z$ next to each
-  other in the order. The result embeds into $\A$ over $X$. So the orbit
-  $\Aut(\A/X) \cdot z$ has at least $n$ elements.
+  \emph{\noacl{}.} See \cite[\S6.1]{Pon26}.
 
   \emph{\exam{}.} The age of $\A$ is a Ramsey class by the theorem of
-  Ne\v{s}et\v{r}il and R\"odl~\cite{NR77}.
+  Ne\v{s}et\v{r}il and R\"odl~\cite{NR77}; see also
+  \cite[\S3]{Pon26}.
 
-  \emph{\lsupp{}.} Let $E$, $c$, $d$ and $c'$ be as in
-  Lemma~\ref{lem:criterion}. Let $E \cup \{d, c^*\}$ be a copy of
+  \emph{\lsupp{}.} We use \cite[Thm.~9.3]{BKL14}: \lsupp{} holds if and
+  only if, for all finite $E \subset \A$ and all distinct
+  $c, d \in \A \smallsetminus E$,
+  \[
+    \Aut(\A/E) \cdot c \subseteq K \cdot c ,
+  \]
+  where $K$ is the subgroup that $\Aut(\A/E \cup \{c\})$ and
+  $\Aut(\A/E \cup \{d\})$ generate. Let $c' \in \Aut(\A/E) \cdot c$ with
+  $c' \neq c$.
+
+  \begin{marginfigure}
+    \begin{tikzpicture}[x=1cm]
+      \draw[axis] (0,0) -- (4.7,0);
+      \node[test] at (0.35,0) {};
+      \node[test] at (4.4,0) {};
+      \node[pt,label=below:$c^*$] (cs) at (1.0,0) {};
+      \node[pt,label=below:$c$] (c) at (1.7,0) {};
+      \node[pt,label=below:$d$] (d) at (2.7,0) {};
+      \node[pt,label=below:$c'$] (cc) at (3.7,0) {};
+      \draw[map] (c) to[bend right=65] node[above=-1pt] {$k$} (cs);
+      \draw[map,one] (c) to[bend left=50] node[above=-1pt] {$h$} (cc);
+    \end{tikzpicture}
+    \caption{The automorphisms $k$ and $h$. The circles are the points of $E$. First, $k$
+      fixes $E$ and $d$. Then $h$ fixes $E$ and $c^*$, but it can move $d$.}
+    \label{fig:moves}
+  \end{marginfigure}
+  First, let $c' \neq d$. Let $E \cup \{d, c^*\}$ be a copy of
   $E \cup \{d, c\}$. Take its free amalgam with $E \cup \{d, c, c'\}$ over
   $E \cup \{d\}$. Put $c^*$ directly below $c$ if $c < c'$, and directly
   above $c$ if $c' < c$. The result embeds into $\A$ over
-  $E \cup \{d, c, c'\}$. So we can assume that $c^* \in \A$.
-
-  The points $c$ and $c^*$ have the same relations to $E \cup \{d\}$ and the
-  same place in its order. By homogeneity,
-  $c^* \in \Aut(\A/E \cup \{d\}) \cdot c$.
-
-  Let $f$ fix $E \cup \{c^*\}$ and send $c$ to $c'$. We show that $f$ is an
-  isomorphism between finite substructures of $\A$.
+  $E \cup \{d, c, c'\}$. So we can assume that $c^* \in \A$. By homogeneity,
+  there are two automorphisms (Figure~\ref{fig:moves}):
   \begin{itemize}[leftmargin=1.6em,itemsep=0.2\baselineskip]
-  \item It preserves the relations. The amalgam is free, so no relation
-    contains both $c^*$ and $c$, or both $c^*$ and $c'$. On $E \cup \{c\}$,
-    the map $f$ agrees with an element of $\Aut(\A/E)$. On
-    $E \cup \{c^*\}$, it is the identity.
-  \item It preserves the order, since $c^*$ is on the same side of $c$ and
-    of $c'$.
+  \item $k$ fixes $E \cup \{d\}$ and sends $c$ to $c^*$. Indeed, $c$ and
+    $c^*$ have the same relations to $E \cup \{d\}$ and the same place in its
+    order.
+  \item $h$ fixes $E \cup \{c^*\}$ and sends $c$ to $c'$. Indeed, the amalgam
+    is free, so no relation contains both $c^*$ and $c$, or both $c^*$ and
+    $c'$. On $E \cup \{c\}$, this map agrees with an element of $\Aut(\A/E)$.
+    It preserves the order, since $c^*$ is on the same side of $c$ and of
+    $c'$.
   \end{itemize}
-  By homogeneity, $c' \in \Aut(\A/E \cup \{c^*\}) \cdot c$. So
-  Lemma~\ref{lem:criterion} gives \lsupp{}.
+  Then $k \in K$, and
+  \[
+    h \in \Aut(\A/E \cup \{c^*\}) = k \Aut(\A/E \cup \{c\}) k^{-1} \leqslant K .
+  \]
+
+  Now let $c' = d$. By \noacl{}, some $\sigma \in \Aut(\A/E \cup \{c\})$ moves
+  $d$. By the first case, some $g \in K$ sends $c$ to $\sigma(d)$. Then
+  $\sigma^{-1} g \in K$ sends $c$ to $d$.
 \end{proof}
 
 \section{The theorem fails without \lsupp{} and without \exam{}}
@@ -1105,25 +1088,19 @@ The proof gives no formula for $v$ as a combination of cogs. The proof in
 \subsection{Without least supports}
 
 Let $\A = \Q \times \Q$ be as in Figure~\ref{fig:qq}. Let $C$ be a class of
-$=_2$, and let $K$ be its stabiliser. For distinct $p, q \in C$,
-\[
-  \Aut(\A/\{p\}),\ \Aut(\A/\{q\}) \le K ,
-  \qquad\text{but}\qquad \Aut(\A) \not\le K .
-\]
-So \lsupp{} fails. But \noacl{} and \exam{} hold.\sidenote{For \exam{}, the subgroup that fixes each class is $\Aut(\Q)^\Q$, and the
+$=_2$. For every $p \in C$, the set $\{p\}$ supports $C$, but $\emptyset$ does
+not. So $C$ has no least support, and \lsupp{} fails. However, \noacl{} and
+\exam{} hold.\sidenote{For \exam{}, the subgroup that fixes each class is $\Aut(\Q)^\Q$, and the
 quotient is $\Aut(\Q)$. Both are extremely amenable. So $\Aut(\A)$ and
 its open subgroups $\Aut(\A/X)$ are too.}
 
-The theorem fails too. If $a \duo b$, then
-$a =_2 b$. So the coefficients of every cog sum to $0$ \emph{on each
-class}. For $a$ and $c$ in different classes,
-\[
-  a - c \in \Bf \A \setminus \Cf \A .
-\]
+The theorem fails too: the example with Figure~\ref{fig:qq} shows that
+$a - c \in \Bf \A \smallsetminus \Cf \A$ if $a \neq_2 c$.
 
+\Needspace{12\baselineskip}
 \subsection{Without extreme amenability}
 
-\begin{marginfigure}[2\baselineskip]
+\begin{marginfigure}
   \begin{tikzpicture}
     \draw[axis] (0,0) circle [radius=1.05];
     \foreach \t/\n/\l in {90/p/p,30/b2/b_2,-30/a1/a_1,-120/a2/a_2,170/b1/b_1}
@@ -1184,10 +1161,10 @@ are not a duo.
 \emph{\noacl{} and \lsupp{} hold.} Every finite set with a linear order and a
 circular order embeds into $\A$. So we can add points directly next to a
 given point, on any side in each order. This gives \noacl{}. For \lsupp{},
-let $E$, $c$, $d$ and $c'$ be as in Lemma~\ref{lem:criterion}. We add a
-point $c^*$ directly next to $c$ in both orders. In the linear order, put
+let $E$, $c$, $d$ and $c' \neq d$ be as in the proof of
+Proposition~\ref{prop:free}. We add a point $c^*$ directly next to $c$ in both orders. In the linear order, put
 $c^*$ below $c$ if $c < c'$, and above $c$ if $c' < c$. In the circular
-order, no two points of $E$ separate $c$ from $c'$. So there are two cases:
+order, no two points of $E$ separate $c$ from $c'$. This leaves two cases:
 \begin{alignat*}{2}
   & R(e, c, c') \text{ for all } e \in E : &\quad&
     \text{put } c^* \text{ directly before } c \text{ (clockwise);} \\
@@ -1195,8 +1172,8 @@ order, no two points of $E$ separate $c$ from $c'$. So there are two cases:
     \text{put } c^* \text{ directly after } c .
 \end{alignat*}
 Then $c$ and $c^*$ have the same place relative to $E \cup \{d\}$, and $c$ and
-$c'$ have the same place relative to $E \cup \{c^*\}$. By homogeneity,
-Lemma~\ref{lem:criterion} applies.
+$c'$ have the same place relative to $E \cup \{c^*\}$. By homogeneity, $k$ and
+$h$ exist. The rest of the proof is the same.
 
 \emph{The colouring in Step~3 fails.} We can also see this directly. Let $C$
 be any finite set.
@@ -1204,9 +1181,18 @@ Choose $p$ below $C$, and colour each pair of $C$ with its value under
 $\varepsilon_p$. No copy of $v$ in $C$ has all four pairs in one colour,
 since $\varphi$ is $1$ on each copy.
 
+\clearpage
 \section{Consequences}
 
-\begin{cor}[cf.\ {\cite[Corollary~8.16]{YBK26}}]\label{cor:length}
+Theorem~\ref{thm:main} also gives $\BLin_E O = \Cog_E O$ for every subspace
+$E \subseteq \F^n$: write $v$ in a basis of $E$. Then the proof in
+\cite[App.~F.1]{YBK26} applies.\sidenote{Only Claim~F.5 changes, since it
+uses that all duos are in one orbit. Take a finite $D \supseteq S \cup a$ that
+contains the atoms of $w$, form $\prod_i (\id - \pi_i)\, w$, and use
+$\gamma^{-1}$ to move $b'$ back to~$b$.} So every equivariant subspace is
+determined by its local coefficients, as in \cite[Thm.~8.14]{YBK26}.
+
+\begin{cor}[cf.\ {\cite[Cor.~8.16]{YBK26}}]\label{cor:length}
   Assume \noacl{}, \lsupp{} and \exam{}. Then, for every $S$-ordered
   orbit $O \subseteq \A^I$,
   \[
@@ -1215,128 +1201,176 @@ since $\varphi$ is $1$ on each copy.
 \end{cor}
 
 \begin{proof}
-  Let $V_k$ be the set of all $v \in \Lf O$ with $v|_J = 0$ for all $J$ of
-  size less than $k$. So $V_0 = \Lf O$ and $V_{|I|+1} = 0$. If $v \in V_k$ and $|J| = k$, then $v|_J$ is
-  balanced. So the projections embed $V_k / V_{k+1}$ into
-  $\bigoplus_{|J| = k} \Bf (O|_J)$. By Theorem~\ref{thm:main},
-  $\Bf (O|_J) = \Cf (O|_J)$, and this space has length~$1$.
-
-  The embedding is surjective. To see this, let $|J| = k$, let $a \duo b$ be
-  a duo in $O$, and let
+  The proof in \cite[App.~F.2]{YBK26} applies. The upper bound follows
+  from the local coefficients. The lower bound is a chain of equivariant
+  subspaces. For a fixed $a \in O$, it adds the generators
   \[
-    v = \sum_{K \subseteq J} (-1)^{|K|}\, a|_{I \setminus K}\, b|_K .
+    v_J = \prod_{j \in J} (\id - \pi_j)\, a \qquad (J \subseteq I)
   \]
-  Then $v|_J = a|_J \cog b|_J$ is not zero, since $a|_J$ has
-  coefficient~$1$. If $J' \not\supseteq J$,
-  then $v|_{J'} = 0$: for $i \in J \setminus J'$, the terms of $K$ and
-  $K \cup \{i\}$ cancel. So $v \in V_k$, and the image of $v$ is zero outside
-  the summand of $J$. This summand has length~$1$, so the image contains it.
+  one at a time, and the larger sets $J$ come first.
 
-  Hence $V_k / V_{k+1}$ has length $\binom{|I|}{k}$. The sum over $k$ is
-  $2^{|I|}$.
+  Only the choice of the $\pi_j$ changes. In \cite{YBK26}, they come from an
+  old duo. Here we choose them in the order of $I$. By \noacl{}, some $\pi_j$
+  moves $a_j$ and fixes $S$, all $a_k$ with $k \neq j$, and all $\pi_k(a_k)$
+  with $k < j$. In the product, the smallest $j$ acts first.
 \end{proof}
 
 So $\A$ has the finite length property, also with finitely many constants
-(see \cite[Claim~8.1]{YBK26}). For free amalgamation classes with a generic
-order, the corollary is \cite[Theorem~1.1]{Pon26}.
+(see \cite[Cl.~8.1]{YBK26}). For free amalgamation classes with a generic
+order, the corollary is \cite[Thm.~1.1]{Pon26}.
 
 Only the upper bound needs \lsupp{} and \exam{}. Under \noacl{} alone,
-$\length(\Lf O) \geq 2^{|I|}$. For this, the vectors $v$ in the proof only need
-$a, b \in O$ with $a_i \neq b_i$ for all $i$, such that every tuple
-$a|_{I \setminus K}\, b|_K$ is in $O$. Choose $a_i$ and $b_i$ for one $i$ at a
-time: by \noacl{}, the orbit of an entry is infinite when we fix the other
-points. Conversely, if the length is $2^{|I|}$, then $\Bf O = \Cf O$. Otherwise
-$0 \subsetneq \Cf O \subsetneq \Bf O = V_{|I|}$ gives one more step.
+$\length(\Lf O) \geqslant 2^{|I|}$. If this is an equality, then $\Bf O = \Cf O$.
+Indeed, the chain can start with $0 \subsetneq \Bf O$: the later steps stay
+strict, since $v|^J = 0$ for all $v \in \Bf O$ and $J \neq I$. If
+$0 \subsetneq \Cf O \subsetneq \Bf O$, then we can add one more step.
 
-Theorem~\ref{thm:main} also gives $\BLin_E O = \Cog_E O$ for every subspace
-$E \subseteq \F^n$: write $v$ in a basis of $E$. Then \cite[Appendix~F]{YBK26}
-applies.\sidenote{Only Claim~F.5 changes, since it uses that all duos are in
-one orbit. Take a finite $D \supseteq S \cup a$ that contains the atoms of $w$, form
-$\prod_i (\id - \pi_i)\, w$, and use $\gamma^{-1}$ to move $b'$ back
-to~$b$.} So every equivariant subspace is determined by its local
-coefficients, as in \cite[Theorem~8.14]{YBK26}.
-
+\clearpage
 \section{Where to find each step}
 
 \begin{fullwidth}
   \small
   \renewcommand{\arraystretch}{1.2}
-  \begin{tabular}{@{}p{0.35\linewidth}p{0.22\linewidth}p{0.37\linewidth}@{}}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.31\linewidth}*{3}{>{\raggedright\arraybackslash}p{0.2\linewidth}}@{}}
     \toprule
-    Here & \cite{YBK26} & \file{experiment.tex} \\
+    Here & \cite{YBK26} & \cite{Pon26} & \file{ramsey-least- supports.tex} \\
     \midrule
     Definition~\ref{def:duo}: duos
       & Def.~8.3, Rem.~8.4
-      & Def.~3.7 (``switch''), Def.~3.10 (``duo orbit'') \\
-    $\Cf O$ has length $1$ & Thm.~8.10, Cor.~8.11 & Lemma~3.21 \\
-    Duos exist & Lemma~8.9 & Lemma~3.16 \\
+      & Def.~2.3, \S6.1
+      & Def.~2.10 (``switch''), Def.~2.13 (``duo orbit'') \\
+    $\Cf O$ has length $1$
+      & Thm.~8.10, Cor.~8.11 & \S6.1 & Lem.~4.42 \\
+    Duos exist & Lem.~8.9 & \S2.2 & Lem.~4.41 \\
     Definition~\ref{def:twin}, Lemma~\ref{lem:exists}: twin rules
-      & Lemma~8.7 & Def.~4.10, Lemma~4.13 \\
-    Lemma~\ref{lem:lift}: extend a duo & Lemma~8.8 & Lemma~4.15 \\
+      & Lem.~8.7 & Lem.~4.1, Steps~2--3 & Def.~3.23, Lem.~3.26 \\
+    Lemma~\ref{lem:lift}: extend a duo
+      & Lem.~8.8 & Lem.~4.1, Step~3 & Lem.~3.30 \\
     Proposition~\ref{prop:move}: move one atom
-      & Claim~E.5, Thm.~E.6 & Lemma~4.16 \\
-    Step~2: least supports & --- & Lemma~4.8 \\
-    Step~3: fixed point & replaces Claim~E.4 & Lemma~4.6 \\
-    Theorem~\ref{thm:main} & Thm.~8.12 & Thm.~4.18 \\
-    Proposition~\ref{prop:free}: free amalgamation & ---
-      & --- (cf.\ \file{proof/09-least-supports.md}) \\
-    The invariant $\varphi$ of the circular order & --- & Rmk.~2.24 \\
-    Corollary~\ref{cor:length}: length $2^{|I|}$ & Cor.~8.16 & Cor.~4.23, Rmk.~4.25~(2) \\
-    Equivariant subspaces & Thm.~8.14, App.~F & Prop.~3.24, Cor.~4.20 \\
+      & Cl.~E.5, Thm.~E.6 & Lem.~4.1 & Lem.~3.32 \\
+    Step~2: least supports & --- & replaces Lem.~4.3 & Lem.~3.13 \\
+    Step~3: fixed point
+      & replaces Cl.~E.4 & Lem.~3.1; replaces \S5 & Lem.~3.9 \\
+    Theorem~\ref{thm:main} & Thm.~8.12 & Thm.~2.6 & Thm.~3.35 \\
+    Proposition~\ref{prop:free}: free amalgamation
+      & --- & \S3 for \exam{}, \S6.1 for \noacl{}
+      & Tab.~4.1, row~4 \\
+    The invariant $\varphi$ of the circular order
+      & --- & --- & Ex.~3.11 \\
+    Corollary~\ref{cor:length}: length $2^{|I|}$
+      & Cor.~8.16 & Thm.~1.1 & Cor.~4.44 \\
+    Equivariant subspaces
+      & Thm.~8.14, App.~F & Thm.~6.1 & Prop.~2.31, Thm.~1.63 \\
     \bottomrule
   \end{tabular}
 \end{fullwidth}
 
 \bigskip\noindent
-This note differs from Chapter~4 as follows.
+This note differs from \file{ramsey-least-supports.tex} as follows.
 Definition~\ref{def:duo} speaks about one pair $(a, b)$, not about its
-orbit. The two forms are equivalent by Lemma~3.12 of \file{experiment.tex}.
-Hypothesis \lsupp{} speaks about subgroups, not about invariant equivalence
-relations. Hypothesis \exam{} replaces the equivalent condition that the age is
+orbit. The two forms are equivalent by Lemma~2.15 there.
+Hypothesis \lsupp{} speaks about least supports of open subgroups instead of
+classes of invariant equivalence relations on $\A^d$; this is equivalent by
+\cite[Fact~9.2]{BKL14}. Hypothesis \exam{} replaces the equivalent condition that the age is
 a Ramsey class. The running example, the vector in Figure~\ref{fig:circle} and
-the proofs of \lsupp{} with Lemma~\ref{lem:criterion} are not in Chapter~4.
+the proofs of \lsupp{} are not in that document.
 
-% The label of a reference has the last name of each author and the year. Cut
-% each last name to the shortest prefix that no other author below has. A single
-% author gets at least three letters (Eva26, not E26). Check all labels again
-% when you add an author.
-\Needspace{18\baselineskip}
+\clearpage
+\section{Notation}\label{sec:notation}
+
+This note uses the notation of \cite{YBK26}.
+Its duos and cogs are those of \file{ramsey-least-supports.tex}.
+
+\medskip
+\begin{fullwidth}
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}p{0.19\linewidth}*{3}{>{\raggedright\arraybackslash}p{0.24\linewidth}}@{}}
+    \toprule
+    & \cite{YBK26} & \cite{Pon26} & \file{ramsey-least- supports.tex} \\
+    \midrule
+    \emph{Same meaning} \\
+    orbit
+      & $\mathcal{O} \subseteq \A^I$, $S$-ordered
+      & $\mathcal{O} \subseteq A^d$, increasing over $S$
+      & $Q \subseteq \binom{\A \smallsetminus S}{m}$, an $S$-orbit \\
+    group that fixes $S$ & $\Aut(\A/S)$ & $H_S$ & $\Aut(\A/S)$ \\
+    space of all vectors
+      & $\Lin_{\mathsf{F}} \mathcal{O}$ & $\F[\mathcal{O}]$ & $\Lf Q$ \\
+    basis vector of a tuple & $a$ & $[a]$ & $\bar a$ \\
+    projections of $v$
+      & $v|^J$, $v|^{-i}$ & $p_J(v)$, $p_{-i}(v)$ & $v_\iota$, $v_{\delta_i}$ \\
+    slice of $v$ at $z$ & $v^{i:z}|^{-i}$ & $w$ (Lem.~4.1) & $w$, the slice at $(i, z)$ \\
+    atoms of $v$
+      & $\sqrt{[v]}$ & $\operatorname{vsupp}(v)$ & atoms of $v$ \\
+    balanced vectors
+      & $\BLin_{\mathsf{F}} \mathcal{O}$ & $\operatorname{Bal}(\mathcal{O})$
+      & $\Bf(Q)$ \\
+    mixed tuple
+      & $a|^{I \smallsetminus J}\, b|^J$ & $a^J$ & $(\bar a \mid \bar b)_K$ \\
+    formula for a cog & $a \cog b$ & $c(a, b)$ & $\operatorname{cog}(\bar a, \bar b)$ \\
+    \addlinespace
+    \emph{Different meaning} \\
+    structure $\A$
+      & free amalgamation, arity at most $2$, generic order
+      & free amalgamation, any arity, generic order
+      & homogeneous, finitely many relations, with a linear order \\
+    duo
+      & $\mathcal{O}$-duo $a \duo b$
+      & independent doubling $(a, b)$
+      & element $(\bar a, \bar b)$ \newline of a duo orbit $\Delta$ \\
+    orbits of duos in $O$ & $= 1$ & $= 1$ & $\geqslant 1$ \\
+    copy $z'$ of $z$
+      & $\tau(z)$, where $\tau$ is an automorphism
+      & $z'$ in a given cut
+      & $z' \in \tau(D)$, where $\tau$ is a\newline twin rule \\
+    span of the cogs
+      & $\Cog_{\mathsf{F}} \mathcal{O}$ & $\operatorname{Cog}(\mathcal{O})$
+      & $\Cf(Q)$ \newline (same space, more cogs) \\
+    \bottomrule
+  \end{tabular}
+\end{fullwidth}
+
+% The label of a reference has the last name of each author, an apostrophe and
+% the year. Cut each last name to the shortest prefix that no other author below
+% has. A single author gets at least three letters (Eva'26, not E'26). Check all
+% labels again when you add an author.
 \begin{fullwidth}
 \small
-\begin{thebibliography}{BodPiTs13}
+\begin{thebibliography}{BodPiTs'13}
 \setlength{\itemsep}{0.3\baselineskip}
-\bibitem[BodPiTs13]{BPT13}
+\bibitem[BodPiTs'13]{BPT13}
   M.~Bodirsky, M.~Pinsker and T.~Tsankov.
   Decidability of definability.
   \doi{10.2178/jsl.7804020}{\emph{Journal of Symbolic Logic},
   78(4):1036--1054}, 2013.
-\bibitem[BojKlL14]{BKL14}
+\bibitem[BojKlL'14]{BKL14}
   M.~Boja\'nczyk, B.~Klin and S.~Lasota.
   Automata theory in nominal sets.
   \doi{10.2168/LMCS-10(3:4)2014}{\emph{Logical Methods in Computer Science},
   10(3:4):1--44}, 2014.
-\bibitem[Eva26]{Eva26}
+\bibitem[Eva'26]{Eva26}
   D.~M. Evans.
   Permutation modules for Ramsey structures.
   \arxiv{2603.29606}, 2026.
-\bibitem[KePeTo05]{KPT05}
+\bibitem[KePeTo'05]{KPT05}
   A.~S. Kechris, V.~G. Pestov and S.~Todorcevic.
   Fra\"iss\'e limits, Ramsey theory, and topological dynamics of automorphism
   groups.
   \doi{10.1007/s00039-005-0503-1}{\emph{Geometric and Functional Analysis},
   15:106--189}, 2005.
-\bibitem[NR77]{NR77}
+\bibitem[NR'77]{NR77}
   J.~Ne\v{s}et\v{r}il and V.~R\"odl.
   Partitions of finite relational and set systems.
   \doi{10.1016/0097-3165(77)90004-8}{\emph{Journal of Combinatorial Theory,
   Series~A}, 22(3):289--312}, 1977.
-\bibitem[Pon26]{Pon26}
+\bibitem[Pon'26]{Pon26}
   A.~Pongr\'acz.
   Finite-length permutation modules for free-amalgamation structures of
   arbitrary arity.
   \href{https://hexagonmath.org/2611.00356}{hexagon:\allowbreak 2611.00356},
   2026.
-\bibitem[YBojKl26]{YBK26}
+\bibitem[YBojKl'26]{YBK26}
   J.~Yang, M.~Boja\'nczyk and B.~Klin.
   The finite length property of the Rado graph and friends.
   \doi{10.4230/LIPIcs.LICS.2026.82}{In \emph{LICS 2026}, LIPIcs 380,
