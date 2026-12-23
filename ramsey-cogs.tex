@@ -166,14 +166,14 @@
 \enlargethispage{\baselineskip} % keep the three steps on page 1
 
 \noindent
-The notation is that of \cite{YBK26}.
-So $\A$ is a homogeneous oligomorphic structure with a linear order $<$,
-the set $S \subset \A$ is finite, and $O \subseteq \A^I$ is an $S$-ordered orbit,
-that is, the $\Aut(\A/S)$-orbit of an increasing tuple with no entry in $S$.
-The \emph{atoms} of a vector $v$ are the entries of the tuples in $v$.
-An automorphism \emph{fixes} a set if it fixes each element of the set.
-The space $\Bf O$ of balanced vectors is the same as in \cite{YBK26}.
-But $\Cf O$ has a different definition:
+Let $\A$ be a homogeneous oligomorphic structure with a linear order~$<$.
+We use the notation of \cite{YBK26}:
+fix a finite set $S \subset \A$ and an \emph{$S$-ordered} orbit $O \subseteq \A^I$
+-- i.e., the $\Aut(\A/S)$-orbit of a strictly increasing tuple with entries in $\A \smallsetminus S$.
+The \emph{atoms of a vector $v$} are the entries of the tuples in $v$.
+An automorphism \emph{fixes a set} if it fixes the set pointwise.
+The space $\Bf O$ of balanced vectors is the same as in \cite{YBK26},
+but $\Cf O$ has a different definition:
 its cogs come from a more general kind of duo (Definition~\ref{def:duo}).
 Page~\pageref{sec:notation} compares the notation.
 
@@ -200,43 +200,45 @@ Page~\pageref{sec:notation} compares the notation.
   \label{tab:structures}
 \end{margintable}
 
-There are three hypotheses.
-Here $X, X' \subset \A$ are finite and $K$ is a subgroup of $\Aut(\A)$.
+There are three hypotheses, quantified universally over $T, T', K$, 
+where $T, T' \subset \A$ are finite and $K$ is a subgroup of $\Aut(\A)$.
 
 \begin{itemize}[leftmargin=3.6em,labelwidth=3em,labelsep=0.6em,align=left,itemsep=0.6\baselineskip]
 \hypitem{noacl} $\A$ has no algebraicity:
   \[
-    z \notin X \implies \Aut(\A/X) \cdot z \text{ is infinite.}
+    z \in \A \smallsetminus T \implies \Aut(\A/T) \cdot z \text{ is infinite.}
   \]
-\hypitem{lsupp} $\A$ has least supports:\sidenote{Equivalently: if $\Aut(\A)$ acts on a set and an element $x$ has a finite support,
-    then $x$ has a least one, $\supp(x)$ \cite[Def.~4.11 and Fact~9.2]{BKL14}.
-    Here $X$ \emph{supports} $x$ if $\pi x = x$ for all $\pi \in \Aut(\A/X)$.}
+\hypitem{lsupp} $\A$ has least supports:\sidenote{Equivalently \cite[Def.~4.11 and Fact~9.2]{BKL14}: 
+    if $\Aut(\A)$ acts on a set and an element $x$ has a finite support,
+    then $x$ has a least one, $\supp(x)$.
+    Here $T$ \emph{supports} $x$ if $\pi x = x$ for all $\pi \in \Aut(\A/T)$.}
   \[
-    \Aut(\A/X),\ \Aut(\A/X') \leqslant K \implies \Aut(\A/X \cap X') \leqslant K.
+    \Aut(\A/T),\ \Aut(\A/T') \leqslant K \implies \Aut(\A/T \cap T') \leqslant K.
   \]
-\hypitem{exam} $\Aut(\A/X)$ is extremely amenable:\sidenote{Equivalently, the age of $\A$ is a Ramsey class.
+\hypitem{exam} $\Aut(\A/T)$ is extremely amenable:\sidenote{Equivalently, the age of $\A$ is a Ramsey class.
     See \cite[Thm.~4.8]{KPT05} and \cite[Lem.~13]{BPT13}.}
   \[
-    \Aut(\A/X) \curvearrowright Y \implies
+    \Aut(\A/T) \curvearrowright_{\text{continuous}} Y \implies
     \text{some } y \in Y \text{ is a fixed point}
   \]
-  where $Y \neq \emptyset$ is compact and Hausdorff, and the action is continuous.
+  whenever $Y \neq \emptyset$ is compact and Hausdorff.
 \end{itemize}
 
 \begin{thm}\label{thm:main}
   Assume \noacl{},\sidenote{This hypothesis is not necessary:
     \lsupp{} and \exam{}\ are enough.
-    For example, both hold for $\Q \cup \{-\infty\}$ with a predicate that names $-\infty$, but \noacl{} fails.\par
+    For example, both hold for $\Q \cup \{-\infty\}$ with a predicate that names $-\infty$; 
+    the theorem holds even though \noacl{} fails.\par
     In fact, under \lsupp{}, this is the only way that \noacl{} can fail:
-    if $z \notin X$ has a finite orbit over $X$, then $\Aut(\A)$ fixes $z$.
-    To see this, note that $\Aut(\A/X)$ preserves $<$,
-    so it fixes each point of a finite orbit.
-    Hence $X$ supports $z$.
-    But $\{z\}$ also supports $z$, so $\supp(z) \subseteq X \cap \{z\} = \emptyset$.\par
-    There are only finitely many such points $z$.
-    If one of them is an entry of the tuples in $O$, then $\Bf O = 0 = \Cf O$.
+    if $z \in \A \smallsetminus T$ has a finite orbit over some $T$, then $\Aut(\A)$ fixes $z$.
+    To see this, note that $\Aut(\A/T)$ preserves $<$,
+    so on a finite orbit it must fix each point.
+    Hence $T$ supports $z$.
+    But $\{z\}$ also supports $z$, so $\supp(z) \subseteq T \cap \{z\} = \emptyset$.\par
+    As $\A$ is oligomorphic, there can only be finitely many such constant $z$'s.
+    If one of them is an entry of the tuples in $O$, then $\Bf O = \{0\} = \Cf O$.
     Otherwise, delete them all from $\A$ and from $S$.
-    Since $\A$ is homogeneous, the group does not change, and \noacl{} holds.}
+    Since $\A$ is homogeneous, this changes neither the group (only the set it acts on) nor $\Bf O$ and $\Cf O$, and \noacl{} holds now.}
   \lsupp{} and \exam{}. Then, for all $S$, $O$ and $\F$,
   \[
     \Bf O = \Cf O .
@@ -247,7 +249,7 @@ There is no bound on the arity of the relations.
 In particular, the theorem holds for every free amalgamation class with a generic order (Proposition~\ref{prop:free}).
 Pongr\'acz proves this case in \cite[Thm.~2.6]{Pon26}.
 
-\section{The proof in three steps}
+\section{The new proof in three steps}
 
 Let $v \in \Bf O$. We study its class
 \[
@@ -255,9 +257,10 @@ Let $v \in \Bf O$. We study its class
 \]
 We must show that $\cls{v} = 0$. There are three steps:
 \begin{alignat*}{3}
-  &\text{\emph{Step 1.}}\quad && \cls{\rho v} = \cls{v}
-    \text{ for some } \rho \text{ that moves one atom}
-    &\quad& \noacl{}, \exam{} \\[2pt]
+  &\text{\emph{Step 1.}}\quad && \text{for each atom $z$ of $v$:}
+    &\quad& \noacl{}, \exam{} \\
+  & && \cls{\rho_z v} = \cls{v}
+    \text{ for some } \rho_z \text{ moving only $z$ in $v$} \\[2pt]
   &\text{\emph{Step 2.}} && \cls{\pi v} = \cls{v}
     \text{ for all } \pi \in \Aut(\A/S)
     && \lsupp{} \\[2pt]
@@ -265,12 +268,11 @@ We must show that $\cls{v} = 0$. There are three steps:
     && \exam{}
 \end{alignat*}
 
-The proof in \cite[App.~E]{YBK26} is different.
-It removes the conflicts from $v$ and merges its parts.
-Every merge adds a fresh atom that forms cogs with both parts.
-A general $\A$ has no such atom.
-In the new proof, $v$ does not become simpler.
-We only study how $\Aut(\A/S)$ acts on $\cls{v}$.
+The proof in \cite[App.~E]{YBK26} is different:
+it removes the conflicts from $v$ and merges its parts,
+each time adding a fresh atom that forms cogs with both parts.
+For a general $\A$ this may not be possible.
+So, instead of modifying $v$ and merging, we focus on $\cls{v}$ here.
 
 \clearpage
 \section{A running example}
@@ -351,7 +353,7 @@ So the automorphisms become the definition.
 For a duo $a \duo b$, the automorphisms $\pi_i$ and $\gamma$ show that all tuples $a|^{I \smallsetminus J}\, b|^J$ are in $O$.
 So $a \cog b \in \Bf O$, as in \cite[Cl.~8.6]{YBK26}.
 Let $\Cf O \subseteq \Bf O$ be the linear span of the cogs $a \cog b$ of all duos $a \duo b$ over $S$.
-This space is \emph{equivariant}, that is, invariant under $\Aut(\A/S)$:
+This space is \emph{$\Aut(\A/S)$-invariant}:
 if $\sigma \in \Aut(\A/S)$ and $a \duo b$ is a duo over $S$,
 then $\sigma a \duo \sigma b$ is too.
 (Given $D$, conjugate the $\gamma$ and the $\pi_i$'s for $\sigma^{-1}(D)$ by $\sigma$.)
@@ -547,7 +549,7 @@ So
   \prod_{i \in I} (\id - \pi_i)\, v = v(a) \cdot (a \cog b')
   = v(a) \cdot \gamma(a \cog b) .
 \]
-Hence every non-zero equivariant subspace of $\Lf O$ contains all cogs, old and new.
+Hence every non-zero $\Aut(\A/S)$-invariant subspace of $\Lf O$ contains all cogs, old and new.
 (The old cogs already span such a subspace, so $\Cf O$ is the same space as before.)
 In particular, $\Cf O$ has length~$1$.
 
@@ -985,7 +987,7 @@ We begin with a finite field, where a colouring does the work.
       The coefficients of $v$ are still $+1$ and $-1$, so $f(\pi v) = 0$.}
     \label{fig:mono}
   \end{marginfigure}
-  Let $f \colon \Lf O \to \F$ be linear with $f(\Cf O) = 0$.
+  Let $f \colon \Lf O \to \F$ be linear with $f(\Cf O) = \{0\}$.
   We colour each edge $xy$ of the graph with the colour $f(xy)$.
   There are finitely many colours.
   By the Ramsey property, some copy $\pi\{a, \dots, i\}$ has all its arrows in one colour $\lambda$.
@@ -1005,10 +1007,10 @@ Suppose that $\cls{v} \neq 0$.
 Let $\theta \in \T$ be non-zero, and let
 \[
   Y = \bigl\{ \chi \colon \Lf O \to \T \text{ additive} \bigm|
-    \chi(\Cf O) = 0 ,\ \chi(v) = \theta \bigr\} .
+    \chi(\Cf O) = \{0\} ,\ \chi(v) = \theta \bigr\} .
 \]
 This set is closed in the compact space $\T^{\Lf O}$.
-For a suitable $\theta$, it is not empty.\sidenote{There is a linear $f \colon \Lf O \to \F$ with $f(\Cf O) = 0$ and $f(v) = 1$.
+For a suitable $\theta$, it is not empty.\sidenote{There is a linear $f \colon \Lf O \to \F$ with $f(\Cf O) = \{0\}$ and $f(v) = 1$.
   Since $\T$ is divisible, there is an additive $\psi \colon \F \to \T$ with $\psi(1) \neq 0$.
   Take $\theta = \psi(1)$ and $\chi = \psi \circ f$.}
 
@@ -1115,7 +1117,7 @@ So $C$ has no least support, and \lsupp{} fails.
 However, \noacl{} and \exam{} hold.\sidenote{For \exam{}, the subgroup that preserves each class is $\Aut(\Q)^\Q$,
   and the quotient is $\Aut(\Q)$.
   Both are extremely amenable.
-  So $\Aut(\A)$ and its open subgroups $\Aut(\A/X)$ are too.}
+  So $\Aut(\A)$ and its open subgroups $\Aut(\A/T)$ are too.}
 
 The theorem fails too: the example with Figure~\ref{fig:qq} shows that $a - c \in \Bf \A \smallsetminus \Cf \A$ if $a \neq_2 c$.
 
@@ -1211,7 +1213,7 @@ write $v$ in a basis of $E$.
 Then the proof in \cite[App.~F.1]{YBK26} applies.\sidenote{Only Claim~F.5 changes, since it uses that all duos are in one orbit.
   Take a finite $D \supseteq S \cup a$ that contains the atoms of $w$,
   form $\prod_i (\id - \pi_i)\, w$, and use $\gamma^{-1}$ to move $b'$ back to~$b$.}
-So every equivariant subspace is determined by its local coefficients,
+So every $\Aut(\A/S)$-invariant subspace is determined by its local coefficients,
 as in \cite[Thm.~8.14]{YBK26}.
 
 \begin{cor}[cf.\ {\cite[Cor.~8.16]{YBK26}}]\label{cor:length}
@@ -1225,7 +1227,7 @@ as in \cite[Thm.~8.14]{YBK26}.
 \begin{proof}
   The proof in \cite[App.~F.2]{YBK26} applies.
   The upper bound follows from the local coefficients.
-  The lower bound is a chain of equivariant subspaces.
+  The lower bound is a chain of $\Aut(\A/S)$-invariant subspaces.
   For a fixed $a \in O$, it adds the generators
   \[
     v_J = \prod_{j \in J} (\id - \pi_j)\, a \qquad (J \subseteq I)
@@ -1246,9 +1248,9 @@ the corollary is \cite[Thm.~1.1]{Pon26}.
 Only the upper bound needs \lsupp{} and \exam{}.
 Under \noacl{} alone, $\length(\Lf O) \geqslant 2^{|I|}$.
 If this is an equality, then $\Bf O = \Cf O$.
-Indeed, the chain can start with $0 \subsetneq \Bf O$:
+Indeed, the chain can start with $\{0\} \subsetneq \Bf O$:
 the later steps stay strict, since $v|^J = 0$ for all $v \in \Bf O$ and $J \neq I$.
-Moreover, $\Cf O \neq 0$, since \noacl{} is enough for duos to exist (Remark~2.20 of \file{ramsey-least-supports.tex}).
+Moreover, $\Cf O \neq \{0\}$, since \noacl{} is enough for duos to exist (Remark~2.20 of \file{ramsey-least-supports.tex}).
 If $\Cf O \neq \Bf O$, then we can add $\Cf O$ to the chain as one more step.
 
 \section{Where to find each step}
@@ -1284,7 +1286,7 @@ If $\Cf O \neq \Bf O$, then we can add $\Cf O$ to the chain as one more step.
       & --- & --- & Ex.~3.11 \\
     Corollary~\ref{cor:length}: length $2^{|I|}$
       & Cor.~8.16 & Thm.~1.1 & Cor.~4.44 \\
-    Equivariant subspaces
+    $\Aut(\A/S)$-invariant subspaces
       & Thm.~8.14, App.~F & Thm.~6.1 & Prop.~2.31, Thm.~1.63 \\
     \bottomrule
   \end{tabular}
