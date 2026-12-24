@@ -146,7 +146,7 @@ Numbers such as "Thm. 3.3" refer to the report named in the same cell. "§" refe
 | 76 | (MS^eq) on real S-orbits without the pivot property | OPEN | [11b] §8 |
 | 77 | BLin^eq = Cog^ex on the relevant imaginary orbits that are not real, at level d ≥ 2: for example (Q², E, <_lex) at d = 3, two nested relations and the C-relation at d = 2 | OPEN; [11d] R4, R7, R9 test W = W^eq there (COMPUTED) | [11c] §10; [11d] §5 |
 | 78 | Is hypothesis (b) of Theorem B necessary for Ramsey structures? | OPEN | [11c] Rem. 4.5 |
-| 79 | Can (D1) be dropped from row 41? | OPEN | [11a] §6.1 (2) |
+| 79 | Can (D1) be dropped from row 41? | SETTLED later (PROVED and checked): yes if char F divides no order \|Aut_G(X)\| of a sort X, in particular if char F = 0; no in general, with a counterexample for every char F = p > 0 | `20-two-classes.md`, Theorem 6.1, Example 6.2; before: [11a] §6.1 (2) |
 | 80 | Is there a Ramsey structure with no algebraicity for which W = W^eq depends on the characteristic? | OPEN | [11c] §10 (4) |
 | 81 | Imaginaries without coordinates; a sort with an invariant binary operation that is not a group operation (for example a Steiner quasigroup) in a Ramsey structure with finitely many relations and no algebraicity | OPEN | [11c] Rem. 5.6; [11d] §5 (4) |
 | 82 | Least supports up to length d only (the open case of `conj:ramsey`, `rmk:ramsey-main` (1)); contained in row 74 by rows 6 and 46 | OPEN | [11a] Rem. 5.4 |
@@ -259,7 +259,7 @@ A positive answer implies Conjecture 5.1 (Corollary 3.7). Under (D2) the answer 
 - The main step on "tuples of coordinates" ([11c] Rem. 5.5): it is the main step of the note for a structure in which a point defines its class. Chapter 4 does not cover this kind of algebraicity as it stands.
 - Transport and pivots ([11b] §3): they prove the real main step under (P), and (P) fails in some Ramsey structures where computations still give (MS^eq) (row 24).
 
-**Further open problems.** Rows 76 to 82: (MS^eq) without (P); the imaginary main step at d ≥ 2 for the test structures; the necessity of hypothesis (b) of Theorem B for Ramsey structures; (D1) in Theorem 3.4; the dependence on the characteristic; imaginaries without coordinates and sorts with a non-group binary operation; least supports up to length d only.
+**Further open problems.** Rows 76 to 82: (MS^eq) without (P); the imaginary main step at d ≥ 2 for the test structures; the necessity of hypothesis (b) of Theorem B for Ramsey structures; (D1) in Theorem 3.4 (settled later, row 79); the dependence on the characteristic; imaginaries without coordinates and sorts with a non-group binary operation; least supports up to length d only.
 
 ---
 

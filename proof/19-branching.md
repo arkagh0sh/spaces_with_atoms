@@ -39,7 +39,7 @@ G must preserve the order of the branches of a node (row 7), and the branches mu
 
 ## Open
 
-1. The structure of row 8. I do not know if W = W^eq holds there. The two classes at a node define each other, so (D1) fails at d = 2.
+1. The structure of row 8: does W = W^eq hold there? The two classes at a node define each other, so (D1) fails at d = 2. SETTLED later: `20-two-classes.md`, Theorem A (PROVED and checked). For d ≥ 2, W = W^eq holds for every W if and only if char F ≠ 2. For d ≤ 1 it holds over every field. Three or more unnamed classes are OPEN.
 2. The analogues of [18a] Remarks 5.3, 6.4 and Corollary 6.3 for more branches: finite sets of parameters, T as a structure, and blow-ups.
 3. The Ramsey property of the age of A_k for k ≥ 3. No result here needs it.
 4. Conjecture 5.1 and Problem 5.2 of `11-imaginaries.md` in general.
