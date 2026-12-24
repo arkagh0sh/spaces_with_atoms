@@ -158,7 +158,7 @@ All commands were run in `experiments/local-coefficients` with the binaries that
 ## 5. What remains OPEN
 
 1. **Problem 8.1 of [14a].** Let the age of A be a Ramsey class, and let A have EI. Is W = Ŵ^cl for every d, F and W? By row 20, this is the conjecture "W = W^eq for every Ramsey structure" ([11], Conjecture 5.1) restricted to structures with EI. It is open only without a unary coding set.
-2. **The tree T.** Does T have EI for all lengths, that is, is every open subgroup of Aut(A_C) the pointwise stabiliser of a finite set of leaves and nodes? EI_2 is COMPUTED (row 36). If T has EI, it lies in the open class of item 1. Level 3 of T is not tested.
+2. **The tree T.** Does T have EI for all lengths, that is, is every open subgroup of Aut(A_C) the pointwise stabiliser of a finite set of leaves and nodes? EI_2 is COMPUTED (row 36). If T has EI, it lies in the open class of item 1. Level 3 of T is not tested. **Settled later (`18-crel.md`):** T has EI for all lengths, and W = Ŵ^cl for every d, F and W ⊆ Lin_F binom(T, d). So T is not a counterexample to item 1.
 3. **One level at a time without a unary coding set.** Do a Ramsey age, EI_d and a unary coding set "up to level d" give W = Ŵ^cl at level d ([12c], Section 7, problem 3)?
 4. **Without EI**, closed tuples do not suffice (Theorem B). The remaining question there is whether W = W^eq for a Ramsey age ([11], Conjecture 5.1); it is decided when a unary coding set exists ([12c], Theorem 5.3).
 

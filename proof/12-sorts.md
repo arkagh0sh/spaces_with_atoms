@@ -131,11 +131,11 @@ In total the four lines add about 51 000 finite instances on three Ramsey struct
 |---|---|---|---|
 | 58 | Problem 5.2 in general | OPEN | Section 7 |
 | 59 | Conjecture 5.1 of [11] in general | OPEN | Section 7 |
-| 60 | The C-relation at d ≥ 3, and Problem 5.2 for C_d[Q] with d ≥ 3 (the first case without a unary coding set that is not decided) | OPEN | [12c] §7; [12c-c] §7 |
+| 60 | The C-relation at d ≥ 3, and Problem 5.2 for C_d[Q] with d ≥ 3 (the first case without a unary coding set that is not decided) | SETTLED later: W = W^eq for the C-relation at every d and over every field, PROVED and checked; Problem 5.2 for C_d[Q] with [11] Rem. 3.8 | `18-crel.md`; before: [12c] §7; [12c-c] §7 |
 | 61 | The generic equivalence relation on all increasing pairs ([12a] Rem. 4.4): a Ramsey expansion with finitely many relations is not known; there are no sides; a transversal-design heuristic gives extraction over one clique only | OPEN | [12a] Rem. 4.4; [12d-c] E1 |
 | 62 | Nodes of trees with three or more branches at d = 2 (switches with one move for each side; the Ramsey property of these trees is not checked) | OPEN | [12d] Rem. 4.4; [12a] §6, problem 2 |
 | 63 | A sort with a total invariant quasigroup operation and an invariant affine quotient, in a Ramsey structure with finitely many relations and no algebraicity | OPEN | [12d] Rem. 4.5 |
-| 64 | Coding of the C-relation by leaves and nodes, (EI_𝒴) with 𝒴 = L ∪ N | OPEN | [12b] §3, §6.3 |
+| 64 | Coding of the C-relation by leaves and nodes, (EI_𝒴) with 𝒴 = L ∪ N | SETTLED later: it holds, PROVED and checked | `18-crel.md`; before: [12b] §3, §6.3 |
 | 65 | A finite relational language with an invariant order in which M is homogeneous | OPEN | [12c] Rem. 1.3 (c) |
 | 66 | 𝔹 at d ≥ 3; ordered free amalgamation classes with set-valued functions in general | OPEN | [12d] §7, item 5 |
 | 67 | Least supports up to length d only (row 82 of [11]); a version of Theorem 3.1 with (UC1) only for the groups K that occur | OPEN | [12c] §7, problem 3 |
