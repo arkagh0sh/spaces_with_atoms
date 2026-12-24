@@ -24,6 +24,6 @@ No proof uses the Ramsey property. The proofs use the convex order, since G must
 
 ## Open
 
-1. Nodes with three or more branches (row 62 of `12-sorts.md`). The two moves at an empty node use that a node has exactly two sides.
+1. Nodes with three or more branches (row 62 of `12-sorts.md`). SETTLED later: `19-branching.md`.
 2. Conjecture 5.1 and Problem 5.2 of `11-imaginaries.md` in general.
 3. A general form of the common choice of [18a] Lemma 4.1: one new element that has the same relation to all given elements on one side of its parent.
